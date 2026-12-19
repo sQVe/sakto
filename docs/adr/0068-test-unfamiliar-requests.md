@@ -12,7 +12,7 @@ A skill can pass every example its author used to refine it and still fail on un
 Keep known cases for regression checks. For a claim about unfamiliar requests, freeze the versions
 before an independent author supplies new situations. Keep related requests in the same set. Freeze
 scoring before running. Once results influence selection or editing, retire those cases from future
-independent comparisons.
+independent comparisons. If no version improves on the no-skill baseline, make no change.
 
 ## Consequences
 

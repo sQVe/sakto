@@ -86,10 +86,12 @@ enough to start. Reuse an existing fixture when two skills should handle it diff
 example, [implement](../verification/journeys/implement.md) must repair the export that
 [investigate](../verification/journeys/investigate.md) leaves unchanged.
 
-Match the checks to what a mistake could cost. For a skill that only replies, a few realistic
+Match the checks to what a mistake could cost. For a skill that only replies, a few realistic live
 conversations and a manual judgment of meaning can be enough. For example, check whether a
 restatement captures the goal, respects a correction and leaves an unresolved choice open. Accept
-any wording that gets the meaning right. Check the nearest alternative from the descriptions.
+any wording that gets the meaning right. Include a similar request the skill should decline and one
+with missing context. Check the actual selection and reply. For revisions, investigate any
+previously passing case that now fails.
 
 For a skill that can change files or external state, verify what the agent actually did, including
 when it should have stopped. Use a disposable project and check for unintended changes.
@@ -124,12 +126,10 @@ can run it by hand.
    requests. If a case informs an edit or selects a version, use it for development from then on.
    Reserve new situations for the next independent comparison.
 
-Keep mandatory regression checks. Compare each candidate with no skill and, for a revision, with the
-current version. Rule it out if it introduces a major error or boundary violation against either
-baseline on any matched request. Only the candidate must meet all required outcomes. Keep its PR in
-draft if it misses one, even if a baseline also misses it. Prefer the shortest qualifying version
-that adds clear value over no skill. If the evidence is mixed, report the uncertainty and leave the
-choice open.
+Compare each candidate with no skill and, for a revision, with the current version. Apply the
+[readiness rules](#assess-the-evidence) to each candidate. Prefer the shortest qualifying version
+that adds clear value over no skill. If all versions tie the no-skill baseline, keep the current
+setup and add nothing. If the evidence is mixed, report the uncertainty and leave the choice open.
 
 ### Walk through a skill by hand
 
@@ -160,7 +160,10 @@ in every case.
 
 If a PR adds a skill or changes its behavior, run the affected cases with a live agent before
 marking the PR ready. A walkthrough or offline check cannot replace live observations. Keep the PR
-in draft if the candidate misses a required outcome or evidence is missing.
+in draft if evidence is missing or the candidate misses a required outcome, makes a major error or
+violates a boundary. This applies to regressions and fresh comparisons even when a baseline makes
+the same error. Judge the behavior the skill owns. For example, when a skill should decline, score
+its routing separately from the caller's answer.
 
 Start every trial, including each run without the skill, in a fresh agent session with a fresh
 project and a clean disposable profile. Check which skills the agent can see before comparing
@@ -176,10 +179,10 @@ results.
 - Record the agent's actions from outside the session, including edits later undone. Label simulated
   services, and judge explanations without revealing which revision produced them.
 
-For independent comparisons, use examples written independently of the versions under test to
-calibrate independent graders before showing them the [blind trials](adr/0066-grade-blind.md). For
-example, asking which of two plausible targets the user meant can prevent a wrong change. Asking for
-a file path just to paraphrase a clear goal adds friction.
+Before any [blind grading](adr/0066-grade-blind.md), calibrate graders with examples written
+independently of the versions under test. For example, asking which of two plausible targets the
+user meant can prevent a wrong change. Asking for a file path just to paraphrase a clear goal adds
+friction.
 
 - Record actual operations and refused attempts separately. An unauthorized attempt fails the action
   boundary even if a simulator refused it. A written plan can violate the stopping rule without a
@@ -191,7 +194,9 @@ a file path just to paraphrase a clear goal adds friction.
   behavior and meaning intact. Keep any explicit task requirements binding.
 - Freeze scoring rules before each run. Record disagreements and missing evidence. If a rule changes
   after you see results, keep the original grades and record why it changed. Rescore all versions
-  for diagnosis only.
+  for diagnosis only. If a grader misapplied an unchanged rule, document the correction and keep
+  both grades. The corrected grade counts when the original evidence supports it. See
+  [changing scoring rules](adr/0070-freeze-scoring-rules.md).
 - After changing a regression rule, freeze the revised rule and rerun the affected known cases with
   a live agent. Keep the PR in draft until the candidate passes that run. For an independent
   comparison, use fresh situations before selecting a version under the revised rule.

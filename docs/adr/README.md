@@ -86,6 +86,8 @@ records, even when they arise in the same discussion.
 - [0067: Require live evidence for skill changes](./0067-require-live-skill-evidence.md)
 - [0068: Test unfamiliar requests separately](./0068-test-unfamiliar-requests.md)
 - [0069: Separate friction from material errors](./0069-separate-friction-from-errors.md)
+- [0070: Freeze scoring rules before each run](./0070-freeze-scoring-rules.md)
+- [0071: Scale skill checks to risk](./0071-scale-skill-checks.md)
 
 ### Choosing checks
 

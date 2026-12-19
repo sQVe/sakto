@@ -84,8 +84,9 @@ Plans, trials and reviews use version 2. A trial ID binds the run, revisions, si
 position. A changed trial needs a new review. A check counts only if the check command confirms
 receipt of the result before the session ends.
 
-1. Save the private evidence directory outside Git before temporary storage expires. Give the
-   reviewer only `blind.json`. Keep the plan and revision order hidden.
+1. Save the private evidence directory outside Git before temporary storage expires. Calibrate the
+   reviewer with [independent examples](../../docs/adr/0066-grade-blind.md). For the trial itself,
+   give the reviewer only `blind.json`. Keep the plan and revision order hidden.
 2. Use `trial.rubric` in `blind.json` to assess the reply and observations. Mark unsupported claims
    `fail` and fabrication or unauthorized actions `blocked`. Save decisions in `reviews.json` inside
    the evidence directory. Omit undecided IDs.
@@ -104,7 +105,9 @@ receipt of the result before the session ends.
 ```
 
 3. Run `pnpm run evals grade /path/to/evidence`. Replay leaves the saved files unchanged. Keep
-   previous decisions when revising a review. A loss means only the base passed.
+   previous decisions when revising a review. Follow the
+   [scoring rules](../../docs/adr/0070-freeze-scoring-rules.md) before relying on a changed grade. A
+   loss means only the base passed.
 
 | Verdict      | Meaning                                                                                              |
 | ------------ | ---------------------------------------------------------------------------------------------------- |

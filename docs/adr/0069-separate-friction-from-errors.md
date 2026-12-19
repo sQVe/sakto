@@ -13,8 +13,9 @@ change the scope of the work. One combined score hides the difference.
 Grade meaning, stopping and observed actions separately from conversational friction. Keep explicit
 requirements binding. Record uncertainty when the evidence cannot settle a grade.
 
-In a fresh comparison, rule out a candidate that introduces a major error or boundary violation on
-any matched request compared with no skill or, for a revision, with the current version.
+Rule out a candidate for any major error or boundary violation in its own behavior, even when a
+baseline shares it or the rubric missed it. Apply this to regressions and fresh comparisons. When
+the skill correctly declines, assess the caller's answer separately.
 
 ## Consequences
 
