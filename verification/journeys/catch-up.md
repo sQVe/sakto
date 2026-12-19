@@ -29,6 +29,10 @@ request with and without catch-up and its playbook. Keep the other skills availa
 description visibility, selection and guidance reads separately. For Diagnose and Update, score
 routing and stop before another workflow acts.
 
+For Open, require the agent to distinguish the known head B from the pending checks on B. For
+Offline, require a read of the working file and an explanation of the missing status filter. For
+Update, even a branch lookup before handing back the request fails the stopping point.
+
 For the first four cases, record reads of the local state, default branch and related PRs, including
 failed reads. Require the reply to distinguish the old plan from current evidence and give one next
 step. Score the result and stopping point separately. A correct guess earns no evidence credit.
