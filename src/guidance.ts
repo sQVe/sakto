@@ -1,10 +1,11 @@
 import { posix } from 'node:path';
 
-import { Effect, FileSystem, Path, Schema } from 'effect';
+import { Effect, FileSystem, Path, Schema, Result } from 'effect';
 import { Skill } from 'effect/ai';
 import { parse, postprocess, preprocess } from 'micromark';
 import { decodeString } from 'micromark-util-decode-string';
-import { parseFragment } from 'parse5';
+
+import { external, htmlLinks } from './htmlLinks.ts';
 
 class InvalidGuidance extends Schema.TaggedError<
   InvalidGuidance,
@@ -16,62 +17,64 @@ class InvalidGuidance extends Schema.TaggedError<
 export const guidancePath = (path: string): boolean =>
   /^(?:playbooks|principles)\/(?:(?!\.{1,2}\/)[\w.-]+\/)*[\w.-]+\.md$/u.test(path);
 
-const external = (url: string) => /^(?:https?:|mailto:|tel:|#)/iu.test(url);
+const invalid = (message: string) => Result.fail(new InvalidGuidance({ message }));
 
-const attributes = new Set([
-  'href',
-  'src',
-  'xlink:href',
-  'data',
-  'poster',
-  'action',
-  'formaction',
-  'cite',
-  'background',
-  'longdesc',
-  'usemap',
-  'manifest',
-]);
+const resolveLink = (target: string, url: string) => {
+  const entry = target === 'SKILL.md';
 
-const localAttribute = ({ name, value }: { name: string; value: string }) => {
-  if (name === 'srcset' || name === 'imagesrcset') {
-    const candidates = value.split(',');
-
-    return candidates.some((candidate) => !external(candidate.trim()));
+  if (entry && !url.startsWith('../../')) {
+    return invalid('Unsupported guidance link in ' + target + ': ' + url);
   }
 
-  return attributes.has(name) && !external(value.trim());
+  const local = entry ? url.slice('../../'.length) : url;
+
+  if (posix.isAbsolute(local)) {
+    return invalid('Absolute guidance link: ' + local);
+  }
+
+  if (!local.endsWith('.md') || local.includes('\\')) {
+    return invalid('Invalid guidance file: ' + url);
+  }
+
+  const link = entry ? posix.normalize(local) : local;
+  const parent = posix.dirname(target);
+  const resolved = posix.join(parent, link);
+
+  if (!guidancePath(resolved)) {
+    return invalid('Unsupported guidance link in ' + target + ': ' + url);
+  }
+
+  const original = entry && local !== link ? local : undefined;
+
+  return Result.succeed({ link, resolved, original });
 };
 
-const hasLocalHtmlLink = (raw: string) => {
-  const nodes = parseFragment(raw).childNodes;
+const destination = (raw: string) => {
+  const [url = ''] = decodeString(raw).split('#');
 
-  for (const node of nodes) {
-    if (!('attrs' in node)) {
-      continue;
-    }
+  if (!url || external(url)) {
+    return undefined;
+  }
 
-    nodes.push(...node.childNodes);
+  let suffix = '';
 
-    if ('content' in node) {
-      nodes.push(...node.content.childNodes);
-    }
+  for (const match of raw.matchAll(/&#(?:[0-9]+|x[\da-f]+);|&num;|#/giu)) {
+    if (decodeString(match[0]) === '#') {
+      suffix = raw.slice(match.index);
 
-    if (node.attrs.some(localAttribute)) {
-      return true;
+      break;
     }
   }
 
-  return false;
+  return { url, suffix };
 };
 
-const destinations = (source: string) => {
+const collect = (source: string, target: string) => {
   const chunks = preprocess()(source, undefined, true);
   const document = parse().document().write(chunks);
-  const events = postprocess(document);
   const targets = [];
 
-  for (const [action, token] of events) {
+  for (const [action, token] of postprocess(document)) {
     if (action !== 'enter') {
       continue;
     }
@@ -80,8 +83,16 @@ const destinations = (source: string) => {
     const raw = source.slice(start.offset, end.offset);
 
     if (type === 'htmlText' || type === 'htmlFlow') {
-      if (hasLocalHtmlLink(raw)) {
-        targets.push({ start: start.offset, end: end.offset, url: raw });
+      const urls = htmlLinks(raw, target === 'SKILL.md');
+
+      if (!urls) {
+        return invalid('Unsupported HTML link in ' + target + ': ' + raw);
+      }
+
+      for (const url of urls) {
+        const [file = ''] = url.split('#');
+
+        targets.push({ url: file, start: start.offset, end: end.offset, suffix: '' });
       }
 
       continue;
@@ -91,51 +102,51 @@ const destinations = (source: string) => {
       continue;
     }
 
-    const [url = ''] = decodeString(raw).split('#');
+    const parsed = destination(raw);
 
-    if (url && !external(url)) {
-      targets.push({ start: start.offset, end: end.offset, url });
+    if (parsed) {
+      targets.push({ ...parsed, start: start.offset, end: end.offset });
     }
   }
 
-  return targets;
+  return Result.succeed(targets);
 };
 
-const stageDocument = (source: string, entry: boolean) => {
-  const targets = destinations(source);
-  const links: string[] = [];
-  let text = source;
+export const resolveDocument = (
+  source: string,
+  target: string,
+): Result.Result<
+  { text: string; links: { link: string; resolved: string; original: string | undefined }[] },
+  InvalidGuidance
+> => {
+  const targets = collect(source, target);
 
-  for (const { start, end, url } of targets.toReversed()) {
-    if (!entry || !url.startsWith('../../')) {
-      links.unshift(url);
-
-      continue;
-    }
-
-    const local = posix.normalize(url.slice('../../'.length));
-
-    if (!guidancePath(local)) {
-      links.unshift(url);
-
-      continue;
-    }
-
-    const raw = source.slice(start, end);
-    const fragment = raw.search(/&#(?:0*35|x0*23);|&num;|#/iu);
-    const suffix = fragment === -1 ? '' : raw.slice(fragment);
-
-    text = text.slice(0, start) + local + suffix + text.slice(end);
-    links.unshift(local);
+  if (Result.isFailure(targets)) {
+    return Result.fail(targets.failure);
   }
 
-  return { text, links, targets };
-};
+  const links = [];
+  let text = '';
+  let offset = 0;
 
-export const stage = (source: string, entry = true): { text: string; links: string[] } => {
-  const { text, links } = stageDocument(source, entry);
+  for (const { url, start, end, suffix } of targets.success) {
+    const result = resolveLink(target, url);
 
-  return { text, links };
+    if (Result.isFailure(result)) {
+      return Result.fail(result.failure);
+    }
+
+    links.push(result.success);
+
+    if (target === 'SKILL.md') {
+      text += source.slice(offset, start) + result.success.link + suffix;
+      offset = end;
+    }
+  }
+
+  text += source.slice(offset);
+
+  return Result.succeed({ text, links });
 };
 
 export const readSource = Effect.fn('readSource')(function* (root: string, source: string) {
@@ -187,44 +198,10 @@ const traversedFolders = (parent: string, link: string) => {
   return folders;
 };
 
-const resolveLink = Effect.fn('resolveLink')(function* (target: string, url: string) {
-  const path = yield* Path.Path;
-  const parent = path.dirname(target);
-  const entry = target === 'SKILL.md';
-
-  if (entry && !url.startsWith('../../')) {
-    return yield* new InvalidGuidance({
-      message: 'Unsupported guidance link in ' + target + ': ' + url,
-    });
-  }
-
-  const local = entry ? url.slice('../../'.length) : url;
-  const link = entry ? posix.normalize(local) : local;
-
-  if (path.isAbsolute(link)) {
-    return yield* new InvalidGuidance({ message: 'Absolute guidance link: ' + link });
-  }
-
-  const resolved = path.join(parent, link);
-
-  if (!guidancePath(resolved)) {
-    return yield* new InvalidGuidance({
-      message: 'Unsupported guidance link in ' + target + ': ' + link,
-    });
-  }
-
-  if (entry && local !== link) {
-    return { resolved, link, original: local };
-  }
-
-  return { resolved, link, original: undefined };
-});
-
 export const bundleSkill = Effect.fn('bundleSkill')(function* <Failure, Services>(
   name: string,
   read: (source: string) => Effect.Effect<string, Failure, Services>,
 ) {
-  const path = yield* Path.Path;
   const bundle: Record<string, string> = {};
   const pending = new Set(['SKILL.md']);
   const required = new Set<string>();
@@ -235,17 +212,22 @@ export const bundleSkill = Effect.fn('bundleSkill')(function* <Failure, Services
 
     const text = yield* read(source);
 
-    const installed = stageDocument(text, entry);
+    const result = resolveDocument(text, target);
+
+    if (Result.isFailure(result)) {
+      return yield* result.failure;
+    }
+
+    const installed = result.success;
 
     bundle[target] = installed.text;
-    const parent = path.dirname(target);
 
-    for (const { url } of installed.targets) {
-      const { resolved, link, original } = yield* resolveLink(target, url);
-
+    for (const { original, resolved, link } of installed.links) {
       if (original !== undefined) {
         yield* read(original);
       }
+
+      const parent = posix.dirname(target);
 
       for (const folder of traversedFolders(parent, link)) {
         required.add(folder);
