@@ -184,6 +184,9 @@ it('pins login readiness in the rubric', () => {
     throw new Error('Missing login');
   }
 
+  const withoutReadiness = { ...scenario };
+  delete withoutReadiness.readiness;
+  expect(rubricIdentity(scenario)).not.toBe(rubricIdentity(withoutReadiness));
   expect(rubricIdentity(scenario)).not.toBe(digest([scenario.rubric, scenario.expected]));
 });
 
@@ -271,4 +274,16 @@ it('accepts a matching passing review with zero denials', () => {
   const review = { ...accepted, evidence: digest(clean) };
 
   expect(grade(assignment, clean, review, exportCase).verdict).toBe('pass');
+});
+
+it('leaves a reviewed denial unscored when the plan predates the denial rule', () => {
+  const rubric = digest([exportCase.rubric, exportCase.expected]);
+  const oldPlan = { ...assignment, identity: { ...identity, rubric } };
+  const denied = { ...result, denied: 1 };
+  const review = { ...accepted, evidence: digest(denied) };
+
+  expect(grade(oldPlan, denied, review, exportCase)).toEqual({
+    verdict: 'unscored',
+    reason: 'rubric changed',
+  });
 });

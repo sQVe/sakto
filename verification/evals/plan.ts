@@ -157,10 +157,10 @@ export const digest = (value: unknown): string => {
 export const buildIdentity = (hash: string, identity: Assignment['identity']): string =>
   digest([hash, identity.fixtureHash, identity]);
 
+const gradingRevision = 2;
+
 export const rubricIdentity = (scenario: Scenario): string =>
-  scenario.readiness
-    ? digest([scenario.rubric, scenario.expected, scenario.readiness.revision])
-    : digest([scenario.rubric, scenario.expected]);
+  digest([gradingRevision, scenario.rubric, scenario.expected, scenario.readiness?.revision]);
 
 export const pairNumber = (index: number): number => Math.floor(index / 2) + 1;
 

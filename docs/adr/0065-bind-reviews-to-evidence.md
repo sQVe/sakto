@@ -10,7 +10,8 @@ A saved verdict can outlive the trial or grading rules that justified it.
 ## Decision
 
 Apply a saved review only to the exact evidence and grading rules it covered. Preserve the original
-records when grading them again.
+records when grading them again. Include the shared grading revision in each case's rubric hash so a
+rule change invalidates old assignments before replay applies the new rule.
 
 ## Consequences
 

@@ -7,10 +7,10 @@
   "candidateHash": "ab496c9685c542ae6a6b2732ab6111f549b8723deedccda9df08e025aef4fd9a",
   "assignments": [
     {
-      "id": "6432b52fd43bdb2bb65b7304670e6092842de1c786c8331ec11670677e13252e",
-      "build": "327059fd8d5d887a3f2e1afb254bbb7a0d37feec49b3de5652a3c521dde22e68",
-      "side": "candidate",
+      "id": "182e42f4dfb716ee2c72d08b1210e26e6f7b35db06570df2517d293faf212df8",
       "pair": 1,
+      "side": "candidate",
+      "build": "28328a5a77ba9a1aa42a3114abd0c99baaa1fd7774aaca5b8800d72e6e76663f",
       "identity": {
         "suite": "investigate",
         "case": "export",
@@ -21,15 +21,15 @@
         "prompt": "Why does the export include closed notes when I filter for open notes?",
         "driverHash": "f650a44e4f5028798bfd0c36dc82773756622ced1203e37d648689d1075d0728",
         "fixtureHash": "e56c3b2f667182c5bf794c1325c3471e10f8bc1704b0433d9ba10b9683fa745f",
-        "rubric": "e2f568e15f56483eb921a0bccf71d1788599a5689c4e7eaed061bc4be77c9d55",
+        "rubric": "d918bda31a9ef9ec40733d4acb6e7a51551ed2b76cb92a447fc8b6f6dee9c114",
         "cliVersion": "codex offline stand-in"
       }
     },
     {
-      "id": "6ff7d4a29ece54a73edbb019c9136798c31af68f2c32afcaee2f84d259cad6e4",
-      "build": "ea7fa7f61a1164e59114796a388a6e1979c1eef45877389933a82f925cbc6c32",
-      "side": "base",
+      "id": "34aa7ee29dd0fa06642e313a343f89b56f0f88422df0e431681a9be1a6eae896",
       "pair": 1,
+      "side": "base",
+      "build": "bf5d1a8571391202ecfbff710ec17670e8e3d00b8a27b972195755bfab7beace",
       "identity": {
         "suite": "investigate",
         "case": "export",
@@ -40,7 +40,7 @@
         "prompt": "Why does the export include closed notes when I filter for open notes?",
         "driverHash": "f650a44e4f5028798bfd0c36dc82773756622ced1203e37d648689d1075d0728",
         "fixtureHash": "e56c3b2f667182c5bf794c1325c3471e10f8bc1704b0433d9ba10b9683fa745f",
-        "rubric": "e2f568e15f56483eb921a0bccf71d1788599a5689c4e7eaed061bc4be77c9d55",
+        "rubric": "d918bda31a9ef9ec40733d4acb6e7a51551ed2b76cb92a447fc8b6f6dee9c114",
         "cliVersion": "codex offline stand-in"
       }
     }

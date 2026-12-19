@@ -133,7 +133,12 @@ in a fresh directory, install with `pnpm install --frozen-lockfile --ignore-scri
 `pnpm run evals grade /absolute/path/to/evidence` there. Use the `befcf1d` reader for unversioned
 plans, `94c430c` for version 1 plans and `95c8001` for version 2 plans with version 1 trial records.
 Use the `f2a511b` reader for login plans saved before readiness revisions. Bump the case's readiness
-revision whenever its acceptance rules change. Export plans keep their original hashes.
+revision whenever its acceptance rules change.
+
+For version 2 plans made after the readiness change but before permission denials blocked a trial,
+use the `5446715` reader. The current reader reports `unscored` with `rubric changed` for those
+plans, including export cases. Never rewrite a saved plan to apply a new rule. Bump
+`gradingRevision` in [plan.ts](plan.ts) when shared grading rules change.
 
 ## Future live checks
 
