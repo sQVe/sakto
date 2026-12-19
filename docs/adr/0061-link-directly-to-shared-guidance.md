@@ -15,6 +15,10 @@ principle without access to the checkout.
 In each `SKILL.md`, link directly to the [shared sources](./0055-organize-guidance-by-role.md) under
 `../../playbooks/` and `../../principles/`.
 
+Use [plain inline Markdown links](../development.md#link-shared-guidance) for guidance. The
+repository check, evaluation runner and installer use the same loader. Reject unsupported link
+syntax before writing so an installed skill cannot silently lose guidance.
+
 At installation, copy the referenced files into the skill, including files they link to in either
 shared directory. Preserve the directory layout. Rewrite only Markdown link destinations in
 `SKILL.md` that point to those shared sources. Leave nested links unchanged.
@@ -29,6 +33,9 @@ The installer turns `../../playbooks/diagnose.md` into `playbooks/diagnose.md`. 
 both layouts.
 
 ## Alternatives considered
+
+Supporting HTML and encoded link destinations requires separate rules to find and rewrite each form.
+The shared sources use plain Markdown, so authors can use one format across all three tools.
 
 Directory symlinks let the installer copy Markdown unchanged. GitHub returned 404 for both playbook
 links through the symlink in the investigation skill. Direct links to the same files worked.

@@ -35,12 +35,12 @@ pnpm sakto install -d ~/.agents/skills
 ```
 
 Omit skill names to install all skills. To leave a Fyr skill in place, select only the other names.
-For example, preview with `pnpm sakto install -d ~/.agents/skills -n investigate plain`. Remove `-n`
+For example, preview with `pnpm sakto install -d ~/.agents/skills -n investigate huh`. Remove `-n`
 to apply the changes. Repeat the command to update those skills.
 
-Sakto copies linked guidance into each skill. You can move the checkout after installation. Keep
-`.sakto.json` in the destination. It records file ownership and checksums. Sakto leaves agent
-settings alone.
+Sakto copies [linked guidance](docs/development.md#link-shared-guidance) into each skill. You can
+move the checkout after installation. Keep `.sakto.json` in the destination. It records file
+ownership and checksums. Sakto leaves agent settings alone.
 
 If a selected skill belongs to another tool or contains an edited or missing managed file, Sakto
 stops before writing. Use the real directory path without symlinks. Resolve the reported conflicts

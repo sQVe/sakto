@@ -368,3 +368,23 @@ it.live(
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
 );
+
+it.live(
+  'rejects unsupported syntax in a selected playbook before any write',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+
+      yield* files.writeFileString(
+        root + '/playbooks/look.md',
+        '> <a\n> href="../../secret.md">link</a>',
+      );
+
+      const result = yield* run('-d', destination, 'plain', 'inspect');
+      expect(result.status).toBe(1);
+      expect(result.error).toContain('playbooks/look.md');
+      expect(result.error).toContain('[note](note.md)');
+      expect(yield* files.exists(destination)).toBe(false);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);

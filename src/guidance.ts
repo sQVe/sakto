@@ -3,9 +3,6 @@ import { posix } from 'node:path';
 import { Effect, FileSystem, Path, Schema, Result } from 'effect';
 import { Skill } from 'effect/ai';
 import { parse, postprocess, preprocess } from 'micromark';
-import { decodeString } from 'micromark-util-decode-string';
-
-import { external, htmlLinks } from './htmlLinks.ts';
 
 class InvalidGuidance extends Schema.TaggedError<
   InvalidGuidance,
@@ -17,158 +14,97 @@ class InvalidGuidance extends Schema.TaggedError<
 export const guidancePath = (path: string): boolean =>
   /^(?:playbooks|principles)\/(?:(?!\.{1,2}\/)[\w.-]+\/)*[\w.-]+\.md$/u.test(path);
 
-const invalid = (message: string) => Result.fail(new InvalidGuidance({ message }));
+const unsupported = new Set(['htmlText', 'htmlFlow', 'image', 'definition', 'autolink']);
 
-const resolveLink = (target: string, url: string) => {
-  const entry = target === 'SKILL.md';
+const invalid = (target: string, value: string) => {
+  const example = target === 'SKILL.md' ? '[verify](../../playbooks/verify.md)' : '[note](note.md)';
+  const reason = value.startsWith('/') ? 'Absolute guidance link' : 'Unsupported guidance link';
 
-  if (entry && !url.startsWith('../../')) {
-    return invalid('Unsupported guidance link in ' + target + ': ' + url);
-  }
-
-  const local = entry ? url.slice('../../'.length) : url;
-
-  if (posix.isAbsolute(local)) {
-    return invalid('Absolute guidance link: ' + local);
-  }
-
-  if (!local.endsWith('.md') || local.includes('\\')) {
-    return invalid('Invalid guidance file: ' + url);
-  }
-
-  const link = entry ? posix.normalize(local) : local;
-  const parent = posix.dirname(target);
-  const resolved = posix.join(parent, link);
-
-  if (!guidancePath(resolved)) {
-    return invalid('Unsupported guidance link in ' + target + ': ' + url);
-  }
-
-  const original = entry && local !== link ? local : undefined;
-
-  return Result.succeed({ link, resolved, original });
+  return Result.fail(
+    new InvalidGuidance({
+      message:
+        reason + ' in ' + target + ': ' + value + '. Use an inline link like ' + example + '.',
+    }),
+  );
 };
 
-const destination = (raw: string) => {
-  const [url = ''] = decodeString(raw).split('#');
+const localFile = (target: string, destination: string) => {
+  const [file = '', fragment, ...extra] = destination.split('#');
 
-  if (!url || external(url)) {
+  if (extra.length > 0) {
     return undefined;
   }
 
-  let suffix = '';
-
-  for (const match of raw.matchAll(/&#(?:[0-9]+|x[\da-f]+);|&num;|#/giu)) {
-    if (decodeString(match[0]) === '#') {
-      suffix = raw.slice(match.index);
-
-      break;
-    }
+  if (fragment !== undefined && !/^[\w-]+$/u.test(fragment)) {
+    return undefined;
   }
 
-  return { url, suffix };
+  if (posix.isAbsolute(file) || posix.normalize(file) !== file) {
+    return undefined;
+  }
+
+  if (target === 'SKILL.md') {
+    if (!file.startsWith('../../')) {
+      return undefined;
+    }
+
+    return file.slice('../../'.length);
+  }
+
+  return posix.join(posix.dirname(target), file);
 };
 
-const collect = (source: string, target: string) => {
+export const resolveDocument = (
+  source: string,
+  target: string,
+): Result.Result<{ text: string; links: string[] }, InvalidGuidance> => {
   const chunks = preprocess()(source, undefined, true);
   const document = parse().document().write(chunks);
-  const targets = [];
+  const links: string[] = [];
+  let text = '';
+  let offset = 0;
 
   for (const [action, token] of postprocess(document)) {
     if (action !== 'enter') {
       continue;
     }
 
-    const { type, start, end } = token;
-    const raw = source.slice(start.offset, end.offset);
+    if (unsupported.has(token.type)) {
+      return invalid(target, 'line ' + token.start.line);
+    }
 
-    if (type === 'htmlText' || type === 'htmlFlow') {
-      const urls = htmlLinks(raw, target === 'SKILL.md');
-
-      if (!urls) {
-        return invalid('Unsupported HTML link in ' + target + ': ' + raw);
-      }
-
-      for (const url of urls) {
-        const [file = ''] = url.split('#');
-
-        targets.push({ url: file, start: start.offset, end: end.offset, suffix: '' });
-      }
-
+    if (token.type !== 'resource') {
       continue;
     }
 
-    if (type !== 'resourceDestinationString' && type !== 'definitionDestinationString') {
+    const start = token.start.offset + 1;
+    const destination = source.slice(start, token.end.offset - 1);
+
+    if (/^https:\/\/[^\s<>]+$/u.test(destination) || /^#[\w-]+$/u.test(destination)) {
       continue;
     }
 
-    const parsed = destination(raw);
+    const resolved = localFile(target, destination);
 
-    if (parsed) {
-      targets.push({ ...parsed, start: start.offset, end: end.offset });
-    }
-  }
-
-  return Result.succeed(targets);
-};
-
-export const resolveDocument = (
-  source: string,
-  target: string,
-): Result.Result<
-  { text: string; links: { link: string; resolved: string; original: string | undefined }[] },
-  InvalidGuidance
-> => {
-  const targets = collect(source, target);
-
-  if (Result.isFailure(targets)) {
-    return Result.fail(targets.failure);
-  }
-
-  const links = [];
-  let text = '';
-  let offset = 0;
-
-  for (const { url, start, end, suffix } of targets.success) {
-    const result = resolveLink(target, url);
-
-    if (Result.isFailure(result)) {
-      return Result.fail(result.failure);
+    if (resolved === undefined || !guidancePath(resolved)) {
+      return invalid(target, destination);
     }
 
-    links.push(result.success);
+    links.push(resolved);
 
     if (target === 'SKILL.md') {
-      text += source.slice(offset, start) + result.success.link + suffix;
-      offset = end;
+      text += source.slice(offset, start);
+      offset = start + '../../'.length;
     }
   }
 
-  text += source.slice(offset);
-
-  return Result.succeed({ text, links });
+  return Result.succeed({ text: text + source.slice(offset), links });
 };
 
 export const readSource = Effect.fn('readSource')(function* (root: string, source: string) {
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const target = path.resolve(root, source);
-
-  if (source.split('/').includes('..')) {
-    let directory = root;
-
-    for (const part of source.split('/').slice(0, -1)) {
-      directory = path.resolve(directory, part);
-
-      const info = yield* files
-        .lstat(directory)
-        .pipe(Effect.catchReason('PlatformError', 'NotFound', () => Effect.undefined));
-
-      if (info?.type !== 'Directory') {
-        return yield* new InvalidGuidance({ message: 'Missing or linked directory in ' + source });
-      }
-    }
-  }
 
   const actual = yield* files.realPath(target);
 
@@ -183,28 +119,12 @@ export const readSource = Effect.fn('readSource')(function* (root: string, sourc
   return yield* files.readFileString(actual);
 });
 
-const traversedFolders = (parent: string, link: string) => {
-  const folders: string[] = [];
-  let directory = parent;
-
-  for (const part of link.split('/')) {
-    if (part === '..' && directory !== '.') {
-      folders.push(directory + '/');
-    }
-
-    directory = posix.join(directory, part);
-  }
-
-  return folders;
-};
-
 export const bundleSkill = Effect.fn('bundleSkill')(function* <Failure, Services>(
   name: string,
   read: (source: string) => Effect.Effect<string, Failure, Services>,
 ) {
   const bundle: Record<string, string> = {};
   const pending = new Set(['SKILL.md']);
-  const required = new Set<string>();
 
   for (const target of pending) {
     const entry = target === 'SKILL.md';
@@ -222,26 +142,8 @@ export const bundleSkill = Effect.fn('bundleSkill')(function* <Failure, Services
 
     bundle[target] = installed.text;
 
-    for (const { original, resolved, link } of installed.links) {
-      if (original !== undefined) {
-        yield* read(original);
-      }
-
-      const parent = posix.dirname(target);
-
-      for (const folder of traversedFolders(parent, link)) {
-        required.add(folder);
-      }
-
-      pending.add(resolved);
-    }
-  }
-
-  const paths = Object.keys(bundle);
-
-  for (const folder of required) {
-    if (!paths.some((file) => file.startsWith(folder))) {
-      return yield* new InvalidGuidance({ message: 'Missing guidance directory: ' + folder });
+    for (const link of installed.links) {
+      pending.add(link);
     }
   }
 

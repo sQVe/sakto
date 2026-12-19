@@ -78,6 +78,24 @@ cause.
 Test both requests against the same starting state. Check which skill the agent selects as well as
 what it says.
 
+### Link shared guidance
+
+Use plain inline Markdown links in skills, playbooks and principles.
+
+- In a skill, write `[verify](../../playbooks/verify.md)` or `[check](../../principles/check.md)`.
+- In shared guidance, link relative to the current file, for example `[verify](verify.md)` or
+  `[check](../principles/check.md#examples)`. Use leading `../` only to move up a directory.
+- Use forward slashes and plain `.md` filenames with ASCII letters, digits, dots, underscores or
+  hyphens. Omit redundant separators and `./`. Optional heading fragments accept letters, digits,
+  underscores and hyphens. The loader checks files and preserves fragments without checking
+  headings.
+- Use `[guide](https://example.com/guide)` for external links. Put syntax examples in code spans or
+  fenced code blocks.
+
+The loader rejects raw HTML, images, autolinks, reference definitions, link titles and encoded local
+paths. Run `pnpm run check` to check the skills in the checkout. The installer and evaluation runner
+enforce the same [link rules](adr/0061-link-directly-to-shared-guidance.md).
+
 ### Write repeatable evals
 
 Give each skill [repeatable cases](../verification/README.md) with a starting state, request,
