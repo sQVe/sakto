@@ -15,6 +15,11 @@ visibility, selection and guidance reads separately. Leave missing observations 
 To test a revision, pair the same case and harness settings in fresh projects. Change only the skill
 bundle, including linked guidance. Reverse the order on successive repeats to reduce order effects.
 
+Use known cases to detect regressions. For a claim about unfamiliar requests, freeze the versions
+before an independent author supplies new situations. Keep related variants of a situation in the
+same set. Once results influence selection or editing, those cases can no longer provide independent
+evidence for the next revision.
+
 ## Consequences
 
 A base pass paired with a candidate failure exposes a loss that totals can hide. The pair alone

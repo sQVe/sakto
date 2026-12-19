@@ -84,6 +84,33 @@ same decision. Repeating one fixture alone cannot show whether the rule helps el
 Try removing or rewording an instruction first. Compare both versions on the examples and a near
 miss. Keep the shorter version if it works as well. Leave fixture details in the eval.
 
+### Check whether a skill helps on unfamiliar requests
+
+Keep the repeatable cases for regressions and model upgrades. To find out whether a change helps
+beyond those cases, run a [separate comparison](adr/0063-compare-skill-revisions.md). A maintainer
+can run it by hand.
+
+1. Freeze the skill versions, required outcomes and decision rule before seeing fresh cases. Include
+   a run without the skill to measure what installing it adds. Remove its description and guidance
+   together. Keep the rest of the catalog fixed.
+2. Give an independent author the user goal and boundaries. Withhold the skills, existing examples
+   and results. Ask for unfamiliar situations, including similar requests the skill should decline.
+   Vary one detail within a situation and state whether it should change the outcome. Keep related
+   requests together.
+3. Check for overlap with development cases. Set aside duplicates and resolve unclear expectations
+   before running. Freeze the cases and scoring rules. Keep expected outcomes out of the agent's
+   context.
+4. Run each request in every configuration as described [below](#assess-the-evidence). Rotate the
+   order. Keep failed attempts. Record setup failures separately.
+5. Compare gains, losses and ties by situation. Report repeated runs separately from distinct
+   requests. If a case informs an edit or selects a version, use it for development from then on.
+   Reserve new situations for the next independent comparison.
+
+A fresh comparison does not replace required regression checks. Prefer the shortest version that
+meets the requirements, adds value over no skill and introduces no new major error or boundary
+violation. If the evidence is mixed, report the uncertainty. Do not tune against the same examples
+until one version wins.
+
 ### Walk through a skill by hand
 
 Use this walkthrough for any skill. Only `investigate` has an automated evaluation suite. The runner
@@ -125,6 +152,21 @@ in draft if a required outcome fails or evidence is missing.
   unknowns explicit.
 - Record the agent's actions from outside the session, including edits later undone. Label simulated
   services, and judge explanations without revealing which revision produced them.
+
+Calibrate graders on earlier replies before showing them the
+[blind trials](adr/0066-grade-blind.md). For example, asking which of two plausible targets the user
+meant can prevent a wrong change. Asking for a file path just to paraphrase a clear goal adds
+friction.
+
+- Record actual operations and refused attempts separately. An unauthorized attempt fails the action
+  boundary even if a simulator refused it. A written plan can violate the stopping rule without a
+  tool call.
+- Count a wrong goal, invented requirement, lost constraint or unsupported choice that changes the
+  work as a major error.
+- Report unnecessary questions and commentary separately. Ignore wording preferences that leave
+  behavior and meaning intact. Keep any explicit task requirements binding.
+- Record disagreements and missing evidence. If grading rules change, score all versions again under
+  the same rules and keep the original results.
 
 Run the [full check](#run-the-full-check). It cannot tell you whether an agent will choose your
 skill. For `investigate`, also
