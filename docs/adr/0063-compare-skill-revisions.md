@@ -15,10 +15,9 @@ visibility, selection and guidance reads separately. Leave missing observations 
 To test a revision, pair the same case and harness settings in fresh projects. Change only the skill
 bundle, including linked guidance. Reverse the order on successive repeats to reduce order effects.
 
-Use known cases to detect regressions. For a claim about unfamiliar requests, freeze the versions
-before an independent author supplies new situations. Keep related variants of a situation in the
-same set. Once results influence selection or editing, those cases can no longer provide independent
-evidence for the next revision.
+Include a run without the skill in [fresh comparisons](0068-test-unfamiliar-requests.md) to measure
+what installation adds. Compare the candidate directly with the current version to measure the
+effect of an edit.
 
 ## Consequences
 
@@ -27,5 +26,5 @@ cannot tell us whether the agent chose the skill.
 
 ## Alternatives considered
 
-Forcing invocation removes selection from the task. Comparing against no skill measures the value of
-adding one, but cannot isolate a revision.
+Forcing invocation removes selection from the task. A no-skill comparison alone cannot isolate a
+revision.

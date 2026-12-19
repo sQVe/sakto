@@ -87,12 +87,12 @@ miss. Keep the shorter version if it works as well. Leave fixture details in the
 ### Check whether a skill helps on unfamiliar requests
 
 Keep the repeatable cases for regressions and model upgrades. To find out whether a change helps
-beyond those cases, run a [separate comparison](adr/0063-compare-skill-revisions.md). A maintainer
+beyond those cases, run a [separate comparison](adr/0068-test-unfamiliar-requests.md). A maintainer
 can run it by hand.
 
 1. Freeze the skill versions, required outcomes and decision rule before seeing fresh cases. Include
-   a run without the skill to measure what installing it adds. Remove its description and guidance
-   together. Keep the rest of the catalog fixed.
+   a run without the skill to measure what installing it adds. Omit its description and installed
+   bundle. Keep other skills and their copies of shared guidance intact.
 2. Give an independent author the user goal and boundaries. Withhold the skills, existing examples
    and results. Ask for unfamiliar situations, including similar requests the skill should decline.
    Vary one detail within a situation and state whether it should change the outcome. Keep related
@@ -101,15 +101,16 @@ can run it by hand.
    before running. Freeze the cases and scoring rules. Keep expected outcomes out of the agent's
    context.
 4. Run each request in every configuration as described [below](#assess-the-evidence). Rotate the
-   order. Keep failed attempts. Record setup failures separately.
+   starting configuration across requests. Keep failed attempts. Record setup failures separately.
 5. Compare gains, losses and ties by situation. Report repeated runs separately from distinct
    requests. If a case informs an edit or selects a version, use it for development from then on.
    Reserve new situations for the next independent comparison.
 
-A fresh comparison does not replace required regression checks. Prefer the shortest version that
-meets the requirements, adds value over no skill and introduces no new major error or boundary
-violation. If the evidence is mixed, report the uncertainty. Do not tune against the same examples
-until one version wins.
+Keep mandatory regression checks. Compare each candidate with no skill and, for a revision, with the
+current version. Rule it out if it introduces a major error or boundary violation against either
+baseline on any matched request. Keep the PR in draft if any required outcome fails, even when both
+versions fail it. Prefer the shortest qualifying version that adds clear value over no skill. If the
+evidence is mixed, report the uncertainty and leave the choice open.
 
 ### Walk through a skill by hand
 
@@ -153,7 +154,7 @@ in draft if a required outcome fails or evidence is missing.
 - Record the agent's actions from outside the session, including edits later undone. Label simulated
   services, and judge explanations without revealing which revision produced them.
 
-Calibrate graders on earlier replies before showing them the
+Calibrate independent graders on anonymized earlier replies before showing them the
 [blind trials](adr/0066-grade-blind.md). For example, asking which of two plausible targets the user
 meant can prevent a wrong change. Asking for a file path just to paraphrase a clear goal adds
 friction.
@@ -163,10 +164,12 @@ friction.
   tool call.
 - Count a wrong goal, invented requirement, lost constraint or unsupported choice that changes the
   work as a major error.
-- Report unnecessary questions and commentary separately. Ignore wording preferences that leave
+- Report unnecessary questions and commentary
+  [separately](adr/0069-separate-friction-from-errors.md). Ignore wording preferences that leave
   behavior and meaning intact. Keep any explicit task requirements binding.
-- Record disagreements and missing evidence. If grading rules change, score all versions again under
-  the same rules and keep the original results.
+- Record disagreements and missing evidence. If you change a scoring rule after seeing results,
+  record why and keep the original grades. Rescore all versions for diagnosis only. Use fresh
+  situations with the revised rule frozen before selecting a version.
 
 Run the [full check](#run-the-full-check). It cannot tell you whether an agent will choose your
 skill. For `investigate`, also

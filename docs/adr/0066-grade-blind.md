@@ -14,10 +14,8 @@ Check observable requirements automatically. Give the reviewer the rubric, reply
 under a trial ID that hides the revision. Withhold the plan, revision labels and order until the
 reviewer records a decision and reason.
 
-Calibrate judgments against earlier examples before grading fresh ones. Score material errors,
-stopping and observed actions separately from conversational friction. Keep disagreements visible. A
-single pass or fail can hide whether a user would get the wrong result or just an unnecessary
-question.
+Use anonymized earlier replies for calibration. Keep revision labels and run order hidden during
+calibration too, so examples do not teach graders to recognize a version by its style.
 
 ## Consequences
 
