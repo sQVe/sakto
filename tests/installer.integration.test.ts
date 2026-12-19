@@ -332,3 +332,39 @@ it.live(
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
 );
+
+it.live(
+  'rejects case aliases across an entire install before any write',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+      yield* files.writeFileString(root + '/playbooks/look.md', '[a](note.md) [b](Note.md)');
+      yield* files.writeFileString(root + '/playbooks/note.md', 'leaf');
+      yield* files.writeFileString(root + '/playbooks/Note.md', 'leaf');
+      const result = yield* run('-d', destination, 'plain', 'inspect');
+      expect(result.status).toBe(1);
+      expect(result.error).toContain('Note.md');
+      expect(yield* files.exists(destination)).toBe(false);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'rejects contradictory ownership for an unselected skill before writes',
+  () =>
+    Effect.gen(function* () {
+      const { run, destination, files } = yield* fixture();
+      const hash = '0'.repeat(64);
+      const manifest = destination + '/.sakto.json';
+      const record = { 'SKILL.md': hash, 'playbooks/a.md': hash, 'playbooks/a.md/b.md': hash };
+      const text = JSON.stringify({ version: 1, skills: { inspect: record } });
+      yield* files.makeDirectory(destination);
+      yield* files.writeFileString(manifest, text);
+      const result = yield* run('-d', destination, 'plain');
+      expect(result.status).toBe(1);
+      expect(result.error).toContain(manifest);
+      expect(yield* files.readDirectory(destination)).toEqual(['.sakto.json']);
+      expect(yield* files.readFileString(manifest)).toBe(text);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);

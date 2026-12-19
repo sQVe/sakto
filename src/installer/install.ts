@@ -1,10 +1,9 @@
-import { createHash } from 'node:crypto';
-
 import { Console, Effect, FileSystem, Path, Schema } from 'effect';
 
 import { checkKeys } from '../checkKeys.ts';
-import { bundleSkill, readSource, guidancePath } from '../guidance.ts';
-import { changes, conflictsFor, skillName } from './plan.ts';
+import { bundleSkill, readSource } from '../guidance.ts';
+import { decodeManifest, skillName } from './manifest.ts';
+import { checksum, planSkill } from './plan.ts';
 
 interface Write {
   target: string;
@@ -26,21 +25,6 @@ class InstallationError extends Schema.TaggedError<
 }) {}
 
 const fail = (message: string) => new InstallationError({ message });
-
-const checksum = (contents: string | Uint8Array) =>
-  createHash('sha256').update(contents).digest('hex');
-
-const manifestSchema = Schema.Struct({
-  version: Schema.Literal(1),
-  skills: Schema.Record(
-    Schema.String,
-    Schema.Record(Schema.String, Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/u))),
-  ),
-});
-
-const decode = Schema.decodeEffect(Schema.fromJsonString(manifestSchema), {
-  onExcessProperty: 'error',
-});
 
 const inspect = Effect.fn('inspect')(function* (target: string) {
   const files = yield* FileSystem.FileSystem;
@@ -97,25 +81,11 @@ const readManifest = Effect.fn('readManifest')(function* (target: string) {
     catch: () => fail('Repeated ownership key in ' + target),
   });
 
-  const manifest = yield* decode(input).pipe(
-    Effect.mapError(() => fail('Invalid ownership manifest: ' + target)),
+  const manifest = yield* decodeManifest(input).pipe(
+    Effect.mapError((error) => fail('Invalid ownership manifest: ' + target + ' ' + error.message)),
   );
 
   for (const [name, entries] of Object.entries(manifest.skills)) {
-    if (!skillName.test(name)) {
-      return yield* fail('Invalid skill in ' + target);
-    }
-
-    if (!Object.hasOwn(entries, 'SKILL.md')) {
-      return yield* fail('Missing SKILL.md record in ' + target);
-    }
-
-    for (const file of Object.keys(entries)) {
-      if (file !== 'SKILL.md' && !guidancePath(file)) {
-        return yield* fail('Invalid file in ' + target + ': ' + file);
-      }
-    }
-
     ownership.set(name, entries);
   }
 
@@ -131,7 +101,7 @@ const fingerprint = Effect.fn('fingerprint')(function* (target: string) {
   }
 
   if (kind !== 'File') {
-    return 'conflict';
+    return null;
   }
 
   return checksum(yield* files.readFile(target));
@@ -164,36 +134,24 @@ const apply = Effect.fn('apply')(function* ({ target, previous, text }: Write) {
   return yield* files.rename(temporary, target);
 });
 
-const planSkill = Effect.fn('planSkill')(function* (
+const observe = Effect.fn('observe')(function* (
   directory: string,
+  previous: Record<string, string> | undefined,
   bundle: Record<string, string>,
-  previous: Record<string, string>,
 ) {
   const path = yield* Path.Path;
-  const desired: Record<string, string> = {};
-  const observed = new Map<string, string | undefined>();
+  const kind = yield* inspect(directory);
+  const observed = new Map<string, string | null | undefined>();
 
-  for (const [file, text] of Object.entries(bundle)) {
-    desired[file] = checksum(text);
+  if (kind === 'Directory' && previous !== undefined) {
+    for (const file of new Set([...Object.keys(previous), ...Object.keys(bundle)])) {
+      const actual = yield* fingerprint(path.join(directory, file));
+
+      observed.set(file, actual);
+    }
   }
 
-  for (const file of new Set([...Object.keys(previous), ...Object.keys(desired)])) {
-    const actual = yield* fingerprint(path.join(directory, file));
-
-    observed.set(file, actual);
-  }
-
-  const conflicts = conflictsFor(previous, desired, observed).map((file) =>
-    path.join(directory, file),
-  );
-
-  const writes = changes(previous, desired).map((file) => ({
-    target: path.join(directory, file),
-    previous: previous[file],
-    text: bundle[file],
-  }));
-
-  return { desired, conflicts, writes };
+  return planSkill(kind, previous, bundle, observed);
 });
 
 const discover = Effect.fn('discover')(function* (root: string) {
@@ -256,10 +214,10 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
   const conflicts: string[] = [];
   const report: string[] = [];
 
-  for (const name of new Set(selection)) {
-    if (!skillName.test(name)) {
-      return yield* fail('Invalid skill name: ' + name);
-    }
+  for (const input of new Set(selection)) {
+    const name = yield* Schema.decodeEffect(skillName)(input).pipe(
+      Effect.mapError(() => fail('Invalid skill name: ' + input)),
+    );
 
     const sourceKind = yield* inspect(path.join(root, 'skills', name, 'SKILL.md'));
 
@@ -269,25 +227,28 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
 
     const directory = path.resolve(destination, name);
     const previous = ownership.get(name);
-    const kind = yield* inspect(directory);
-    const expected = previous ? 'Directory' : undefined;
+    const { bundle } = yield* bundleSkill(name, (source) => readSource(root, source));
+    const plan = yield* observe(directory, previous, bundle);
 
-    if (kind !== expected) {
-      conflicts.push(directory);
+    if (plan.action === 'conflict') {
+      for (const file of plan.paths) {
+        conflicts.push(path.join(directory, file));
+      }
 
       continue;
     }
 
-    const { bundle } = yield* bundleSkill(name, (source) => readSource(root, source));
-    const plan = yield* planSkill(directory, bundle, previous ?? {});
-
     ownership.set(name, plan.desired);
-    writes.push(...plan.writes);
-    conflicts.push(...plan.conflicts);
-    const action = previous ? 'update' : 'add';
-    const label = plan.writes.length === 0 ? 'unchanged' : action;
 
-    report.push(label + ' ' + name);
+    for (const write of plan.writes) {
+      writes.push({
+        target: path.join(directory, write.file),
+        previous: write.previous,
+        text: write.text,
+      });
+    }
+
+    report.push(plan.action + ' ' + name);
   }
 
   if (conflicts.length > 0) {

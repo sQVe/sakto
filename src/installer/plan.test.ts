@@ -2,7 +2,7 @@ import { it } from '@effect/vitest';
 import { Effect, Schema } from 'effect';
 import { expect } from 'vitest';
 
-import { changes } from './plan.ts';
+import { changes, planSkill } from './plan.ts';
 
 it.effect.prop(
   'applying a plan leaves no changes on repeat',
@@ -27,5 +27,39 @@ it.effect.prop(
       const applied = Object.fromEntries(result);
       expect(applied).toEqual(desired);
       expect(changes(applied, desired)).toEqual([]);
+    }),
+);
+
+it('refuses a foreign directory without planning any writes', () => {
+  const plan = planSkill('Directory', undefined, { 'SKILL.md': 'new' }, new Map());
+  expect(plan).toEqual({ action: 'conflict', paths: [''] });
+});
+
+it('refuses a local edit even when another file needs updating', () => {
+  const previous = { 'SKILL.md': 'old', 'playbooks/look.md': 'original' };
+
+  const observed = new Map([
+    ['SKILL.md', 'old'],
+    ['playbooks/look.md', 'edited'],
+  ]);
+
+  const plan = planSkill('Directory', previous, { 'SKILL.md': 'new' }, observed);
+  expect(plan).toEqual({ action: 'conflict', paths: ['playbooks/look.md'] });
+});
+
+it.effect.prop(
+  'a newly installed skill needs no writes when selected again',
+  { text: Schema.String },
+  ({ text }) =>
+    Effect.sync(() => {
+      const bundle = { 'SKILL.md': text };
+      const added = planSkill(undefined, undefined, bundle, new Map());
+      expect(added.action).toBe('add');
+
+      if (added.action === 'add') {
+        const observed = new Map(Object.entries(added.desired));
+        const repeat = planSkill('Directory', added.desired, bundle, observed);
+        expect(repeat).toEqual({ action: 'unchanged', desired: added.desired, writes: [] });
+      }
     }),
 );
