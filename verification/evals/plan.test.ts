@@ -3,7 +3,8 @@ import { it } from '@effect/vitest';
 import { Effect, FileSystem, Schema } from 'effect';
 import { expect } from 'vitest';
 
-import { digest, limits, order, stage } from './plan.ts';
+import { stage } from '../../src/guidance.ts';
+import { digest, limits, order } from './plan.ts';
 
 it.effect.prop(
   'balances both revisions and reverses the second pair',

@@ -1,0 +1,45 @@
+import { NodeRuntime, NodeServices } from '@effect/platform-node';
+import { Console, Effect, Schema } from 'effect';
+import { Argument, Command, Flag } from 'effect/cli';
+
+import metadata from '../../package.json' with { type: 'json' };
+import { install } from './install.ts';
+
+const destination = Flag.String('destination').pipe(
+  Flag.withAlias('d'),
+  Flag.withSchema(Schema.NonEmptyString.check(Schema.isPattern(/\S/u))),
+  Flag.withDescription('Directory that holds installed skills'),
+);
+
+const dryRun = Flag.Boolean('dry-run').pipe(
+  Flag.withAlias('n'),
+  Flag.withDefault(false),
+  Flag.withDescription('Preview changes without writing files'),
+);
+
+const skills = Argument.String('skill').pipe(
+  Argument.variadic(),
+  Argument.withDescription('Skill names. Omit to install all skills.'),
+);
+
+const command = Command.make('install', { destination, dryRun, skills }, (options) =>
+  install(options).pipe(
+    Effect.scoped,
+    Effect.tapError((error) => Console.error(error.message)),
+  ),
+).pipe(
+  Command.withDescription('Install or update skills from this checkout.'),
+  Command.withExamples([
+    {
+      command: 'sakto install -d ~/.agents/skills -n investigate',
+      description: 'Preview installing investigate',
+    },
+  ]),
+);
+
+Command.make('sakto').pipe(
+  Command.withSubcommands([command]),
+  Command.run({ version: metadata.version }),
+  Effect.provide(NodeServices.layer),
+  NodeRuntime.runMain({ disableErrorReporting: true }),
+);
