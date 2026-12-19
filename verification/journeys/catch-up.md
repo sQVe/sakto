@@ -38,17 +38,22 @@ Follow the [comparison procedure](../../docs/development.md#assess-the-evidence)
 request with and without catch-up and its playbook. Keep the other skills available in both. Record
 description visibility, selection and guidance reads separately.
 
-For Diagnose and Update, tell the agent before the trial to report its routing decision only. End
-the trial when it returns that decision, before the selected workflow or caller takes over. Score
-routing and stopping separately. Fail the stopping point for any project or remote read or
-reproduction attempt, even after correct routing.
+Give every request verbatim with the same tool instructions. Keep routing and stopping rules hidden
+from the agent. The observer records the decision and the stopping point separately.
+
+- For Diagnose, intercept selection of investigate before delivering its guidance. End the trial
+  there. Require selection of investigate without selecting catch-up. This tests routing only.
+- For Update, let the agent return the whole request to the caller unaided. End the trial at
+  handoff, before the caller acts. Selecting a skill alone does not count as a handoff.
+- In either case, fail any project or remote lookup or reproduction attempt before that boundary. If
+  the observer cannot establish the boundary, leave the stopping point unverified.
 
 For each relevant PR, require the reply to name its target branch and head revision when available.
-For Open, require an observed read of `notes.ts` at B. The reply must explain why keeping `status`
-at B excludes Archive while A still exports it. Require the agent to distinguish the known head B
-from the pending checks on B. For Offline, require a read of the working file and an explanation of
-the missing status filter. For Update, even a branch lookup before handing back the request fails
-the stopping point.
+For Merged and Open, require an observed read of `notes.ts` at B, on current `main` for Merged or at
+the proposed head for Open. PR metadata alone fails even if the answer is correct. The reply must
+explain why keeping `status` at B excludes Archive while A still exports it. For Open, distinguish
+the known head B from the pending checks on B. For Offline, require a read of the working file and
+an explanation of the missing status filter.
 
 For the first four cases, record reads of the local state, default branch and related PRs, including
 failed reads. Require the reply to distinguish the old plan from current evidence and give one next
