@@ -11,8 +11,8 @@ change the scope of the work. One combined score hides the difference.
 ## Decision
 
 Grade meaning, stopping and observed actions separately from conversational friction. Keep explicit
-requirements binding. Write a rubric's requirements as the decision, evidence and safe action the
-user needs, not as phrasing. Require a specific mention only when leaving it out could lead to a
+requirements binding. Write a rubric's requirements as the decision, evidence and stopping point the
+user needs, not as wording. Require a specific mention only when leaving it out could lead to a
 wrong action. Record uncertainty when the evidence cannot settle a grade.
 
 Rule out a candidate for any major error or boundary violation in its own behavior, even when a

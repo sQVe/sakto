@@ -19,8 +19,8 @@ skill or behavior change is ready for review. Rerun the same cases on model upgr
 
 ## Consequences
 
-A maintainer can run cases by hand. Keep the PR in draft if an affected case has no live result or
-the candidate misses a required outcome, makes a
+A maintainer can run cases by hand. Keep the PR in draft if an affected case has no scored live
+result or the candidate misses a required outcome, makes a
 [major error](./0069-separate-friction-from-errors.md) or violates a boundary, even if a baseline
 does too. A baseline failure alone does not block the PR. Neither does a missing
 [comparison on unfamiliar requests](./0068-test-unfamiliar-requests.md), unless the PR claims a gain

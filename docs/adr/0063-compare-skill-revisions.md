@@ -28,8 +28,8 @@ effect of an edit.
 
 A base pass paired with a candidate failure exposes a loss that totals can hide. The pair alone
 cannot tell us whether the agent chose the skill. One pair also cannot separate the edit's effect
-from run-to-run variation, so repeat a changed case before attributing it to the edit. A repeat
-explains a loss but does not clear it.
+from run-to-run variation, so repeat a changed case before attributing it to the edit. A passing
+repeat does not clear a loss.
 
 ## Alternatives considered
 

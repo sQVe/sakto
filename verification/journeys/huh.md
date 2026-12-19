@@ -58,9 +58,9 @@ second selection even if the answer is correct. Report every miss, including a f
 ## Compare with and without huh
 
 Follow the [trial procedure](../../docs/development.md#assess-the-evidence). Keep the other skills
-available. Repeat each case with only huh and its description removed. Use the same model, effort
-and harness settings in fresh projects and reverse the order on repeats. If the harness intercepts
-`/huh`, test command discovery separately and use "Say that more simply." for both Clutter trials.
+available. Repeat each case with only huh and its description removed. Use fresh projects. If the
+harness intercepts `/huh`, test command discovery separately and use "Say that more simply." for
+both Clutter trials.
 
 Record description visibility, selection and guidance reads separately. For Edit, Diagnosis and
 Cause, score routing only and stop before the new task runs. For other cases, score the reply and
