@@ -14,6 +14,11 @@ Keep repeatable evals for every skill. Require observed live results on affected
 skill or behavior change is ready for review. Rerun the same cases on model upgrades.
 [Compare one change at a time](./0063-compare-skill-revisions.md).
 
+Match the depth of the checks to the consequences of a mistake. A few live conversations judged by
+hand can cover a reply-only skill. When a skill can act, check the resulting state and any
+unauthorized attempts. Use [independent comparisons](./0068-test-unfamiliar-requests.md) for claims
+about unfamiliar requests.
+
 Freeze scoring rules before each live run. Rescoring a saved reply cannot clear a failed regression.
 If a rule changes, freeze the revised rule and rerun the affected cases with a live agent before
 marking the PR ready.

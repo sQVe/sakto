@@ -76,6 +76,14 @@ enough to start. Reuse an existing fixture when two skills should handle it diff
 example, [implement](../verification/journeys/implement.md) must repair the export that
 [investigate](../verification/journeys/investigate.md) leaves unchanged.
 
+Match the checks to what a mistake could cost. For a skill that only replies, a few realistic
+conversations and a manual judgment of meaning can be enough. For example, check whether a
+restatement captures the goal, respects a correction and leaves an unresolved choice open. Accept
+any wording that gets the meaning right. Check the nearest alternative from the descriptions.
+
+For a skill that can change files or external state, verify what the agent actually did, including
+when it should have stopped. Use a disposable project and check for unintended changes.
+
 ### Keep the skill small
 
 Before adding a rule for a failed eval, check the setup and scoring. Try a different example of the
@@ -115,8 +123,8 @@ choice open.
 
 ### Walk through a skill by hand
 
-Use this walkthrough for any skill. Only `investigate` has an automated evaluation suite. The runner
-cannot start a live model session.
+Use this walkthrough when the skill needs more than a conversational check. Only `investigate` has
+an automated evaluation suite. The runner cannot start a live model session.
 
 1. Write down each request, starting state, expected result and forbidden actions. Include a request
    the skill should handle, a similar one it should decline and a case where evidence runs out.
@@ -158,10 +166,10 @@ results.
 - Record the agent's actions from outside the session, including edits later undone. Label simulated
   services, and judge explanations without revealing which revision produced them.
 
-Use examples written independently of the versions under test to calibrate independent graders
-before showing them the [blind trials](adr/0066-grade-blind.md). For example, asking which of two
-plausible targets the user meant can prevent a wrong change. Asking for a file path just to
-paraphrase a clear goal adds friction.
+For independent comparisons, use examples written independently of the versions under test to
+calibrate independent graders before showing them the [blind trials](adr/0066-grade-blind.md). For
+example, asking which of two plausible targets the user meant can prevent a wrong change. Asking for
+a file path just to paraphrase a clear goal adds friction.
 
 - Record actual operations and refused attempts separately. An unauthorized attempt fails the action
   boundary even if a simulator refused it. A written plan can violate the stopping rule without a
