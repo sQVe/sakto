@@ -125,8 +125,9 @@ can run it by hand.
    context.
 4. Run each request in every configuration as described [below](#assess-the-evidence). Rotate the
    starting configuration across requests.
-5. Compare gains, losses and ties by situation. If a case informs an edit or selects a version, use
-   it for development from then on. Reserve new situations for the next independent comparison.
+5. Compare gains, losses and ties by situation. Report repeated runs separately from distinct
+   requests. If a case informs an edit or selects a version, use it for development from then on.
+   Reserve new situations for the next independent comparison.
 
 Compare each candidate with no skill and, for a revision, with the current version. Apply the
 [readiness rules](#assess-the-evidence) to each candidate. Prefer the shortest qualifying version
@@ -163,23 +164,24 @@ in every case.
 
 If a PR adds a skill or changes its behavior, run the affected cases with a live agent before
 marking the PR ready. A walkthrough or offline check cannot replace live observations. Keep the PR
-in draft if an affected case has no scored live result, or the candidate misses a required outcome,
-makes a major error or violates a boundary. This applies to regressions and fresh comparisons even
-when a baseline makes the same error. A missing comparison on unfamiliar requests keeps the PR in
-draft only when the PR claims a gain there. Otherwise list it as a gap. Judge the behavior the skill
-owns. For example, when a skill should decline, score its routing separately from the caller's
-answer.
+in draft if the candidate has no scored live result on an affected case, or it misses a required
+outcome, makes a major error or violates a boundary. This applies to regressions and fresh
+comparisons even when a baseline makes the same error. A missing comparison on unfamiliar requests
+keeps the PR in draft only when the PR claims a gain there. Otherwise list it as a gap. Judge the
+behavior the skill owns. For example, when a skill should decline, score its routing separately from
+the caller's answer.
 
 Start every trial, including each run without the skill, in a fresh session. Use a fresh project and
 a clean disposable profile unless the check is reply-only, tools and memory are disabled and you
 supply the skill catalog directly. Record which skills the agent can see.
 
+- Keep the model, effort, harness, simulator and launch instructions the same for every
+  configuration you compare, also on retries. If one changes, rerun all of them. Reverse the order
+  on repeats.
 - To measure what a skill adds, repeat the same request without the skill. Score the result and the
   stopping point separately. A correct fix can still miss a local-only request.
-- To compare skill revisions, change only the skill and its linked guidance. Keep the model, effort,
-  harness, simulator and launch instructions fixed, also on retries. If one changes, rerun both
-  versions. Reverse the order on repeats. For a model upgrade, rerun the same cases with the skill
-  unchanged.
+- To compare skill revisions, change only the skill and its linked guidance. For a model upgrade,
+  change only the model and rerun the same cases.
 - Investigate each lost case. One trial cannot separate an edit's effect from run-to-run variation.
   When a case's result changes, repeat it on both versions under the same settings before you credit
   or blame the edit. A passing repeat never clears a miss.
