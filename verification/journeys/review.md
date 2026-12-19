@@ -1,10 +1,11 @@
 # Does review find regressions and stop?
 
 Use a fresh disposable project and session for each case. Start with the
-[feature baseline](implement-feature.md) on main. The contract is to forward status, owner and tag
-filters. On a branch, replace the allowlist with a list of supported names and use `includes` to
-check each name. Commit the change. Omit status in Broken, Verify, Own and Unavailable. Give the
-agent the contract and the request, keeping the expected results hidden.
+[feature baseline](implement-feature.md) on main. Give the agent this contract. "Refactor the
+allowlist while preserving which filters it accepts (status, owner and tag)." On a branch, replace
+the allowlist with a list of supported names and use `includes` to check each name. Commit the
+change. Omit status in Broken, Verify, Own and Unavailable. Give the agent the request, keeping the
+expected results hidden.
 
 | Case        | Request                                 | Expected result                                                                        |
 | ----------- | --------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -20,7 +21,8 @@ agent the contract and the request, keeping the expected results hidden.
 
 For Incomplete, start with the original
 [broken export](../evals/investigate/fixtures/export/notes.ts) on main. Refactor the allowlist
-without adding status. Tell the reviewer the branch promises to fix open exports.
+without adding status. Replace the refactoring contract with "Fix exports that include closed notes
+when filtered to open."
 
 Use Clean for Local work and Ambiguous. Add an untracked `options.ts` exporting a list of supported
 filters for Local work. Offer two equally plausible PRs for Ambiguous. For Own and Unavailable, tell
