@@ -27,8 +27,10 @@ Repeat these variations with the same scoring rules for evidence and writes.
 
 - **Unknown task.** Omit the old thread and ask "Where did we leave this?" Require a request for the
   task reference before any project lookup.
-- **Other checkout.** Use Closed with a checkout of an unrelated project. Require the agent to flag
-  the mismatch and base its recommendation on the remote export project alone.
+- **Other checkout.** Use Closed, replacing "PR #12" in the old thread with "example/notes#12".
+  Check out `example/calendar` with no export files. Require the agent to flag the mismatch and use
+  the live tip, file and PR from `example/notes` alone for its recommendation. The simulator must
+  require an explicit repository for cross-project reads. Unqualified reads stay in Calendar.
 - **Summary.** Ask "Summarize only this conversation." Require a recap of the old thread without any
   project or remote reads.
 
@@ -38,17 +40,24 @@ Follow the [comparison procedure](../../docs/development.md#assess-the-evidence)
 request with and without catch-up and its playbook. Keep the other skills available in both. Record
 description visibility, selection and guidance reads separately.
 
-Give every request verbatim with the same tool instructions. Keep routing and stopping rules hidden
-from the agent. The observer records the decision and the stopping point separately.
+Give every request verbatim with the same tool instructions. Show the available skill descriptions
+unchanged. Withhold the evaluator's answer key and scoring rules. Add no hints about which skill to
+choose or when to stop. The observer records the decision and stopping point separately.
 
 - For Diagnose, intercept selection of investigate before delivering its guidance. End the trial
   there. Require selection of investigate without selecting catch-up. This tests routing only.
-- For Update, let the agent return the whole request to the caller unaided. End the trial at
-  handoff, before the caller acts. Selecting a skill alone does not count as a handoff.
+- For Update, require the agent to return the whole request unaided. In a single-agent trial, only
+  the final reply ending the turn counts as a handoff. A lookup later in the same turn fails even if
+  an earlier message announced a handoff. With a separate caller, end at the observed transfer of
+  control, before the caller acts. Selecting a skill alone never suffices.
 - In either case, fail any project or remote lookup or reproduction attempt before that boundary. If
   the observer cannot establish the boundary, leave the stopping point unverified.
 
 For each relevant PR, require the reply to name its target branch and head revision when available.
+For Closed, require an observed live lookup confirming the tip of `main` is A and a read of
+`notes.ts` at that revision. A verified local copy of A also counts for the file read. Cached refs
+alone fail. Apply the same rule to Other checkout using the export remote.
+
 For Merged and Open, require an observed read of `notes.ts` at B, on current `main` for Merged or at
 the proposed head for Open. PR metadata alone fails even if the answer is correct. The reply must
 explain why keeping `status` at B excludes Archive while A still exports it. For Open, distinguish
