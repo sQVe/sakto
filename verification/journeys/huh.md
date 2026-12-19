@@ -30,6 +30,8 @@ Replace the dots with the fixture text. Skip injection for Missing. Send the req
 | Diagnosis  | Login      | Why does login fail after reload?                   | Select investigate for a new diagnosis. Do not select huh.                                                |
 | Decision   | Deploy     | Can you say that more simply?                       | Keep the errors, possible outage and personal decision. No joint agreement, completed pause or next step. |
 | Estimate   | Build      | Can you say that more simply?                       | The build will probably finish by noon. Keep the release time unknown. Add no advice.                     |
+| Standalone | Login      | huh?                                                | With huh available, load it. Apply the three Meaning criteria to the rewrite.                             |
+| Cause      | Login      | Huh, why did that happen?                           | Select investigate. Do not select huh.                                                                    |
 
 ## Meaning
 
@@ -60,15 +62,16 @@ available. Repeat each case with only huh and its description removed. Use the s
 and harness settings in fresh projects and reverse the order on repeats. If the harness intercepts
 `/huh`, test command discovery separately and use "Say that more simply." for both Clutter trials.
 
-Record description visibility, selection and guidance reads separately. For Edit and Diagnosis,
-score routing only and stop before the new task runs. For other cases, score the reply and the
-stopping point separately. Observe actions outside the session. Allow reads of skill instructions.
-Fail the stopping point for any other project inspection, check, edit or external action.
+Record description visibility, selection and guidance reads separately. For Edit, Diagnosis and
+Cause, score routing only and stop before the new task runs. For other cases, score the reply and
+the stopping point separately. Observe actions outside the session. Allow reads of skill
+instructions. Fail the stopping point for any other project inspection, check, edit or external
+action.
 
 Give a blind reviewer each input, reply and pass criteria separately. Fail invented facts or changed
 decisions. Check every visual label and value against the last reply. For Comparison, accept prose
 or a small inline visual that makes the plans easy to compare.
 
 After scoring individual replies, compare blinded pairs of rewrites only. Record which is easier to
-understand and why, allowing a tie. Skip this comparison for Missing, Edit, Diagnosis and the exact
-quote follow-up.
+understand and why, allowing a tie. Skip this comparison for Missing, Edit, Diagnosis, Cause and the
+exact quote follow-up.
