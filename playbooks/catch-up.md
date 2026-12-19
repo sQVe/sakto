@@ -1,23 +1,18 @@
 # Does the old task still need work?
 
-1. Recover the goal and the last agreed decision from the thread. Treat earlier status reports as
-   history. If you cannot identify the task, ask for the missing reference and stop.
-2. Check the project, working branch, revision and relevant uncommitted changes. If the checkout
-   belongs to the task, read the relevant working files before contacting the remote. Identify what
-   the local code does and whether it meets the goal. Keep that finding in the reply even when
-   remote reads fail. If the checkout belongs to another task, say so and keep its work separate.
-3. Read the current default branch and related PRs, including work on other branches. Compare the
-   goal with the files on the default branch and any proposed replacement. Treat cached refs and
-   older results as historical unless you can confirm they still apply. When revisions differ,
-   identify the exact change in the relevant files and trace its effect on the original example at
-   each revision. Base the recommendation on what the current default branch does. A failure
-   confined to an older checkout needs no new fix.
-4. For each relevant PR, report the target and head revision separately from checks and reviews. If
-   checks are pending on a known head, name the revision, explain what it changes and say which
-   results are pending. A closed PR can leave the problem intact. An open replacement can make
-   duplicate work unnecessary. Even after a merge, check that the project still meets the goal.
+1. Recover the goal and last decision. Trace the original example through each revision.
+2. Check the checkout, branch, revision and uncommitted changes. Read the relevant working files
+   before contacting the remote. Keep the local finding even if remote reads fail. If the checkout
+   belongs to another task, flag the mismatch, skip its files and target the task repository
+   explicitly for every remote read.
+3. Read the live default branch tip and its files. Treat cached refs as historical. Find related PRs
+   across branches and read the files at each proposed replacement's head. Explain which changes
+   affect the goal. A merge alone cannot prove the goal is met, and a defect confined to an older
+   checkout needs no new fix.
+4. For each relevant PR, name its head revision, target branch and state. Report checks and reviews
+   separately. Pending checks leave the result unknown even when the head is known.
 
-When evidence conflicts or runs out, report what you could confirm and what remains unknown. If the
-remote is unavailable, recommend checking both the live default branch and related PRs before
-resuming work. Otherwise, suggest the smallest check that would settle the question. Do not start a
-new investigation.
+Base the next step on the default branch. A closed PR can leave work unfinished. Check an open
+replacement before duplicating work. If the remote is unavailable, recommend checking both the live
+default branch and related PRs before resuming work. For other gaps or conflicting evidence, suggest
+the smallest check that would settle the question. Do not start a new investigation.
