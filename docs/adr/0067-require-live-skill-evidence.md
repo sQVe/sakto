@@ -14,6 +14,10 @@ Keep repeatable evals for every skill. Require observed live results on affected
 skill or behavior change is ready for review. Rerun the same cases on model upgrades.
 [Compare one change at a time](./0063-compare-skill-revisions.md).
 
+Freeze scoring rules before each live run. Rescoring a saved reply cannot clear a failed regression.
+If a rule changes, freeze the revised rule and rerun the affected cases with a live agent before
+marking the PR ready.
+
 ## Consequences
 
 A maintainer can run cases by hand. Keep the PR in draft if evidence is missing or the candidate

@@ -171,10 +171,12 @@ paraphrase a clear goal adds friction.
 - Report unnecessary questions and commentary
   [separately](adr/0069-separate-friction-from-errors.md). Ignore wording preferences that leave
   behavior and meaning intact. Keep any explicit task requirements binding.
-- Record disagreements and missing evidence. If you change a scoring rule after seeing results,
-  record why and keep the original grades. Apply the corrected rule to all versions. For regression
-  checks, reuse the known cases. For an independent comparison, use the revised grades for diagnosis
-  only. Freeze the revised rule and test fresh situations before selecting a version under it.
+- Freeze scoring rules before each run. Record disagreements and missing evidence. If a rule changes
+  after you see results, keep the original grades and record why it changed. Rescore all versions
+  for diagnosis only.
+- After changing a regression rule, freeze the revised rule and rerun the affected known cases with
+  a live agent. Keep the PR in draft until the candidate passes that run. For an independent
+  comparison, use fresh situations before selecting a version under the revised rule.
 
 Run the [full check](#run-the-full-check). It cannot tell you whether an agent will choose your
 skill. For `investigate`, also

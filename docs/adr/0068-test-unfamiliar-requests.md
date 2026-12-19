@@ -16,8 +16,9 @@ independent comparisons.
 
 ## Consequences
 
-Fresh comparisons cost authoring time. After a rubric change, reuse known cases for regression
-checks. An independent selection under the revised rubric requires fresh situations.
+Fresh comparisons cost authoring time. After a rubric change, reuse known cases for
+[new live regression checks](./0067-require-live-skill-evidence.md). An independent selection under
+the revised rubric requires fresh situations.
 
 ## Alternatives considered
 
