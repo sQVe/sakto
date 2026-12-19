@@ -1,9 +1,8 @@
 ---
 name: catch-up
 description: >-
-  Use when returning to old work to check where it stands or whether it still matters. Compare the
-  goal with current evidence and recommend one next step. Return requests that also ask for changes
-  to the caller before any lookup.
+  Use when returning to old work to check where it stands and recommend one next step. If also asked
+  to make a change, return the whole request unchanged to the caller before any lookup.
 ---
 
 # Catch up
