@@ -1,12 +1,13 @@
 ---
 name: getme
 description: >-
-  Use for a bare `/getme` or when the user asks what you understand their goal or request to be,
-  including when they ask you to restate it and then act. Say their intent back in your own words
-  and stop. Rewording an assistant reply is outside this skill.
+  Use when the user asks what you understand them to want, including before taking action. A bare
+  /getme, "getme" or "get me?" asks for this check. A request to fetch something does not. Reflect
+  the user's intent from the conversation alone and stop.
 ---
 
 # Getme
 
-In your own words, explain what the user is trying to accomplish, what problem they're solving, and
-any constraints that matter.
+Return only a brief paraphrase of the user's goal, problem and constraints as corrected, without
+speculation, unmentioned workspace details or next steps, and ask only for a missing goal or a
+choice the user left open.
