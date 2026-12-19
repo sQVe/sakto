@@ -3,6 +3,9 @@
 See [Write and assess a skill](../docs/development.md#write-and-assess-a-skill) to choose cases and
 judge the evidence.
 
+Run the [getme cases](journeys/getme.md) by hand with a live agent to check how the agent handles
+corrections, unstated assumptions and unclear requests before starting work.
+
 Run the [huh cases](journeys/huh.md) by hand with a live agent. Check whether the agent keeps the
 meaning and stops after one reply.
 

@@ -13,6 +13,9 @@ with a fix and proof that it works.
 If the agent can't verify the fix, it opens a draft and tells you what's missing. You decide whether
 it should monitor CI or merge.
 
+[Getme](skills/getme/SKILL.md) answers "Did you understand me?" Type `/getme` to check what the
+agent thinks you want before work starts.
+
 [Investigate](skills/investigate/SKILL.md) explains failures and checks outcomes.
 [Implement](skills/implement/SKILL.md) fixes bugs and adds features such as CSV export. Ask to keep
 changes local so the agent does not push or open a PR. If the task already has a PR, you get the
