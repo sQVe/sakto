@@ -6,8 +6,12 @@ judge the evidence.
 Run the [restate cases](journeys/restate.md) by hand with a live agent to check how the agent
 handles corrections, assumptions and unclear requests before starting work.
 
+Run the [plain cases](journeys/plain.md) by hand with a live agent. Check whether the agent keeps
+the meaning and stops after one reply.
+
 Use the [implement cases](journeys/implement.md) to test a repair, a missing check, an existing PR,
-a local fix and a diagnosis request. Run them by hand with a live agent.
+a local fix and a diagnosis request. Use the [feature cases](journeys/implement-feature.md) to
+compare adding CSV export with asking for advice. Run both sets by hand with a live agent.
 
 Use the [investigate journey](journeys/investigate.md) to review an answer about login or export.
 Use the [evals](evals/README.md) to plan an investigate comparison, check fixtures or grade saved

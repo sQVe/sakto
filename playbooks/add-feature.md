@@ -1,0 +1,15 @@
+# Add a feature
+
+Check the request and project conventions for decisions that affect what users see. Recheck when the
+caller changes a requirement, even after editing has started. If a decision remains open, keep
+partial edits local and return the decision and its consequences without publishing.
+
+1. Before editing, record an example of what the user should be able to do and what they should
+   observe. Identify existing behavior to preserve.
+2. Choose a repeatable check for the example and a boundary case that would expose a plausible
+   mistake. For CSV export, a title containing a comma must still occupy one field.
+3. Make the smallest change that delivers the example. Update affected checks and journeys. Preserve
+   existing expectations unless the request changes them. Changing a project law requires owner
+   approval.
+4. Run the checks on the finished change. Report the expected and observed results. A new capability
+   needs evidence that it works, even when there was no prior failure to reproduce.

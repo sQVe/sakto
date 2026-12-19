@@ -5,11 +5,17 @@
 
 ## Context
 
-Different harnesses and accounts look for skills in different places.
+Different harnesses and accounts look for skills in different places. Even when a skill is
+installed, a harness can hide its description from the model.
 
 ## Decision
 
 Ship a small CLI with `sakto` to install, check, update and remove its skills.
+
+Make `sakto check` read-only. For each profile it checks, verify the installed skills and the
+effective settings for the [capabilities Sakto needs](./0062-align-harness-setup.md). Report missing
+capabilities separately from those the command could not verify. Suggest commands the user can run
+to fix each problem when available.
 
 ## Consequences
 

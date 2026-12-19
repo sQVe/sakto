@@ -76,6 +76,14 @@ enough to start. Reuse an existing fixture when two skills should handle it diff
 example, [implement](../verification/journeys/implement.md) must repair the export that
 [investigate](../verification/journeys/investigate.md) leaves unchanged.
 
+### Keep the skill small
+
+Before adding a rule for a failed eval, check the setup and scoring. Try a different example of the
+same decision. Repeating one fixture alone cannot show whether the rule helps elsewhere.
+
+Try removing or rewording an instruction first. Compare both versions on the examples and a near
+miss. Keep the shorter version if it works as well. Leave fixture details in the eval.
+
 ### Walk through a skill by hand
 
 Use this walkthrough for any skill. Only `investigate` has an automated evaluation suite. The runner

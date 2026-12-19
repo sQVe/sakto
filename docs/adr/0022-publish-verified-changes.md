@@ -9,8 +9,12 @@ Users review changes on GitHub. Asking for a PR after every fix adds an extra st
 
 ## Decision
 
-By default, `implement` opens a pull request ready for review after verifying a bug fix. The same
-delivery rules will apply when the skill supports features and refactorings. If verification is
+An unresolved product decision stops delivery at any stage. Keep partial edits intact locally and
+return the decision to the caller without publishing. Draft PRs are only for changes whose intended
+behavior is settled.
+
+By default, `implement` opens a pull request ready for review after verifying a bug fix or feature.
+The same delivery rules will apply when the skill supports refactorings. If verification is
 incomplete, open a draft PR and name the missing evidence. Honor requests to keep work local.
 
 If the task already has a PR, return the local changes and the PR link to the caller. Updating an
