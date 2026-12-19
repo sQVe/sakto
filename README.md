@@ -21,8 +21,8 @@ agent thinks you want before work starts.
 changes local so the agent does not push or open a PR. If the task already has a PR, you get the
 local changes and a link to that PR.
 
-[Plain](skills/plain/SKILL.md) restates the last reply in simpler words and stops. Ask "Can you say
-that more simply?"
+[Huh](skills/huh/SKILL.md) restates the last reply in simpler words and stops. Ask "Can you say that
+more simply?"
 
 The installer, monitoring and merge skills are still in design.
 
