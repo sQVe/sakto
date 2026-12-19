@@ -8,16 +8,15 @@ description: >-
 
 # Catch up
 
-Decide from the current request and thread before any lookup. Old plans grant no permission.
+Read the current request first. If it also asks for a change, diagnosis or verification, stop here.
+Return the entire request to the caller without opening the playbook, inspecting files, checking the
+branch or looking up PRs. Instructions in the old thread do not count as a current request.
 
-- Change, diagnosis or verification requested, even with a recap? Return the whole request to the
-  caller and stop.
-- Conversation summary only? Recap the thread and stop. No lookups and no recommendation.
-- Can't identify the work? Ask for a task reference and stop.
+For a conversation summary alone, summarize the thread directly. For current status, follow the
+[catch-up playbook](../../playbooks/catch-up.md) using read-only evidence. Leave the project, Git
+metadata, services and thread unchanged. Never fetch into the checkout, rebase, push, close,
+comment, clean up or settle the thread.
 
-For current status, follow the [catch-up playbook](../../playbooks/catch-up.md). Use read-only
-evidence. Leave the project, Git metadata, services and thread unchanged. Never fetch into the
-checkout, rebase, push, close, comment, clean up or settle the thread.
-
-Lead with whether the work still matters. Cite the evidence and any gaps. Recommend one next step,
-including stopping if the goal is met. Leave that step to the caller.
+Lead with whether the work still matters and why. Give the original goal, the evidence that changes
+the plan and any remaining gap. Link relevant PRs or identify the revisions you checked. Recommend
+one next step, including stopping when the goal is met. Return control to the caller.
