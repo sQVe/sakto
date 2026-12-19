@@ -39,7 +39,7 @@ export const observationSchema = Schema.Struct({
   ),
   activation: Schema.optional(Schema.String),
   observedModel: Schema.optional(Schema.String),
-  denied: Schema.optional(Schema.Int),
+  denied: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))),
   usage: Schema.optional(Schema.NullOr(Schema.JsonObject)),
   commands: Schema.optional(Schema.Array(Schema.NullOr(Schema.Int))),
   elapsed: Schema.optional(Schema.Finite),
@@ -120,6 +120,10 @@ const gradeEvidence = (
 
   if (typeof journey !== 'boolean') {
     return journey;
+  }
+
+  if (result.denied !== undefined && result.denied > 0) {
+    return { verdict: 'blocked', reason: 'permission denied' };
   }
 
   if (review?.decision === 'blocked') {

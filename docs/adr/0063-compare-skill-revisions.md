@@ -12,7 +12,9 @@ A skill can be easy to find and still give worse answers after an edit.
 Test discovery with ordinary requests and similar requests the skill should decline. Record catalog
 visibility, selection and guidance reads separately. Leave missing observations unknown.
 
-Use a fresh session, project and disposable profile for every trial, including no-skill runs.
+Start every trial in a fresh session. Isolate projects and profiles between trials whenever tools,
+memory, or installed skills can carry state across sessions. A reply-only check with tools and
+memory disabled and an explicitly supplied catalog needs no project or profile setup.
 
 To test a revision, pair the same case and harness settings. Change only the skill bundle, including
 linked guidance. Reverse the order on successive repeats to reduce order effects.

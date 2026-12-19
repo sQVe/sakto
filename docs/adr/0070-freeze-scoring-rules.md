@@ -13,8 +13,10 @@ Freeze scoring before testing. After a rule change, retain original grades and u
 only for diagnosis. Rerun affected regressions live under the revised rule. Independent comparisons
 require fresh situations.
 
-A grader can correct a mistake under an unchanged rule if the recorded evidence supports the
-correction. Keep both grades and explain why the corrected grade counts.
+To correct a grading mistake under an unchanged rule, give a different grader only the original
+blind evidence and rubric. Withhold the first decision, proposed correction and version labels. Use
+the new blind decision even if it confirms the original grade. Preserve both grades and record the
+reason. If no blind review is possible, leave the original grade in place.
 
 ## Consequences
 

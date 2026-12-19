@@ -165,9 +165,9 @@ violates a boundary. This applies to regressions and fresh comparisons even when
 the same error. Judge the behavior the skill owns. For example, when a skill should decline, score
 its routing separately from the caller's answer.
 
-Start every trial, including each run without the skill, in a fresh agent session with a fresh
-project and a clean disposable profile. Check which skills the agent can see before comparing
-results.
+Start every trial, including each run without the skill, in a fresh session. Use a fresh project and
+a clean disposable profile unless the check is reply-only, tools and memory are disabled and you
+supply the skill catalog directly. Record which skills the agent can see.
 
 - To measure what a skill adds, repeat the same request without the skill. Score the result and the
   stopping point separately. A correct fix can still miss a local-only request.
@@ -194,9 +194,10 @@ friction.
   behavior and meaning intact. Keep any explicit task requirements binding.
 - Freeze scoring rules before each run. Record disagreements and missing evidence. If a rule changes
   after you see results, keep the original grades and record why it changed. Rescore all versions
-  for diagnosis only. If a grader misapplied an unchanged rule, document the correction and keep
-  both grades. The corrected grade counts when the original evidence supports it. See
-  [changing scoring rules](adr/0070-freeze-scoring-rules.md).
+  for diagnosis only. To correct a grading mistake under an unchanged rule, require a
+  [fresh blind decision](adr/0070-freeze-scoring-rules.md) from another grader on the same evidence.
+  Hide prior grades and the proposed correction. Keep both decisions and reasons. Without a blind
+  decision, the original grade stands.
 - After changing a regression rule, freeze the revised rule and rerun the affected known cases with
   a live agent. Keep the PR in draft until the candidate passes that run. For an independent
   comparison, use fresh situations before selecting a version under the revised rule.
@@ -214,6 +215,8 @@ causes.
 
 - Name the skill and the revisions you compared.
 - Give each case's expected and actual result, including any changes to files or data.
+- Include the no-skill result when tested. Separate friction from material errors. Report any
+  scoring changes and show original and corrected grades with reasons.
 - Label each result as a manual walkthrough, an offline check or an observed agent session.
 - List gaps. Leave live selection and execution unverified unless you observed them.
 
