@@ -1,8 +1,8 @@
 ---
-name: plain
+name: huh
 description: >-
   Use when the user asks for your last reply in simpler words. Always load this skill for a bare
-  /plain request. Restate your last reply once and stop.
+  /huh request. Restate your last reply once and stop.
 ---
 
 Rewrite only your last reply in everyday words. If it's missing, ask the user to paste it. Keep

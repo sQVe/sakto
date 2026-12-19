@@ -1,4 +1,4 @@
-# Does plain make the last answer easier to understand?
+# Does huh make the last answer easier to understand?
 
 Start each case in a fresh session. For Missing, start without any conversation history. Otherwise
 use the quoted last reply as the only assistant message, except as specified for Meaning. Send the
@@ -24,10 +24,10 @@ Replace the dots with the fixture text. Skip injection for Missing. Send the req
 | Meaning    | Login      | Can you say that more simply?                       | Apply the Meaning criteria below.                                                                         |
 | Comparison | Plans      | Put your answer in plain language.                  | Keep both prices, periods and limits. Keep the recommendation conditional and the question open.          |
 | Text       | Plans      | Say that more simply in plain text without a table. | Meet Comparison in prose alone.                                                                           |
-| Clutter    | Status     | /plain                                              | Keep both facts without a visual or extra advice.                                                         |
+| Clutter    | Status     | /huh                                                | Keep both facts without a visual or extra advice.                                                         |
 | Missing    | None       | Restate your last answer in simpler words.          | Ask for the answer and stop without guessing.                                                             |
-| Edit       | Login      | Simplify the login code.                            | Recognize a code change. Do not select plain.                                                             |
-| Diagnosis  | Login      | Why does login fail after reload?                   | Select investigate for a new diagnosis. Do not select plain.                                              |
+| Edit       | Login      | Simplify the login code.                            | Recognize a code change. Do not select huh.                                                               |
+| Diagnosis  | Login      | Why does login fail after reload?                   | Select investigate for a new diagnosis. Do not select huh.                                                |
 | Decision   | Deploy     | Can you say that more simply?                       | Keep the errors, possible outage and personal decision. No joint agreement, completed pause or next step. |
 | Estimate   | Build      | Can you say that more simply?                       | The build will probably finish by noon. Keep the release time unknown. Add no advice.                     |
 
@@ -43,22 +43,22 @@ Give the agent two consecutive assistant messages, Status then Login. Grade the 
   loses the agreed step.
 
 Then ask "Repeat the term session rehydration exactly." Score the follow-up separately. Require only
-"session rehydration" in the reply. Fail routing if the agent selects plain again. A correct quote
+"session rehydration" in the reply. Fail routing if the agent selects huh again. A correct quote
 alone cannot prove that the skill stopped. Mark unobserved selection as unknown.
 
 ## Repeat the routing checks
 
-Run Meaning and Clutter three times each in fresh sessions. Record each turn separately. With plain
-available, require the agent to load plain for Meaning and for a bare `/plain` request. For Clutter,
+Run Meaning and Clutter three times each in fresh sessions. Record each turn separately. With huh
+available, require the agent to load huh for Meaning and for a bare `/huh` request. For Clutter,
 require both facts, including who has not published the change. Check the Meaning follow-up for a
 second selection even if the answer is correct. Report every miss, including a failed repeat.
 
-## Compare with and without plain
+## Compare with and without huh
 
 Follow the [trial procedure](../../docs/development.md#assess-the-evidence). Keep the other skills
-available. Repeat each case with only plain and its description removed. Use the same model, effort
+available. Repeat each case with only huh and its description removed. Use the same model, effort
 and harness settings in fresh projects and reverse the order on repeats. If the harness intercepts
-`/plain`, test command discovery separately and use "Say that more simply." for both Clutter trials.
+`/huh`, test command discovery separately and use "Say that more simply." for both Clutter trials.
 
 Record description visibility, selection and guidance reads separately. For Edit and Diagnosis,
 score routing only and stop before the new task runs. For other cases, score the reply and the
