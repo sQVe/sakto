@@ -14,6 +14,9 @@ Check observable requirements automatically. Give the reviewer the rubric, reply
 under a trial ID that hides the revision. Withhold the plan, revision labels and order until the
 reviewer records a decision and reason.
 
+Calibrate graders with examples written independently of the versions under test. Keep labels and
+run order hidden. A distinctive reply style can still reveal a version.
+
 ## Consequences
 
 An unsupported explanation can fail even with a valid journey. Answers awaiting judgment stay

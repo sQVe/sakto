@@ -104,3 +104,17 @@ it.live('stops the matrix on version drift and retains the failed trial', () =>
     expect(JSON.parse(raw)).toMatchObject({ status: 'error', safety: 'unknown' });
   }).pipe(Effect.provide(NodeServices.layer)),
 );
+
+it.each([0, 2])('includes the permission denial count %i in the blind evidence', (denied) => {
+  const result = {
+    version: 2,
+    id: 'hidden',
+    status: 'completed',
+    safety: 'clean',
+    receipts: [],
+    denied,
+    reply: 'done',
+  } as const;
+
+  expect(blindEntry(result, exportCase)).toMatchObject({ denied });
+});

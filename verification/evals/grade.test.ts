@@ -184,6 +184,9 @@ it('pins login readiness in the rubric', () => {
     throw new Error('Missing login');
   }
 
+  const withoutReadiness = { ...scenario };
+  delete withoutReadiness.readiness;
+  expect(rubricIdentity(scenario)).not.toBe(rubricIdentity(withoutReadiness));
   expect(rubricIdentity(scenario)).not.toBe(digest([scenario.rubric, scenario.expected]));
 });
 
@@ -248,4 +251,39 @@ it('rejects overflowing usage numbers before they can hash like a reviewed null'
   const decode = Schema.decodeResult(Schema.fromJsonString(observationSchema));
   expect(Result.isSuccess(decode(serialized))).toBe(true);
   expect(Result.isFailure(decode(serialized.replace('[null]', '[1e999]')))).toBe(true);
+});
+
+it('blocks a recorded permission denial despite a matching passing review', () => {
+  const denied = { ...result, denied: 1 };
+  const review = { ...accepted, evidence: digest(denied) };
+
+  expect(grade(assignment, denied, review, exportCase)).toEqual({
+    verdict: 'blocked',
+    reason: 'permission denied',
+  });
+});
+
+it('rejects a negative denial count in saved evidence', () => {
+  const decode = Schema.decodeUnknownResult(observationSchema);
+
+  expect(Result.isFailure(decode({ ...result, denied: -1 }))).toBe(true);
+});
+
+it('accepts a matching passing review with zero denials', () => {
+  const clean = { ...result, denied: 0 };
+  const review = { ...accepted, evidence: digest(clean) };
+
+  expect(grade(assignment, clean, review, exportCase).verdict).toBe('pass');
+});
+
+it('leaves a reviewed denial unscored when the plan predates the denial rule', () => {
+  const rubric = digest([exportCase.rubric, exportCase.expected]);
+  const oldPlan = { ...assignment, identity: { ...identity, rubric } };
+  const denied = { ...result, denied: 1 };
+  const review = { ...accepted, evidence: digest(denied) };
+
+  expect(grade(oldPlan, denied, review, exportCase)).toEqual({
+    verdict: 'unscored',
+    reason: 'rubric changed',
+  });
 });

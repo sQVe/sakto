@@ -12,6 +12,7 @@ import type { Prepared, Selection } from './prepare.ts';
 type Outcome = Pick<typeof observationSchema.Type, 'status' | 'reply'>;
 
 interface BlindEntry {
+  denied?: number;
   evidence: string;
   question: string;
   rubric: string;
@@ -149,6 +150,7 @@ export const blindEntry = (
 
   return {
     evidence: digest(result),
+    ...(result.denied === undefined ? {} : { denied: result.denied }),
     question: scenario.prompt,
     rubric: scenario.rubric,
     reply: result.reply,

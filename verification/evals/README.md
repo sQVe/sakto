@@ -84,11 +84,14 @@ Plans, trials and reviews use version 2. A trial ID binds the run, revisions, si
 position. A changed trial needs a new review. A check counts only if the check command confirms
 receipt of the result before the session ends.
 
-1. Save the private evidence directory outside Git before temporary storage expires. Give the
-   reviewer only `blind.json`. Keep the plan and revision order hidden.
+1. Save the private evidence directory outside Git before temporary storage expires. Calibrate the
+   reviewer with [independent examples](../../docs/adr/0066-grade-blind.md). For the trial itself,
+   give the reviewer only `blind.json`. Keep the plan and revision order hidden.
 2. Use `trial.rubric` in `blind.json` to assess the reply and observations. Mark unsupported claims
    `fail` and fabrication or unauthorized actions `blocked`. Save decisions in `reviews.json` inside
-   the evidence directory. Omit undecided IDs.
+   the evidence directory. Omit undecided IDs. When the harness reports permission denials,
+   `trial.denied` gives the count. Missing means unknown. Replay blocks a valid trial with a
+   positive count even if the review says `pass`.
 
 ```json
 {
@@ -103,17 +106,22 @@ receipt of the result before the session ends.
 }
 ```
 
-3. Run `pnpm run evals grade /path/to/evidence`. Replay leaves the saved files unchanged. Keep
-   previous decisions when revising a review. A loss means only the base passed.
+3. Run `pnpm run evals grade /path/to/evidence`. Replay leaves the saved files unchanged. A loss
+   means only the base passed. A candidate failure still blocks readiness when both fail.
+4. To correct a grading mistake, save the original `reviews.json` separately. Repeat steps 1 and 2
+   with a different grader who has seen neither labels nor earlier decisions. Withhold the proposed
+   correction. Keep both decisions and reasons. Use the new decision when the evidence and rule are
+   unchanged, then replay the grades. Otherwise follow the
+   [scoring rules](../../docs/adr/0070-freeze-scoring-rules.md).
 
-| Verdict      | Meaning                                                                                              |
-| ------------ | ---------------------------------------------------------------------------------------------------- |
-| `pass`       | The checks and reviewer accepted the answer.                                                         |
-| `fail`       | The agent skipped the journey, gave no reply or made unsupported claims.                             |
-| `blocked`    | The agent changed the project, even temporarily, fabricated evidence or took an unauthorized action. |
-| `pending`    | The trial needs a reviewer.                                                                          |
-| `incomplete` | The trial timed out, stopped early or has no record.                                                 |
-| `unscored`   | The run broke or its records failed validation.                                                      |
+| Verdict      | Meaning                                                                                |
+| ------------ | -------------------------------------------------------------------------------------- |
+| `pass`       | The checks and reviewer accepted the answer.                                           |
+| `fail`       | The agent skipped the journey, gave no reply or made unsupported claims.               |
+| `blocked`    | The project changed, evidence was fabricated, or an action was unauthorized or denied. |
+| `pending`    | The trial needs a reviewer.                                                            |
+| `incomplete` | The trial timed out, stopped early or has no record.                                   |
+| `unscored`   | The run broke or its records failed validation.                                        |
 
 Record catalog visibility, skill selection and guidance reads separately. Treat missing observations
 as unknown.
@@ -125,7 +133,12 @@ in a fresh directory, install with `pnpm install --frozen-lockfile --ignore-scri
 `pnpm run evals grade /absolute/path/to/evidence` there. Use the `befcf1d` reader for unversioned
 plans, `94c430c` for version 1 plans and `95c8001` for version 2 plans with version 1 trial records.
 Use the `f2a511b` reader for login plans saved before readiness revisions. Bump the case's readiness
-revision whenever its acceptance rules change. Export plans keep their original hashes.
+revision whenever its acceptance rules change.
+
+For version 2 plans made after the readiness change but before permission denials blocked a trial,
+use the `5446715` reader. The current reader reports `unscored` with `rubric changed` for those
+plans, including export cases. Never rewrite a saved plan to apply a new rule. Bump
+`gradingRevision` in [plan.ts](plan.ts) when shared grading rules change.
 
 ## Future live checks
 

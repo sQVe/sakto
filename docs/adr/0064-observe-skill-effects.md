@@ -16,8 +16,10 @@ ends.
 
 ## Consequences
 
-An observed edit blocks a read-only trial even if undone. Browser readiness alone cannot establish
-that the agent exercised login.
+An observed edit blocks a read-only trial even if undone. Include the harness's permission denial
+count in blind evidence when available. Any recorded denial blocks a valid trial even when a
+reviewer approves the reply. A missing count remains unknown. Browser readiness alone cannot
+establish that the agent exercised login.
 
 ## Alternatives considered
 
