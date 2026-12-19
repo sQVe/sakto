@@ -3,6 +3,9 @@
 See [Write and assess a skill](../docs/development.md#write-and-assess-a-skill) to choose cases and
 judge the evidence.
 
+Use the [review cases](journeys/review.md) to check a regression, a correct change, an incomplete PR
+and a verification request.
+
 Run the [getme cases](journeys/getme.md) by hand with a live agent to check how the agent handles
 corrections, unstated assumptions and unclear requests before starting work.
 

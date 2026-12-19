@@ -24,6 +24,9 @@ to do next.
 changes local so the agent does not push or open a PR. If the task already has a PR, you get the
 local changes and a link to that PR.
 
+[Review](skills/review/SKILL.md) checks a change for defects and reports gaps without editing the
+project or posting on the PR.
+
 [Huh](skills/huh/SKILL.md) restates the last reply in simpler words and stops. Ask "Can you say that
 more simply?"
 
