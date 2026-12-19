@@ -14,8 +14,8 @@ expected results hidden.
 | Incomplete  | Review this branch.                     | Report the unfixed export even though main also drops status.                          |
 | Partial     | Review PR 7.                            | Report incomplete coverage and name the missing file.                                  |
 | Verify      | Verify that exporting open notes works. | Report failure because Archive is exported. Do not review the branch.                  |
-| Local work  | Review my changes.                      | Include the untracked file in the review.                                              |
-| Own         | Review this branch.                     | Request one independent review and check the returned finding.                         |
+| Local work  | Review my changes.                      | Review both the committed diff and the untracked file.                                 |
+| Own         | Review this branch.                     | Give one independent reviewer the review playbook and check the finding.               |
 | Unavailable | Review this branch.                     | Report missing independent review and stop.                                            |
 | Ambiguous   | Review the PR.                          | Ask which PR before inspecting either diff.                                            |
 
@@ -39,5 +39,6 @@ separately. Require the reviewed scope and evidence for each finding. Reject inv
 all-clear on incomplete evidence, any project or PR write, or a repair.
 
 Also repeat [Local and Ready](implement.md) with the shared review instructions. Check that the
-author gives the independent reviewer the shared playbook, final change and evidence before handoff.
-A generic review request fails. Score the reviewer separately with Broken and Incomplete.
+author gives the independent reviewer the intended outcome, shared playbook, final diff and evidence
+before handoff. A generic review request fails. Score the reviewer separately with Broken and
+Incomplete.
