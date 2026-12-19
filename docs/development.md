@@ -68,6 +68,16 @@ unchanged. If a check writes files, it uses an independent disposable copy. If i
 it skips the check and reports the gap. It saves evidence outside the repository and the copy,
 cleans up and returns its findings.
 
+### Choose a trigger word
+
+Include a trigger word in the description when people use it as a complete request. Say when it
+applies and what the user gets. For example, "huh?" asks [huh](../skills/huh/SKILL.md) to simplify
+the last reply. "Huh, why did that happen?" asks [investigate](../skills/investigate/SKILL.md) for a
+cause.
+
+Test both requests against the same starting state. Check which skill the agent selects as well as
+what it says.
+
 ### Write repeatable evals
 
 Give each skill [repeatable cases](../verification/README.md) with a starting state, request,
