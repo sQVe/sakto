@@ -1,6 +1,9 @@
+import { posix } from 'node:path';
+
 import { Effect, FileSystem, Path, Schema } from 'effect';
 import { Skill } from 'effect/ai';
-import { fromMarkdown } from 'mdast-util-from-markdown';
+import { parse, postprocess, preprocess } from 'micromark';
+import { decodeString } from 'micromark-util-decode-string';
 
 class InvalidGuidance extends Schema.TaggedError<
   InvalidGuidance,
@@ -9,67 +12,70 @@ class InvalidGuidance extends Schema.TaggedError<
   message: Schema.String,
 }) {}
 
-const guidancePath = (path: string): boolean =>
-  /^(?:playbooks|principles)\/[\w./-]+\.md$/u.test(path);
+export const guidancePath = (path: string): boolean =>
+  /^(?:playbooks|principles)\/(?:(?!\.{1,2}\/)[\w.-]+\/)*[\w.-]+\.md$/u.test(path);
 
-const findDestinations = (source: string) => {
-  const tree = fromMarkdown(source);
-  const destinations = [];
+const destinations = (source: string) => {
+  const chunks = preprocess()(source, undefined, true);
+  const document = parse().document().write(chunks);
+  const events = postprocess(document);
+  const targets = [];
 
-  const nodes = [...tree.children];
-
-  for (const node of nodes) {
-    if ('children' in node) {
-      nodes.push(...node.children);
-    }
-
-    if (node.type !== 'link' && node.type !== 'definition' && node.type !== 'image') {
+  for (const [action, token] of events) {
+    if (action !== 'enter') {
       continue;
     }
 
-    const [url = ''] = node.url.split('#');
+    const { type, start, end } = token;
+    const raw = source.slice(start.offset, end.offset);
 
-    if (url && !/^https?:/u.test(url)) {
-      destinations.push({ node, url });
+    if (type === 'htmlText' || type === 'htmlFlow') {
+      if (/\s(?:href|src)\s*=/iu.test(raw)) {
+        targets.push({ start: start.offset, end: end.offset, url: raw });
+      }
+
+      continue;
+    }
+
+    if (type !== 'resourceDestinationString' && type !== 'definitionDestinationString') {
+      continue;
+    }
+
+    const [url = ''] = decodeString(raw).split('#');
+
+    if (url && !/^https?:/iu.test(url)) {
+      targets.push({ start: start.offset, end: end.offset, url });
     }
   }
 
-  return destinations;
+  return targets;
 };
 
 export const stage = (source: string, entry = true): { text: string; links: string[] } => {
   const links: string[] = [];
-  const edits: number[] = [];
-
-  for (const { node, url } of findDestinations(source)) {
-    const local = url.slice('../../'.length);
-
-    if (!entry || !url.startsWith('../../') || !guidancePath(local)) {
-      links.push(url);
-
-      continue;
-    }
-
-    const start = node.position?.start.offset ?? 0;
-    const end = node.position?.end.offset;
-    const raw = source.slice(start, end);
-    const destination = node.type === 'definition' ? raw.indexOf(']:') : raw.lastIndexOf('](');
-    const offset = raw.indexOf(url, destination);
-
-    if (offset === -1) {
-      links.push(url);
-
-      continue;
-    }
-
-    edits.push(start + offset);
-    links.push(local);
-  }
-
   let text = source;
 
-  for (const offset of edits.toSorted((a, b) => b - a)) {
-    text = text.slice(0, offset) + text.slice(offset + '../../'.length);
+  for (const { start, end, url } of destinations(source).toReversed()) {
+    if (!entry || !url.startsWith('../../')) {
+      links.unshift(url);
+
+      continue;
+    }
+
+    const local = posix.normalize(url.slice('../../'.length));
+
+    if (!guidancePath(local)) {
+      links.unshift(url);
+
+      continue;
+    }
+
+    const raw = source.slice(start, end);
+    const fragment = raw.indexOf('#');
+    const suffix = fragment === -1 ? '' : raw.slice(fragment);
+
+    text = text.slice(0, start) + local + suffix + text.slice(end);
+    links.unshift(local);
   }
 
   return { text, links };
@@ -114,6 +120,12 @@ export const bundleSkill = Effect.fn('bundleSkill')(function* <Failure, Services
     for (const link of installed.links) {
       if (path.isAbsolute(link)) {
         return yield* new InvalidGuidance({ message: 'Absolute guidance link: ' + link });
+      }
+
+      const belowParent = link.replace(/^(?:\.\.?\/)+/u, '');
+
+      if (belowParent.split('/').includes('..')) {
+        return yield* new InvalidGuidance({ message: 'Noncanonical guidance link: ' + link });
       }
 
       const resolved = path.join(parent, link);

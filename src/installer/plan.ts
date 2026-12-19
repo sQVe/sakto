@@ -9,8 +9,6 @@ export const changes = (
 
 export const skillName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
-export const guidanceFile = /^(?:SKILL\.md|(?:playbooks|principles)\/(?:[\w-]+\/)*[\w.-]+\.md)$/u;
-
 export const conflictsFor = (
   previous: Record<string, string>,
   desired: Record<string, string>,

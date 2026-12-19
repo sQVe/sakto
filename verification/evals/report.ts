@@ -1,6 +1,6 @@
 import { Effect, FileSystem, Result, Schema } from 'effect';
-import { visit } from 'jsonc-parser';
 
+import { checkKeys } from '../../src/checkKeys.ts';
 import type { Suite } from './contracts.ts';
 import type { Verdict } from './grade.ts';
 import { grade, observationSchema, isScored } from './grade.ts';
@@ -56,30 +56,6 @@ export const compare = (
   const label = candidate === 'pass' ? 'win' : 'loss';
 
   return { label, comparable: true };
-};
-
-const checkKeys = (input: string) => {
-  const objects: Set<string>[] = [];
-
-  visit(input, {
-    onObjectBegin() {
-      objects.push(new Set());
-    },
-    onObjectProperty(key) {
-      const keys = objects.at(-1);
-
-      if (keys?.has(key) === true) {
-        throw new Error('Repeated JSON key');
-      }
-
-      keys?.add(key);
-    },
-    onObjectEnd() {
-      objects.pop();
-    },
-  });
-
-  return input;
 };
 
 const readEvidence = Effect.fn('readEvidence')(function* (path: string) {

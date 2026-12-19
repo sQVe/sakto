@@ -157,3 +157,113 @@ it.live(
     }).pipe(Effect.provide(NodeServices.layer)),
   30000,
 );
+
+it.live(
+  'keeps boolean skill names positional during previews',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+
+      for (const [flag, name] of [
+        ['-n', 'false'],
+        ['--dry-run', 'off'],
+      ] as const) {
+        const skill = root + '/skills/' + name;
+        yield* files.makeDirectory(skill);
+
+        yield* files.writeFileString(
+          skill + '/SKILL.md',
+          '---\nname: "' + name + '"\ndescription: Check.\n---\nTest.',
+        );
+
+        const result = yield* run('-d', destination, flag, name);
+        expect(yield* files.exists(destination)).toBe(false);
+
+        expect(result).toEqual({
+          status: 0,
+          error: '',
+          output: 'Dry run. No files written.\nadd ' + name + '\n',
+        });
+      }
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'rejects ambiguous ownership before updating any files',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+      expect((yield* run('-d', destination, 'plain')).status).toBe(0);
+      const manifest = destination + '/.sakto.json';
+      const target = destination + '/plain/SKILL.md';
+      const original = yield* files.readFileString(target);
+
+      const duplicate = (yield* files.readFileString(manifest)).replace(
+        '"plain":',
+        '"plain": {}, "plain":',
+      );
+
+      yield* files.writeFileString(manifest, duplicate);
+      yield* files.writeFileString(root + '/skills/plain/SKILL.md', original + ' New.');
+      const result = yield* run('-d', destination, 'plain');
+      expect(result.status).toBe(1);
+      expect(result.error).toContain(manifest);
+      expect(yield* files.readFileString(target)).toBe(original);
+      expect(yield* files.readFileString(manifest)).toBe(duplicate);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'updates a manifest with a byte order mark against its original bytes',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+      expect((yield* run('-d', destination, 'plain')).status).toBe(0);
+      const manifest = destination + '/.sakto.json';
+      const original = yield* files.readFileString(manifest);
+      yield* files.writeFileString(manifest, '\uFEFF' + original);
+      const source = root + '/skills/plain/SKILL.md';
+      const updated = (yield* files.readFileString(source)) + ' New.';
+      yield* files.writeFileString(source, updated);
+      const result = yield* run('-d', destination, 'plain');
+      expect(result.status).toBe(0);
+      expect(yield* files.readFileString(destination + '/plain/SKILL.md')).toBe(updated);
+      expect(yield* files.readFileString(manifest)).not.toBe(original);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'rejects a linked destination before resolving parent segments',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+      yield* files.symlink(root + '/skills', destination);
+      const result = yield* run('-d', destination + '/../out', 'plain');
+      expect(result.status).toBe(1);
+      expect(result.error).toContain(destination);
+      expect(yield* files.exists(root + '/out')).toBe(false);
+      expect(yield* files.exists(root + '/../out')).toBe(false);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'discovers skill directories and accepts dotted guidance folders',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+      yield* files.writeFileString(root + '/skills/README.md', 'Notes');
+      yield* files.rename(root + '/principles', root + '/playbooks/v1.2');
+      yield* files.writeFileString(root + '/playbooks/look.md', '[note](v1.2/note.md)');
+      const result = yield* run('-d', destination);
+      expect(result.status).toBe(0);
+
+      expect(yield* files.readFileString(destination + '/inspect/playbooks/v1.2/note.md')).toBe(
+        'Read only.',
+      );
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);

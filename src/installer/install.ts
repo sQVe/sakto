@@ -2,8 +2,9 @@ import { createHash } from 'node:crypto';
 
 import { Console, Effect, FileSystem, Path, Schema } from 'effect';
 
-import { bundleSkill, readSource } from '../guidance.ts';
-import { changes, conflictsFor, guidanceFile, skillName } from './plan.ts';
+import { checkKeys } from '../checkKeys.ts';
+import { bundleSkill, readSource, guidancePath } from '../guidance.ts';
+import { changes, conflictsFor, skillName } from './plan.ts';
 
 interface Write {
   target: string;
@@ -88,9 +89,15 @@ const readManifest = Effect.fn('readManifest')(function* (target: string) {
     return yield* fail('Expected a regular file: ' + target);
   }
 
-  const original = yield* files.readFileString(target);
+  const original = yield* files.readFile(target);
+  const contents = new TextDecoder().decode(original);
 
-  const manifest = yield* decode(original).pipe(
+  const input = yield* Effect.try({
+    try: () => checkKeys(contents),
+    catch: () => fail('Repeated ownership key in ' + target),
+  });
+
+  const manifest = yield* decode(input).pipe(
     Effect.mapError(() => fail('Invalid ownership manifest: ' + target)),
   );
 
@@ -104,7 +111,7 @@ const readManifest = Effect.fn('readManifest')(function* (target: string) {
     }
 
     for (const file of Object.keys(entries)) {
-      if (!guidanceFile.test(file)) {
+      if (file !== 'SKILL.md' && !guidancePath(file)) {
         return yield* fail('Invalid file in ' + target + ': ' + file);
       }
     }
@@ -167,10 +174,6 @@ const planSkill = Effect.fn('planSkill')(function* (
   const observed = new Map<string, string | undefined>();
 
   for (const [file, text] of Object.entries(bundle)) {
-    if (!guidanceFile.test(file)) {
-      return yield* fail('Invalid guidance path: ' + file);
-    }
-
     desired[file] = checksum(text);
   }
 
@@ -197,7 +200,13 @@ const prepare = Effect.fn('prepare')(function* ({ destination, skills }: Options
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* files.realPath('.');
-  const available = yield* files.readDirectory(path.join(root, 'skills'));
+  const entries = yield* files.readDirectoryEntries(path.join(root, 'skills'));
+
+  const available = entries
+    .filter((entry) => entry.type === 'Directory')
+    .map((entry) => entry.name);
+
+  yield* inspect(destination + path.sep + '.sakto.json');
   const selection = skills.length === 0 ? available : skills;
   const manifest = path.resolve(destination, '.sakto.json');
   const { ownership, original } = yield* readManifest(manifest);

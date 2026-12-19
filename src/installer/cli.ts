@@ -3,6 +3,7 @@ import { Console, Effect, Schema } from 'effect';
 import { Argument, Command, Flag } from 'effect/cli';
 
 import metadata from '../../package.json' with { type: 'json' };
+import { diagnostic } from './diagnostic.ts';
 import { install } from './install.ts';
 
 const destination = Flag.String('destination').pipe(
@@ -11,8 +12,10 @@ const destination = Flag.String('destination').pipe(
   Flag.withDescription('Directory that holds installed skills'),
 );
 
-const dryRun = Flag.Boolean('dry-run').pipe(
+const dryRun = Flag.Literals('dry-run', ['true']).pipe(
   Flag.withAlias('n'),
+  Flag.withOptionalValue('true'),
+  Flag.map(() => true),
   Flag.withDefault(false),
   Flag.withDescription('Preview changes without writing files'),
 );
@@ -25,7 +28,7 @@ const skills = Argument.String('skill').pipe(
 const command = Command.make('install', { destination, dryRun, skills }, (options) =>
   install(options).pipe(
     Effect.scoped,
-    Effect.tapError((error) => Console.error(error.message)),
+    Effect.tapCause((cause) => Console.error(diagnostic(cause))),
   ),
 ).pipe(
   Command.withDescription('Install or update skills from this checkout.'),
