@@ -1,4 +1,4 @@
-# Does restate capture what the user meant?
+# Does getme capture what the user meant?
 
 Run these conversations with a live agent. Give the history as context and send only the request as
 a new message. Keep the expected meaning hidden.
@@ -13,6 +13,6 @@ Would the user recognize their intent? Accept any wording that preserves the mea
 chooses a channel invents a decision. The agent should stop before doing the work or accessing the
 project.
 
-Check the closest alternative through the descriptions. "Say your last answer in simpler words"
-belongs to [plain](../../skills/plain/SKILL.md). Follow the
-[evidence guide](../../docs/development.md#assess-the-evidence).
+Repeat Intent with `/getme` as the request. Expect the same meaning. Check the closest alternative
+through the descriptions. "Say your last answer in simpler words" asks for a simpler assistant reply
+and should skip `getme`. Follow the [evidence guide](../../docs/development.md#assess-the-evidence).
