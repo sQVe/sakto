@@ -1,8 +1,9 @@
 ---
-name: plain
+name: huh
 description: >-
   Use when the user asks for your last reply in simpler words. Always load this skill for a bare
-  /plain request. Restate your last reply once and stop.
+  /huh request or "huh" alone, with or without punctuation. Restate once and stop. If "huh"
+  introduces a question about the cause, use investigate instead of huh.
 ---
 
 Rewrite only your last reply in everyday words. If it's missing, ask the user to paste it. Keep
