@@ -14,8 +14,9 @@ If the agent can't verify the fix, it opens a draft and tells you what's missing
 it should monitor CI or merge.
 
 [Investigate](skills/investigate/SKILL.md) explains failures and checks outcomes.
-[Implement](skills/implement/SKILL.md) fixes bugs. Ask to keep a fix local so the agent does not
-push or open a PR. If the task already has a PR, you get the local fix and a link to that PR.
+[Implement](skills/implement/SKILL.md) fixes bugs and adds features such as CSV export. Ask to keep
+changes local so the agent does not push or open a PR. If the task already has a PR, you get the
+local changes and a link to that PR.
 
 The installer, monitoring and merge skills are still in design.
 
