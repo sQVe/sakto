@@ -267,3 +267,68 @@ it.live(
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
 );
+
+it.live(
+  'checks linked parents across repeated separators',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+      yield* files.symlink(root + '/skills', destination);
+      const result = yield* run('-d', destination + '//../out', 'plain');
+      expect(result.status).toBe(1);
+      expect(result.error).toContain(destination);
+      expect(yield* files.exists(root + '/out')).toBe(false);
+      expect(yield* files.exists(root + '/../out')).toBe(false);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'ignores directories without a skill entry during discovery',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+      yield* files.makeDirectory(root + '/skills/_shared');
+      yield* files.makeDirectory(root + '/skills/empty');
+      const result = yield* run('-d', destination);
+      expect(result.status).toBe(0);
+      const actions = result.output.trim().split('\n').toSorted();
+      expect(actions).toEqual(['add inspect', 'add plain']);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'refuses linked skill directories during discovery',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+      yield* files.symlink(root + '/skills/plain', root + '/skills/alias');
+      const result = yield* run('-d', destination);
+      expect(result.status).toBe(1);
+      expect(result.error).toContain('alias');
+      expect(yield* files.exists(destination)).toBe(false);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'rejects source paths through missing intermediate directories',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files, entry } = yield* fixture();
+
+      for (const via of ['absent/../playbooks', 'playbooks/missing/..']) {
+        yield* files.writeFileString(
+          root + '/skills/inspect/SKILL.md',
+          entry.replace('playbooks', via),
+        );
+
+        const result = yield* run('-d', destination);
+        expect(result.status).toBe(1);
+        expect(result.error).toContain('look.md');
+        expect(yield* files.exists(destination)).toBe(false);
+      }
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);

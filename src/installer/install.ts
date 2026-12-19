@@ -196,18 +196,60 @@ const planSkill = Effect.fn('planSkill')(function* (
   return { desired, conflicts, writes };
 });
 
-const prepare = Effect.fn('prepare')(function* ({ destination, skills }: Options) {
+const discover = Effect.fn('discover')(function* (root: string) {
+  const files = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const directory = path.join(root, 'skills');
+  const entries = yield* files.readDirectoryEntries(directory);
+  const names: string[] = [];
+
+  for (const entry of entries) {
+    if (entry.type === 'SymbolicLink') {
+      return yield* fail('Linked skill directory: ' + entry.name);
+    }
+
+    if (entry.type !== 'Directory') {
+      continue;
+    }
+
+    const kind = yield* inspect(path.join(directory, entry.name, 'SKILL.md'));
+
+    if (kind !== undefined) {
+      names.push(entry.name);
+    }
+  }
+
+  return names;
+});
+
+const resolveDestination = Effect.fn('resolveDestination')(function* (input: string) {
+  const path = yield* Path.Path;
+  const { root } = path.parse(input);
+  const parts = input.slice(root.length).split(path.sep);
+  let directory = path.resolve(root);
+
+  for (const part of parts) {
+    if (!part || part === '.') {
+      continue;
+    }
+
+    directory = path.resolve(directory, part);
+    const kind = yield* inspect(directory);
+
+    if (kind !== undefined && kind !== 'Directory') {
+      return yield* fail('Expected a directory without links: ' + directory);
+    }
+  }
+
+  return directory;
+});
+
+const prepare = Effect.fn('prepare')(function* (options: Options) {
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* files.realPath('.');
-  const entries = yield* files.readDirectoryEntries(path.join(root, 'skills'));
-
-  const available = entries
-    .filter((entry) => entry.type === 'Directory')
-    .map((entry) => entry.name);
-
-  yield* inspect(destination + path.sep + '.sakto.json');
-  const selection = skills.length === 0 ? available : skills;
+  const destination = yield* resolveDestination(options.destination);
+  const selection = options.skills.length === 0 ? yield* discover(root) : options.skills;
   const manifest = path.resolve(destination, '.sakto.json');
   const { ownership, original } = yield* readManifest(manifest);
   const writes: Write[] = [];
@@ -215,7 +257,13 @@ const prepare = Effect.fn('prepare')(function* ({ destination, skills }: Options
   const report: string[] = [];
 
   for (const name of new Set(selection)) {
-    if (!skillName.test(name) || !available.includes(name)) {
+    if (!skillName.test(name)) {
+      return yield* fail('Invalid skill name: ' + name);
+    }
+
+    const sourceKind = yield* inspect(path.join(root, 'skills', name, 'SKILL.md'));
+
+    if (sourceKind === undefined) {
       return yield* fail('Unknown skill: ' + name);
     }
 

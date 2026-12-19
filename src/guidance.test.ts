@@ -54,3 +54,61 @@ it.effect('refuses nested links through a directory absent from the bundle', () 
     expect(Result.isFailure(result)).toBe(true);
   }).pipe(Effect.provide(NodeServices.layer)),
 );
+
+it('preserves a character reference that starts a fragment', () => {
+  expect(stage('[x](../../principles/a.md&#35;head)').text).toBe('[x](principles/a.md&#35;head)');
+});
+
+const loadExample = (body: string, playbook = 'leaf') =>
+  bundleSkill('inspect', (name) => {
+    if (name === 'skills/inspect/SKILL.md') {
+      return Effect.succeed('---\nname: inspect\ndescription: Check.\n---\n' + body);
+    }
+
+    const text = name === 'playbooks/look.md' ? playbook : 'leaf';
+
+    return Effect.succeed(text);
+  });
+
+it.effect('rejects local URL attributes in raw HTML', () =>
+  Effect.gen(function* () {
+    for (const body of [
+      '<img srcset="../../x.png">',
+      '<a xlink:href="../../x.md">',
+      '<object data="../../x.md">',
+    ]) {
+      const result = yield* Effect.result(loadExample(body));
+      expect(Result.isFailure(result)).toBe(true);
+    }
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.effect('leaves external HTML links and comments alone', () =>
+  Effect.gen(function* () {
+    const body = '<a href="https://example.com">guide</a>\n\n<!-- href="missing.md" -->';
+    const result = yield* Effect.result(loadExample(body));
+    expect(Result.isSuccess(result)).toBe(true);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.effect('leaves mailto destinations alone', () =>
+  Effect.gen(function* () {
+    const result = yield* Effect.result(loadExample('[mail](mailto:a@example.com)'));
+    expect(Result.isSuccess(result)).toBe(true);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.effect('does not substitute checkout files for skill relative paths', () =>
+  Effect.gen(function* () {
+    const result = yield* Effect.result(loadExample('[look](playbooks/look.md)'));
+    expect(Result.isFailure(result)).toBe(true);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.effect('supports nested parent links when their intermediate folders ship', () =>
+  Effect.gen(function* () {
+    const body = '[leaf](nested/../leaf.md) [helper](nested/helper.md)';
+    const result = yield* Effect.result(loadExample('[look](../../playbooks/look.md)', body));
+    expect(Result.isSuccess(result)).toBe(true);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
