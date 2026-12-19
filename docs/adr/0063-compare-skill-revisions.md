@@ -12,8 +12,10 @@ A skill can be easy to find and still give worse answers after an edit.
 Test discovery with ordinary requests and similar requests the skill should decline. Record catalog
 visibility, selection and guidance reads separately. Leave missing observations unknown.
 
-To test a revision, pair the same case and harness settings in fresh projects. Change only the skill
-bundle, including linked guidance. Reverse the order on successive repeats to reduce order effects.
+Use a fresh session, project and disposable profile for every trial, including no-skill runs.
+
+To test a revision, pair the same case and harness settings. Change only the skill bundle, including
+linked guidance. Reverse the order on successive repeats to reduce order effects.
 
 Include a run without the skill in [fresh comparisons](0068-test-unfamiliar-requests.md) to measure
 what installation adds. Compare the candidate directly with the current version to measure the

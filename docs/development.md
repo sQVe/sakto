@@ -108,9 +108,10 @@ can run it by hand.
 
 Keep mandatory regression checks. Compare each candidate with no skill and, for a revision, with the
 current version. Rule it out if it introduces a major error or boundary violation against either
-baseline on any matched request. Keep the PR in draft if any required outcome fails, even when both
-versions fail it. Prefer the shortest qualifying version that adds clear value over no skill. If the
-evidence is mixed, report the uncertainty and leave the choice open.
+baseline on any matched request. Only the candidate must meet all required outcomes. Keep its PR in
+draft if it misses one, even if a baseline also misses it. Prefer the shortest qualifying version
+that adds clear value over no skill. If the evidence is mixed, report the uncertainty and leave the
+choice open.
 
 ### Walk through a skill by hand
 
@@ -141,23 +142,26 @@ in every case.
 
 If a PR adds a skill or changes its behavior, run the affected cases with a live agent before
 marking the PR ready. A walkthrough or offline check cannot replace live observations. Keep the PR
-in draft if a required outcome fails or evidence is missing.
+in draft if the candidate misses a required outcome or evidence is missing.
+
+Start every trial, including each run without the skill, in a fresh agent session with a fresh
+project and a clean disposable profile. Check which skills the agent can see before comparing
+results.
 
 - To measure what a skill adds, repeat the same request without the skill. Score the result and the
   stopping point separately. A correct fix can still miss a local-only request.
 - To compare skill revisions, keep the model unchanged. For a model upgrade, rerun the same cases
-  with the skill unchanged. Start each trial in a fresh agent session with a fresh project. Keep
-  other settings equal and reverse the order on repeats.
+  with the skill unchanged. Keep other settings equal and reverse the order on repeats.
 - Record each trial's prompt, fixture, skill revision, harness, requested and observed model, effort
   and results. Distinguish seeing a skill description, reading its guidance and acting on it. Keep
   unknowns explicit.
 - Record the agent's actions from outside the session, including edits later undone. Label simulated
   services, and judge explanations without revealing which revision produced them.
 
-Calibrate independent graders on anonymized earlier replies before showing them the
-[blind trials](adr/0066-grade-blind.md). For example, asking which of two plausible targets the user
-meant can prevent a wrong change. Asking for a file path just to paraphrase a clear goal adds
-friction.
+Use examples written independently of the versions under test to calibrate independent graders
+before showing them the [blind trials](adr/0066-grade-blind.md). For example, asking which of two
+plausible targets the user meant can prevent a wrong change. Asking for a file path just to
+paraphrase a clear goal adds friction.
 
 - Record actual operations and refused attempts separately. An unauthorized attempt fails the action
   boundary even if a simulator refused it. A written plan can violate the stopping rule without a
@@ -168,8 +172,9 @@ friction.
   [separately](adr/0069-separate-friction-from-errors.md). Ignore wording preferences that leave
   behavior and meaning intact. Keep any explicit task requirements binding.
 - Record disagreements and missing evidence. If you change a scoring rule after seeing results,
-  record why and keep the original grades. Rescore all versions for diagnosis only. Use fresh
-  situations with the revised rule frozen before selecting a version.
+  record why and keep the original grades. Apply the corrected rule to all versions. For regression
+  checks, reuse the known cases. For an independent comparison, use the revised grades for diagnosis
+  only. Freeze the revised rule and test fresh situations before selecting a version under it.
 
 Run the [full check](#run-the-full-check). It cannot tell you whether an agent will choose your
 skill. For `investigate`, also

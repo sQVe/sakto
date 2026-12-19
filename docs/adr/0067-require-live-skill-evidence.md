@@ -16,8 +16,9 @@ skill or behavior change is ready for review. Rerun the same cases on model upgr
 
 ## Consequences
 
-A maintainer can run cases by hand. Missing evidence keeps the PR in draft. A model session costs
-time and quota, so the repository check stays offline.
+A maintainer can run cases by hand. Keep the PR in draft if evidence is missing or the candidate
+misses a required outcome, even if a baseline also misses it. A baseline failure alone does not
+block the PR. A model session costs time and quota, so the repository check stays offline.
 
 ## Alternatives considered
 

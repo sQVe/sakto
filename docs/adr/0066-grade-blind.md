@@ -14,8 +14,8 @@ Check observable requirements automatically. Give the reviewer the rubric, reply
 under a trial ID that hides the revision. Withhold the plan, revision labels and order until the
 reviewer records a decision and reason.
 
-Use anonymized earlier replies for calibration. Keep revision labels and run order hidden during
-calibration too, so examples do not teach graders to recognize a version by its style.
+Calibrate graders with examples written independently of the versions under test. Keep labels and
+run order hidden. A distinctive reply style can still reveal a version.
 
 ## Consequences
 

@@ -16,8 +16,8 @@ independent comparisons.
 
 ## Consequences
 
-Fresh comparisons cost authoring time. A changed rubric can explain results, but selecting a version
-under it requires fresh evidence.
+Fresh comparisons cost authoring time. After a rubric change, reuse known cases for regression
+checks. An independent selection under the revised rubric requires fresh situations.
 
 ## Alternatives considered
 
