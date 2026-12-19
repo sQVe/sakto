@@ -146,8 +146,8 @@ in draft if a required outcome fails or evidence is missing.
 - To measure what a skill adds, repeat the same request without the skill. Score the result and the
   stopping point separately. A correct fix can still miss a local-only request.
 - To compare skill revisions, keep the model unchanged. For a model upgrade, rerun the same cases
-  with the skill unchanged. Use a fresh project for each trial, keep other settings equal and
-  reverse the order on repeats.
+  with the skill unchanged. Start each trial in a fresh agent session with a fresh project. Keep
+  other settings equal and reverse the order on repeats.
 - Record each trial's prompt, fixture, skill revision, harness, requested and observed model, effort
   and results. Distinguish seeing a skill description, reading its guidance and acting on it. Keep
   unknowns explicit.
