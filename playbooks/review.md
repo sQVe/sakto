@@ -8,9 +8,10 @@ Trace changed behavior through affected callers and tests. Check whether the evi
 change. Follow [verification](verify.md) for any checks. Expand the search only where the change
 could have wider effects.
 
-Report concrete defects the change introduces, most harmful first. For each, cite the location, the
-condition that triggers it, the consequence and the evidence. Leave out style preferences and
-unrelated problems.
+Report regressions and explicit requirements the change leaves unmet, most harmful first. Compare
+with the base to distinguish both from unrelated existing limitations. For each finding, cite the
+location, the condition that triggers it, the consequence and the evidence. Leave out style
+preferences and unrelated problems.
 
 State what you reviewed. If nothing changed, say so. If you found no defects, say so within the
 scope you checked. Identify unread changes, missing evidence or a revision that moved during review.
