@@ -8,7 +8,10 @@
    remote reads fail. If the checkout belongs to another task, say so and keep its work separate.
 3. Read the current default branch and related PRs, including work on other branches. Compare the
    goal with the files on the default branch and any proposed replacement. Treat cached refs and
-   older results as historical unless you can confirm they still apply.
+   older results as historical unless you can confirm they still apply. When revisions differ,
+   identify the exact change in the relevant files and trace its effect on the original example at
+   each revision. Base the recommendation on what the current default branch does. A failure
+   confined to an older checkout needs no new fix.
 4. For each relevant PR, report the target and head revision separately from checks and reviews. If
    checks are pending on a known head, name the revision, explain what it changes and say which
    results are pending. A closed PR can leave the problem intact. An open replacement can make
