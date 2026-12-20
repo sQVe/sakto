@@ -11,8 +11,9 @@ change to 12 records, each fix opening new cases.
 
 ## Decision
 
-Before adding code, a guidance step, a record or a tool, check whether removing or simplifying
-existing logic solves the problem. Review the final diff for additions the outcome does not need.
+Before adding anything, such as code, a guidance step, a record, a setting or a dependency, check
+whether removing or simplifying existing logic solves the problem. Review the final diff for
+additions the outcome does not need.
 
 ## Consequences
 

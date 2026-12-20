@@ -13,8 +13,8 @@ guidance can also open new cases, so findings never run out.
 Fix confirmed defects in the requested outcome. Check each repair and the behavior it affects.
 Consider another broad review only if the repair substantially expands the scope. When guidance
 cannot prevent a failure, such as a race that only a platform setting closes, report the risk
-instead of adding steps. When a round of repairs raises as many new findings as it fixes, stop and
-test the assumption behind the approach, as for
+instead of adding steps. When a round of repairs raises at least as many new findings as it fixes,
+stop and test the assumption behind the approach, as for
 [failed repairs](./0050-reassess-after-two-failed-repairs.md).
 
 ## Consequences

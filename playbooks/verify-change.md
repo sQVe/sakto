@@ -16,6 +16,6 @@ decision the user agreed to in order to answer a finding. Return it as a decisio
 repair and its effects. Renew stale coverage with a focused review. Repeat a broad review only if
 the repair substantially expands the scope.
 
-After two failed repairs of the same problem, or a round of repairs that raises as many new findings
-as it fixes, stop editing and test the assumption behind them. Resume only if new evidence supports
-a different approach. Otherwise report the blocker at handoff.
+After two failed repairs of the same problem, or a round of repairs that raises at least as many new
+findings as it fixes, stop editing and test the assumption behind them. Resume only if new evidence
+supports a different approach. Otherwise report the blocker at handoff.

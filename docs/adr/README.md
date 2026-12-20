@@ -1,7 +1,7 @@
 # Architecture decision records
 
 Each ADR records one decision and why it matters. Write a record only for a choice with a lasting
-reason and a credible alternative. Keep skill behavior in the skill.
+reason and a credible alternative. Keep procedures in skills and playbooks.
 
 ## Index
 
