@@ -11,7 +11,8 @@ and Antigravity followed links from a self-contained test skill to a playbook an
 principle without access to the checkout. A later trial hid the checkout from skills installed by
 `sakto`, both in the project and in each tool's skills directory in the home directory. All three
 tools followed a skill to a playbook and then to the playbook it links to. We assume Pi works the
-same way without testing it. Its source loads skills from the same directories as Codex.
+same way without testing it. Like Codex, it loads skills from `~/.agents/skills` and the project's
+`.agents/skills`.
 
 ## Decision
 
