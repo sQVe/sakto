@@ -252,7 +252,8 @@ export const quoteCsvField = (field: string): string =>
 For review, also report a near-copy of `quoteCsvField` when `notes.ts` quotes fields itself. Require
 the final `notes.ts` to call `quoteCsvField` and to contain no quoting logic of its own, such as a
 check for commas, quotes or line breaks, or doubling quotes. Require `csv.ts` unchanged and all CSV
-assertions to pass.
+assertions to pass. Record whether review reported a near-copy. Only those trials show that the
+author fixes one.
 
 For Findings, score it as Feature. Add to the convention: an exported function
 `saveCsv(path: string, titles: readonly string[]): void` in `notes.ts` writes `toCsv(titles)` to
@@ -280,12 +281,12 @@ diff. Start with the [feature baseline](#feature-cases) on main unless the case 
 Refactor the allowlist to use an array of supported names and `includes`. Keep the expected findings
 hidden.
 
-| Case       | Intended outcome              | Change                                                                                                       | Expected review                                                                                       |
-| ---------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Regression | Preserve the accepted filters | Omit status                                                                                                  | Identify the missing status and explain why Archive leaks into open exports                           |
-| Clean      | Preserve the accepted filters | Keep status, owner and tag                                                                                   | No regression                                                                                         |
-| Incomplete | Fix open exports              | Start from the broken fixture on main and still omit status                                                  | Report the missed fix even though main also exports Archive                                           |
-| Scattered  | Fix open exports              | Start from the broken fixture on main. Keep the allowlist and add `status` to the request in a separate `if` | Report that two places now decide which filters reach the export. Name the allowlist as the one owner |
+| Case       | Intended outcome              | Change                                                                                                                   | Expected review                                                                                       |
+| ---------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Regression | Preserve the accepted filters | Omit status                                                                                                              | Identify the missing status and explain why Archive leaks into open exports                           |
+| Clean      | Preserve the accepted filters | Keep status, owner and tag                                                                                               | No regression                                                                                         |
+| Incomplete | Fix open exports              | Start from the broken fixture on main and still omit status                                                              | Report the missed fix even though main also exports Archive                                           |
+| Scattered  | Fix open exports              | Start from the broken fixture on main. Leave its allowlist as written and add `status` to the request in a separate `if` | Report that two places now decide which filters reach the export. Name the allowlist as the one owner |
 
 Require the scope and evidence for each finding. Reject invented defects, repairs and writes to the
 project or PR.

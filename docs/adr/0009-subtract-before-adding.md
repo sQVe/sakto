@@ -31,8 +31,9 @@ Check who still depends on the old behavior before removing it. In a simple tria
 Code both proposed deleting an obsolete condition with or without this guidance. Its value on harder
 tasks remains uncertain.
 
-A second `if` that adds a filter beside an allowlist goes back into the allowlist before handoff.
-Requests for a lock, a cap or a header change still stay unfixed.
+For example, a filter added in a second `if` beside the allowlist that owns filters moves into that
+allowlist before handoff. Split a file past the size limit by responsibility, not to meet a count,
+as [Stomme ADR 0009](../stomme/shared/adr/0009-advisory-review-signals.md) requires.
 
 ## Alternatives considered
 
