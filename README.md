@@ -27,6 +27,9 @@ local changes and a link to that PR.
 [Huh](skills/huh/SKILL.md) restates the last reply in simpler words and stops. Ask "Can you say that
 more simply?"
 
+[Huddle](skills/huddle/SKILL.md) asks other agents for independent second opinions on a design, plan
+or question. You get one report of where they agree and differ, with each claim checked.
+
 ## Install from a local checkout
 
 Complete the [setup steps](docs/development.md#set-up). From the checkout root, preview the changes
