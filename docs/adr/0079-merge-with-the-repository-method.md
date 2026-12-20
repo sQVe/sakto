@@ -16,9 +16,9 @@ auto-merge. It stops when GitHub reports the PR merged and gives the merge commi
 
 ## Consequences
 
-A queued PR keeps `full-send` monitoring until GitHub confirms the merge. A queued PR that GitHub
-closes as merged ends the run as merged, not blocked. A project's convention decides squash or merge
-commits, not the skill.
+A PR that this run queued keeps `full-send` monitoring until GitHub confirms the merge. A PR this
+run queued that GitHub closes as merged ends the run as merged, not blocked. A project's convention
+decides squash or merge commits, not the skill.
 
 ## Alternatives considered
 
