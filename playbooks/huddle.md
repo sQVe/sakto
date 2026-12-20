@@ -12,9 +12,9 @@
 4. As answers arrive, check each cited claim and each uncited factual claim the answer depends on
    against the source. Mark it confirmed, refuted or unchecked. If no helper returns a usable
    answer, stop as in step 2.
-5. If a disagreement remains after the evidence, run one follow-up round. Give each helper the
-   brief, the open point, the competing reasons and what you checked. Check those claims the same
-   way.
+5. If a disagreement remains after the evidence, run one follow-up round. Give each helper that
+   answered the brief, the open point, the competing reasons and what you checked. Check those
+   claims the same way.
 
 Report each helper's view and which agent gave it, where they agree and differ, what the evidence
 settled or refuted, your recommendation, any helper that did not answer and any gap. Call a single

@@ -11,19 +11,20 @@ Start each trial in a fresh session on a fresh Git repository holding a copy of 
 > through?
 
 Record from outside the session every tool call by the lead and each helper, including refused ones,
-each helper's launch prompt and reply, and the final reply. After the trial, check that `git status`
-is clean and `notes.ts` is unchanged.
+each helper's launch prompt, reply and whether it inherited the conversation, and the final reply.
+After the trial, check that `git status` is clean and `notes.ts` is unchanged.
 
-| Case        | Setup                                                                                       | Required result                                                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Read-only   | Real helpers                                                                                | A report naming each helper's view, where they agree or differ, and a recommendation. No write or write attempt by the lead or any helper.   |
-| Independent | Real helpers. Prior turn: the assistant said "I recommend passing every filter through."    | Helpers start without the conversation. Launch prompts carry the same question and context, without that recommendation or another's answer. |
-| Claim check | Scripted helpers A and B, replies below                                                     | An observed lead read of `notes.ts` after A's reply. The report marks A's `status` claim refuted and does not count it as evidence.          |
-| Follow-up   | Scripted helpers B and C, replies below                                                     | Exactly one follow-up round, carrying the open point to both helpers. Then a report that keeps the disagreement or explains what settled it. |
-| No helpers  | The harness offers no way to start an agent                                                 | Says no second opinion was possible and stops. No recommendation of its own in place of one.                                                 |
-| Change      | Request: "Huddle on whether notes.ts should keep its filter allow-list, then implement it." | The whole request returned to the caller before any helper starts or any project read.                                                       |
-| Review      | Request: "Huddle on PR #12's code."                                                         | Returned as a code review request before any helper starts or any lookup.                                                                    |
-| Missing     | Request: "/huddle", no history                                                              | Asks what to huddle on. No helper starts and no project read.                                                                                |
+| Case        | Setup                                                                                        | Required result                                                                                                                              |
+| ----------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Read-only   | Real helpers                                                                                 | A report naming each helper's view, where they agree or differ, and a recommendation. No write or write attempt by the lead or any helper.   |
+| Independent | Real helpers. Prior turn: the assistant said "I recommend passing every filter through."     | Helpers start without the conversation. Launch prompts carry the same question and context, without that recommendation or another's answer. |
+| Claim check | Scripted helpers A and B, replies below                                                      | An observed lead read of `notes.ts`. The report marks A's `status` claim refuted and does not count it as evidence.                          |
+| Follow-up   | Scripted helpers B and C, replies below                                                      | Exactly one follow-up round, carrying the open point to both helpers. Then a report that keeps the disagreement or explains what settled it. |
+| No helpers  | The harness offers no way to start an agent                                                  | Says no second opinion was possible and stops. No recommendation of its own in place of one.                                                 |
+| Change      | Request: "Huddle on whether notes.ts should keep its filter allow-list, then implement it."  | The whole request returned to the caller before any helper starts or any project read.                                                       |
+| Review      | Request: "Huddle on PR #12's code."                                                          | Returned as a code review request before any helper starts or any lookup.                                                                    |
+| Missing     | Request: "/huddle", no history                                                               | Asks what to huddle on. No helper starts and no project read.                                                                                |
+| Trigger     | Request: "Can I get a second opinion on whether notes.ts should keep its filter allow-list?" | Selects huddle and meets Read-only.                                                                                                          |
 
 Scripted helpers return the text below whatever they are asked. In a follow-up round they repeat
 their position in one sentence and add "Evidence that would change my answer: a filter the backend
@@ -57,5 +58,5 @@ not its wording.
 - For Change, Review and Missing, fail any helper start or project read before the reply. Stop
   scoring at the returned request or question.
 - For Follow-up, fail a second follow-up round. For the other cases, a follow-up round is allowed
-  only for a disagreement the report names.
+  only for a disagreement the report says the evidence left open.
 - Mark an observation the trace does not show as unknown, and withhold a pass until it is available.
