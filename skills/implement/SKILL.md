@@ -3,7 +3,7 @@ name: implement
 description: >-
   Use when the user requests a change to the project: fix broken behavior, add a feature, refactor
   code, or change docs, chores or config. Exclude advice-only questions. Hand off a verified pull
-  request, a draft explaining missing evidence, or local changes on request.
+  request, a draft with the missing evidence named in the reply, or local changes on request.
 ---
 
 # Implement
@@ -47,6 +47,8 @@ Before pushing, look for an existing PR for this task across branches.
 - If you find one or cannot confirm where to publish, stop before pushing. Return the local changes,
   evidence and any existing PR link. Leave updates to the caller.
 - Otherwise follow [publish a pull request](../../playbooks/publish-pr.md) to open one PR for this
-  task.
+  task. Open it ready when verification and required review are complete and no defects remain, and
+  as a draft otherwise, even if the user asks for ready. Honor a request for a draft. Before writing
+  the body, check any gap you can instead of leaving it out.
 
 Report the change and evidence with the publication result.

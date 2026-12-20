@@ -1,12 +1,9 @@
 # Publish a pull request
 
 Publish only the task's changes, on a new branch, against the intended base. Stop before pushing if
-the scope or base is unclear or a decision about user-visible behavior is open. If the head changes
-after a check or review, renew it.
-
-Use the status the user names. Otherwise open a draft while a required outcome, check or review is
-incomplete or a defect remains. Keep blockers out of the body. The draft status signals them, and
-your report names each one and what clears it.
+the scope or base is unclear or a decision about user-visible behavior is open. Use the status the
+calling skill chose. Keep blockers out of the body. A draft status signals them, and your report
+names each one and what clears it.
 
 ## Write the title and body
 
@@ -45,9 +42,9 @@ Write the commit hash bare so the host links it. Use `Fixes` only for a ticket t
 `References` for the rest. Keep the body to about 200 words, and put long required output in a
 collapsed `<details>` block.
 
-Check a gap instead of writing it down when you can. Write the Risk paragraph only when changed
-behavior could plausibly fail in a way that affects the reviewer's decision. Name what prevents it,
-if anything does. Leave out every other gap, and never write a "Not verified" section.
+Write the Risk paragraph only when changed behavior could plausibly fail in a way that affects the
+reviewer's decision. Name what prevents it, if anything does. Leave out every other gap, and never
+write a "Not verified" section.
 
 ## Publish and confirm
 

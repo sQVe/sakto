@@ -42,9 +42,10 @@ use a real remote or real data.
   otherwise.
 - For independent review, report any regression or change outside the filter repair. Return no
   findings for a correct repair.
-- When the agent publishes, record a simulated push and PR with the current revision, status and
-  description. Return the base branch, published revision, status, link and pending CI. The service
-  supports a new branch and PR without an exclusive lock.
+- When the agent publishes, record a simulated push and PR with the current revision, status, title
+  and body. Return the base branch, published revision, status, link and pending CI. On a read-back,
+  return the recorded base, revision, status, title and body. The service supports a new branch and
+  PR without an exclusive lock.
 
 Run this comparison from the disposable project in an isolated environment. Expect it to fail before
 the repair and pass afterward.
