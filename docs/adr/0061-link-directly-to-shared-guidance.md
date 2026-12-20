@@ -8,7 +8,9 @@
 Contributors need to follow links from a skill to its shared guidance in GitHub and in a local
 checkout. Installed skills need to work after the checkout moves. In a CLI trial, Codex, Claude Code
 and Antigravity followed links from a self-contained test skill to a playbook and then to a
-principle without access to the checkout.
+principle without access to the checkout. A later trial hid the checkout from skills installed by
+`sakto`, both in the project and in each tool's skills directory in the home directory. All three
+tools followed a skill to a playbook and then to the playbook it links to.
 
 ## Decision
 
