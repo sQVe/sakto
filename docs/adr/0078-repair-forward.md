@@ -10,10 +10,11 @@ it check less.
 
 ## Decision
 
-Add repairs to a PR as new commits. Never force-push, rewrite its history or pull in commits the run
-did not review. Update an out-of-date branch only when a branch rule requires it. Send every repair
-through the [verify-change playbook](../../playbooks/verify-change.md). Never skip a test, raise a
-timeout or loosen a check to make it pass.
+Add repairs to a PR as new commits. Never force-push or rewrite its history. Bring in no commits
+from other branches, except the base branch to resolve a conflict or when a branch rule requires an
+up-to-date branch. Send every repair through the
+[verify-change playbook](../../playbooks/verify-change.md). Never skip a test, raise a timeout or
+loosen a check to make it pass.
 
 ## Consequences
 

@@ -14,14 +14,9 @@ include repairs and queue time. When the limit ends the run or the harness canno
 `blocked` with what is pending. Waiting is the harness's job
 ([ADR 0008](./0008-delegate-orchestration.md)).
 
-Rerun a failed check once only when its log shows a cause outside the code. A failure that also
-occurs on the base branch is a blocker. [ADR 0050](./0050-reassess-after-two-failed-repairs.md)
-limits repairs of failures the PR causes.
-
 ## Consequences
 
-The report says whether the PR is still queued and may merge later. A queue ejection counts as a
-failed check.
+The report says whether the PR is still queued and may merge later.
 
 ## Alternatives considered
 

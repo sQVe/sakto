@@ -11,17 +11,18 @@ exists. A separate skill for watching an existing PR would end at the same point
 ## Decision
 
 `full-stop` and `full-send` each accept two starts. For a task, they run `implement` and continue
-only with a ready PR it opened for this task. For an existing PR, the user must name it and ask to
-fix it or get it ready. That request permits pushes to the PR, which `implement` alone never makes
-([ADR 0022](./0022-publish-verified-changes.md)). Before the first push, confirm the repository, the
-number and that the PR is open and not a draft. Both skills then follow one shared monitoring
-playbook ([ADR 0026](./0026-share-common-procedures.md)).
+only when it opened a non-draft PR for this task. For an existing PR, the user must name it and ask
+to fix it or get it ready. That request permits pushes to the PR, which `implement` alone never
+makes ([ADR 0022](./0022-publish-verified-changes.md)). Before any write to the PR, confirm the
+repository, the number and that the PR is open and not a draft. Both skills then follow one shared
+monitoring playbook ([ADR 0026](./0026-share-common-procedures.md)).
 
 ## Consequences
 
-"Full stop on #42" monitors and repairs #42. "Watch CI on #42" reports its state without pushing. If
-`implement` finds an existing PR it will not update, or opens a draft, the skill returns that result
-without monitoring. A PR that closes or turns into a draft during monitoring stops the run.
+"Full stop on #42" monitors and repairs #42. "Watch CI on #42" reports its state and makes no write:
+no push, rerun, reply or resolve. If `implement` finds an existing PR it will not update, or opens a
+draft, the skill returns that result without monitoring. A PR that closes without merging or turns
+into a draft during monitoring returns `blocked`.
 
 ## Alternatives considered
 

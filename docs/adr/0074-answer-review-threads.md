@@ -10,14 +10,15 @@ conversation is resolved.
 
 ## Decision
 
-Check each review comment as a finding and reply on its thread. Claim a fix only with a commit that
-the PR's head already contains. Resolve only threads the agent fixed. Leave questions and
-disagreements open for the reviewer.
+Read every open thread and failing check before the first repair. Check each review comment as a
+finding and reply on its thread. Claim a fix or resolve a thread only after the PR's head contains
+the fix commit. Resolve only threads the agent fixed. Leave questions and disagreements open for the
+reviewer.
 
 ## Consequences
 
 A reviewer sees "Fixed in 1a2b3c4." on a fixed thread and a short reason on a declined one. A
-comment that raises a product decision still stops the run
+comment that raises a product decision stops the run before any push
 ([ADR 0022](./0022-publish-verified-changes.md)).
 
 ## Alternatives considered

@@ -5,17 +5,15 @@
 
 ## Context
 
-A PR can change between the last check and the merge. An approval can predate the code it covers.
+A PR can change between the last check and the merge. A long wait can also lose track of what the
+user asked for.
 
 ## Decision
 
-`full-send` merges or queues only the head it found [ready](./0076-define-a-ready-pr.md). Pin the
-merge to that head where the host allows it. Where it cannot, read the head again just before the
-merge and stop if it changed.
-
-Before merging a PR this task did not write, review its whole diff through the
-[verify-change playbook](../../playbooks/verify-change.md). If the agent's own push came after the
-last required approval, return `waiting-on-person`.
+`full-send` merges or queues only the head it found [ready](./0076-define-a-ready-pr.md). Just
+before merging, read the user's request again and confirm it says full send for this task. Pin the
+merge to the ready head where the host allows it. Where it cannot, read the head again just before
+the merge and stop if it changed.
 
 ## Consequences
 
@@ -23,5 +21,4 @@ An unpinned merge still leaves a short gap for another push. The report names th
 
 ## Alternatives considered
 
-Trusting the head read at the start of the round leaves a gap as long as the round. Trusting an
-approval given before a repair would merge code no person saw.
+Trusting the head read at the start of the round leaves a gap as long as the round.

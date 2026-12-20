@@ -73,6 +73,8 @@ records, even when they arise in the same discussion.
 - [0077: Limit each delivery run to two hours](./0077-limit-each-delivery-run.md)
 - [0078: Repair a PR forward without weakening checks](./0078-repair-forward.md)
 - [0079: Merge with the repository's method](./0079-merge-with-the-repository-method.md)
+- [0080: Review a PR this task did not write before merging it](./0080-review-a-pr-before-merging-it.md)
+- [0081: Rerun a failed check only for an outside cause](./0081-rerun-only-for-outside-causes.md)
 
 ### Evidence and review
 
