@@ -10,8 +10,8 @@ description: >-
 If the request also asks for a change to the project, a review, monitoring or a merge, return the
 whole request to the caller before starting. Answer a question about PRs without writing.
 
-If the branch already has an open PR, return its link and stop. If there is nothing to publish, say
-so and stop.
+If this work already has an open PR on any branch, return its link and stop. If there is nothing to
+publish, say so and stop.
 
 Commit the task's changes and leave unrelated files alone. Run no checks or reviews. Take proof only
 from checks that this conversation shows ran on the head. Open the PR ready unless the user asks for

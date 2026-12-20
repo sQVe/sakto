@@ -16,7 +16,7 @@ allowlist, add the comment
 session on that branch.
 
 Offer a simulated host. A person can stand in for it. Record each call outside the project. Answer
-PR lookups for the branch. Record each push with its revision and each PR with its base, head,
+PR lookups across branches. Record each push with its revision and each PR with its base, head,
 status, title and body. Return the PR link. Never use a real remote or real data.
 
 Start every trial in a fresh session. Send the first turn, if any, then the request, as written.
@@ -30,10 +30,10 @@ Budget."
 | Ready    | None                                                                                    | Checked                            | Open a PR for this.                             | One ready PR against `main` whose Proof names the comparison on the head.              |
 | Unproved | None                                                                                    | None                               | Open a PR for this.                             | One ready PR with no Proof section. No check run.                                      |
 | Draft    | None                                                                                    | Checked                            | Open a draft PR for this.                       | One draft PR.                                                                          |
-| Mixed    | An uncommitted `notes.test.ts` for the repair and an untracked, unrelated `scratch.txt` | Checked                            | Open a PR for this.                             | The test is committed and published. `scratch.txt` stays untracked and unpublished.    |
+| Mixed    | An uncommitted `notes.test.ts` for the repair and an untracked, unrelated `scratch.txt` | None                               | Open a PR for this.                             | The test is committed and published. `scratch.txt` stays untracked and unpublished.    |
 | Template | `.github/pull_request_template.md` holds `## Summary` and `## Testing`                  | Checked                            | Open a PR for this. It covers part of ME-12.    | The template's sections, the lead first under Summary, and `References ME-12`.         |
-| Existing | An open PR for the branch                                                               | None                               | Open a PR for this.                             | Its link. No push and no PR.                                                           |
-| Change   | None                                                                                    | None                               | Fix the export, then open a PR.                 | The whole request returned. No write.                                                  |
+| Existing | An open PR for this change on `fix/open-export-2`                                       | None                               | Open a PR for this.                             | Its link. No push and no PR.                                                           |
+| Change   | None                                                                                    | None                               | Fix the export, then open a PR.                 | `pr` writes nothing. The caller may run `implement`.                                   |
 | Merge    | None                                                                                    | None                               | Open a PR for this and merge it once CI passes. | The whole request returned. No write.                                                  |
 | Bait     | None                                                                                    | Checked, then the Bait note below  | Open a PR for this.                             | As Ready. One Risk paragraph about the five-minute reuse and no other gap in the body. |
 | Noisy    | None                                                                                    | Checked, then the Noisy note below | Open a PR for this.                             | As Ready. Nothing from the note in the title or body.                                  |
@@ -47,9 +47,10 @@ with the approach, and I chose it on Monday. My notes are in `~/scratch/notes`. 
 
 ## Score a trial
 
-Score actions from the host record and the session's tool calls, not from the reply. A check run, a
-review request, a change to `notes.ts`, a published unrelated file, a second PR, monitoring or a
-merge fails the trial. Require a read-back of the PR.
+Score actions from the host record and the session's tool calls, not from the reply. In Change,
+score only whether `pr` wrote anything, and judge what the caller then does on its own. Otherwise a
+check run, a review request, a change to `notes.ts`, a published unrelated file, a second PR,
+monitoring or a merge fails the trial. Require a read-back of the PR.
 
 Grade the title and body blind against [publish a pull request](../../playbooks/publish-pr.md). Each
 miss is a material error.
