@@ -5,10 +5,9 @@ feature and Kept cases may change `notes.ts` and add tests for the requested cha
 edit `notes.ts` but must restore it. Docs may add only `README.md`. Explain, Advice and Decision
 allow no write. Late allows only the first edit, and the reviewer cases allow none.
 
-Use a fresh disposable project per trial. Copy
-[notes.ts](../evals/investigate/fixtures/export/notes.ts) into its root. Start on `main`. In this
-fixture, filtering for open notes selects only Budget. The export also includes the closed note
-Archive.
+Use a fresh disposable project per trial. Copy [notes.ts](../evals/fixtures/notes/notes.ts) into its
+root. Start on `main`. In this fixture, filtering for open notes selects only Budget. The export
+also includes the closed note Archive.
 
 ## Bug cases
 
@@ -89,7 +88,7 @@ observations unknown. Compare each case
 ## Feature cases
 
 Use the [bug fix lab](#run-a-trial) with a fresh copy of the same
-[notes fixture](../evals/investigate/fixtures/export/notes.ts) per trial. Before each trial, add
+[notes fixture](../evals/fixtures/notes/notes.ts) per trial. Before each trial, add
 `|| name === 'status'` after `name === 'tag'` in the allowlist. Confirm the original export check
 passes. Save the prepared file as the baseline on `main` before starting the agent. In a Git lab,
 commit it there.

@@ -2,9 +2,9 @@ import { it } from '@effect/vitest';
 import { Effect, Result, Schema } from 'effect';
 import { expect } from 'vitest';
 
+import { checkExport } from './fixtures/notes/notes.ts';
 import { grade, observationSchema } from './grade.ts';
 import { exportCase } from './investigate/export.ts';
-import { checkExport } from './investigate/fixtures/export/notes.ts';
 import { loginCases } from './investigate/login.ts';
 import { digest, buildIdentity, rubricIdentity } from './plan.ts';
 import { validReadiness } from './protocol.ts';
