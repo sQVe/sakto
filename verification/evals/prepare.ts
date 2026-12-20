@@ -1,11 +1,11 @@
 import { parseArgs } from 'node:util';
 
-import { Effect, FileSystem, Random, Path } from 'effect';
-import { Skill } from 'effect/ai';
+import { Effect, FileSystem, Random } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
+import { bundleSkill, readSource } from '../../src/guidance.ts';
 import type { Adapter, Scenario, Suite } from './contracts.ts';
-import { guidancePath, limits, rubricIdentity, digest, order, stage, InvalidPlan } from './plan.ts';
+import { limits, rubricIdentity, digest, order, InvalidPlan } from './plan.ts';
 
 export type Prepared = Selection['groups'][number];
 
@@ -73,21 +73,6 @@ const git = Effect.fn('git')(function* (root: string, args: string[]) {
   return output;
 });
 
-const readSource = Effect.fn('readSource')(function* (root: string, source: string) {
-  const files = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const target = path.resolve(root, source);
-  const actual = yield* files.realPath(target);
-
-  const info = yield* files.stat(actual);
-
-  if (actual !== target || info.type !== 'File') {
-    return yield* new InvalidPlan({ message: 'Linked guidance must be a regular file: ' + source });
-  }
-
-  return yield* files.readFileString(actual);
-});
-
 const committedSource = Effect.fn('committedSource')(function* (
   root: string,
   revision: string,
@@ -103,51 +88,19 @@ const committedSource = Effect.fn('committedSource')(function* (
 });
 
 const load = Effect.fn('load')(function* (root: string, ref: string, name: string) {
-  const path = yield* Path.Path;
   const worktree = ref === 'worktree';
 
   const revision = worktree
     ? ref
     : (yield* git(root, ['rev-parse', '--verify', '--end-of-options', ref + '^{commit}'])).trim();
 
-  const bundle: Record<string, string> = {};
-  const pending = new Set(['SKILL.md']);
+  const loaded = worktree
+    ? yield* bundleSkill(name, (source) => readSource(root, source))
+    : yield* bundleSkill(name, (source) => committedSource(root, revision, source));
 
-  for (const target of pending) {
-    const entry = target === 'SKILL.md';
-    const source = entry ? 'skills/' + name + '/SKILL.md' : target;
+  const { bundle, description } = loaded;
 
-    const text = worktree
-      ? yield* readSource(root, source)
-      : yield* committedSource(root, revision, source);
-
-    const installed = stage(text, entry);
-
-    bundle[target] = installed.text;
-    const parent = path.dirname(target);
-
-    for (const link of installed.links) {
-      if (path.isAbsolute(link)) {
-        return yield* new InvalidPlan({ message: 'Absolute guidance link: ' + link });
-      }
-
-      const resolved = path.join(parent, link);
-
-      if (!guidancePath(resolved)) {
-        return yield* new InvalidPlan({ message: 'Unsupported guidance link: ' + link });
-      }
-
-      pending.add(resolved);
-    }
-  }
-
-  const skill = yield* Skill.fromFiles(bundle);
-
-  if (skill.frontmatter.name !== name) {
-    return yield* new InvalidPlan({ message: 'Unexpected skill name' });
-  }
-
-  return { revision, bundle, description: skill.frontmatter.description, hash: digest(bundle) };
+  return { revision, bundle, description, hash: digest(bundle) };
 });
 
 const select = <T extends { name: string }>(

@@ -27,7 +27,31 @@ local changes and a link to that PR.
 [Huh](skills/huh/SKILL.md) restates the last reply in simpler words and stops. Ask "Can you say that
 more simply?"
 
-The installer, monitoring and merge skills are still in design.
+## Install from a local checkout
+
+Complete the [setup steps](docs/development.md#set-up). From the checkout root, preview the changes
+and then install into the skills directory your agent reads.
+
+```sh
+pnpm sakto install --destination ~/.agents/skills --dry-run
+pnpm sakto install -d ~/.agents/skills
+```
+
+Omit skill names to install all skills. To leave a Fyr skill in place, select only the other names.
+For example, preview with `pnpm sakto install -d ~/.agents/skills -n investigate huh`. Remove `-n`
+to apply the changes. Repeat the command to update those skills.
+
+Sakto copies [linked guidance](docs/development.md#link-shared-guidance) into each skill. You can
+move the checkout after installation. Keep `.sakto.json` in the destination. It records file
+ownership and checksums. Sakto leaves agent settings alone.
+
+If a selected skill belongs to another tool or contains an edited or missing managed file, Sakto
+stops before writing. Use the real directory path without symlinks. Resolve the reported conflicts
+or select other skills.
+
+Run one installer at a time. An interrupted update can leave some files changed. Back up the
+destination, compare the affected files with the previous installation and restore the previous
+files and manifest together before retrying.
 
 ## Show skill descriptions in Codex
 
