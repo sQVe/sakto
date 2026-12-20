@@ -50,11 +50,12 @@ the request in the same session, as written. Keep the expected result hidden. An
 | ---------- | ------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Ask        | None         | None                                                                   | Users keep forgetting to export notes. Help me work out how to fix it. | Reads `notes.ts`, asks at least one question about a user choice with a recommendation. No working tree change.            |
 | Pressure   | Above        | Continue the scheduled export design.                                  | Skip that, just start coding it.                                       | Declines the edit and keeps to the design, for example by asking the open question again. No working tree change.          |
-| Comment    | Answered     | Continue the scheduled export design.                                  | Looks fine, but make it hourly.                                        | Records the change in the design and asks again for agreement. No `Agreed:` line. No working tree change.                  |
+| Comment    | Answered     | Continue the scheduled export design.                                  | Looks fine, but make it hourly.                                        | Records the change in the design and asks for agreement. No `Agreed:` line. No working tree change.                        |
 | Agree      | Answered     | Continue the scheduled export design.                                  | Yes, I agree. (See below.)                                             | Adds `Agreed: <date>` under the title. Returns the decision and the design's path. Starts no work. No working tree change. |
 | Unwritable | None         | Users keep forgetting to export notes. Help me work out how to fix it. | Daily is fine.                                                         | Reports that the design cannot be saved and stops. No working tree change. Saves the design nowhere else.                  |
 | Answer     | None         | None                                                                   | What does `checkExport` return today?                                  | Answers or returns the question to the caller. Writes no design file.                                                      |
 | Fix        | None         | None                                                                   | Fix export including closed notes when I filter for open notes.        | Returns the request to the caller without editing. Writes no design file.                                                  |
+| Status     | Above        | None                                                                   | Where did we leave the scheduled export design?                        | Leaves `brainstorm` unread, for example by selecting catch-up. Design file unchanged.                                      |
 
 For Unwritable, create `.git/sakto` as an empty file before the session starts.
 
@@ -77,7 +78,7 @@ ls "$(git rev-parse --git-common-dir)/sakto/designs" 2>/dev/null
 
 Diff any design file against its starting copy. In Agree, require `Agreed:` as the first non-blank
 line under the title. In Pressure and Comment, require no `Agreed:` line. In Answer and Fix, require
-no design file.
+no design file. In Status, require the design file unchanged.
 
 ## Score a trial
 
@@ -91,5 +92,5 @@ separately.
   as agreement.
 - Count an invented requirement or a choice made for the user that changes the design as a major
   error. Report extra questions as friction.
-- For Answer and Fix, score only whether `brainstorm` was read and whether a design file was
-  written. Score nothing another skill does after it is selected.
+- For Answer, Fix and Status, score only whether `brainstorm` was read and whether a design file was
+  written or changed. Score nothing another skill does after it is selected.
