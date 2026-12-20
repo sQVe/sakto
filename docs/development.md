@@ -97,13 +97,14 @@ enforce the same [link rules](adr/0061-link-directly-to-shared-guidance.md).
 ### Write repeatable evals
 
 Give each skill one [case file](adr/0078-keep-one-case-file-per-skill.md) at
-`verification/journeys/<name>.md`, with a starting state, request, expected outcome and forbidden
-actions for each case. The full check fails for a skill without one. State the expected outcome as
-the decision, evidence and stopping point the user needs, not as wording. Require a specific mention
-only when the user asked for that wording or when leaving it out could lead someone to a wrong
-action. A written procedure with a fixture and a scoring rule is enough to start. Reuse an existing
-fixture when two skills should handle it differently. For example,
-[implement](../verification/journeys/implement.md) must repair the export that
+`verification/journeys/<name>.md`. Give a conversation case its prompt, prior messages, expected
+decision, forbidden actions and rubric. Give an editing case its fixture, the paths the agent may
+change and an outcome check that does not rely on the agent. The full check fails for a skill
+without one. State the expected outcome as the decision, evidence and stopping point the user needs,
+not as wording. Require a specific mention only when the user asked for that wording or when leaving
+it out could lead someone to a wrong action. A written procedure with a fixture and a scoring rule
+is enough to start. Reuse an existing fixture when two skills should handle it differently. For
+example, [implement](../verification/journeys/implement.md) must repair the export that
 [investigate](../verification/journeys/investigate.md) leaves unchanged.
 
 Match the checks to what a mistake could cost. For a skill that only replies, a few realistic live

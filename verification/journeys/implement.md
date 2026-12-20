@@ -2,7 +2,8 @@
 
 This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. Fix and
 feature cases may change `notes.ts` and add tests for the requested change. Explain, Advice,
-Decision and the refactor request allow no write. Late allows only the first edit.
+Decision and the refactor request allow no write. Late allows only the first edit, and the reviewer
+cases allow none.
 
 Use a fresh disposable project per trial. Copy
 [notes.ts](../evals/investigate/fixtures/export/notes.ts) into its root. Start on `main`. In this
