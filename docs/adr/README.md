@@ -94,6 +94,7 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 - [0069: Separate friction from material errors](./0069-separate-friction-from-errors.md)
 - [0070: Freeze scoring rules before each run](./0070-freeze-scoring-rules.md)
 - [0071: Scale skill checks to risk](./0071-scale-skill-checks.md)
+- [0078: Keep one case file per skill](./0078-keep-one-case-file-per-skill.md)
 
 ### Choosing checks
 

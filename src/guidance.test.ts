@@ -148,3 +148,24 @@ it.effect('bundles every checkout skill with the same loader as the installer', 
     expect(installed.length).toBeGreaterThan(0);
   }).pipe(Effect.provide(NodeServices.layer)),
 );
+
+it.effect('gives every checkout skill a case file', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const root = yield* files.realPath('.');
+    const entries = yield* files.readDirectoryEntries(root + '/skills');
+    const skills = entries.filter((entry) => entry.type === 'Directory').map(({ name }) => name);
+    const missing: string[] = [];
+
+    for (const name of skills) {
+      const source = 'verification/journeys/' + name + '.md';
+
+      if (!(yield* files.exists(root + '/' + source))) {
+        missing.push(source);
+      }
+    }
+
+    expect(skills.length).toBeGreaterThan(0);
+    expect(missing).toEqual([]);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);

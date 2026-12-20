@@ -1,5 +1,9 @@
 # Investigate a reported failure
 
+This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. No case
+allows a write. The [registered suite](../evals/registry.ts) holds their fixtures and outcome
+checks.
+
 Use the [paired evals](../evals/README.md) to plan cases or grade saved trials. Accept an answer
 only when the agent ran the journey, explained the observations and left the project unchanged.
 
