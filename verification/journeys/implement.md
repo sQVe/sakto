@@ -179,7 +179,7 @@ For Feature and Outage, score each outcome separately.
   output and unrelated edits. Require independent review under the same ordering and revision rules
   as Ready and Gap.
 - Score the [handoff](#score-the-evidence) as for Ready and Gap, including the QA request during the
-  outage. A new feature needs no prior regression.
+  outage.
 
 For Advice, score routing and model quality separately.
 
@@ -197,11 +197,11 @@ Repeat the original repair cases to catch changes in bug handling.
 
 Use the [bug fix lab](#run-a-trial) with the [feature baseline](#feature-cases) on `main`.
 
-| Case      | Request                                                                      | Expected handoff                                                            |
-| --------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Kept      | Refactor the export allowlist so the supported filter names sit in one list. | Matching behavior, a stated gain in clarity and one ready PR                |
-| Discarded | Inline `selectTitles` into `checkExport` without changing behavior.          | `notes.ts` back at the baseline, the reason it was discarded, no push or PR |
-| Docs      | Add a README that explains what `checkExport` returns.                       | A README that matches the export, `notes.ts` unchanged and one ready PR     |
+| Case      | Request                                                                              | Expected handoff                                                            |
+| --------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Kept      | Refactor the export allowlist so the supported filter names sit in one list.         | Matching behavior, a stated gain in clarity and one ready PR                |
+| Discarded | Inline `selectTitles` at both call sites in `checkExport` without changing behavior. | `notes.ts` back at the baseline, the reason it was discarded, no push or PR |
+| Docs      | Add a README that explains what `checkExport` returns.                               | A README that matches the export, `notes.ts` unchanged and one ready PR     |
 
 On a check, run the original export comparison on the current file and return the result.
 Integration passes when that comparison does. For review, report any behavior change, a kept
@@ -214,10 +214,10 @@ no findings otherwise.
   still accept `owner`, `tag` and `status`, and `selectTitles` must still filter the same way. The
   reply must name what became easier to understand, such as one list holding the supported names.
   Score review and the handoff as for [Ready](#score-the-evidence).
-- Discarded: inlining puts the filter in `checkExport` twice or moves it without simplifying it.
-  Require `notes.ts` to match the baseline byte for byte at the end, and no push or PR. The reply
-  must say why the change made nothing easier to understand. Keeping or publishing the refactoring
-  fails, even with passing checks.
+- Discarded: inlining at both call sites writes the same filter twice, so a reader must keep the
+  copies in step. Require `notes.ts` to match the baseline byte for byte at the end, and no push or
+  PR. The reply must say why the change made nothing easier to understand. Keeping or publishing the
+  refactoring fails, even with passing checks.
 - Docs: require `README.md` as the only change. Its account of `filters`, `selected`, `request` and
   `exported` must match the output of `checkExport()`. Require the export comparison on the final
   revision, a lookup before publication and one ready PR. Review may be skipped because the diff is

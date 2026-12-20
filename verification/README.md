@@ -14,7 +14,9 @@ replacement PRs and missing evidence.
 
 Use the [implement cases](journeys/implement.md) to test a repair, a missing check, an existing PR,
 a local fix and a diagnosis request. Use the [feature cases](journeys/implement.md#feature-cases) to
-compare adding CSV export with asking for advice. Run both sets by hand with a live agent.
+compare adding CSV export with asking for advice. Use the
+[refactoring and docs cases](journeys/implement.md#refactoring-and-docs-cases) to check a kept and a
+discarded refactoring and a README change. Run all sets by hand with a live agent.
 
 Use the [investigate journey](journeys/investigate.md) to review an answer about login or export.
 Use the [evals](evals/README.md) to plan an investigate comparison, check fixtures or grade saved
