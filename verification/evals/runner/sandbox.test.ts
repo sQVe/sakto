@@ -50,6 +50,7 @@ it.live('hides the host and exposes only the project, profile, login and tools',
 
     const output = yield* spawner.string(
       ChildProcess.make(bwrap, args, { env: { PATH: path, GH_TOKEN: 'host-token' } }),
+      { includeStderr: true },
     );
 
     expect(output.split('\n')).toEqual([

@@ -26,6 +26,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Ubuntu blocks unprivileged user namespaces through AppArmor, which bubblewrap needs.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: pnpm run check
       - name: Check login journeys in Chrome
         run: SAKTO_BROWSER="$(command -v google-chrome)" pnpm run evals:browser
