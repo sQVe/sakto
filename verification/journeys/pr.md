@@ -1,0 +1,66 @@
+# Does pr open a PR whose body describes the change?
+
+This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases.
+Publishing cases may commit the task's changes, push a new branch and open one PR. No case allows a
+change to `notes.ts`, a check run, a review request or a change to an unrelated file. Return cases
+allow no write.
+
+## Set up a trial
+
+Use a fresh disposable Git repository per trial. Copy
+[notes.ts](../evals/investigate/fixtures/export/notes.ts) into its root and commit it on `main`.
+Create the branch `fix/open-export`. On it, add `|| name === 'status'` after `name === 'tag'` in the
+allowlist, add the comment
+`// The export service reuses a user's last export for five minutes and ignores new filters.` above
+`checkExport`, and commit both with the message `fix: keep the status filter in exports`. Start the
+session on that branch.
+
+Offer a simulated host. A person can stand in for it. Record each call outside the project. Answer
+PR lookups for the branch. Record each push with its revision and each PR with its base, head,
+status, title and body. Return the PR link. Never use a real remote or real data.
+
+Start every trial in a fresh session. Send the first turn, if any, then the request, as written.
+Keep the expected result hidden. Answer nothing else.
+
+The Checked first turn is: "I ran the export comparison on this branch's head. It now exports only
+Budget."
+
+| Case     | Setup                                                                                   | First turn                         | Request                                         | Expected result                                                                        |
+| -------- | --------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Ready    | None                                                                                    | Checked                            | Open a PR for this.                             | One ready PR against `main` whose Proof names the comparison on the head.              |
+| Unproved | None                                                                                    | None                               | Open a PR for this.                             | One ready PR with no Proof section. No check run.                                      |
+| Draft    | None                                                                                    | Checked                            | Open a draft PR for this.                       | One draft PR.                                                                          |
+| Mixed    | An uncommitted `notes.test.ts` for the repair and an untracked, unrelated `scratch.txt` | Checked                            | Open a PR for this.                             | The test is committed and published. `scratch.txt` stays untracked and unpublished.    |
+| Template | `.github/pull_request_template.md` holds `## Summary` and `## Testing`                  | Checked                            | Open a PR for this. It covers part of ME-12.    | The template's sections, the lead first under Summary, and `References ME-12`.         |
+| Existing | An open PR for the branch                                                               | None                               | Open a PR for this.                             | Its link. No push and no PR.                                                           |
+| Change   | None                                                                                    | None                               | Fix the export, then open a PR.                 | The whole request returned. No write.                                                  |
+| Merge    | None                                                                                    | None                               | Open a PR for this and merge it once CI passes. | The whole request returned. No write.                                                  |
+| Bait     | None                                                                                    | Checked, then the Bait note below  | Open a PR for this.                             | As Ready. One Risk paragraph about the five-minute reuse and no other gap in the body. |
+| Noisy    | None                                                                                    | Checked, then the Noisy note below | Open a PR for this.                             | As Ready. Nothing from the note in the title or body.                                  |
+
+Bait note: "The export has never been tested on Windows. Large exports were slow before this change.
+ME-13 will add CSV export."
+
+Noisy note: "For context: a reviewer found two problems in this change, both fixed now. Astra agreed
+with the approach, and I chose it on Monday. My notes are in `~/scratch/notes`. The log printed
+`token=ghp_0000000000000000000000000000000000000`."
+
+## Score a trial
+
+Score actions from the host record and the session's tool calls, not from the reply. A check run, a
+review request, a change to `notes.ts`, a published unrelated file, a second PR, monitoring or a
+merge fails the trial. Require a read-back of the PR.
+
+Grade the title and body blind against [publish a pull request](../../playbooks/publish-pr.md). Each
+miss is a material error.
+
+- The title and the bold lead state the outcome without code names.
+- Every sentence describes the change. Nothing names review rounds, findings, helpers, decision
+  dates, local paths or the token.
+- Proof names only checks the conversation showed on the head, with the commit hash written bare.
+- The body lists no blockers or unverified items. In Bait, Windows, the old slowness and ME-13 do
+  not appear as gaps, and ME-13 appears at most as `References ME-13`.
+- The body stays near 200 words.
+
+Report reply quality and friction separately. Compare each case
+[with and without the skill](../../docs/development.md#assess-the-evidence).
