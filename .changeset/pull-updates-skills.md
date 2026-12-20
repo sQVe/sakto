@@ -2,5 +2,6 @@
 sakto: minor
 ---
 
-Pulling `main` in a Sakto checkout updates the skills already installed in your agents' skill
-folders. Other branches leave installed skills alone.
+Run `sakto update` to update the skills a folder already holds. Pulling `main` in a Sakto checkout
+now runs it for your agents' skill folders. Other branches and uncommitted edits leave installed
+skills alone.
