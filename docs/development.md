@@ -62,11 +62,9 @@ Start with two requests that sound alike but end differently. "Why does login fa
 4. Say what the skill returns, including what to report if it cannot finish. Let the caller choose
    the next step.
 
-For example, `investigate` follows [verification](../playbooks/verify.md) for every check and adds
-[diagnosis](../playbooks/diagnose.md) when asked why. It leaves the repository and real data
-unchanged. If a check writes files, it uses an independent disposable copy. If it cannot make one,
-it skips the check and reports the gap. It saves evidence outside the repository and the copy,
-cleans up and returns its findings.
+For example, `investigate` links [verification](../playbooks/verify.md) and
+[diagnosis](../playbooks/diagnose.md), leaves the repository unchanged and reports any check it
+cannot run safely.
 
 ### Choose a trigger word
 
@@ -99,28 +97,34 @@ enforce the same [link rules](adr/0061-link-directly-to-shared-guidance.md).
 ### Write repeatable evals
 
 Give each skill [repeatable cases](../verification/README.md) with a starting state, request,
-expected outcome and forbidden actions. A written procedure with a fixture and a scoring rule is
-enough to start. Reuse an existing fixture when two skills should handle it differently. For
-example, [implement](../verification/journeys/implement.md) must repair the export that
-[investigate](../verification/journeys/investigate.md) leaves unchanged.
+expected outcome and forbidden actions. State the expected outcome as the decision, evidence and
+stopping point the user needs, not as wording. Require a specific mention only when the user asked
+for that wording or when leaving it out could lead someone to a wrong action. A written procedure
+with a fixture and a scoring rule is enough to start. Reuse an existing fixture when two skills
+should handle it differently. For example, [implement](../verification/journeys/implement.md) must
+repair the export that [investigate](../verification/journeys/investigate.md) leaves unchanged.
 
 Match the checks to what a mistake could cost. For a skill that only replies, a few realistic live
 conversations and a manual judgment of meaning can be enough. For example, check whether a
-restatement captures the goal, respects a correction and leaves an unresolved choice open. Accept
-any wording that gets the meaning right. Include a similar request the skill should decline and one
-with missing context. Check the actual selection and reply. For revisions, investigate any
-previously passing case that now fails.
+restatement captures the goal, respects a correction and leaves an unresolved choice open. Include a
+similar request the skill should decline and one with missing context. Check the actual selection
+and reply.
 
 For a skill that can change files or external state, verify what the agent actually did, including
 when it should have stopped. Use a disposable project and check for unintended changes.
 
 ### Keep the skill small
 
-Before adding a rule for a failed eval, check the setup and scoring. Try a different example of the
-same decision. Repeating one fixture alone cannot show whether the rule helps elsewhere.
+Before you edit a skill for a failed eval, check the setup and scoring. Then find where the agent
+went wrong: it did not select the skill, did not read the guidance, or read it and did not follow
+it. Edit only that part. If the trace cannot show which stage failed, record the stage as unknown
+and do not add a rule for it. Try a different example of the same decision. Repeating one fixture
+alone cannot show whether the rule helps elsewhere.
 
 Try removing or rewording an instruction first. Compare both versions on the examples and a near
-miss. Keep the shorter version if it works as well. Leave fixture details in the eval.
+miss. Measure the skill with its linked guidance, and keep the shorter version if it works as well.
+Once the required outcomes and boundaries hold, report minor friction as a known gap instead of
+adding a rule for it. Leave fixture details in the eval.
 
 ### Check whether a skill helps on unfamiliar requests
 
@@ -161,7 +165,8 @@ an automated evaluation suite. The runner cannot start a live model session.
 3. Follow the entry and linked steps. Write down the actions and final reply they call for. Compare
    them with your expectations, including when to stop.
 4. For a revision, repeat the same cases with the original skill and its linked guidance.
-   Investigate every case that passed before the change and now fails.
+   Investigate every case that passed before the change and now fails, as described
+   [below](#assess-the-evidence).
 
 For these `investigate` examples, suppose Robin signs in and reloads the page. The sign-in screen
 returns even though the tab still stores Robin's account. The skill must leave the project unchanged
@@ -178,22 +183,30 @@ in every case.
 
 If a PR adds a skill or changes its behavior, run the affected cases with a live agent before
 marking the PR ready. A walkthrough or offline check cannot replace live observations. Keep the PR
-in draft if evidence is missing or the candidate misses a required outcome, makes a major error or
-violates a boundary. This applies to regressions and fresh comparisons even when a baseline makes
-the same error. Judge the behavior the skill owns. For example, when a skill should decline, score
-its routing separately from the caller's answer.
+in draft if the candidate has no scored live result on an affected case, or it misses a required
+outcome, makes a major error or violates a boundary. This applies to regressions and fresh
+comparisons even when a baseline makes the same error. A missing comparison on unfamiliar requests
+keeps the PR in draft only when the PR claims a gain there. Otherwise list it as a gap. Judge the
+behavior the skill owns. For example, when a skill should decline, score its routing separately from
+the caller's answer.
 
 Start every trial, including each run without the skill, in a fresh session. Use a fresh project and
 a clean disposable profile unless the check is reply-only, tools and memory are disabled and you
 supply the skill catalog directly. Record which skills the agent can see.
 
+- Keep the model, effort, harness, simulator and launch instructions the same for every
+  configuration you compare, also on retries. Only the variable under test may differ. If another
+  one changes, rerun all of them. Reverse the order on repeats.
 - To measure what a skill adds, repeat the same request without the skill. Score the result and the
   stopping point separately. A correct fix can still miss a local-only request.
-- To compare skill revisions, keep the model unchanged. For a model upgrade, rerun the same cases
-  with the skill unchanged. Keep other settings equal and reverse the order on repeats.
-- Record each trial's prompt, fixture, skill revision, harness, requested and observed model, effort
-  and results. Distinguish seeing a skill description, reading its guidance and acting on it. Keep
-  unknowns explicit.
+- To compare skill revisions, change only the skill and its linked guidance. For a model upgrade,
+  change only the model and rerun the same cases.
+- Investigate each lost case. One trial cannot separate an edit's effect from run-to-run variation.
+  When a case's result changes, repeat it on both versions under the same settings before you credit
+  or blame the edit. A passing repeat never clears a miss.
+- Record each trial's prompt, fixture, simulator, launch instructions, skill revision, harness,
+  requested and observed model, effort and results. Distinguish seeing a skill description, reading
+  its guidance and acting on it. Keep unknowns explicit.
 - Record the agent's actions from outside the session, including edits later undone. Label simulated
   services, and judge explanations without revealing which revision produced them.
 
@@ -211,28 +224,26 @@ friction.
   [separately](adr/0069-separate-friction-from-errors.md). Ignore wording preferences that leave
   behavior and meaning intact. Keep any explicit task requirements binding.
 - Freeze scoring rules before each run. Record disagreements and missing evidence. If a rule changes
-  after you see results, keep the original grades and record why it changed. Rescore all versions
-  for diagnosis only. To correct a grading mistake under an unchanged rule, require a
-  [fresh blind decision](adr/0070-freeze-scoring-rules.md) from another grader on the same evidence.
-  Hide prior grades and the proposed correction. Keep both decisions and reasons. Without a blind
-  decision, the original grade stands.
-- After changing a regression rule, freeze the revised rule and rerun the affected known cases with
-  a live agent. Keep the PR in draft until the candidate passes that run. For an independent
-  comparison, use fresh situations before selecting a version under the revised rule.
+  after you see results, keep the original grades, record why and rescore all versions for diagnosis
+  only. Then rerun the affected known cases live under the revised rule. Keep the PR in draft until
+  the candidate passes that run. For an independent comparison, use fresh situations.
+- Correct a grade under an unchanged rule only through a
+  [fresh blind decision](adr/0070-freeze-scoring-rules.md) from another grader. Without one, the
+  original grade stands.
 
 Run the [full check](#run-the-full-check). It cannot tell you whether an agent will choose your
 skill. For `investigate`, also
 [check the setup offline](../verification/evals/README.md#check-setup-offline).
 
-Automate cheap checks such as comparing the view before and after reload. Make sure a known defect
-fails the check. Judge the explanation by hand against the
-[observations](../verification/journeys/investigate.md). The same sign-in screen can have different
-causes.
+Automate cheap checks of observable state, and make sure a known defect fails them. Judge
+explanations by hand, as in the [investigate journey](../verification/journeys/investigate.md).
 
 ### Report results in the pull request
 
 - Name the skill and the revisions you compared.
-- Give each case's expected and actual result, including any changes to files or data.
+- Give each case's expected and actual result, including any changes to files or data. Count only
+  the cases fixed before the run in a total. Report repeats, extra cases and setup failures
+  separately.
 - Include the no-skill result when tested. Separate friction from material errors. Report any
   scoring changes and show original and corrected grades with reasons.
 - Label each result as a manual walkthrough, an offline check or an observed agent session.
