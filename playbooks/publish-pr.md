@@ -9,10 +9,10 @@ message convention. If the head changes after a check or review, renew it on the
 
 Check what you can before you write. Writing down a gap never counts as a check.
 
-Use the status the user names. Otherwise open a draft when a required outcome, check or review is
-incomplete or a defect remains, and open the PR ready for review when nothing blocks it. If the user
-asks for ready while a blocker remains, return the blocker and ask first. When they confirm, state
-the blocker in the `**Risk:**` paragraph instead of a `**Draft:**` line.
+Use the status the user names. Otherwise make a new or updated PR a draft when a required outcome,
+check or review is incomplete or a defect remains, and ready for review when nothing blocks it. If
+the user asks for ready while a blocker remains, return the blocker and ask first. When they
+confirm, state the blocker in the `**Risk:**` paragraph instead of a `**Draft:**` line.
 
 ## Write the title
 
@@ -41,9 +41,9 @@ this order and leave out parts with nothing to say:
    showed on that commit. Write the commit hash bare so the host links it. Show a screenshot or a
    recording when a reviewer can see the change. Put long output the project requires in a collapsed
    `<details>` block.
-5. A `**Risk:**` paragraph, only when changed behavior could plausibly fail in a way that affects
-   the reviewer's decision. Say when it happens, what the user meets and what prevents it. If you
-   could not check it, say why. Never use bullets for a risk.
+5. A `**Risk:**` paragraph, only for a blocker the user accepted or when changed behavior could
+   plausibly fail in a way that affects the reviewer's decision. Say when it happens, what the user
+   meets and what prevents it. If you could not check it, say why. Never use bullets for a risk.
 6. One ticket line: `Fixes <id>` for work this PR completes, `References <id>` for the rest.
 
 Aim for a body a reviewer reads in a minute, about 200 words before collapsed evidence. Never drop a
@@ -61,8 +61,8 @@ base.
 
 To update an existing PR, add commits to its branch. Never force-push or rewrite its history.
 Rewrite the title and body to match the new head. Keep accurate text a person wrote, correct wrong
-facts and remove a `**Draft:**` line once its blockers clear. Remove the line before you mark the PR
-ready.
+facts and set the status by the rule above. Add a `**Draft:**` line when you turn a ready PR back
+into a draft, and remove it once its blockers clear and before you mark the PR ready.
 
 Read the PR back. Confirm that its base, head commit, status, title and body match what you sent. If
 publication fails or a value differs, report what reached the host and what remains uncertain. Check
