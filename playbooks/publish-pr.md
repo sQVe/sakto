@@ -5,12 +5,14 @@
 Compare the request with the full diff against the intended base. Publish only the task's changes
 and preserve unrelated work. If the scope or base is unclear, or a decision about user-visible
 behavior is open, stop before pushing and return it. Commit the task's changes with the project's
-message convention when needed.
+message convention. If the head changes after a check or review, renew it on the new head.
 
 Check what you can before you write. Writing down a gap never counts as a check.
 
-Open a draft when the user asks for one, or when a required outcome, check or review is incomplete
-or a defect remains. Otherwise open the PR ready for review.
+Use the status the user names. Otherwise open a draft when a required outcome, check or review is
+incomplete or a defect remains, and open the PR ready for review when nothing blocks it. If the user
+asks for ready while a blocker remains, return the blocker and ask first. When they confirm, state
+the blocker in the `**Risk:**` paragraph instead of a `**Draft:**` line.
 
 ## Write the title
 
@@ -31,8 +33,8 @@ this order and leave out parts with nothing to say:
 1. A bold lead of one or two sentences on its own line that says what changes and for whom. A
    feature says what the user gets. A fix gives the symptom, then the cause. A refactoring says that
    behavior stays the same and what became easier. Keep code names out of the lead.
-2. For a draft, one line: `**Draft:** <what remains open>. <what clears it>.` Cover every blocker on
-   that line.
+2. For a draft with a blocker, one line: `**Draft:** <what remains open>. <what clears it>.` Cover
+   every blocker on that line.
 3. One short paragraph on what the diff cannot show: the reason, a cause or constraint, or a
    rejected alternative a reviewer would ask about. List no files.
 4. `**Proof** on <head commit>:` with a short list. Each item names a check or scenario and what it
