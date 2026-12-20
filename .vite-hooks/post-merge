@@ -1,7 +1,16 @@
 set -eu
 
-# Other branches can hold unfinished skill edits, which must not reach installed skills.
+# Other branches and uncommitted edits can hold unfinished skills, which must not go live.
 [ "$(git symbolic-ref --quiet --short HEAD)" = main ] || exit 0
+
+if [ -n "$(git status --porcelain)" ]; then
+  echo "sakto: skipped updating installed skills because the checkout has uncommitted changes"
+  exit 0
+fi
+
+if ! git diff --quiet ORIG_HEAD HEAD -- pnpm-lock.yaml; then
+  mise exec -- pnpm install --frozen-lockfile
+fi
 
 status=0
 
@@ -12,20 +21,8 @@ for skills in "$HOME"/.agents/skills "$HOME"/.claude*/skills "$HOME"/.codex*/ski
   # The installer rejects destinations reached through links.
   skills=$(cd -P "$skills" && pwd -P)
 
-  # Update only the skills this folder already has, so an installed subset stays a subset.
-  if ! names=$(mise exec -- node -e '
-    const { readFileSync } = require("node:fs");
-    console.log(Object.keys(JSON.parse(readFileSync(process.argv[1], "utf8")).skills).join(" "));
-  ' "$skills/.sakto.json"); then
-    status=1
-    continue
-  fi
-
-  [ -n "$names" ] || continue
-
   echo "sakto: updating $skills"
-  # shellcheck disable=SC2086 # Each skill name is its own argument.
-  mise exec -- pnpm --silent sakto install -d "$skills" $names || status=1
+  mise exec -- pnpm --silent sakto update -d "$skills" || status=1
 done
 
 exit "$status"

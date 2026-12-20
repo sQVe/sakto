@@ -30,12 +30,10 @@ const fixture = Effect.fn('fixture')(function* () {
 
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
 
-  const run = Effect.fn('run')(function* (...args: string[]) {
-    const command = ChildProcess.make(
-      'node',
-      [path.resolve('src/installer/cli.ts'), 'install', ...args],
-      { cwd: root },
-    );
+  const sakto = Effect.fn('sakto')(function* (...args: string[]) {
+    const command = ChildProcess.make('node', [path.resolve('src/installer/cli.ts'), ...args], {
+      cwd: root,
+    });
 
     const handle = yield* spawner.spawn(command);
     const output = yield* Stream.mkString(Stream.decodeText(handle.stdout));
@@ -44,7 +42,10 @@ const fixture = Effect.fn('fixture')(function* () {
     return { output, error, status: yield* handle.exitCode };
   });
 
-  return { run, root, destination, files, entry };
+  const run = (...args: string[]) => sakto('install', ...args);
+  const update = (...args: string[]) => sakto('update', ...args);
+
+  return { run, update, root, destination, files, entry };
 });
 
 it.live(
@@ -385,6 +386,39 @@ it.live(
       expect(result.error).toContain('playbooks/look.md');
       expect(result.error).toContain('[note](note.md)');
       expect(yield* files.exists(destination)).toBe(false);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'updates only the installed skills that the checkout still has',
+  () =>
+    Effect.gen(function* () {
+      const { run, update, root, destination, files } = yield* fixture();
+      expect((yield* run('-d', destination, 'inspect', 'plain')).status).toBe(0);
+
+      yield* files.writeFileString(root + '/principles/note.md', 'Updated.');
+      yield* files.remove(root + '/skills/plain', { recursive: true });
+      yield* files.makeDirectory(root + '/skills/fresh');
+
+      yield* files.writeFileString(
+        root + '/skills/fresh/SKILL.md',
+        '---\nname: fresh\ndescription: New.\n---\nNew.',
+      );
+
+      const result = yield* update('-d', destination);
+      expect(result).toMatchObject({ status: 0, error: '' });
+      expect(result.output).toContain('update inspect');
+      expect(result.output).toContain('skipped plain: not in this checkout');
+
+      expect(yield* files.readFileString(destination + '/inspect/principles/note.md')).toBe(
+        'Updated.',
+      );
+
+      expect(yield* files.exists(destination + '/plain/SKILL.md')).toBe(true);
+      expect(yield* files.exists(destination + '/fresh')).toBe(false);
+
+      expect(yield* files.readFileString(destination + '/.sakto.json')).toContain('"plain"');
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
 );

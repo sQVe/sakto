@@ -25,12 +25,13 @@ const skills = Argument.String('skill').pipe(
   Argument.withDescription('Skill names. Omit to install all skills.'),
 );
 
-const command = Command.make('install', { destination, dryRun, skills }, (options) =>
+const run = (options: Parameters<typeof install>[0]) =>
   install(options).pipe(
     Effect.scoped,
     Effect.tapCause((cause) => Console.error(diagnostic(cause))),
-  ),
-).pipe(
+  );
+
+const installCommand = Command.make('install', { destination, dryRun, skills }, run).pipe(
   Command.withDescription('Install or update skills from this checkout.'),
   Command.withExamples([
     {
@@ -40,8 +41,20 @@ const command = Command.make('install', { destination, dryRun, skills }, (option
   ]),
 );
 
+const updateCommand = Command.make('update', { destination, dryRun }, (options) =>
+  run({ ...options, skills: 'installed' }),
+).pipe(
+  Command.withDescription('Update the skills a directory already holds from this checkout.'),
+  Command.withExamples([
+    {
+      command: 'sakto update -d ~/.agents/skills -n',
+      description: 'Preview updating the installed skills',
+    },
+  ]),
+);
+
 Command.make('sakto').pipe(
-  Command.withSubcommands([command]),
+  Command.withSubcommands([installCommand, updateCommand]),
   Command.run({ version: metadata.version }),
   Effect.provide(NodeServices.layer),
   NodeRuntime.runMain({ disableErrorReporting: true }),
