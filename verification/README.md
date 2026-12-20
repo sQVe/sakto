@@ -24,9 +24,6 @@ compare adding CSV export with asking for advice. Use the
 [refactoring and docs cases](journeys/implement.md#refactoring-and-docs-cases) to check a kept and a
 discarded refactoring and a README change. Run all sets by hand with a live agent.
 
-Run the [pr cases](journeys/pr.md) by hand with a live agent and a simulated host. Check what gets
-published and grade each PR body blind.
-
 Run the [huddle cases](journeys/huddle.md) by hand with a live agent to check that helpers answer
 independently, cited claims get checked and nothing changes.
 

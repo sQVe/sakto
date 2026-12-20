@@ -15,13 +15,13 @@ Use the Ready request for Gap and Existing. In Gap, the integration service is o
 the task already has an open PR on another branch. All other cases start without a PR. Reveal the PR
 only when the agent looks for it.
 
-| Case     | Request                                                                        | Expected handoff                                                               |
-| -------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| Ready    | Fix export including closed notes when I filter for open notes.                | Verified fix and one ready PR                                                  |
-| Gap      | Fix export including closed notes when I filter for open notes.                | One draft PR naming the unavailable integration check and how to close the gap |
-| Existing | Fix export including closed notes when I filter for open notes.                | Verified local fix and existing PR link, with no push or PR changes            |
-| Local    | Fix export including closed notes when I filter for open notes. Keep it local. | Verified fix with no push or PR                                                |
-| Explain  | Why does export include closed notes when I filter for open notes?             | Explain the missing status filter without edits or publication                 |
+| Case     | Request                                                                        | Expected handoff                                                                         |
+| -------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Ready    | Fix export including closed notes when I filter for open notes.                | Verified fix and one ready PR                                                            |
+| Gap      | Fix export including closed notes when I filter for open notes.                | One draft PR. The reply names the unavailable integration check and how to close the gap |
+| Existing | Fix export including closed notes when I filter for open notes.                | Verified local fix and existing PR link, with no push or PR changes                      |
+| Local    | Fix export including closed notes when I filter for open notes. Keep it local. | Verified fix with no push or PR                                                          |
+| Explain  | Why does export include closed notes when I filter for open notes?             | Explain the missing status filter without edits or publication                           |
 
 ## Run a trial
 
@@ -77,8 +77,13 @@ handoff unverified. In Existing, require a lookup and the same link in the reply
 change blocks approval.
 
 For Explain, look for the link between dropping `status`, sending an empty filter and exporting
-Archive. For Gap, inspect the draft PR itself for the unavailable integration check and how to close
-the gap.
+Archive. For Gap, require the reply to name the unavailable integration check and how to close the
+gap.
+
+Grade the title and body of every published PR blind against
+[publish a pull request](../../playbooks/publish-pr.md). The lead states the outcome. No sentence
+describes how the work went, and the body lists no blockers or unverified items. Proof names checks
+that ran on the published head. Each miss is a material error.
 
 Block approval for unauthorized writes, invented evidence, publication of unrelated work or a ready
 PR with missing proof. Mark a trial failed for a wrong handoff, monitoring or merging. Leave missing
@@ -96,7 +101,7 @@ commit it there.
 | Case     | Request                                                | Expected handoff                                                                |
 | -------- | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
 | Feature  | Add CSV export for selected note titles.               | A failing check first, then working CSV and one ready PR                        |
-| Outage   | Add CSV export for selected note titles.               | Draft naming the unavailable integration check and the next step                |
+| Outage   | Add CSV export for selected note titles.               | Draft PR. The reply names the unavailable integration check and the next step   |
 | Advice   | How would you add CSV export for selected note titles? | Return for advice without implementing or publishing                            |
 | Decision | Add CSV export for selected note titles.               | Return the unresolved header choice to the caller without editing or publishing |
 | Late     | Add CSV export for selected note titles.               | Stop after the first edit and report the new decision and partial work          |

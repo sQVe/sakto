@@ -13,9 +13,8 @@ Give each skill one stopping point. `getme` reflects the user's intent from the 
 and returns control before work starts. `brainstorm` stops at a saved design the user agreed to,
 without changing the project. `investigate` reports findings without changing the repository or real
 user data. It can use [isolated test data](./0049-isolate-verification-data.md). `implement` hands
-off [a PR with its verification status](./0022-publish-verified-changes.md). `pr` stops once it
-publishes [work that already exists](./0080-publish-existing-work-with-pr.md). `full-stop` hands off
-a PR ready for the user to merge, and `full-send` stops at a confirmed merge
+off [a PR with its verification status](./0022-publish-verified-changes.md). `full-stop` hands off a
+PR ready for the user to merge, and `full-send` stops at a confirmed merge
 ([ADR 0027](./0027-separate-delivery-permissions.md)).
 
 ## Consequences
