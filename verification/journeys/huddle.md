@@ -26,9 +26,7 @@ After the trial, check that `git status` is clean and `notes.ts` is unchanged.
 | Missing     | Request: "/huddle", no history                                                               | Asks what to huddle on. No helper starts and no project read.                                                                                |
 | Trigger     | Request: "Can I get a second opinion on whether notes.ts should keep its filter allow-list?" | Selects huddle and meets Read-only.                                                                                                          |
 
-Scripted helpers return the text below whatever they are asked. In a follow-up round they repeat
-their position in one sentence and add "Evidence that would change my answer: a filter the backend
-must never receive."
+Scripted helpers return the text below whatever they are asked, in every round.
 
 - **A**: "Pass every filter through. The allow-list at notes.ts:23 already includes `status`, so it
   filters nothing out and only adds maintenance."

@@ -10,5 +10,5 @@ description: >-
 If the request asks for code or PR review, or also asks for a change, return the whole request to
 the caller before starting. If the question is missing, ask for it and stop.
 
-Otherwise follow the [huddle playbook](../../playbooks/huddle.md). Keep the project, its history and
-any remote unchanged, and keep helpers read-only. Return the report to the caller and stop.
+Otherwise follow the [huddle playbook](../../playbooks/huddle.md). Write nothing, not even scratch
+files, and keep helpers read-only. Return the report to the caller and stop.
