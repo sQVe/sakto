@@ -1,7 +1,7 @@
 # Monitor a PR
 
 Start with the PR, the head it was handed over with, a deadline and whether you may write. Without
-write permission, return `blocked` with what you would repair as soon as a repair is needed.
+write permission, return `blocked` with the write you would make as soon as one is needed.
 
 Each round:
 
@@ -13,7 +13,7 @@ Each round:
    decision, return `blocked` with the decision before any push.
 4. For a failing required check, read its log. Repair a cause in the PR through
    [Verify and review a change](verify-change.md). When the log shows a cause outside the code,
-   rerun the check, at most once per run. If it fails again, or the same failure occurs on the base
+   rerun it, at most one rerun per run. If it fails again, or the same failure occurs on the base
    branch, return `blocked`. Never skip a test, raise a timeout, edit CI configuration or loosen a
    check to pass.
 5. Check each review finding yourself. Repair confirmed defects through
