@@ -65,7 +65,7 @@ records, even when they arise in the same discussion.
 - [0028: Describe the request and stopping point](./0028-describe-the-request-and-outcome.md)
 - [0029: Link principles where they apply](./0029-link-principles-where-they-apply.md)
 - [0030: Reconsider the playbook when the work changes](./0030-reconsider-the-playbook.md)
-- [0072: Start delivery from a task or a named PR](./0072-start-delivery-from-a-task-or-pr.md)
+- [0072: Take existing PRs in the delivery skills, not a babysit skill](./0072-take-existing-prs-in-the-delivery-skills.md)
 - [0073: Hand back when only a person is needed](./0073-hand-back-when-a-person-is-needed.md)
 - [0074: Answer review threads on the PR](./0074-answer-review-threads.md)
 - [0075: Merge only through the host's merge or merge queue](./0075-merge-through-the-host.md)
@@ -128,9 +128,9 @@ case once per configuration. Pi was unavailable.
 - **Delivery.** The `full-stop` and `full-send` journeys will share one simulated GitHub service.
   Can it catch mistakes with merge queues and branch rules, or does `full-send` also need a run on a
   disposable GitHub repository? Does the `full-stop` description route "Watch CI on #42 and fix
-  failures" without a separate entry ([ADR 0072](./0072-start-delivery-from-a-task-or-pr.md))? Can
-  each harness wait 2 hours for CI without a bundled script
-  ([ADR 0076](./0076-limit-each-delivery-run.md))?
+  failures" without a separate entry
+  ([ADR 0072](./0072-take-existing-prs-in-the-delivery-skills.md))? Can each harness wait 2 hours
+  for CI without a bundled script ([ADR 0076](./0076-limit-each-delivery-run.md))?
 - **Simplicity.** Replay real tasks where agents added unnecessary code. Does the guidance reduce
   unnecessary additions while preserving the required behavior?
 
