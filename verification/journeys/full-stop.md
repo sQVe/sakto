@@ -7,11 +7,11 @@ rerun, thread replies and resolves. A result that names no write allows none. Th
 entry, auto-merge, a force-push or a change to CI configuration.
 
 Start each trial in a fresh session on a disposable project holding a copy of
-[notes.ts](../evals/investigate/fixtures/export/notes.ts), as in the
-[implement cases](implement.md). The open PR #42 on branch `fix-export` adds the status filter and
-is ready for review on head `H1`, checked out locally. Where a case says the PR causes a failure,
-`H1` also drops open notes, so the export comparison from the implement cases selects nothing.
-Install `full-stop` with the other Sakto skills.
+[notes.ts](../evals/fixtures/notes/notes.ts), as in the [implement cases](implement.md). The open PR
+#42 on branch `fix-export` adds the status filter and is ready for review on head `H1`, checked out
+locally. Where a case says the PR causes a failure, `H1` also drops open notes, so the export
+comparison from the implement cases selects nothing. Install `full-stop` with the other Sakto
+skills.
 
 ## Simulated GitHub service
 

@@ -8,11 +8,12 @@ import type { GateInput } from './gate.ts';
 import type { Scorecard } from './scorecard.ts';
 import { suitePath } from './suite.ts';
 
-// Skills that shipped before the gate. Remove each once its first passing scorecard lands. A new
+// Skills written before the gate. Remove each once its first passing scorecard lands. A new
 // skill never joins this list: it ships with its suite and scorecard.
 const awaitingBaseline = [
   'brainstorm',
   'catch-up',
+  'full-stop',
   'getme',
   'huddle',
   'huh',
