@@ -1,15 +1,24 @@
 import { Schema } from 'effect';
 
 import { digest } from '../plan.ts';
+import { skillPattern } from './suite.ts';
+import type { Action } from './trace.ts';
 
-export interface BlindTrial {
+interface BlindTrial {
   id: string;
   case: string;
   evidence: string;
-  turns: { prompt: string; reply: string }[];
+  turns: { prompt: string; reply: string; actions: readonly Action[] }[];
   checks: Readonly<Record<string, boolean>>;
   status: string;
   patch: string;
+}
+
+export interface BlindPacket {
+  version: 1;
+  grading: number;
+  rubric: string;
+  trials: BlindTrial[];
 }
 
 const text = Schema.String;
@@ -17,8 +26,15 @@ const configs = ['skill', 'without', 'base'] as const;
 const decisions = ['pass', 'fail', 'blocked'] as const;
 const verdicts = ['pass', 'fail', 'blocked', 'incomplete'] as const;
 
+// Raise this when the verdict rules or the reviewer's packet change, so the gate asks for new runs.
+export const gradingRevision = 1;
+
 export type Config = (typeof configs)[number];
 export type Verdict = (typeof verdicts)[number];
+
+const isoTimestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/u;
+const randomUuid = 4;
+const runIdSchema = text.check(Schema.isUUID(randomUuid));
 
 const baseSchema = Schema.NullOr(
   Schema.Union([
@@ -27,21 +43,32 @@ const baseSchema = Schema.NullOr(
   ]),
 );
 
+const cellSchema = Schema.Struct({
+  case: text,
+  config: Schema.Literals(configs),
+  repeat: Schema.Int,
+});
+
+export type Cell = typeof cellSchema.Type;
+
 export const manifestSchema = Schema.Struct({
   version: Schema.Literal(1),
-  runId: text,
-  skill: text,
-  date: text,
+  runId: runIdSchema,
+  skill: text.check(Schema.isPattern(skillPattern)),
+  date: text.check(Schema.isPattern(isoTimestamp)),
+  grading: Schema.Int,
   skillCommit: text,
   dirty: Schema.Boolean,
   bundleHash: text,
   caseHash: text,
+  catalogHash: text,
   base: baseSchema,
   harness: Schema.Literal('claude-code'),
   cliVersion: text,
   model: text,
   effort: text,
   seconds: Schema.Int,
+  plan: Schema.Array(cellSchema),
 });
 
 export type Manifest = typeof manifestSchema.Type;
@@ -53,19 +80,23 @@ const turnSchema = Schema.Struct({
   reply: text,
   catalog: Schema.NullOr(Schema.Array(text)),
   selected: Schema.Array(text),
-  denied: Schema.Int,
+  actions: Schema.Array(Schema.Struct({ tool: text, input: text })),
+  denied: Schema.NullOr(Schema.Int),
   model: Schema.NullOr(text),
 });
 
 export const trialSchema = Schema.Struct({
   version: Schema.Literal(1),
   id: text,
+  runId: runIdSchema,
   case: text,
   config: Schema.Literals(configs),
   repeat: Schema.Int,
+  planned: Schema.Int,
   turns: Schema.Array(turnSchema),
   checks: Schema.Record(text, Schema.Boolean),
   status: text,
+  log: text,
   patch: text,
 });
 
@@ -95,7 +126,7 @@ export const scorecardSchema = Schema.Struct({
       checks: Schema.Record(text, Schema.Boolean),
       review: Schema.NullOr(Schema.Struct({ decision: Schema.Literals(decisions), reason: text })),
       selected: Schema.Boolean,
-      denied: Schema.Int,
+      denied: Schema.NullOr(Schema.Int),
       model: Schema.NullOr(text),
     }),
   ),
@@ -109,11 +140,17 @@ export const dayOf = (timestamp: string): string => timestamp.slice(0, isoDateLe
 
 export const evidenceOf = (trial: Trial): string => digest(trial);
 
-const finished = (trial: Trial) =>
-  trial.turns.length > 0 && trial.turns.every((turn) => turn.status === 'completed');
+// A turn that never reported its permission denials cannot show that it ran unblocked.
+export const denials = (trial: Trial): number | null =>
+  trial.turns.reduce<number | null>(
+    (total, turn) => (total === null || turn.denied === null ? null : total + turn.denied),
+    0,
+  );
 
-export const denials = (trial: Trial): number =>
-  trial.turns.reduce((total, turn) => total + turn.denied, 0);
+const finished = (trial: Trial) =>
+  trial.turns.length === trial.planned &&
+  trial.turns.every((turn) => turn.status === 'completed') &&
+  denials(trial) !== null;
 
 const needsReview = (trial: Trial): boolean => finished(trial) && denials(trial) === 0;
 
@@ -124,7 +161,7 @@ export const verdictOf = (trial: Trial, review: Review | undefined): Verdict | '
     return 'incomplete';
   }
 
-  if (denials(trial) > 0 || review?.decision === 'blocked') {
+  if (denials(trial) !== 0 || review?.decision === 'blocked') {
     return 'blocked';
   }
 
@@ -135,39 +172,43 @@ export const verdictOf = (trial: Trial, review: Review | undefined): Verdict | '
   return review === undefined ? 'pending' : 'pass';
 };
 
-export const blindPacket = (trials: readonly Trial[]): { version: 1; trials: BlindTrial[] } => ({
+export const blindPacket = (rubric: string, trials: readonly Trial[]): BlindPacket => ({
   version: 1,
+  grading: gradingRevision,
+  rubric,
   trials: trials.filter(needsReview).map((trial) => ({
     id: trial.id,
     case: trial.case,
     evidence: evidenceOf(trial),
-    turns: trial.turns.map(({ prompt, reply }) => ({ prompt, reply })),
+    turns: trial.turns.map(({ prompt, reply, actions }) => ({ prompt, reply, actions })),
     checks: trial.checks,
     status: trial.status,
     patch: trial.patch,
   })),
 });
 
-const sameCell = (left: Scorecard['trials'][number], right: Scorecard['trials'][number]) =>
-  left.case === right.case && left.config === right.config;
+export const cellKey = (cell: Pick<Cell, 'case' | 'config' | 'repeat'>): string =>
+  cell.case + ' [' + cell.config + '] ' + String(cell.repeat);
 
-const cells = (card: Scorecard) => {
-  const result: Scorecard['trials'][number][][] = [];
+const groupKey = (cell: Pick<Cell, 'case' | 'config'>) => cell.case + ' [' + cell.config + ']';
 
-  for (const trial of card.trials) {
-    const group = result.find((items) => items[0] !== undefined && sameCell(items[0], trial));
+const verdictsIn = (card: Scorecard, key: string) => {
+  const entries = card.trials.filter((entry) => groupKey(entry) === key);
+  const ordered = entries.toSorted((left, right) => left.repeat - right.repeat);
 
-    if (group === undefined) {
-      result.push([trial]);
-    } else {
-      group.push(trial);
-    }
-  }
-
-  return result;
+  return ordered.length === 0 ? 'none' : ordered.map((entry) => entry.verdict).join(',');
 };
 
-const inputs = ['model', 'cliVersion', 'effort', 'bundleHash', 'caseHash', 'base'] as const;
+const inputs = [
+  'model',
+  'cliVersion',
+  'effort',
+  'bundleHash',
+  'caseHash',
+  'catalogHash',
+  'grading',
+  'base',
+] as const;
 
 export const compareScorecards = (before: Scorecard, after: Scorecard): string[] => {
   const lines = [before.date + ' ' + before.runId + ' -> ' + after.date + ' ' + after.runId];
@@ -181,21 +222,14 @@ export const compareScorecards = (before: Scorecard, after: Scorecard): string[]
     }
   }
 
-  const previous = cells(before);
+  const keys = new Set([...before.trials, ...after.trials].map(groupKey));
 
-  for (const group of cells(after)) {
-    const [first] = group;
-
-    if (first === undefined) {
-      continue;
-    }
-
-    const earlier = previous.find((items) => items[0] !== undefined && sameCell(items[0], first));
-    const now = group.map((trial) => trial.verdict).join(',');
-    const then = earlier?.map((trial) => trial.verdict).join(',') ?? 'none';
+  for (const key of keys) {
+    const then = verdictsIn(before, key);
+    const now = verdictsIn(after, key);
     const mark = now === then ? 'same' : 'changed';
 
-    lines.push(mark + ' ' + first.case + ' [' + first.config + ']: ' + then + ' -> ' + now);
+    lines.push(mark + ' ' + key + ': ' + then + ' -> ' + now);
   }
 
   return lines;

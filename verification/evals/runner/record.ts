@@ -1,8 +1,10 @@
 import { Console, Effect, FileSystem, Schema } from 'effect';
 
-import { InvalidRun } from './run.ts';
+import { digest } from '../plan.ts';
+import { InvalidRun, frozenJourney, frozenSuite } from './run.ts';
 import {
   blindPacket,
+  cellKey,
   compareScorecards,
   denials,
   evidenceOf,
@@ -13,7 +15,8 @@ import {
   trialSchema,
   verdictOf,
 } from './scorecard.ts';
-import type { Scorecard, Trial } from './scorecard.ts';
+import type { Manifest, Scorecard, Trial } from './scorecard.ts';
+import { skillPattern } from './suite.ts';
 
 const strict = { onExcessProperty: 'error' } as const;
 
@@ -42,16 +45,56 @@ const readTrials = Effect.fn('readTrials')(function* (directory: string) {
   return trials;
 });
 
-export const score = Effect.fn('score')(function* (root: string, directory: string) {
+const matchPlan = (manifest: Manifest, trials: readonly Trial[]): string | undefined => {
+  const planned = manifest.plan.map(cellKey);
+  const found = trials.map(cellKey);
+  const missing = planned.filter((key) => !found.includes(key));
+
+  const unplanned = (key: string, index: number) =>
+    !planned.includes(key) || found.indexOf(key) !== index;
+
+  const extra = found.filter(unplanned);
+  const foreign = trials.filter((trial) => trial.runId !== manifest.runId).map((trial) => trial.id);
+
+  if (foreign.length > 0) {
+    return 'Trials from another run: ' + foreign.join(', ') + '.';
+  }
+
+  if (missing.length > 0) {
+    return 'The run is unfinished. Missing trials: ' + missing.join(', ') + '.';
+  }
+
+  return extra.length > 0 ? 'Unplanned or repeated trials: ' + extra.join(', ') + '.' : undefined;
+};
+
+const readRun = Effect.fn('readRun')(function* (directory: string) {
   const files = yield* FileSystem.FileSystem;
   const manifest = yield* decodeManifest(yield* files.readFileString(directory + '/manifest.json'));
+  const journey = yield* files.readFileString(directory + '/' + frozenJourney);
+  const suite = yield* files.readFileString(directory + '/' + frozenSuite);
   const trials = yield* readTrials(directory);
+  const problem = matchPlan(manifest, trials);
+
+  if (digest([journey, suite]) !== manifest.caseHash) {
+    return yield* new InvalidRun({ message: 'The saved cases do not match the manifest.' });
+  }
+
+  if (problem !== undefined) {
+    return yield* new InvalidRun({ message: problem });
+  }
+
+  return { manifest, journey, trials };
+});
+
+export const score = Effect.fn('score')(function* (root: string, directory: string) {
+  const files = yield* FileSystem.FileSystem;
+  const { manifest, journey, trials } = yield* readRun(directory);
   const reviewFile = directory + '/reviews.json';
 
   if (!(yield* files.exists(reviewFile))) {
     const blind = directory + '/blind.json';
 
-    yield* files.writeFileString(blind, JSON.stringify(blindPacket(trials), null, 2));
+    yield* files.writeFileString(blind, JSON.stringify(blindPacket(journey, trials), null, 2));
 
     return yield* Console.log(
       'Wrote ' + blind + '. Give it to a reviewer without the manifest, then save reviews.json.',
@@ -96,6 +139,10 @@ export const score = Effect.fn('score')(function* (root: string, directory: stri
   const folder = root + '/' + resultsPath(manifest.skill);
   const target = folder + '/' + dayOf(manifest.date) + '-' + manifest.runId + '.json';
 
+  if (yield* files.exists(target)) {
+    return yield* new InvalidRun({ message: target + ' already exists.' });
+  }
+
   yield* files.makeDirectory(folder, { recursive: true });
   yield* files.writeFileString(target, JSON.stringify(scorecard, null, 2) + '\n');
 
@@ -120,6 +167,10 @@ export const readScorecards = Effect.fn('readScorecards')(function* (root: strin
 });
 
 export const compare = Effect.fn('compare')(function* (root: string, skill: string) {
+  if (!skillPattern.test(skill)) {
+    return yield* new InvalidRun({ message: 'No skill named ' + skill + '.' });
+  }
+
   const cards = (yield* readScorecards(root, skill)).toSorted((left, right) =>
     left.date.localeCompare(right.date),
   );

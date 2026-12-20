@@ -4,7 +4,7 @@ import { Config, Effect, FileSystem } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { expect } from 'vitest';
 
-import { sandboxArgs } from './sandbox.ts';
+import { inspectArgs, sandboxArgs } from './sandbox.ts';
 
 const script = [
   'printf "home:%s\\n" "$(ls -A "$HOME" | tr "\\n" " ")"',
@@ -64,5 +64,41 @@ it.live('hides the host and exposes only the project, profile, login and tools',
 
     expect(yield* files.readFileString(root + '/credentials.json')).toBe('refreshed');
     expect(yield* files.readFileString(root + '/project/written')).toBe('inside');
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+const inspection = [
+  'printf "home:%s\\n" "$(ls -A /home | tr "\\n" " ")"',
+  'printf "tools:%s\\n" "$(ls /tools | tr "\\n" " ")"',
+  'printf "net:%s\\n" "$(tail -n +3 /proc/net/dev | cut -d: -f1 | tr -d " " | tr "\\n" " ")"',
+  'git init -q && printf "git:%s\\n" "$(git status --porcelain | wc -l)"',
+  'printf "node:%s\\n" "$(node -p 1)"',
+].join('; ');
+
+it.live('inspects the project offline, without the login or Claude Code', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const path = yield* Config.String('PATH');
+    const root = yield* files.makeTempDirectoryScoped();
+
+    const locate = (name: string) =>
+      spawner.string(
+        ChildProcess.make('sh', ['-c', 'command -v ' + name], { env: { PATH: path } }),
+      );
+
+    const bwrap = (yield* locate('bwrap')).trim();
+    const node = yield* files.realPath((yield* locate('node')).trim());
+    const tools = { bwrap, claude: '/absent', node, credentials: '/absent' };
+
+    yield* files.makeDirectory(root + '/project');
+
+    const args = inspectArgs(tools, root + '/project', ['sh', '-c', inspection]);
+
+    const output = yield* spawner.string(ChildProcess.make(bwrap, args, { env: { PATH: path } }), {
+      includeStderr: true,
+    });
+
+    expect(output.split('\n')).toEqual(['home:', 'tools:node ', 'net:lo ', 'git:0', 'node:1', '']);
   }).pipe(Effect.provide(NodeServices.layer)),
 );

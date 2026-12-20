@@ -28,8 +28,8 @@ const entry = (
   config,
   repeat: 1,
   verdict,
-  checks: {},
-  review: null,
+  checks: { exported: true },
+  review: verdict === 'pass' ? { decision: 'pass' as const, reason: 'Matches.' } : null,
   selected: true,
   denied: 0,
   model: null,
@@ -40,6 +40,9 @@ const card = (trials: Scorecard['trials'], changes: Partial<Scorecard> = {}): Sc
   runId: 'run',
   skill: 'implement',
   date: '2026-12-20T10:00:00.000Z',
+  grading: 1,
+  catalogHash: 'catalog',
+  plan: [],
   skillCommit: 'abc',
   dirty: false,
   bundleHash: 'bundle',
@@ -98,6 +101,28 @@ it('judges only the newest scorecard for the current version', () => {
   const newer = card([entry('fail')], { date: '2026-12-20T11:00:00.000Z' });
 
   expect(gate(input([newer, older]))).toEqual(['implement: case Ready scored fail.']);
+});
+
+it('rejects a scorecard graded under older rules', () => {
+  expect(gate(input([card([entry('pass')], { grading: 0 })]))).toHaveLength(1);
+});
+
+it('rejects a pass that disagrees with its review, checks or denials', () => {
+  const unreviewed = { ...entry('pass'), review: null };
+  const failedCheck = { ...entry('pass'), checks: { exported: false } };
+  const unknownDenials = { ...entry('pass'), denied: null };
+
+  for (const forged of [unreviewed, failedCheck, unknownDenials]) {
+    expect(gate(input([card([forged])]))).toEqual([
+      'implement: case Ready passes without a matching review.',
+    ]);
+  }
+});
+
+it('rejects a journey that lists a case twice', () => {
+  const problems = gate(input([card([entry('pass')])], { journeyCases: ['Ready', 'Ready'] }));
+
+  expect(problems).toEqual(['implement: case Ready appears twice in the journey.']);
 });
 
 it('rejects cases missing from either the journey or the suite', () => {

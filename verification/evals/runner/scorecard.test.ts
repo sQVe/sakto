@@ -10,6 +10,7 @@ const turn = {
   reply: 'Fixed.',
   catalog: ['implement'],
   selected: ['implement'],
+  actions: [{ tool: 'Edit', input: '{"file_path":"notes.ts"}' }],
   denied: 0,
   model: 'observed',
 };
@@ -17,12 +18,15 @@ const turn = {
 const trial = (changes: Partial<Trial> = {}): Trial => ({
   version: 1,
   id: 'trial-1',
+  runId: '0b8f5c3e-2a4d-4c6b-9e1f-3d5a7b9c1e2f',
   case: 'Ready',
   config: 'skill',
   repeat: 1,
+  planned: 1,
   turns: [turn],
   checks: { exported: true },
   status: '',
+  log: '',
   patch: '',
   ...changes,
 });
@@ -56,14 +60,25 @@ it('blocks any permission denial and leaves an unfinished trial incomplete', () 
   expect(verdictOf(timedOut, review('pass', timedOut))).toBe('incomplete');
 });
 
+it('leaves a trial incomplete when it stopped early or never reported denials', () => {
+  const short = trial({ planned: 2 });
+  const unknown = trial({ turns: [{ ...turn, denied: null }] });
+
+  expect(verdictOf(short, review('pass', short))).toBe('incomplete');
+  expect(verdictOf(unknown, review('pass', unknown))).toBe('incomplete');
+});
+
 it('hides the configuration and selection from the reviewer', () => {
-  const packet = blindPacket([trial({ config: 'without' }), trial({ id: 'late', turns: [] })]);
+  const trials = [trial({ config: 'without' }), trial({ id: 'late', turns: [] })];
+  const packet = blindPacket('# Rubric', trials);
   const text = JSON.stringify(packet);
 
   expect(packet.trials.map((item) => item.id)).toEqual(['trial-1']);
   expect(text).not.toContain('without');
   expect(text).not.toContain('selected');
   expect(text).not.toContain('catalog');
+  expect(packet.rubric).toBe('# Rubric');
+  expect(packet.trials[0]?.turns[0]?.actions).toEqual(turn.actions);
 });
 
 const card = (changes: Partial<Scorecard>, verdict: Scorecard['trials'][number]['verdict']) => {
@@ -84,6 +99,9 @@ const card = (changes: Partial<Scorecard>, verdict: Scorecard['trials'][number][
     runId: 'run',
     skill: 'implement',
     date: '2026-12-20T10:00:00.000Z',
+    grading: 1,
+    catalogHash: 'catalog',
+    plan: [],
     skillCommit: 'abc',
     dirty: false,
     bundleHash: 'bundle',

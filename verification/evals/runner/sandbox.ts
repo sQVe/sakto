@@ -50,9 +50,7 @@ const environment = {
   SSL_CERT_FILE: '/etc/ssl/certs/ca-certificates.crt',
 };
 
-// The login file is bound read-write so that a token Claude Code refreshes during a trial reaches
-// the user's real login.
-export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly string[]): string[] => [
+const isolation = [
   '--die-with-parent',
   '--unshare-pid',
   '--unshare-ipc',
@@ -69,6 +67,20 @@ export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly stri
   '/home',
   '--tmpfs',
   '/run/user',
+];
+
+const settings = [
+  '--clearenv',
+  ...Object.entries(environment).flatMap(([name, value]) => ['--setenv', name, value]),
+  '--chdir',
+  '/project',
+  '--',
+];
+
+// The login file is bound read-write so that a token Claude Code refreshes during a trial reaches
+// the user's real login.
+export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly string[]): string[] => [
+  ...isolation,
   '--ro-bind',
   tools.claude,
   '/tools/claude',
@@ -84,11 +96,26 @@ export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly stri
   '--bind',
   mounts.project,
   '/project',
-  '--clearenv',
-  ...Object.entries(environment).flatMap(([name, value]) => ['--setenv', name, value]),
-  '--chdir',
+  ...settings,
+  ...command,
+];
+
+// The trial controls the project's Git config, hooks and attributes, so inspect it in a sandbox
+// with no network and no login rather than on the host.
+export const inspectArgs = (
+  tools: Tools,
+  project: string,
+  command: readonly string[],
+): string[] => [
+  ...isolation,
+  '--unshare-net',
+  '--ro-bind',
+  tools.node,
+  '/tools/node',
+  '--bind',
+  project,
   '/project',
-  '--',
+  ...settings,
   ...command,
 ];
 

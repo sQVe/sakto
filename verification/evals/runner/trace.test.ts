@@ -19,7 +19,11 @@ it('reads the session, catalog, selected skills and final reply', () => {
     session: 's1',
     catalog: ['huh'],
     selected: ['huh'],
-    denied: 0,
+    actions: [
+      { tool: 'Skill', input: '{"skill":"huh","args":"x"}' },
+      { tool: 'Bash', input: '{"command":"ls"}' },
+    ],
+    denied: null,
     model: 'm1',
   });
 });
@@ -35,6 +39,7 @@ it('counts each denied tool use once across denial events and the result', () =>
   const final = { ...result, permission_denials: [{ tool_use_id: 't1' }, { tool_use_id: 't2' }] };
 
   expect(parseTrace(lines(init, event, final)).denied).toBe(2);
+  expect(parseTrace(lines(init, { ...result, permission_denials: [] })).denied).toBe(0);
 });
 
 it('treats a missing result, an error result or an unreadable line as an error', () => {
@@ -43,4 +48,5 @@ it('treats a missing result, an error result or an unreadable line as an error',
   expect(parseTrace(lines(init)).status).toBe('error');
   expect(parseTrace(lines(init, failed)).status).toBe('error');
   expect(parseTrace(lines(init, result) + '\nnot json').status).toBe('error');
+  expect(parseTrace(lines(init, failed, result)).status).toBe('error');
 });

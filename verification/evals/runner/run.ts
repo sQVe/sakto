@@ -4,10 +4,11 @@ import { Clock, Config, Console, Effect, FileSystem, Option, Schema } from 'effe
 import { SecureRandom } from 'effect/crypto';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
+import { digest } from '../plan.ts';
 import { load } from '../prepare.ts';
 import { resolveTools } from './sandbox.ts';
-import { dayOf } from './scorecard.ts';
-import type { Config as TrialConfig, Manifest, Trial } from './scorecard.ts';
+import { dayOf, gradingRevision } from './scorecard.ts';
+import type { Cell, Config as TrialConfig, Manifest, Trial } from './scorecard.ts';
 import type { Suite } from './suite.ts';
 import { runTrial } from './trial.ts';
 import type { Bundles, Settings } from './trial.ts';
@@ -28,27 +29,47 @@ export class InvalidRun extends Schema.TaggedError<InvalidRun, { readonly brand:
 
 const maxRepeats = 10;
 
-export const parseRunOptions = (args: readonly string[]): RunOptions | InvalidRun => {
-  const { values } = parseArgs({
-    args: [...args],
-    strict: true,
-    options: {
-      case: { type: 'string' },
-      without: { type: 'boolean' },
-      base: { type: 'string' },
-      model: { type: 'string', default: 'claude-opus-5-5' },
-      effort: { type: 'string', default: 'high' },
-      repeat: { type: 'string', default: '1' },
-      seconds: { type: 'string', default: '1800' },
-    },
-  });
+export const frozenJourney = 'journey.md';
+export const frozenSuite = 'suite.ts';
 
+const flags = {
+  case: { type: 'string' },
+  without: { type: 'boolean' },
+  base: { type: 'string' },
+  model: { type: 'string', default: 'claude-opus-5-5' },
+  effort: { type: 'string', default: 'high' },
+  repeat: { type: 'string', default: '1' },
+  seconds: { type: 'string', default: '1800' },
+} as const;
+
+const readArgs = (args: readonly string[]) => {
+  try {
+    return parseArgs({ args: [...args], strict: true, options: flags });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+
+    return new InvalidRun({ message });
+  }
+};
+
+export const parseRunOptions = (args: readonly string[]): RunOptions | InvalidRun => {
+  const parsed = readArgs(args);
+
+  if (parsed instanceof InvalidRun) {
+    return parsed;
+  }
+
+  const { values } = parsed;
   const repeat = Number(values.repeat);
   const seconds = Number(values.seconds);
   const both = values.without === true && values.base !== undefined;
 
   if (both) {
     return new InvalidRun({ message: 'Choose --without or --base, not both.' });
+  }
+
+  if (values.base === 'worktree') {
+    return new InvalidRun({ message: '--base needs a commit; the worktree is the candidate.' });
   }
 
   if (!Number.isInteger(repeat) || repeat < 1 || repeat > maxRepeats) {
@@ -85,14 +106,13 @@ const command = Effect.fn('command')(function* (name: string, args: readonly str
 const configurations = Effect.fn('configurations')(function* (
   root: string,
   skill: string,
+  candidate: Readonly<Record<string, string>>,
   options: RunOptions,
 ) {
   const bundles: Record<string, Readonly<Record<string, string>>> = {};
 
   for (const name of yield* skillNames(root)) {
-    const loaded = yield* load(root, 'worktree', name);
-
-    bundles[name] = loaded.bundle;
+    bundles[name] = name === skill ? candidate : (yield* load(root, 'worktree', name)).bundle;
   }
 
   const sets: { config: TrialConfig; bundles: Bundles }[] = [{ config: 'skill', bundles }];
@@ -132,7 +152,8 @@ export const run = Effect.fn('run')(function* (root: string, suite: Suite, optio
   const random = yield* SecureRandom.SecureRandom;
   const tools = yield* resolveTools;
   const version = yield* skillVersion(root, suite.skill);
-  const { sets, base } = yield* configurations(root, suite.skill, options);
+  const { sets, base } = yield* configurations(root, suite.skill, version.bundle, options);
+  const catalog = sets[0]?.bundles ?? {};
 
   const cases = suite.cases.filter(
     (item) => options.caseId === undefined || item.id === options.caseId,
@@ -144,6 +165,17 @@ export const run = Effect.fn('run')(function* (root: string, suite: Suite, optio
 
   const now = new Date(yield* Clock.currentTimeMillis).toISOString();
   const runId = yield* random.uuidV4();
+
+  const plan: Cell[] = [];
+
+  for (let repeat = 1; repeat <= options.repeat; repeat++) {
+    const order = repeat % 2 === 1 ? sets : sets.toReversed();
+
+    for (const item of cases) {
+      plan.push(...order.map(({ config }) => ({ case: item.id, config, repeat })));
+    }
+  }
+
   const directory = (yield* evidenceRoot) + '/' + dayOf(now) + '/' + suite.skill + '/' + runId;
   const dirty = (yield* command('git', ['-C', root, 'status', '--porcelain'])) !== '';
 
@@ -152,42 +184,40 @@ export const run = Effect.fn('run')(function* (root: string, suite: Suite, optio
     runId,
     skill: suite.skill,
     date: now,
+    grading: gradingRevision,
     skillCommit: yield* command('git', ['-C', root, 'rev-parse', 'HEAD']),
     dirty,
     bundleHash: version.bundleHash,
     caseHash: version.caseHash,
+    catalogHash: digest(catalog),
     base,
     harness: 'claude-code',
     cliVersion: yield* command(tools.claude, ['--version']),
     ...options.settings,
+    plan,
   };
 
   yield* files.makeDirectory(directory + '/trials', { recursive: true });
+  yield* files.writeFileString(directory + '/' + frozenJourney, version.journey);
+  yield* files.writeFileString(directory + '/' + frozenSuite, version.suite);
   yield* files.writeFileString(directory + '/manifest.json', JSON.stringify(manifest, null, 2));
   yield* Console.log('Evidence: ' + directory);
 
-  for (let repeat = 1; repeat <= options.repeat; repeat++) {
-    const order = repeat % 2 === 1 ? sets : sets.toReversed();
+  for (const cell of plan) {
+    const item = cases.find(({ id }) => id === cell.case);
+    const set = sets.find(({ config }) => config === cell.config);
 
-    for (const item of cases) {
-      for (const set of order) {
-        const id = yield* random.uuidV4();
-        const output = directory + '/trials/' + id;
-        const result = yield* runTrial(item, set.bundles, options.settings, tools, output);
-
-        const trial: Trial = {
-          version: 1,
-          id,
-          case: item.id,
-          config: set.config,
-          repeat,
-          ...result,
-        };
-
-        yield* files.writeFileString(output + '/trial.json', JSON.stringify(trial, null, 2));
-        yield* Console.log(item.id + ' [' + set.config + '] ' + String(repeat) + ': done');
-      }
+    if (item === undefined || set === undefined) {
+      continue;
     }
+
+    const id = yield* random.uuidV4();
+    const output = directory + '/trials/' + id;
+    const result = yield* runTrial(item, set.bundles, options.settings, tools, output);
+    const trial: Trial = { version: 1, id, runId, ...cell, ...result };
+
+    yield* files.writeFileString(output + '/trial.json', JSON.stringify(trial, null, 2));
+    yield* Console.log(cell.case + ' [' + cell.config + '] ' + String(cell.repeat) + ': done');
   }
 
   yield* Console.log('Score it with `pnpm run evals score ' + directory + '`.');

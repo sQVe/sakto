@@ -1,4 +1,6 @@
-import { Effect, Schema } from 'effect';
+import { pathToFileURL } from 'node:url';
+
+import { Effect, FileSystem, Schema } from 'effect';
 
 export interface Observation {
   replies: readonly string[];
@@ -24,7 +26,7 @@ class InvalidSuite extends Schema.TaggedError<InvalidSuite, { readonly brand: un
   { message: Schema.String },
 ) {}
 
-const skillPattern = /^[a-z][a-z0-9-]*$/u;
+export const skillPattern = /^[a-z][a-z0-9-]*$/u;
 
 export const journeyPath = (skill: string): string => 'verification/journeys/' + skill + '.md';
 
@@ -38,15 +40,22 @@ const isText = (value: unknown): value is string => typeof value === 'string';
 const isTextList = (value: unknown): value is [string, ...string[]] =>
   Array.isArray(value) && value.length > 0 && value.every(isText);
 
-const isTextRecord = (value: unknown): value is Record<string, string> =>
-  isRecord(value) && Object.values(value).every(isText);
+const insideProject = (name: string) => {
+  const parts = name.split('/');
+  const escapes = parts.some((part) => part === '' || part === '.' || part === '..');
+
+  return !escapes && parts[0] !== '.git';
+};
+
+const isProjectTree = (value: unknown): value is Record<string, string> =>
+  isRecord(value) && Object.values(value).every(isText) && Object.keys(value).every(insideProject);
 
 const isCase = (value: unknown): value is Case => {
   if (!isRecord(value)) {
     return false;
   }
 
-  const required = isText(value.id) && isTextList(value.turns) && isTextRecord(value.files);
+  const required = isText(value.id) && isTextList(value.turns) && isProjectTree(value.files);
   const context = value.context === undefined || isText(value.context);
   const checks = value.checks === undefined || typeof value.checks === 'function';
 
@@ -59,20 +68,37 @@ const isCaseList = (value: unknown): value is [Case, ...Case[]] =>
 const isSuite = (value: unknown): value is Suite =>
   isRecord(value) && isText(value.skill) && isCaseList(value.cases);
 
+export const duplicates = (ids: readonly string[]): string[] =>
+  ids.filter((id, index) => ids.indexOf(id) !== index);
+
 export const loadSuite = Effect.fn('loadSuite')(function* (root: string, skill: string) {
   if (!skillPattern.test(skill)) {
     return yield* new InvalidSuite({ message: 'Invalid skill name: ' + skill });
   }
 
+  const files = yield* FileSystem.FileSystem;
+  const source = root + '/' + suitePath(skill);
+
+  if (!(yield* files.exists(source))) {
+    return yield* new InvalidSuite({ message: 'No runnable suite at ' + suitePath(skill) });
+  }
+
   const module = yield* Effect.tryPromise({
-    try: (): Promise<Record<string, unknown>> => import(root + '/' + suitePath(skill)),
-    catch: () => new InvalidSuite({ message: 'No runnable suite at ' + suitePath(skill) }),
+    try: (): Promise<Record<string, unknown>> => import(pathToFileURL(source).href),
+    catch: (cause) =>
+      new InvalidSuite({ message: 'Cannot load ' + suitePath(skill) + ': ' + String(cause) }),
   });
 
   const suite = module.suite;
 
   if (!isSuite(suite) || suite.skill !== skill) {
-    return yield* new InvalidSuite({ message: suitePath(skill) + ' must export `suite`' });
+    return yield* new InvalidSuite({ message: suitePath(skill) + ' must export a valid `suite`' });
+  }
+
+  const repeated = duplicates(suite.cases.map((item) => item.id));
+
+  if (repeated.length > 0) {
+    return yield* new InvalidSuite({ message: 'Duplicate cases: ' + repeated.join(', ') });
   }
 
   return suite;
@@ -97,7 +123,7 @@ export const journeyCases = (markdown: string): string[] => {
       inTable = false;
     } else if (first === 'Case') {
       inTable = true;
-    } else if (inTable && !/^-+$/u.test(first)) {
+    } else if (inTable && !/^:?-+:?$/u.test(first)) {
       ids.push(first);
     }
   }

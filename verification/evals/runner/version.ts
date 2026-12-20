@@ -17,5 +17,7 @@ export const skillVersion = Effect.fn('skillVersion')(function* (root: string, s
     bundleHash: loaded.hash,
     caseHash: caseHash(journey, suite),
     journeyCases: journeyCases(journey),
+    journey,
+    suite,
   };
 });
