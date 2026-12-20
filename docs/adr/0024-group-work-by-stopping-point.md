@@ -18,8 +18,10 @@ repository or real user data. It can use [isolated test data](./0049-isolate-ver
 
 ## Consequences
 
-"Verify login" uses `investigate` and ends with evidence or a gap. "Fix login" and "Add CSV export"
-use `implement`. Verification setup and improvements are planned for later.
+"Verify login" uses `investigate` and ends with evidence or a gap. "Fix login", "Add CSV export", a
+refactoring and a docs, chore or config change use `implement`, so each reaches a PR the same way.
+Test-first work is a step in its feature and bug playbooks, not a separate skill. Verification setup
+and improvements are planned for later.
 
 ## Alternatives considered
 

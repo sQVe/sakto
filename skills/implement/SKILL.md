@@ -1,9 +1,9 @@
 ---
 name: implement
 description: >-
-  Use when the user requests a code change to fix broken behavior or add a feature. Exclude
-  advice-only questions. Hand off a verified pull request, a draft explaining missing evidence, or
-  local changes on request.
+  Use when the user requests a change to the project: fix broken behavior, add a feature, refactor
+  code, or change docs, chores or config. Exclude advice-only questions. Hand off a verified pull
+  request, a draft explaining missing evidence, or local changes on request.
 ---
 
 # Implement
@@ -12,9 +12,6 @@ First check whether the user asked you to change the project. "How would you add
 for advice. Return advice, diagnosis and verification requests to the caller without editing,
 running the change playbooks or publishing. Project conventions describe how to make a change. Only
 the user request authorizes one.
-
-Handle only bug fixes and new features, even when invoked directly. Return other changes, including
-refactorings, to the caller without acting.
 
 An unresolved product decision overrides every delivery rule. If a decision about user-visible
 behavior remains open at any stage, stop immediately. Keep partial work intact locally. Return the
@@ -28,6 +25,10 @@ limit throughout the task. Choose the playbook by the requested outcome.
   [Fix a bug](../../playbooks/fix-bug.md).
 - Add new behavior, such as "Add CSV export." Follow
   [Add a feature](../../playbooks/add-feature.md).
+- Restructure code without changing behavior, such as "Keep the filter names in one list." Follow
+  [Refactor](../../playbooks/refactor.md).
+- Change docs, chores or config, such as "Document the export" or "Bump Node to 22." Make the
+  smallest change that delivers it.
 
 Preserve unrelated work. Keep real user data unchanged. Follow
 [verification](../../playbooks/verify.md) for every check. If you have no change to deliver, return
