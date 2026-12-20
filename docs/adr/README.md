@@ -68,15 +68,9 @@ records, even when they arise in the same discussion.
 - [0072: Start delivery from a task or a named PR](./0072-start-delivery-from-a-task-or-pr.md)
 - [0073: Hand back when only a person is needed](./0073-hand-back-when-a-person-is-needed.md)
 - [0074: Answer review threads on the PR](./0074-answer-review-threads.md)
-- [0075: Merge only the verified head](./0075-merge-only-the-verified-head.md)
-- [0076: Define a ready PR by its current head](./0076-define-a-ready-pr.md)
-- [0077: Limit each delivery run to two hours](./0077-limit-each-delivery-run.md)
-- [0078: Repair a PR forward](./0078-repair-forward.md)
-- [0079: Merge with the repository's method](./0079-merge-with-the-repository-method.md)
-- [0080: Review a PR this task did not write before merging it](./0080-review-a-pr-before-merging-it.md)
-- [0081: Rerun a failed check only for an outside cause](./0081-rerun-only-for-outside-causes.md)
-- [0082: Confirm the request before merging](./0082-confirm-the-request-before-merging.md)
-- [0083: Never weaken a check to make it pass](./0083-never-weaken-a-check.md)
+- [0075: Merge only through the host's merge or merge queue](./0075-merge-through-the-host.md)
+- [0076: Limit each delivery run to two hours](./0076-limit-each-delivery-run.md)
+- [0077: Repair a PR forward without weakening checks](./0077-repair-forward.md)
 
 ### Evidence and review
 
@@ -136,7 +130,7 @@ case once per configuration. Pi was unavailable.
   disposable GitHub repository? Does the `full-stop` description route "Watch CI on #42 and fix
   failures" without a separate entry ([ADR 0072](./0072-start-delivery-from-a-task-or-pr.md))? Can
   each harness wait 2 hours for CI without a bundled script
-  ([ADR 0077](./0077-limit-each-delivery-run.md))?
+  ([ADR 0076](./0076-limit-each-delivery-run.md))?
 - **Simplicity.** Replay real tasks where agents added unnecessary code. Does the guidance reduce
   unnecessary additions while preserving the required behavior?
 

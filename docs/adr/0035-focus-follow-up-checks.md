@@ -15,8 +15,8 @@ only if the repair substantially expands the scope.
 ## Consequences
 
 Minor suggestions never need a repair. A branch rule that requires resolved conversations can still
-hold a merge until the reviewer closes them ([ADR 0076](./0076-define-a-ready-pr.md)). Stop
-reviewing once the defects are fixed and the affected behavior passes, even if suggestions remain.
+hold a merge until the reviewer closes them. Stop reviewing once the defects are fixed and the
+affected behavior passes, even if suggestions remain.
 
 ## Alternatives considered
 

@@ -17,10 +17,8 @@ again to resume.
 ## Consequences
 
 A PR that needs a human approval comes back with green checks and the name of the missing review.
-When the only thing left is a disagreement on a review thread, the run also returns
-`waiting-on-person`.
 
 ## Alternatives considered
 
-Waiting for people within the [run limit](./0077-limit-each-delivery-run.md) would end most runs at
+Waiting for people within the [run limit](./0076-limit-each-delivery-run.md) would end most runs at
 the limit with nothing gained.

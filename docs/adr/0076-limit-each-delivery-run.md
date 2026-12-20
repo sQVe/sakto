@@ -1,4 +1,4 @@
-# ADR 0077: Limit each delivery run to two hours
+# ADR 0076: Limit each delivery run to two hours
 
 **Date**: 2026-12-20\
 **Status**: Accepted
@@ -9,9 +9,8 @@ Slow CI and merge queues can keep a run waiting. A stuck check can keep it waiti
 
 ## Decision
 
-Limit each `full-stop` or `full-send` run to 2 hours. Count from the first read of the PR, and
-include repairs and queue time. When the limit ends the run or the harness cannot wait, return
-`blocked` with what is pending. Waiting is the harness's job
+Limit each `full-stop` or `full-send` run to 2 hours, repairs and queue time included. When the
+limit ends the run, return `blocked` with what is pending. Waiting is the harness's job
 ([ADR 0008](./0008-delegate-orchestration.md)).
 
 ## Consequences
