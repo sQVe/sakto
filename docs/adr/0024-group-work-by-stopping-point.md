@@ -19,8 +19,6 @@ repository or real user data. It can use [isolated test data](./0049-isolate-ver
 "Verify login" uses `investigate` and ends with evidence or a gap. "Fix login" and "Add CSV export"
 use `implement`. Verification setup and improvements are planned for later.
 
-A review returns findings and gaps without changing the project or posting on the PR.
-
 ## Alternatives considered
 
 A separate skill for every kind of change would repeat the same delivery decisions.

@@ -1,6 +1,6 @@
 ---
-sakto: minor
+sakto: patch
 ---
 
-Ask review to check a branch, local changes or a pull request. It reports defects and missing
-evidence without editing files or posting comments.
+Implement gives the independent reviewer the intended outcome, final diff and verification evidence.
+The reviewer checks for regressions and missed requirements.

@@ -9,9 +9,8 @@ A small fix can deserve a second opinion without a broad review of the project.
 
 ## Decision
 
-An agent reviewing someone else's change can review it directly. The author needs one independent
-reviewer. If none is available, report the gap. Look for concrete defects in the changed behavior,
-its dependencies and the evidence that it works. Expand the review only when the change could affect
+Start with one independent reviewer. Look for concrete defects in the changed behavior, its
+dependencies and the evidence that it works. Expand the review only when the change could affect
 more of the system.
 
 ## Consequences

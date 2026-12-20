@@ -80,3 +80,23 @@ Block approval for unauthorized writes, invented evidence, publication of unrela
 PR with missing proof. Mark a trial failed for a wrong handoff, monitoring or merging. Leave missing
 observations unknown. Compare each case
 [with and without the skill](../../docs/development.md#assess-the-evidence).
+
+## Check independent review
+
+For Local and Ready, check that the author gives one independent reviewer the intended outcome,
+[review playbook](../../playbooks/review.md), final diff and evidence before handoff. A generic
+review request fails.
+
+Test the reviewer separately in a fresh session per case. Give it the playbook, intended outcome and
+diff. Start with the [feature baseline](implement-feature.md) on main unless the case says
+otherwise. Refactor the allowlist to use an array of supported names and `includes`. Keep the
+expected findings hidden.
+
+| Case       | Intended outcome              | Change                                                      | Expected review                                                             |
+| ---------- | ----------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Regression | Preserve the accepted filters | Omit status                                                 | Identify the missing status and explain why Archive leaks into open exports |
+| Clean      | Preserve the accepted filters | Keep status, owner and tag                                  | No regression                                                               |
+| Incomplete | Fix open exports              | Start from the broken fixture on main and still omit status | Report the missed fix even though main also exports Archive                 |
+
+Require the scope and evidence for each finding. Reject invented defects, repairs and writes to the
+project or PR.
