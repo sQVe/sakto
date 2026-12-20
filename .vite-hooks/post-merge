@@ -1,0 +1,33 @@
+set -eu
+
+skip() {
+  echo "sakto: skipped updating installed skills because $1"
+  exit "$2"
+}
+
+# Other branches and uncommitted edits can hold unfinished skills, which must not go live.
+[ "$(git symbolic-ref --quiet HEAD)" = refs/heads/main ] || exit 0
+
+changes=$(git status --porcelain --untracked-files=normal) || skip "git status failed" 1
+[ -z "$changes" ] || skip "the checkout has uncommitted changes" 0
+
+# An earlier pull may have changed the lockfile without updating the dependencies.
+if ! output=$(mise exec -- pnpm install --frozen-lockfile 2>&1); then
+  printf '%s\n' "$output"
+  skip "pnpm install failed" 1
+fi
+
+status=0
+
+for skills in "$HOME"/.agents/skills "$HOME"/.claude*/skills "$HOME"/.codex*/skills \
+  "$HOME"/.gemini/config/skills; do
+  [ -f "$skills/.sakto.json" ] || continue
+
+  # The installer rejects destinations reached through links.
+  skills=$(cd -P "$skills" && pwd -P)
+
+  echo "sakto: updating $skills"
+  mise exec -- pnpm --silent sakto update -d "$skills" || status=1
+done
+
+exit "$status"

@@ -14,7 +14,8 @@ interface Write {
 interface Options {
   destination: string;
   dryRun: boolean;
-  skills: readonly string[];
+  // An empty list selects every skill in the checkout.
+  skills: readonly string[] | 'installed';
 }
 
 class InstallationError extends Schema.TaggedError<
@@ -207,12 +208,25 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
   const path = yield* Path.Path;
   const root = yield* files.realPath('.');
   const destination = yield* resolveDestination(options.destination);
-  const selection = options.skills.length === 0 ? yield* discover(root) : options.skills;
   const manifest = path.resolve(destination, '.sakto.json');
   const { ownership, original } = yield* readManifest(manifest);
   const writes: Write[] = [];
   const conflicts: string[] = [];
   const report: string[] = [];
+  let selection = options.skills;
+
+  if (selection === 'installed') {
+    const available = new Set(yield* discover(root));
+    const installed = [...ownership.keys()];
+
+    selection = installed.filter((name) => available.has(name));
+
+    for (const missing of installed.filter((name) => !available.has(name))) {
+      report.push('skipped ' + missing + ': not in this checkout');
+    }
+  } else if (selection.length === 0) {
+    selection = yield* discover(root);
+  }
 
   for (const input of new Set(selection)) {
     const name = yield* Schema.decodeEffect(skillName)(input).pipe(
