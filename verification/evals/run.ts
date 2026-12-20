@@ -6,7 +6,7 @@ import { InvalidPlan } from './plan.ts';
 import { prepare } from './prepare.ts';
 import { adapters, suites } from './registry.ts';
 import { report } from './report.ts';
-import { execute, preflight } from './runner.ts';
+import { execute, preflight } from './session.ts';
 
 const main = Effect.gen(function* () {
   const stdio = yield* Stdio.Stdio;

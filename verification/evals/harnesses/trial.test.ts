@@ -6,7 +6,7 @@ import { expect } from 'vitest';
 
 import { exportCase } from '../investigate/export.ts';
 import { prepare } from '../prepare.ts';
-import { record } from '../runner.ts';
+import { record } from '../session.ts';
 import { codex } from './codex.ts';
 import { smoke, trial } from './trial.ts';
 

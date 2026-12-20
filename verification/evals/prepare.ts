@@ -87,7 +87,7 @@ const committedSource = Effect.fn('committedSource')(function* (
   return yield* git(root, ['show', revision + ':' + source]);
 });
 
-const load = Effect.fn('load')(function* (root: string, ref: string, name: string) {
+export const load = Effect.fn('load')(function* (root: string, ref: string, name: string) {
   const worktree = ref === 'worktree';
 
   const revision = worktree

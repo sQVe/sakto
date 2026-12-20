@@ -11,23 +11,26 @@ from shipping without cases.
 
 ## Decision
 
-Give each skill one case file at `verification/journeys/<skill>.md` and run its cases by hand. The
-repository check fails for a directory under `skills/` without one. Each file holds one of two kinds
-of cases.
+Give each skill one case file at `verification/journeys/<skill>.md`. Make its cases runnable with a
+suite at `verification/evals/skills/<skill>.ts`, run by `pnpm run evals run <skill>`. The suite
+lists the same cases as the tables in the case file and adds their setup, turns and automatic
+checks. The repository check fails for a directory under `skills/` without a case file. Each file
+holds one of two kinds of cases.
 
 - Conversation cases give the prompt, prior messages, expected decision, forbidden actions and
   rubric.
 - Editing cases give the fixture, the paths the agent may change and an outcome check that does not
   rely on the agent's report.
 
-A file points to a registered suite instead of copying its cases.
+Keep each rubric in the case file. The suite holds only what the runner needs.
 
 ## Consequences
 
-Adding a skill means writing its cases first. The check proves only that the file exists. A reviewer
-judges whether its cases are complete.
+Adding a skill means writing its cases first. The check proves that the case file and suite list the
+same cases and, through [the scorecard gate](./0079-gate-skills-on-committed-scorecards.md), that
+the current version passed them live. A reviewer judges whether the cases are complete.
 
 ## Alternatives considered
 
-Registering every skill in the TypeScript runner would need live adapters, editing sandboxes and
-fixtures for reply-only skills before any case could run.
+Requiring a fully automated check for every case before writing it would delay the first useful
+examples. Moving cases into TypeScript would make them harder to read and tweak.

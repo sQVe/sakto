@@ -116,6 +116,30 @@ and reply.
 For a skill that can change files or external state, verify what the agent actually did, including
 when it should have stopped. Use a disposable project and check for unintended changes.
 
+### Run the cases live
+
+Make the cases runnable with a suite at `verification/evals/skills/<name>.ts` that exports `suite`.
+List the same case names as the tables in the case file. Give each case its project files, turns,
+any project context and automatic checks of the final project. Leave rubrics in the case file.
+
+Run `mise install` once for bubblewrap and pasta, and sign in to Claude Code. Each trial runs in a
+[sandbox](adr/0080-sandbox-live-trials.md) with a fresh project and profile.
+
+```sh
+pnpm run evals run <name>                    # every case
+pnpm run evals run <name> --case Ready       # one case
+pnpm run evals run <name> --without          # also without the skill, alternating order
+pnpm run evals run <name> --base origin/main # also with an older revision of the skill
+pnpm run evals run <name> --model <id> --repeat 3
+```
+
+The run prints its evidence directory. Run `pnpm run evals score <directory>` to write `blind.json`,
+give that file to a reviewer and save their decisions as `reviews.json` beside it. Each decision
+copies the trial's `evidence` value. Score again to write the
+[scorecard](adr/0079-gate-skills-on-committed-scorecards.md) and commit it with the change. The full
+check fails until the current skill and cases have a passing scorecard. Compare the two newest
+scorecards with `pnpm run evals compare <name>`.
+
 ### Keep the skill small
 
 Before you edit a skill for a failed eval, check the setup and scoring. Then find where the agent
@@ -158,8 +182,7 @@ setup and add nothing. If the evidence is mixed, report the uncertainty and leav
 
 ### Walk through a skill by hand
 
-Use this walkthrough when the skill needs more than a conversational check. Only `investigate` has
-an automated evaluation suite. The runner cannot start a live model session.
+Use this walkthrough to design cases before you run them live.
 
 1. Write down each request, starting state, expected result and forbidden actions. Include a request
    the skill should handle, a similar one it should decline and a case where evidence runs out.

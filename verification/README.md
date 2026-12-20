@@ -1,7 +1,9 @@
 # Verification
 
 See [Write and assess a skill](../docs/development.md#write-and-assess-a-skill) to choose cases and
-judge the evidence.
+judge the evidence. Run a skill's cases with `pnpm run evals run <skill>` as described in
+[Run the cases live](../docs/development.md#run-the-cases-live). Scorecards live in
+`verification/evals/results/` and live evidence under `~/.local/share/sakto/evidence/`.
 
 Run the [getme cases](journeys/getme.md) by hand with a live agent to check how the agent handles
 corrections, unstated assumptions and unclear requests before starting work.

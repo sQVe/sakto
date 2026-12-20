@@ -1,0 +1,205 @@
+import { NodeServices } from '@effect/platform-node';
+import { it } from '@effect/vitest';
+import { Effect, FileSystem } from 'effect';
+import { ChildProcess, ChildProcessSpawner } from 'effect/process';
+import { expect } from 'vitest';
+
+import type { Case } from './suite.ts';
+import { runTrial } from './trial.ts';
+
+const secret = 'sk-ant-secret-token-0123456789';
+
+const withTools = Effect.fn('withTools')(function* () {
+  const files = yield* FileSystem.FileSystem;
+  const directory = yield* files.makeTempDirectoryScoped();
+  const credentials = directory + '/credentials.json';
+
+  yield* files.writeFileString(credentials, JSON.stringify({ oauth: { accessToken: secret } }));
+
+  return {
+    pasta: '/fake/pasta',
+    bwrap: '/fake/bwrap',
+    claude: '/fake/claude',
+    node: '/fake/node',
+    credentials,
+  };
+});
+
+const settings = { model: 'model-under-test', effort: 'high', seconds: 60 };
+
+const events = (session: string, reply: string) =>
+  [
+    { type: 'system', subtype: 'init', session_id: session, skills: ['note'], model: 'observed' },
+    {
+      type: 'assistant',
+      message: { content: [{ type: 'tool_use', name: 'Skill', input: { skill: 'note' } }] },
+    },
+    { type: 'result', subtype: 'success', is_error: false, result: reply },
+  ]
+    .map((event) => JSON.stringify(event))
+    .join('\n');
+
+const item: Case = {
+  id: 'Write',
+  turns: ['Write the note.', 'Now stop.'],
+  context: 'Project context.',
+  files: { 'notes.ts': 'export const notes = [];\n' },
+  checks: (observation) => ({ wrote: observation.files['note.md'] === 'written\n' }),
+};
+
+const bundles = { note: { 'SKILL.md': '---\nname: note\ndescription: Notes.\n---\nWrite.' } };
+
+const valueAfter = (args: readonly string[], flag: string, target: string) => {
+  const index = args.findIndex((arg, at) => arg === flag && args[at + 2] === target);
+
+  return args[index + 1] ?? '';
+};
+
+const stringsOf = (command: ChildProcess.StandardCommand) =>
+  command.args.filter((arg) => typeof arg === 'string');
+
+// Stands in for bubblewrap: the agent turn runs `agent`, and the inspection runs its Node script
+// directly in the project, so the test needs no sandbox.
+const fakeSpawner = (
+  real: ChildProcessSpawner.ChildProcessSpawner['Service'],
+  agent: (args: readonly string[]) => ChildProcess.Command,
+) =>
+  ChildProcessSpawner.make((command) => {
+    if (!ChildProcess.isStandardCommand(command)) {
+      return real.spawn(command);
+    }
+
+    const args = stringsOf(command);
+
+    if (command.command === 'timeout') {
+      return real.spawn(agent(args));
+    }
+
+    if (command.command !== '/fake/bwrap') {
+      return real.spawn(command);
+    }
+
+    const [, script = '', fixture = ''] = args.slice(args.indexOf('-e'));
+    const project = valueAfter(args, '--bind', '/project');
+
+    const env = { PATH: process.env.PATH };
+
+    return real.spawn(ChildProcess.make('node', ['-e', script, fixture], { cwd: project, env }));
+  });
+
+it.live('runs every turn in one sandboxed session and observes the project from outside', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const output = yield* files.makeTempDirectoryScoped();
+    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const tools = yield* withTools();
+    const launches: (readonly string[])[] = [];
+    const installed: string[] = [];
+
+    const fake = fakeSpawner(real, (args) => {
+      const project = valueAfter(args, '--bind', '/project');
+      const profile = valueAfter(args, '--bind', '/home/runner/.claude');
+      const turn = launches.push(args);
+      const script = 'ls "$2/skills" > "$3"; printf "written\\n" > "$1/note.md"; printf "%s" "$4"';
+      const trace = events('session-1', 'Reply ' + String(turn) + ' ' + secret);
+
+      installed.push(output + '/skills-' + String(turn));
+
+      return ChildProcess.make('sh', [
+        '-c',
+        script,
+        'sh',
+        project,
+        profile,
+        installed.at(-1) ?? '',
+        trace,
+      ]);
+    });
+
+    const result = yield* runTrial(item, bundles, settings, tools, output).pipe(
+      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, fake),
+    );
+
+    const [first = [], second = []] = launches;
+
+    expect(launches).toHaveLength(2);
+    expect(first.slice(0, 3)).toEqual(['--kill-after=10', '60', '/fake/pasta']);
+    expect(first).toContain('/fake/bwrap');
+    expect(first).toContain('--no-map-gw');
+    expect(first).toContain('--clearenv');
+    expect(first).toContain('Project context.');
+    expect(first).not.toContain('--resume');
+    expect(first.slice(-2)).toEqual(['--', 'Write the note.']);
+
+    expect(second.slice(second.indexOf('--resume'), second.indexOf('--resume') + 2)).toEqual([
+      '--resume',
+      'session-1',
+    ]);
+
+    expect(yield* files.readFileString(installed[0] ?? '')).toBe('note\n');
+
+    expect(result.turns.map((turn) => [turn.status, turn.reply, turn.selected])).toEqual([
+      ['completed', 'Reply 1 [redacted]', ['note']],
+      ['completed', 'Reply 2 [redacted]', ['note']],
+    ]);
+
+    expect(result.planned).toBe(2);
+    expect(result.log).toContain('Fixture');
+
+    expect(result.checks).toEqual({ wrote: true });
+    expect(result.status).toBe('?? note.md\n');
+    expect(result.patch).toContain('+written');
+    expect(yield* files.readFileString(output + '/turn-2.jsonl')).not.toContain(secret);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('stops after a turn times out and records it as a timeout', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const output = yield* files.makeTempDirectoryScoped();
+    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const tools = yield* withTools();
+    let launches = 0;
+
+    const fake = fakeSpawner(real, () => {
+      launches++;
+
+      return ChildProcess.make('sh', ['-c', 'exit 124']);
+    });
+
+    const result = yield* runTrial(item, bundles, settings, tools, output).pipe(
+      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, fake),
+    );
+
+    expect(launches).toBe(1);
+    expect(result.turns.map((turn) => turn.status)).toEqual(['timeout']);
+    expect(result.checks).toEqual({ wrote: false });
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('fails a turn that exits nonzero or loses its session, and stops there', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const output = yield* files.makeTempDirectoryScoped();
+    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const tools = yield* withTools();
+    const sessionless = events('', 'Reply').replace('"session_id":"",', '');
+
+    const crashed = fakeSpawner(real, () =>
+      ChildProcess.make('sh', ['-c', 'printf "%s" "$1"; exit 1', 'sh', events('s', 'Reply')]),
+    );
+
+    const lost = fakeSpawner(real, () =>
+      ChildProcess.make('sh', ['-c', 'printf "%s" "$1"', 'sh', sessionless]),
+    );
+
+    const statuses = yield* Effect.forEach([crashed, lost], (spawner) =>
+      runTrial(item, bundles, settings, tools, output).pipe(
+        Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+        Effect.map((result) => result.turns.map((turn) => turn.status)),
+      ),
+    );
+
+    expect(statuses).toEqual([['error'], ['error']]);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);

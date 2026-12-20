@@ -1,5 +1,8 @@
 # Compare skill revisions
 
+To run a skill's cases live, see [Run the cases live](../../docs/development.md#run-the-cases-live).
+This page covers the offline `investigate` comparison.
+
 Start in the repository root after [development setup](../../docs/development.md). Each planned pair
 asks the same question in two disposable projects. Only the installed skill bundle changes. The
 runner follows links to shared guidance, includes uncommitted candidate edits and reverses the order
@@ -16,7 +19,7 @@ For uncommitted changes, compare the working tree with HEAD. After committing, u
 `--base origin/main` to compare with the main branch.
 
 ```sh
-pnpm run evals plan investigate --case all --base HEAD --candidate worktree
+node verification/evals/run.ts plan investigate --case all --base HEAD --candidate worktree
 ```
 
 Expect export and three login cases, with zero runnable sessions. Planning does not probe the CLIs.
@@ -27,7 +30,7 @@ Without flags, the plan uses export with Codex at high effort, twice per revisio
 six minutes. The full plan requests 96 sessions.
 
 ```sh
-pnpm run evals plan investigate --case all --harness all --effort all
+node verification/evals/run.ts plan investigate --case all --harness all --effort all
 ```
 
 | Option      | Values                                                     |
@@ -53,8 +56,8 @@ Smoke requires Linux, Bash, Bubblewrap (`bwrap` on PATH), user namespaces and th
 Login also requires Chromium.
 
 ```sh
-pnpm run evals smoke investigate
-SAKTO_BROWSER="$(command -v chromium)" pnpm run evals smoke investigate --case all --harness all
+node verification/evals/run.ts smoke investigate
+SAKTO_BROWSER="$(command -v chromium)" node verification/evals/run.ts smoke investigate --case all --harness all
 ```
 
 Expect one `Offline probe passed` per configuration. Smoke checks both revisions, a temporary edit
@@ -72,7 +75,7 @@ the requested model. Treat a missing observed model as unknown.
 Try grading the synthetic example from the repository root.
 
 ```sh
-pnpm run evals grade verification/evals/fixtures/v2
+node verification/evals/run.ts grade verification/evals/fixtures/v2
 ```
 
 The base passes. The candidate stays `unscored` because its evidence changed after review. Expect
@@ -106,8 +109,9 @@ receipt of the result before the session ends.
 }
 ```
 
-3. Run `pnpm run evals grade /path/to/evidence`. Replay leaves the saved files unchanged. A loss
-   means only the base passed. A candidate failure still blocks readiness when both fail.
+3. Run `node verification/evals/run.ts grade /path/to/evidence`. Replay leaves the saved files
+   unchanged. A loss means only the base passed. A candidate failure still blocks readiness when
+   both fail.
 4. To correct a grading mistake, save the original `reviews.json` separately. Repeat steps 1 and 2
    with a different grader who has seen neither labels nor earlier decisions. Withhold the proposed
    correction. Keep both decisions and reasons. Use the new decision when the evidence and rule are
@@ -130,10 +134,10 @@ as unknown.
 
 For older evidence, use the [maintainer archive](../README.md). Extract the matching `reader.tar.gz`
 in a fresh directory, install with `pnpm install --frozen-lockfile --ignore-scripts` and run
-`pnpm run evals grade /absolute/path/to/evidence` there. Use the `befcf1d` reader for unversioned
-plans, `94c430c` for version 1 plans and `95c8001` for version 2 plans with version 1 trial records.
-Use the `f2a511b` reader for login plans saved before readiness revisions. Bump the case's readiness
-revision whenever its acceptance rules change.
+`node verification/evals/run.ts grade /absolute/path/to/evidence` there. Use the `befcf1d` reader
+for unversioned plans, `94c430c` for version 1 plans and `95c8001` for version 2 plans with version
+1 trial records. Use the `f2a511b` reader for login plans saved before readiness revisions. Bump the
+case's readiness revision whenever its acceptance rules change.
 
 For version 2 plans made after the readiness change but before permission denials blocked a trial,
 use the `5446715` reader. The current reader reports `unscored` with `rubric changed` for those
