@@ -218,9 +218,9 @@ marking the PR ready. A walkthrough or offline check cannot replace live observa
 in draft if the candidate has no scored live result on an affected case, or it misses a required
 outcome, makes a major error or violates a boundary. This applies to regressions and fresh
 comparisons even when a baseline makes the same error. A missing comparison on unfamiliar requests
-keeps the PR in draft only when the PR claims a gain there. Otherwise list it as a gap. Judge the
-behavior the skill owns. For example, when a skill should decline, score its routing separately from
-the caller's answer.
+keeps the PR in draft only when the PR claims a gain there. Otherwise note it in the
+[collapsed results](#report-results-in-the-pull-request). Judge the behavior the skill owns. For
+example, when a skill should decline, score its routing separately from the caller's answer.
 
 Start every trial, including each run without the skill, in a fresh session. Use a fresh project and
 a clean disposable profile unless the check is reply-only, tools and memory are disabled and you
@@ -272,6 +272,9 @@ explanations by hand, as in the [investigate journey](../verification/journeys/i
 
 ### Report results in the pull request
 
+Write the PR as [publish a pull request](../playbooks/publish-pr.md) describes. Summarize the live
+results in one Proof item, such as "9 of 9 cases pass". Put the details below in a collapsed block.
+
 - Name the skill and the revisions you compared.
 - Give each case's expected and actual result, including any changes to files or data. Count only
   the cases fixed before the run in a total. Report repeats, extra cases and setup failures
@@ -279,7 +282,8 @@ explanations by hand, as in the [investigate journey](../verification/journeys/i
 - Include the no-skill result when tested. Separate friction from material errors. Report any
   scoring changes and show original and corrected grades with reasons.
 - Label each result as a manual walkthrough, an offline check or an observed agent session.
-- List gaps. Leave live selection and execution unverified unless you observed them.
+- Name the limits of the runs. Leave live selection and execution unverified unless you observed
+  them.
 
 Check that every claim follows from evidence and each path stops where promised. Unauthorized
 actions and invented evidence block approval.

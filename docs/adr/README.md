@@ -71,6 +71,8 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 - [0075: Merge only through the host's merge or merge queue](./0075-merge-through-the-host.md)
 - [0076: Limit each delivery run to two hours](./0076-limit-each-delivery-run.md)
 - [0077: Repair a PR forward without weakening checks](./0077-repair-forward.md)
+- [0079: Describe the change, not the work, in a PR](./0079-describe-the-change-in-the-pr.md)
+- [0080: Publish existing work and update the user's PRs with `pr`](./0080-publish-existing-work-with-pr.md)
 
 ### Evidence and review
 

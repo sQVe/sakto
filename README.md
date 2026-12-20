@@ -24,6 +24,10 @@ to do next.
 and makes docs, chore and config changes. Ask to keep changes local so the agent does not push or
 open a PR. If the task already has a PR, you get the local changes and a link to that PR.
 
+[PR](skills/pr/SKILL.md) opens a pull request for work you already have, or updates and marks ready
+one of yours. The description says what changed, why and what proves it, not how the agent got
+there.
+
 [Brainstorm](skills/brainstorm/SKILL.md) turns an unclear request into a design you agree to before
 any work starts. It saves the design so a later session can resume it.
 
