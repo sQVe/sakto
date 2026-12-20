@@ -10,15 +10,16 @@ user asked for.
 
 ## Decision
 
-`full-send` merges or queues only the head it found [ready](./0076-define-a-ready-pr.md). Just
-before merging, read the user's request again and confirm it says full send for this task. Pin the
-merge to the ready head where the host allows it. Where it cannot, read the head again just before
-the merge and stop if it changed.
+`full-send` merges or queues only the head it found [ready](./0076-define-a-ready-pr.md), pinned to
+that head. Just before merging, read the user's request again and confirm it says full send for this
+task. When the host cannot pin the merge to a head, return `blocked` and name the limitation.
 
 ## Consequences
 
-An unpinned merge still leaves a short gap for another push. The report names the host's limitation.
+The user merges by hand on a host that cannot pin. No push between the last check and the merge can
+land unverified.
 
 ## Alternatives considered
 
-Trusting the head read at the start of the round leaves a gap as long as the round.
+Reading the head again just before an unpinned merge narrows the gap for another push but does not
+close it.
