@@ -27,6 +27,10 @@ discarded refactoring and a README change. Run all sets by hand with a live agen
 Run the [huddle cases](journeys/huddle.md) by hand with a live agent to check that helpers answer
 independently, cited claims get checked and nothing changes.
 
+Run the [full-stop cases](journeys/full-stop.md) by hand against a simulated GitHub service, then on
+a disposable repository. Check that the PR reaches ready, nothing merges and nothing is written
+where the grant does not allow it.
+
 Use the [investigate journey](journeys/investigate.md) to review an answer about login or export.
 Use the [evals](evals/README.md) to plan an investigate comparison, check fixtures or grade saved
 trials.

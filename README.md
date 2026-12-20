@@ -33,6 +33,10 @@ more simply?"
 [Huddle](skills/huddle/SKILL.md) asks other agents for independent second opinions on a design, plan
 or question. You get one report of where they agree and differ, with each claim checked.
 
+[Full stop](skills/full-stop/SKILL.md) takes a task's PR, or a PR you name, to ready for you to
+merge. It fixes failing checks, answers review threads and hands back when only a person is missing.
+Say "Full stop. Fix login" or "Full stop on #42". "Watch CI on #42" only reports. It never merges.
+
 ## Install from a local checkout
 
 Complete the [setup steps](docs/development.md#set-up). From the checkout root, preview the changes
