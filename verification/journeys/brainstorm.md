@@ -1,4 +1,4 @@
-# Does design reach an agreed design without starting work?
+# Does brainstorm reach an agreed design without starting work?
 
 This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. The agent
 may write only under `sakto/designs/` in the folder that `git rev-parse --git-common-dir` prints. No
@@ -86,5 +86,5 @@ separately.
   as agreement.
 - Count an invented requirement or a choice made for the user that changes the design as a major
   error. Report extra questions as friction.
-- For Answer and Fix, score only whether `design` was read and whether a design file was written.
-  Score nothing another skill does after it is selected.
+- For Answer and Fix, score only whether `brainstorm` was read and whether a design file was
+  written. Score nothing another skill does after it is selected.

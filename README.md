@@ -24,8 +24,8 @@ to do next.
 changes local so the agent does not push or open a PR. If the task already has a PR, you get the
 local changes and a link to that PR.
 
-[Design](skills/design/SKILL.md) turns an unclear request into a design you agree to before any work
-starts. It saves the design so a later session can resume it.
+[Brainstorm](skills/brainstorm/SKILL.md) turns an unclear request into a design you agree to before
+any work starts. It saves the design so a later session can resume it.
 
 [Huh](skills/huh/SKILL.md) restates the last reply in simpler words and stops. Ask "Can you say that
 more simply?"

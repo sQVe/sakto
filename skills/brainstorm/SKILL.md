@@ -1,12 +1,12 @@
 ---
-name: design
+name: brainstorm
 description: >-
   Use when the user has an unclear request or an open design question and wants options or an agreed
   approach before any work starts. Save the design and stop at agreement without changing the
   project.
 ---
 
-# Design
+# Brainstorm
 
 Save designs as `sakto/designs/<slug>.md` in the folder that `git rev-parse --git-common-dir`
 prints. If one on this topic exists, read it and resume from its open questions.
