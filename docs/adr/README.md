@@ -133,7 +133,9 @@ case once per configuration. Pi was unavailable.
   ([ADR 0072](./0072-take-existing-prs-in-the-delivery-skills.md))? Can each harness wait 2 hours
   for CI without a bundled script ([ADR 0076](./0076-limit-each-delivery-run.md))?
 - **Simplicity.** Replay real tasks where agents added unnecessary code. Does the guidance reduce
-  unnecessary additions while preserving the required behavior?
+  unnecessary additions while preserving the required behavior? On the
+  [simplicity cases](../../verification/journeys/implement.md#keep-the-change-simple), Sonnet 5.5
+  chose the simple path with and without the simplicity rules in the playbooks.
 
 ## Maintaining the records
 
