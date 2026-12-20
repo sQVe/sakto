@@ -1,3 +1,4 @@
 [tools]
 node = "24"
 pnpm = "12.3.4"
+"conda:bubblewrap" = { version = "0.13.1", os = ["linux"] }
