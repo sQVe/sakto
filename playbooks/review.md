@@ -11,10 +11,13 @@ could have wider effects.
 Report regressions and explicit requirements the change leaves unmet, most harmful first. Compare
 with the base to distinguish both from unrelated existing limitations. For each finding, cite the
 location, the condition that triggers it, the consequence and the evidence. Report additions the
-outcome does not need, such as a step, file or record no requirement calls for. Report a missing
-case only when the request or a realistic use reaches it. Report a failure that only a platform
-setting can prevent, such as a race between a read and a merge, as a risk, not a missing step. Leave
-out style preferences and unrelated problems.
+outcome does not need, such as a step, file or record no requirement calls for. Report structural
+problems that leave working code harder to change: a special case scattered across callers or bolted
+onto an unrelated flow, logic outside the layer that owns it, a near-copy of an existing helper, or
+a file pushed past the project's size limit. Report a missing case only when the request or a
+realistic use reaches it. Report a failure that only a platform setting can prevent, such as a race
+between a read and a merge, as a risk, not a missing step. Leave out style preferences and unrelated
+problems.
 
 State what you reviewed. If nothing changed, say so. If you found no defects, say so within the
 scope you checked. Identify unread changes, missing evidence or a revision that moved during review.

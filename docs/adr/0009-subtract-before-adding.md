@@ -7,7 +7,8 @@
 
 Adding another condition can hide a problem caused by an obsolete rule. Agents also add guidance
 steps, records and tools that the outcome does not need. A design review once grew a docs-only
-change to 12 records, each fix opening new cases.
+change to 12 records, each fix opening new cases. A change can also pass every check and still leave
+the code harder to change.
 
 ## Decision
 
@@ -15,12 +16,29 @@ Before adding anything, such as code, a guidance step, a record, a setting or a 
 whether removing or simplifying existing logic solves the problem. Review the final diff for
 additions the outcome does not need.
 
+Review also reports four structural problems, and the author fixes them like regressions:
+
+- a special case scattered across callers or bolted onto an unrelated flow
+- logic outside the layer that owns it
+- a near-copy of an existing helper
+- a file pushed past the project's size limit
+
+Other findings stay unfixed.
+
 ## Consequences
 
 Check who still depends on the old behavior before removing it. In a simple trial, Codex and Claude
 Code both proposed deleting an obsolete condition with or without this guidance. Its value on harder
 tasks remains uncertain.
 
+For example, a filter added in a second `if` beside the allowlist that owns filters moves into that
+allowlist before handoff. Split a file past the size limit by responsibility, not to meet a count,
+following [Stomme ADR 0009](../stomme/shared/adr/0009-advisory-review-signals.md).
+
 ## Alternatives considered
 
 A deletion quota rewards smaller diffs even when the new behavior needs more code.
+
+Reporting structural problems without fixing them leaves the harm in the merged code. A separate
+structure pass, like Fyr's `structure` skill, repeats the review
+([ADR 0051](./0051-proportional-review.md)) and adds a skill to install and route.

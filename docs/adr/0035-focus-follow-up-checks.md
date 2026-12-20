@@ -10,11 +10,12 @@ guidance can also open new cases, so findings never run out.
 
 ## Decision
 
-Fix regressions and unmet requirements, and remove additions the outcome does not need. Check each
-repair and the behavior it affects. Consider another broad review only if the repair substantially
-expands the scope. When only a platform setting can prevent a failure, such as a race, narrow the
-claim and report the risk instead of adding steps. A fix that would change a decision the user
-agreed to stops for the user.
+Fix regressions, unmet requirements and the structural problems in
+[ADR 0009](./0009-subtract-before-adding.md), and remove additions the outcome does not need. Check
+each repair and the behavior it affects. Consider another broad review only if the repair
+substantially expands the scope. When only a platform setting can prevent a failure, such as a race,
+narrow the claim and report the risk instead of adding steps. A fix that would change a decision the
+user agreed to stops for the user.
 
 ## Consequences
 
