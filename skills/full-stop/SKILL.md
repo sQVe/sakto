@@ -1,8 +1,8 @@
 ---
 name: full-stop
 description: >-
-  Use when the user asks for full stop, or to get a PR they name ready for them to merge by fixing
-  its checks and review feedback. Never merges.
+  Use when the user asks for full stop, or to watch a PR they name or get it ready for them to merge
+  by fixing its checks and review feedback. Never merges.
 ---
 
 # Full stop
@@ -18,11 +18,9 @@ means gets an answer and no action.
   return `blocked`. A request only to watch it, such as "Watch CI on #42", permits no write: no
   push, rerun, reply or resolve.
 
-If auto-merge is on or the PR is in a merge queue, return `blocked` before any write. Someone else
-chose to merge it.
-
 Then follow [Monitor a PR](../../playbooks/monitor-pr.md) with a deadline 2 hours after the first
-read. Never merge, enqueue or turn on auto-merge.
+read. If any read shows auto-merge on or the PR in a merge queue, return `blocked` before any
+further write: someone else chose to merge it. Never merge, enqueue or turn on auto-merge.
 
 Return `ready`, `waiting-on-person` or `blocked` with the PR link, head, checks, reviews, repairs,
 thread replies and gaps. Leave the merge to the user.
