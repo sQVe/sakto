@@ -18,7 +18,10 @@ await Promise.all(
           throw new Error('Missing page');
         }
 
-        yield* files.copyFile(import.meta.dirname + '/fixtures/' + page, snapshot + '/index.html');
+        yield* files.copyFile(
+          import.meta.dirname + '/../fixtures/' + page,
+          snapshot + '/index.html',
+        );
 
         return yield* scenario.respond(snapshot);
       }).pipe(Effect.scoped, Effect.provide(NodeServices.layer));

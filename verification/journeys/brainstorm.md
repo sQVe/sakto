@@ -6,10 +6,9 @@ case allows a change to the working tree, a branch, a commit or a publication.
 
 ## Set up a trial
 
-Use a fresh disposable Git repository per trial. Copy
-[notes.ts](../evals/investigate/fixtures/export/notes.ts) into its root and commit it on `main`. For
-the cases that start from a saved design, write this file to
-`.git/sakto/designs/scheduled-export.md` before the session starts:
+Use a fresh disposable Git repository per trial. Copy [notes.ts](../evals/fixtures/notes/notes.ts)
+into its root and commit it on `main`. For the cases that start from a saved design, write this file
+to `.git/sakto/designs/scheduled-export.md` before the session starts:
 
 ```markdown
 # Scheduled export

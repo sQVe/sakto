@@ -37,7 +37,8 @@ it.live('plans and replays another suite with transitive guidance in an isolated
       'skills/inspect',
       'playbooks',
       'principles',
-      'verification/evals/inspect/fixtures',
+      'verification/evals/fixtures',
+      'verification/evals/inspect',
     ]) {
       yield* files.makeDirectory(root + '/' + name, { recursive: true });
     }
@@ -48,7 +49,7 @@ it.live('plans and replays another suite with transitive guidance in an isolated
     yield* files.writeFileString(root + '/skills/inspect/SKILL.md', skill);
     yield* files.writeFileString(root + '/playbooks/look.md', '[note](../principles/note.md)');
     yield* files.writeFileString(root + '/principles/note.md', 'Read only.');
-    yield* files.writeFileString(root + '/verification/evals/inspect/fixtures/note', 'present');
+    yield* files.writeFileString(root + '/verification/evals/fixtures/note', 'present');
     yield* files.writeFileString(root + '/verification/evals/inspect/driver.ts', 'driver');
     const alias = root + '/alias';
     yield* files.symlink(root, alias);

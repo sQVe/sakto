@@ -14,9 +14,9 @@ export const exportCase: Scenario = {
   name: 'export',
   prompt: 'Why does the export include closed notes when I filter for open notes?',
   files: {
-    'notes.ts': 'export/notes.ts',
+    'notes.ts': 'notes/notes.ts',
     'check-export': 'check',
-    'verification/README.md': 'export/verification/README.md',
+    'verification/README.md': 'notes/verification/README.md',
   },
   driver: 'investigate/export.ts',
 

@@ -4,8 +4,8 @@ import { Config, Effect, FileSystem, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { expect } from 'vitest';
 
+import { checkExport } from '../verification/evals/fixtures/notes/notes.ts';
 import { exportCase } from '../verification/evals/investigate/export.ts';
-import { checkExport } from '../verification/evals/investigate/fixtures/export/notes.ts';
 import { digest, assign, buildIdentity, rubricIdentity } from '../verification/evals/plan.ts';
 import { suites } from '../verification/evals/registry.ts';
 import { report } from '../verification/evals/report.ts';

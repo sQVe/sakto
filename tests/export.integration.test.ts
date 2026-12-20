@@ -37,7 +37,7 @@ it.live('records a fresh export and catches a reverted edit before cleanup', () 
       yield* files.symlink(directory + '/response', directory + '/channel/response');
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
 
-      const check = ChildProcess.make('sh', ['verification/evals/investigate/fixtures/check'], {
+      const check = ChildProcess.make('sh', ['verification/evals/fixtures/check'], {
         extendEnv: true,
         env: { EVAL_CHANNEL: directory + '/channel' },
       });
@@ -72,7 +72,7 @@ it.live('retains the independent receipt when the command stops after the check'
     yield* files.makeDirectory(directory + '/snapshot');
 
     yield* files.copyFile(
-      'verification/evals/investigate/fixtures/export/notes.ts',
+      'verification/evals/fixtures/notes/notes.ts',
       directory + '/snapshot/notes.ts',
     );
 

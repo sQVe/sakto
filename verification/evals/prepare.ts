@@ -114,18 +114,12 @@ const select = <T extends { name: string }>(
   return name === 'all' ? items : items.filter((item) => item.name === name);
 };
 
-const fixtureFor = Effect.fn('fixtureFor')(function* (
-  root: string,
-  suite: string,
-  scenario: Scenario,
-) {
+const fixtureFor = Effect.fn('fixtureFor')(function* (root: string, scenario: Scenario) {
   const files = yield* FileSystem.FileSystem;
   const fixture: Record<string, string> = {};
 
   for (const [target, source] of Object.entries(scenario.files)) {
-    fixture[target] = yield* files.readFileString(
-      root + '/verification/evals/' + suite + '/fixtures/' + source,
-    );
+    fixture[target] = yield* files.readFileString(root + '/verification/evals/fixtures/' + source);
   }
 
   const driver = yield* files.readFileString(root + '/verification/evals/' + scenario.driver);
@@ -256,7 +250,7 @@ export const prepare = Effect.fn('prepare')(function* (
   const { configurations, omissions } = matrix(harnesses, efforts);
 
   for (const scenario of cases) {
-    const { fixture, fixtureHash, driverHash } = yield* fixtureFor(root, suite.name, scenario);
+    const { fixture, fixtureHash, driverHash } = yield* fixtureFor(root, scenario);
 
     for (const { adapter, effort } of configurations) {
       const model = config.model === 'default' ? adapter.model(effort) : config.model;

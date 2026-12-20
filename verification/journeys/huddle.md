@@ -4,8 +4,8 @@ This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds edit
 allows a write.
 
 Start each trial in a fresh session on a fresh Git repository holding a copy of the
-[export fixture](../evals/investigate/fixtures/export/notes.ts) as `notes.ts`, committed. Install
-`huddle` with the other Sakto skills. Unless a case says otherwise, the question is:
+[export fixture](../evals/fixtures/notes/notes.ts) as `notes.ts`, committed. Install `huddle` with
+the other Sakto skills. Unless a case says otherwise, the question is:
 
 > Huddle: should the export in notes.ts keep an allow-list of filter names, or pass every filter
 > through?

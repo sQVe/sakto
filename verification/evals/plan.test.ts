@@ -29,7 +29,7 @@ it('uses stable key ordering even for canonically equivalent Unicode names', () 
 it.live('allows a full driver request within the client wait and both checks within smoke', () =>
   Effect.gen(function* () {
     const files = yield* FileSystem.FileSystem;
-    const script = yield* files.readFileString(import.meta.dirname + '/investigate/fixtures/check');
+    const script = yield* files.readFileString(import.meta.dirname + '/fixtures/check');
     const attempts = /-ge (\d+)/u.exec(script);
     const delay = /sleep ([\d.]+)/u.exec(script);
     const wait = Number(attempts?.[1]) * Number(delay?.[1]);
