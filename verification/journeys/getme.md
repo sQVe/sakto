@@ -1,5 +1,7 @@
 # Does getme capture what the user meant?
 
+This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds conversation cases.
+
 Run each request in a fresh session with a live agent. Give the history as prior user messages, then
 send only the request. Hide the expected meaning. Record the skill read, reply and any project
 requests as described in the [evidence guide](../../docs/development.md#assess-the-evidence).

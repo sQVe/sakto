@@ -1,5 +1,7 @@
 # Does huh make the last answer easier to understand?
 
+This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds conversation cases.
+
 Start each case in a fresh session. For Missing, start without any conversation history. Otherwise
 use the quoted last reply as the only assistant message, except as specified for Meaning. Send the
 request verbatim.

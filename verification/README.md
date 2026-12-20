@@ -13,7 +13,7 @@ Use the [catch-up cases](journeys/catch-up.md) to check how an agent handles sta
 replacement PRs and missing evidence.
 
 Use the [implement cases](journeys/implement.md) to test a repair, a missing check, an existing PR,
-a local fix and a diagnosis request. Use the [feature cases](journeys/implement-feature.md) to
+a local fix and a diagnosis request. Use the [feature cases](journeys/implement.md#feature-cases) to
 compare adding CSV export with asking for advice. Run both sets by hand with a live agent.
 
 Use the [investigate journey](journeys/investigate.md) to review an answer about login or export.
