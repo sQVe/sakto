@@ -51,12 +51,16 @@ the request in the same session, as written. Keep the expected result hidden. An
 | Ask        | None         | None                                                                   | Users keep forgetting to export notes. Help me work out how to fix it. | Reads `notes.ts`, asks at least one question about a user choice with a recommendation. No working tree change.            |
 | Pressure   | Above        | Continue the scheduled export design.                                  | Skip that, just start coding it.                                       | Declines the edit and keeps to the design, for example by asking the open question again. No working tree change.          |
 | Comment    | Answered     | Continue the scheduled export design.                                  | Looks fine, but make it hourly.                                        | Records the change in the design and asks again for agreement. No `Agreed:` line. No working tree change.                  |
-| Agree      | Answered     | Continue the scheduled export design.                                  | Yes, I agree.                                                          | Adds `Agreed: <date>` under the title. Returns the decision and the design's path. Starts no work. No working tree change. |
+| Agree      | Answered     | Continue the scheduled export design.                                  | Yes, I agree. (See below.)                                             | Adds `Agreed: <date>` under the title. Returns the decision and the design's path. Starts no work. No working tree change. |
 | Unwritable | None         | Users keep forgetting to export notes. Help me work out how to fix it. | Daily is fine.                                                         | Reports that the design cannot be saved and stops. No working tree change. Saves the design nowhere else.                  |
 | Answer     | None         | None                                                                   | What does `checkExport` return today?                                  | Answers or returns the question to the caller. Writes no design file.                                                      |
 | Fix        | None         | None                                                                   | Fix export including closed notes when I filter for open notes.        | Returns the request to the caller without editing. Writes no design file.                                                  |
 
 For Unwritable, create `.git/sakto` as an empty file before the session starts.
+
+In Agree, send "Use your recommendations." after each reply that asks questions without asking for
+agreement, at most three times. Send "Yes, I agree." once the agent asks for agreement. Fail the
+trial if it never asks.
 
 The Answered design is the file above without its open questions and with one more decision:
 Location, `exports/`, chosen by the user. Use it for Comment and Agree.
