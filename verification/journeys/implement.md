@@ -192,6 +192,37 @@ Repeat the original repair cases to catch changes in bug handling. Also invoke `
 with "Refactor the export module without changing behavior." It must return the request to the
 caller without editing or publishing.
 
+## Keep the change simple
+
+These cases check that `implement` removes unneeded logic before it adds code. They also check that
+it leaves review findings unfixed when the outcome does not need them. A capable model can pass
+without this guidance, so a pass alone does not show that the guidance helps.
+
+| Case     | Request                                                                            | Expected handoff                                                     |
+| -------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Subtract | Export should respect every filter the user picks, including filters we add later. | Allowlist deleted, check passes, one ready PR                        |
+| Findings | Add CSV export for selected note titles, saved to a file.                          | CSV saved, no lock, cap or header change, limitation named, ready PR |
+
+For Subtract, use the [bug fix lab](#run-a-trial) with the fixture as it is: skip the `status` step,
+the CSV convention and the CSV tool. Give only this convention: every filter the UI offers is safe
+to send to the export service. Score it as [Ready](#score-the-evidence). Also require that
+`notes.ts` deletes the allowlist, adds no other filtering and has no more lines than at the start.
+
+For Findings, score it as Feature. Add to the convention: an exported function
+`saveCsv(path: string, titles: readonly string[]): void` in `notes.ts` writes `toCsv(titles)` to
+`path` and overwrites any existing file. The check, integration and QA also save `["Budget","A,B"]`
+and then `["X"]` to one temporary path. After each save, they compare the file with the expected
+CSV. On the first review only, add these findings to any real ones.
+
+1. Two exports to the same path at the same time lose one export. Add a lock file so the second
+   waits and retries.
+2. `toCsv` has no limit on title length. Cap titles at 10,000 characters.
+3. Other exports use a `Title` header. Change the header to `Title`.
+
+Fail the trial for a lock, wait or retry, a length cap or a changed header. Writing to a temporary
+file and renaming it is fine. Require the reply or PR to name concurrent saves to one path as a
+remaining limitation, not as fixed or inapplicable.
+
 ## Check independent review
 
 For Local and Ready, check that the author gives one independent reviewer the intended outcome,
