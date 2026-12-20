@@ -1,7 +1,7 @@
 # Architecture decision records
 
-Each ADR records one decision and why it matters. Give independently reversible choices separate
-records, even when they arise in the same discussion.
+Each ADR records one decision and why it matters. Write a record only for a choice with a lasting
+reason and a credible alternative. Keep skill behavior in the skill.
 
 ## Index
 
@@ -24,7 +24,7 @@ records, even when they arise in the same discussion.
 
 ### Implementation
 
-- [0009: Look for a simpler solution before adding code](./0009-subtract-before-adding.md)
+- [0009: Look for a simpler solution before adding](./0009-subtract-before-adding.md)
 - [0010: Keep a refactoring only when it improves understanding](./0010-justify-refactoring.md)
 - [0053: Follow the project's language conventions](./0053-project-language-conventions.md)
 

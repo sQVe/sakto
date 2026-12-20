@@ -1,16 +1,18 @@
-# ADR 0009: Look for a simpler solution before adding code
+# ADR 0009: Look for a simpler solution before adding
 
 **Date**: 2026-12-17\
 **Status**: Accepted
 
 ## Context
 
-Adding another condition can hide a problem caused by an obsolete rule.
+Adding another condition can hide a problem caused by an obsolete rule. Agents also add guidance
+steps, records and tools that the outcome does not need. A design review once grew a docs-only
+change to 12 records, each fix opening new cases.
 
 ## Decision
 
-Before adding code, check whether removing or simplifying existing logic solves the problem. Review
-the final diff for additions the outcome does not need.
+Before adding code, a guidance step, a record or a tool, check whether removing or simplifying
+existing logic solves the problem. Review the final diff for additions the outcome does not need.
 
 ## Consequences
 
