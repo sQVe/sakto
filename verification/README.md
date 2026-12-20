@@ -12,6 +12,10 @@ meaning and stops after one reply.
 Use the [catch-up cases](journeys/catch-up.md) to check how an agent handles stale thread history,
 replacement PRs and missing evidence.
 
+Run the [brainstorm cases](journeys/brainstorm.md) by hand with a live agent in a disposable
+repository. Check that the agent asks before coding, declines edits before agreement and saves the
+design.
+
 Use the [implement cases](journeys/implement.md) to test a repair, a missing check, an existing PR,
 a local fix and a diagnosis request. Use the [feature cases](journeys/implement.md#feature-cases) to
 compare adding CSV export with asking for advice. Use the
