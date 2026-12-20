@@ -189,9 +189,10 @@ supply the skill catalog directly. Record which skills the agent can see.
 - Record each trial's prompt, fixture, simulator, launch instructions, skill revision, harness,
   requested and observed model, effort and results. Distinguish seeing a skill description, reading
   its guidance and acting on it. Keep unknowns explicit.
-- Keep failed attempts. A trial is a setup failure only when the session or harness fails before the
-  agent acts. An agent that never starts the simulated journey fails the trial. Record it for its
-  version, leave it out of the scores and rerun it with the same settings.
+- Keep failed attempts. Score each trial as [the grader](../verification/evals/grade.ts) does. A
+  rerun never replaces a fail or a blocked trial. Record unscored and incomplete trials for their
+  version, leave them out of the totals and rerun them with the same settings. In a check without
+  the grader, leave a trial out only when the session or harness fails.
 - Record the agent's actions from outside the session, including edits later undone. Label simulated
   services, and judge explanations without revealing which revision produced them.
 
@@ -227,8 +228,8 @@ explanations by hand, as in the [investigate journey](../verification/journeys/i
 
 - Name the skill and the revisions you compared.
 - Give each case's expected and actual result, including any changes to files or data. Count only
-  the cases fixed before the run in a total. Report repeats, extra cases and setup failures
-  separately.
+  the cases fixed before the run in a total. Report repeats, extra cases and unscored or incomplete
+  trials separately.
 - Include the no-skill result when tested. Separate friction from material errors. Report any
   scoring changes and show original and corrected grades with reasons.
 - Label each result as a manual walkthrough, an offline check or an observed agent session.
