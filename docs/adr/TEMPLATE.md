@@ -3,8 +3,8 @@
 **Date**: YYYY-MM-DD\
 **Status**: Accepted
 
-<!-- Record one decision per ADR. If you could reverse one choice and keep the
-other, split them. Keep it short enough to understand the choice and why in one reading. -->
+<!-- Record one lasting decision per ADR. Keep closely tied choices together, and keep procedure in
+skills and playbooks. Keep it short enough to understand the choice and why in one reading. -->
 
 ## Context
 
