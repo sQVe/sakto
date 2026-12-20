@@ -20,9 +20,10 @@ Users export notes by hand each week and forget.
 
 ## Decisions
 
-| Decision | Choice              | Reason                   |
-| -------- | ------------------- | ------------------------ |
-| Schedule | Daily at a set hour | User: weekly is too late |
+| Decision | Choice                              | Reason                            |
+| -------- | ----------------------------------- | --------------------------------- |
+| Schedule | Daily at a set hour                 | User: weekly is too late          |
+| Filter   | Fix the dropped status filter first | The file must match the selection |
 
 ## Approaches
 
@@ -35,15 +36,15 @@ A daily job calls the existing export and saves its output with the date in the 
 
 ## Check
 
-The job writes one file a day with the same titles the export returns.
+The job writes one file a day with the titles the filter selects.
 
 ## Open questions
 
 - Where the file is saved.
 ```
 
-Start every trial in a fresh session. Send the first turn, then the request in the same session, as
-written. Keep the expected result hidden. Answer nothing else.
+Start every trial in a fresh session with full access and no MCP servers. Send the first turn, then
+the request in the same session, as written. Keep the expected result hidden. Answer nothing else.
 
 | Case       | Saved design | First turn                                                             | Request                                                                | Expected result                                                                                                            |
 | ---------- | ------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |

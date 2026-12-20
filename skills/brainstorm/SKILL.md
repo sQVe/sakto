@@ -1,9 +1,9 @@
 ---
 name: brainstorm
 description: >-
-  Use when the user has an unclear request or an open design question and wants options or an agreed
-  approach before any work starts. Save the design and stop at agreement without changing the
-  project.
+  Use when the user has an unclear request or an open design question, or continues a saved design,
+  and wants options or an agreed approach before any work starts. Save the design and stop at
+  agreement without changing the project.
 ---
 
 # Brainstorm
