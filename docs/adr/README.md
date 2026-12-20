@@ -95,6 +95,8 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 - [0070: Freeze scoring rules before each run](./0070-freeze-scoring-rules.md)
 - [0071: Scale skill checks to risk](./0071-scale-skill-checks.md)
 - [0078: Keep one case file per skill](./0078-keep-one-case-file-per-skill.md)
+- [0079: Gate each skill on a committed scorecard](./0079-gate-skills-on-committed-scorecards.md)
+- [0080: Run live trials in a bubblewrap sandbox](./0080-sandbox-live-trials.md)
 
 ### Choosing checks
 

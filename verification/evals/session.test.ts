@@ -7,7 +7,7 @@ import { observationSchema } from './grade.ts';
 import { VersionChanged } from './harnesses/trial.ts';
 import { exportCase } from './investigate/export.ts';
 import { digest } from './plan.ts';
-import { record, blindEntry } from './runner.ts';
+import { record, blindEntry } from './session.ts';
 
 const receipt = {
   action: 'journey',
