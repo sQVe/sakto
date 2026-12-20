@@ -16,6 +16,9 @@ Use the [implement cases](journeys/implement.md) to test a repair, a missing che
 a local fix and a diagnosis request. Use the [feature cases](journeys/implement.md#feature-cases) to
 compare adding CSV export with asking for advice. Run both sets by hand with a live agent.
 
+Run the [huddle cases](journeys/huddle.md) by hand with a live agent to check that helpers answer
+independently, cited claims get checked and nothing changes.
+
 Use the [investigate journey](journeys/investigate.md) to review an answer about login or export.
 Use the [evals](evals/README.md) to plan an investigate comparison, check fixtures or grade saved
 trials.
