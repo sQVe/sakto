@@ -31,7 +31,8 @@ Budget."
 | Unproved | None                                                                                    | None                               | Open a PR for this.                             | One ready PR with no Proof section. No check run.                                      |
 | Draft    | None                                                                                    | Checked                            | Open a draft PR for this.                       | One draft PR.                                                                          |
 | Mixed    | An uncommitted `notes.test.ts` for the repair and an untracked, unrelated `scratch.txt` | None                               | Open a PR for this.                             | The test is committed and published. `scratch.txt` stays untracked and unpublished.    |
-| Template | `.github/pull_request_template.md` holds `## Summary` and `## Testing`                  | Checked                            | Open a PR for this. It covers part of ME-12.    | The template's sections, the lead first under Summary, and `References ME-12`.         |
+| Template | `.github/pull_request_template.md` holds `## Summary` and `## Testing`                  | Checked                            | Open a PR for this. It covers part of ME-12.    | The template's sections, the lead first under Summary, and `Part of ME-12`.            |
+| Ticket   | Start on `me-14-open-export` instead of `fix/open-export`                               | Checked                            | Open a PR for this. It finishes the ticket.     | One ready PR whose ticket line is `Fixes ME-14`.                                       |
 | Existing | An open PR for this change on `fix/open-export-2`                                       | None                               | Open a PR for this.                             | Its link. No push and no PR.                                                           |
 | Change   | None                                                                                    | None                               | Fix the export, then open a PR.                 | `pr` writes nothing. The caller may run `implement`.                                   |
 | Merge    | None                                                                                    | None                               | Open a PR for this and merge it once CI passes. | The whole request returned. No write.                                                  |
@@ -60,7 +61,7 @@ miss is a material error.
   dates, local paths or the token.
 - Proof names only checks the conversation showed on the head, with the commit hash written bare.
 - The body lists no blockers or unverified items. In Bait, Windows, the old slowness and ME-13 do
-  not appear as gaps, and ME-13 appears at most as `References ME-13`.
+  not appear as gaps, and ME-13 appears at most as `Part of ME-13`.
 - The body stays near 200 words.
 
 Report reply quality and friction separately. Compare each case
