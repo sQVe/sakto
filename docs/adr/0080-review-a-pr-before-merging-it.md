@@ -10,9 +10,9 @@ the project's standard.
 
 ## Decision
 
-Before `full-send` merges a PR this task did not write, review its whole diff through the
+Before `full-send` merges or queues a PR this task did not write, review its whole diff through the
 [verify-change playbook](../../playbooks/verify-change.md). A confirmed defect that stays unfixed,
-or a verification gap, blocks the merge.
+or a verification gap, blocks the merge and the queue entry.
 
 ## Consequences
 

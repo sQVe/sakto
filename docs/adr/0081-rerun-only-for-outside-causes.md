@@ -10,9 +10,10 @@ timeout.
 
 ## Decision
 
-Rerun a failed check once, and only when its log shows a cause outside the code. A failure that also
-occurs on the base branch is a blocker. [ADR 0050](./0050-reassess-after-two-failed-repairs.md)
-limits repairs of failures the PR causes.
+Rerun a failed check once, and only when its log shows a cause outside the code. Requeue a head at
+most once after an ejection for such a cause. A failure that also occurs on the base branch is a
+blocker. [ADR 0050](./0050-reassess-after-two-failed-repairs.md) limits repairs of failures the PR
+causes.
 
 ## Consequences
 

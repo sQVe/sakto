@@ -10,10 +10,10 @@ conversation is resolved.
 
 ## Decision
 
-Read every open thread and failing check before the first repair. Check each review comment as a
-finding and reply on its thread. Claim a fix or resolve a thread only after the PR's head contains
-the fix commit. Resolve only threads the agent fixed. Leave questions and disagreements open for the
-reviewer.
+In every round, read all open threads and failing checks before any repair. Check each review
+comment as a finding and reply on its thread. Claim a fix or resolve a thread only after reading
+back the PR's head and finding the fix commit in it. Resolve only threads the agent fixed. Leave
+questions and disagreements open for the reviewer.
 
 ## Consequences
 

@@ -71,10 +71,12 @@ records, even when they arise in the same discussion.
 - [0075: Merge only the verified head](./0075-merge-only-the-verified-head.md)
 - [0076: Define a ready PR by its current head](./0076-define-a-ready-pr.md)
 - [0077: Limit each delivery run to two hours](./0077-limit-each-delivery-run.md)
-- [0078: Repair a PR forward without weakening checks](./0078-repair-forward.md)
+- [0078: Repair a PR forward](./0078-repair-forward.md)
 - [0079: Merge with the repository's method](./0079-merge-with-the-repository-method.md)
 - [0080: Review a PR this task did not write before merging it](./0080-review-a-pr-before-merging-it.md)
 - [0081: Rerun a failed check only for an outside cause](./0081-rerun-only-for-outside-causes.md)
+- [0082: Confirm the request before merging](./0082-confirm-the-request-before-merging.md)
+- [0083: Never weaken a check to make it pass](./0083-never-weaken-a-check.md)
 
 ### Evidence and review
 

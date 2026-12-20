@@ -5,8 +5,8 @@
 
 ## Context
 
-CI finishes in minutes. A reviewer may answer in days. A run that waits for people holds a session
-and hides the PR's real state.
+CI and bots report while a run waits. A reviewer may answer days later. A run that waits for people
+holds a session and hides the PR's real state.
 
 ## Decision
 

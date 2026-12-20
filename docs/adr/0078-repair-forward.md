@@ -1,20 +1,18 @@
-# ADR 0078: Repair a PR forward without weakening checks
+# ADR 0078: Repair a PR forward
 
 **Date**: 2026-12-20\
 **Status**: Accepted
 
 ## Context
 
-A PR the user names may hold another author's commits. A failing check is easiest to pass by making
-it check less.
+A PR the user names may hold another author's commits.
 
 ## Decision
 
 Add repairs to a PR as new commits. Never force-push or rewrite its history. Bring in no commits
 from other branches, except the base branch to resolve a conflict or when a branch rule requires an
 up-to-date branch. Send every repair through the
-[verify-change playbook](../../playbooks/verify-change.md). Never skip a test, raise a timeout or
-loosen a check to make it pass.
+[verify-change playbook](../../playbooks/verify-change.md).
 
 ## Consequences
 

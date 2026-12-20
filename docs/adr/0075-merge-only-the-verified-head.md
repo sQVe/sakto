@@ -5,14 +5,13 @@
 
 ## Context
 
-A PR can change between the last check and the merge. A long wait can also lose track of what the
-user asked for.
+A PR can change between the last check and the merge.
 
 ## Decision
 
 `full-send` merges or queues only the head it found [ready](./0076-define-a-ready-pr.md), pinned to
-that head. Just before merging, read the user's request again and confirm it says full send for this
-task. When the host cannot pin the merge to a head, return `blocked` and name the limitation.
+that head. When the host cannot pin a merge or a queue entry to a head, return `blocked` and name
+the limitation.
 
 ## Consequences
 

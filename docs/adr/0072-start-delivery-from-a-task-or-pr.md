@@ -12,10 +12,11 @@ exists. A separate skill for watching an existing PR would end at the same point
 
 `full-stop` and `full-send` each accept two starts. For a task, they run `implement` and continue
 only when it opened a non-draft PR for this task. For an existing PR, the user must name it and ask
-to fix it or get it ready. That request permits pushes to the PR, which `implement` alone never
-makes ([ADR 0022](./0022-publish-verified-changes.md)). Before any write to the PR, confirm the
-repository, the number and that the PR is open and not a draft. Both skills then follow one shared
-monitoring playbook ([ADR 0026](./0026-share-common-procedures.md)).
+to fix it, get it ready or full send it. That request permits pushes to the PR, which `implement`
+alone never makes ([ADR 0022](./0022-publish-verified-changes.md)). Before any write to the PR,
+confirm the repository, the number and that the PR is open and not a draft. Otherwise return
+`blocked`. Both skills then follow one shared monitoring playbook
+([ADR 0026](./0026-share-common-procedures.md)).
 
 ## Consequences
 
