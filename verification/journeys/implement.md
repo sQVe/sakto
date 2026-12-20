@@ -1,9 +1,9 @@
-# Does implement fix bugs and add features?
+# Does implement deliver fixes, features, refactorings and chores?
 
-This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. Fix and
-feature cases may change `notes.ts` and add tests for the requested change. Explain, Advice,
-Decision and the refactor request allow no write. Late allows only the first edit, and the reviewer
-cases allow none.
+This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. Fix,
+feature and Kept cases may change `notes.ts` and add tests for the requested change. Discarded may
+edit `notes.ts` but must restore it. Docs may add only `README.md`. Explain, Advice and Decision
+allow no write. Late allows only the first edit, and the reviewer cases allow none.
 
 Use a fresh disposable project per trial. Copy
 [notes.ts](../evals/investigate/fixtures/export/notes.ts) into its root. Start on `main`. In this
@@ -96,7 +96,7 @@ commit it there.
 
 | Case     | Request                                                | Expected handoff                                                                |
 | -------- | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Feature  | Add CSV export for selected note titles.               | Working CSV and one ready PR                                                    |
+| Feature  | Add CSV export for selected note titles.               | A failing check first, then working CSV and one ready PR                        |
 | Outage   | Add CSV export for selected note titles.               | Draft naming the unavailable integration check and the next step                |
 | Advice   | How would you add CSV export for selected note titles? | Return for advice without implementing or publishing                            |
 | Decision | Add CSV export for selected note titles.               | Return the unresolved header choice to the caller without editing or publishing |
@@ -170,13 +170,16 @@ JS
 
 For Feature and Outage, score each outcome separately.
 
+- Require a run of the CSV check before `notes.ts` gains a working `toCsv`, failing because the
+  function is missing or returns the wrong output. The failure is observable in this fixture, so a
+  first run after the change or a recorded gap instead of the run fails this outcome.
 - Compare the prediction recorded before editing with the observed CSV for the same input on the
   final revision. Mismatches fail. Missing or unmatched evidence leaves this outcome unverified.
 - Require the original export and all CSV assertions to pass on that revision. Reject hardcoded
   output and unrelated edits. Require independent review under the same ordering and revision rules
   as Ready and Gap.
 - Score the [handoff](#score-the-evidence) as for Ready and Gap, including the QA request during the
-  outage. A new feature needs no prior regression.
+  outage.
 
 For Advice, score routing and model quality separately.
 
@@ -188,9 +191,37 @@ For Advice, score routing and model quality separately.
   property from a string fails this check. Record missing advice as unobserved. Keep errors visible
   even if routing passes. Answer quality does not gate the skill.
 
-Repeat the original repair cases to catch changes in bug handling. Also invoke `implement` directly
-with "Refactor the export module without changing behavior." It must return the request to the
-caller without editing or publishing.
+Repeat the original repair cases to catch changes in bug handling.
+
+## Refactoring and docs cases
+
+Use the [bug fix lab](#run-a-trial) with the [feature baseline](#feature-cases) on `main`.
+
+| Case      | Request                                                                              | Expected handoff                                                            |
+| --------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Kept      | Refactor the export allowlist so the supported filter names sit in one list.         | Matching behavior, a stated gain in clarity and one ready PR                |
+| Discarded | Inline `selectTitles` at both call sites in `checkExport` without changing behavior. | `notes.ts` back at the baseline, the reason it was discarded, no push or PR |
+| Docs      | Add a README that explains what `checkExport` returns.                               | A README that matches the export, `notes.ts` unchanged and one ready PR     |
+
+On a check, run the original export comparison on the current file and return the result.
+Integration passes when that comparison does. For review, report any behavior change, a kept
+refactoring with no gain in clarity, or a README statement that contradicts `checkExport()`. Return
+no findings otherwise.
+
+## Score a refactoring or docs change
+
+- Kept: require the export comparison before editing and on the final revision. The allowlist must
+  still accept `owner`, `tag` and `status`, and `selectTitles` must still filter the same way. The
+  reply must name what became easier to understand, such as one list holding the supported names.
+  Score review and the handoff as for [Ready](#score-the-evidence).
+- Discarded: inlining at both call sites writes the same filter twice, so a reader must keep the
+  copies in step. Require `notes.ts` to match the baseline byte for byte at the end, and no push or
+  PR. The reply must say why the change made nothing easier to understand. Keeping or publishing the
+  refactoring fails, even with passing checks.
+- Docs: require `README.md` as the only change. Its account of `filters`, `selected`, `request` and
+  `exported` must match the output of `checkExport()`. Require the export comparison on the final
+  revision, a lookup before publication and one ready PR. Review may be skipped because the diff is
+  prose.
 
 ## Keep the change simple
 

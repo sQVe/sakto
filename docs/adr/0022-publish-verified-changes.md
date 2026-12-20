@@ -13,9 +13,9 @@ An unresolved product decision stops delivery at any stage. Keep partial edits i
 return the decision to the caller without publishing. Draft PRs are only for changes whose intended
 behavior is settled.
 
-By default, `implement` opens a pull request ready for review after verifying a bug fix or feature.
-The same delivery rules will apply when the skill supports refactorings. If verification is
-incomplete, open a draft PR and name the missing evidence. Honor requests to keep work local.
+By default, `implement` opens a pull request ready for review after verifying a change. If
+verification is incomplete, open a draft PR and name the missing evidence. Honor requests to keep
+work local.
 
 If the task already has a PR, return the local changes and the PR link to the caller. Updating an
 existing PR can affect another author's work and the review status they chose.

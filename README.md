@@ -20,9 +20,9 @@ agent thinks you want before work starts.
 to do next.
 
 [Investigate](skills/investigate/SKILL.md) explains failures and checks outcomes.
-[Implement](skills/implement/SKILL.md) fixes bugs and adds features such as CSV export. Ask to keep
-changes local so the agent does not push or open a PR. If the task already has a PR, you get the
-local changes and a link to that PR.
+[Implement](skills/implement/SKILL.md) fixes bugs, adds features such as CSV export, refactors code
+and makes docs, chore and config changes. Ask to keep changes local so the agent does not push or
+open a PR. If the task already has a PR, you get the local changes and a link to that PR.
 
 [Huh](skills/huh/SKILL.md) restates the last reply in simpler words and stops. Ask "Can you say that
 more simply?"

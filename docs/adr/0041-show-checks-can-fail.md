@@ -9,8 +9,8 @@ A check can pass even when the behavior it claims to protect is broken.
 
 ## Decision
 
-For a regression test, see the expected failure before applying the fix. For an important law, show
-that its check catches a realistic violation in isolation.
+For a regression test or a check for a new feature, see the expected failure before the change. For
+an important law, show that its check catches a realistic violation in isolation.
 
 ## Consequences
 
