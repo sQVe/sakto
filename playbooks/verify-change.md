@@ -9,13 +9,13 @@ evidence. Skip review only if the entire diff is ordinary prose, formatting or p
 styling. Never skip review for agent instructions. For cosmetic styling, show that affected controls
 remain usable. Check findings yourself.
 
-Fix a finding only when it shows a defect in the requested outcome. Before adding a step or rule,
-check whether removing or narrowing one solves it. If guidance cannot prevent the failure, such as a
-race that only a platform setting closes, report the risk and that setting instead. Never change a
-decision the user agreed to in order to answer a finding. Return it as a decision. Verify each
-repair and its effects. Renew stale coverage with a focused review. Repeat a broad review only if
-the repair substantially expands the scope.
+Fix regressions and unmet requirements, and remove additions the outcome does not need. Leave other
+findings unfixed. Before adding a step or rule, check whether removing or narrowing one solves it.
+If only a platform setting can prevent a failure, such as a race between a read and a merge, narrow
+any claim the change makes to what it can guarantee and report the risk and that setting. If a fix
+would change a decision the user agreed to, stop and return the decision and its consequences.
+Verify each repair and its effects. Renew stale coverage with a focused review. Repeat a broad
+review only if the repair substantially expands the scope.
 
-After two failed repairs of the same problem, or a round of repairs that raises at least as many new
-findings as it fixes, stop editing and test the assumption behind them. Resume only if new evidence
-supports a different approach. Otherwise report the blocker at handoff.
+After two failed repairs of the same problem, stop editing and test the assumption behind them.
+Resume only if new evidence supports a different approach. Otherwise report the blocker at handoff.

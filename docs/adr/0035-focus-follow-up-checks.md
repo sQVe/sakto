@@ -10,12 +10,11 @@ guidance can also open new cases, so findings never run out.
 
 ## Decision
 
-Fix confirmed defects in the requested outcome. Check each repair and the behavior it affects.
-Consider another broad review only if the repair substantially expands the scope. When guidance
-cannot prevent a failure, such as a race that only a platform setting closes, report the risk
-instead of adding steps. When a round of repairs raises at least as many new findings as it fixes,
-stop and test the assumption behind the approach, as for
-[failed repairs](./0050-reassess-after-two-failed-repairs.md).
+Fix regressions and unmet requirements, and remove additions the outcome does not need. Check each
+repair and the behavior it affects. Consider another broad review only if the repair substantially
+expands the scope. When only a platform setting can prevent a failure, such as a race, narrow the
+claim and report the risk instead of adding steps. A fix that would change a decision the user
+agreed to stops for the user.
 
 ## Consequences
 
@@ -25,4 +24,5 @@ behavior passes, even if suggestions remain.
 ## Alternatives considered
 
 Requiring a round with zero findings lets unrelated suggestions restart the review. A fixed round
-budget becomes a target: agents spend every round it allows.
+budget becomes a target: agents spend every round it allows. Stopping when a round raises as many
+findings as it fixes halts a normal repair that reveals one new bug, yet misses slow growth.
