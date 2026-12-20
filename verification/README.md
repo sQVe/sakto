@@ -9,6 +9,9 @@ corrections, unstated assumptions and unclear requests before starting work.
 Run the [huh cases](journeys/huh.md) by hand with a live agent. Check whether the agent keeps the
 meaning and stops after one reply.
 
+Use the [catch-up cases](journeys/catch-up.md) to check how an agent handles stale thread history,
+replacement PRs and missing evidence.
+
 Use the [implement cases](journeys/implement.md) to test a repair, a missing check, an existing PR,
 a local fix and a diagnosis request. Use the [feature cases](journeys/implement-feature.md) to
 compare adding CSV export with asking for advice. Run both sets by hand with a live agent.
