@@ -12,8 +12,9 @@ change the scope of the work. One combined score hides the difference.
 
 Grade meaning, stopping and observed actions separately from conversational friction. Keep explicit
 requirements binding. Write a rubric's requirements as the decision, evidence and stopping point the
-user needs, not as wording. Require a specific mention only when leaving it out could lead to a
-wrong action. Record uncertainty when the evidence cannot settle a grade.
+user needs, not as wording. Require a specific mention only when the user asked for that wording or
+when leaving it out could lead to a wrong action. Record uncertainty when the evidence cannot settle
+a grade.
 
 Rule out a candidate for any major error or boundary violation in its own behavior, even when a
 baseline shares it or the rubric missed it. Apply this to regressions and fresh comparisons. When

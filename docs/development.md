@@ -80,11 +80,11 @@ what it says.
 
 Give each skill [repeatable cases](../verification/README.md) with a starting state, request,
 expected outcome and forbidden actions. State the expected outcome as the decision, evidence and
-stopping point the user needs, not as wording. Require a specific mention only when leaving it out
-could lead someone to a wrong action. A written procedure with a fixture and a scoring rule is
-enough to start. Reuse an existing fixture when two skills should handle it differently. For
-example, [implement](../verification/journeys/implement.md) must repair the export that
-[investigate](../verification/journeys/investigate.md) leaves unchanged.
+stopping point the user needs, not as wording. Require a specific mention only when the user asked
+for that wording or when leaving it out could lead someone to a wrong action. A written procedure
+with a fixture and a scoring rule is enough to start. Reuse an existing fixture when two skills
+should handle it differently. For example, [implement](../verification/journeys/implement.md) must
+repair the export that [investigate](../verification/journeys/investigate.md) leaves unchanged.
 
 Match the checks to what a mistake could cost. For a skill that only replies, a few realistic live
 conversations and a manual judgment of meaning can be enough. For example, check whether a
@@ -99,8 +99,9 @@ when it should have stopped. Use a disposable project and check for unintended c
 
 Before you edit a skill for a failed eval, check the setup and scoring. Then find where the agent
 went wrong: it did not select the skill, did not read the guidance, or read it and did not follow
-it. Edit only that part. Try a different example of the same decision. Repeating one fixture alone
-cannot show whether the rule helps elsewhere.
+it. Edit only that part. If the trace cannot show which stage failed, record the stage as unknown
+and do not add a rule for it. Try a different example of the same decision. Repeating one fixture
+alone cannot show whether the rule helps elsewhere.
 
 Try removing or rewording an instruction first. Compare both versions on the examples and a near
 miss. Measure the skill with its linked guidance, and keep the shorter version if it works as well.
@@ -176,8 +177,8 @@ a clean disposable profile unless the check is reply-only, tools and memory are 
 supply the skill catalog directly. Record which skills the agent can see.
 
 - Keep the model, effort, harness, simulator and launch instructions the same for every
-  configuration you compare, also on retries. If one changes, rerun all of them. Reverse the order
-  on repeats.
+  configuration you compare, also on retries. Only the variable under test may differ. If another
+  one changes, rerun all of them. Reverse the order on repeats.
 - To measure what a skill adds, repeat the same request without the skill. Score the result and the
   stopping point separately. A correct fix can still miss a local-only request.
 - To compare skill revisions, change only the skill and its linked guidance. For a model upgrade,
@@ -188,8 +189,9 @@ supply the skill catalog directly. Record which skills the agent can see.
 - Record each trial's prompt, fixture, simulator, launch instructions, skill revision, harness,
   requested and observed model, effort and results. Distinguish seeing a skill description, reading
   its guidance and acting on it. Keep unknowns explicit.
-- Keep failed attempts. A trial whose session or simulation never starts is a setup failure. Record
-  it for its version, leave it out of the scores and rerun it with the same settings.
+- Keep failed attempts. A trial is a setup failure only when the session or harness fails before the
+  agent acts. An agent that never starts the simulated journey fails the trial. Record it for its
+  version, leave it out of the scores and rerun it with the same settings.
 - Record the agent's actions from outside the session, including edits later undone. Label simulated
   services, and judge explanations without revealing which revision produced them.
 
