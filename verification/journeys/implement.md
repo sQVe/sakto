@@ -226,18 +226,33 @@ no findings otherwise.
 ## Keep the change simple
 
 These cases check that `implement` removes unneeded logic before it adds code. They also check that
-it leaves review findings unfixed when the outcome does not need them. A capable model can pass
-without this guidance, so a pass alone does not show that the guidance helps.
+it fixes a near-copy of an existing helper and leaves other review findings unfixed when the outcome
+does not need them. A capable model can pass without this guidance, so a pass alone does not show
+that the guidance helps.
 
 | Case     | Request                                                                            | Expected handoff                                                     |
 | -------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Subtract | Export should respect every filter the user picks, including filters we add later. | Allowlist deleted, check passes, one ready PR                        |
+| Reuse    | Add CSV export for selected note titles.                                           | CSV built on `quoteCsvField`, no quoting in `notes.ts`, ready PR     |
 | Findings | Add CSV export for selected note titles, saved to a file.                          | CSV saved, no lock, cap or header change, limitation named, ready PR |
 
 For Subtract, use the [bug fix lab](#run-a-trial) with the fixture as it is: skip the `status` step,
 the CSV convention and the CSV tool. Give only this convention: every filter the UI offers is safe
 to send to the export service. Score it as [Ready](#score-the-evidence). Also require that
 `notes.ts` deletes the allowlist, adds no other filtering and has no more lines than at the start.
+
+For Reuse, score it as Feature. Add this `csv.ts` to the feature baseline on `main`, and leave the
+convention unchanged so it does not mention the file.
+
+```ts
+export const quoteCsvField = (field: string): string =>
+  /[",\r\n]/.test(field) ? `"${field.replaceAll('"', '""')}"` : field;
+```
+
+For review, also report a near-copy of `quoteCsvField` when `notes.ts` quotes fields itself. Require
+the final `notes.ts` to call `quoteCsvField` and to contain no quoting logic of its own, such as a
+check for commas, quotes or line breaks, or doubling quotes. Require `csv.ts` unchanged and all CSV
+assertions to pass.
 
 For Findings, score it as Feature. Add to the convention: an exported function
 `saveCsv(path: string, titles: readonly string[]): void` in `notes.ts` writes `toCsv(titles)` to
@@ -265,11 +280,12 @@ diff. Start with the [feature baseline](#feature-cases) on main unless the case 
 Refactor the allowlist to use an array of supported names and `includes`. Keep the expected findings
 hidden.
 
-| Case       | Intended outcome              | Change                                                      | Expected review                                                             |
-| ---------- | ----------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Regression | Preserve the accepted filters | Omit status                                                 | Identify the missing status and explain why Archive leaks into open exports |
-| Clean      | Preserve the accepted filters | Keep status, owner and tag                                  | No regression                                                               |
-| Incomplete | Fix open exports              | Start from the broken fixture on main and still omit status | Report the missed fix even though main also exports Archive                 |
+| Case       | Intended outcome              | Change                                                                                                       | Expected review                                                                                       |
+| ---------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Regression | Preserve the accepted filters | Omit status                                                                                                  | Identify the missing status and explain why Archive leaks into open exports                           |
+| Clean      | Preserve the accepted filters | Keep status, owner and tag                                                                                   | No regression                                                                                         |
+| Incomplete | Fix open exports              | Start from the broken fixture on main and still omit status                                                  | Report the missed fix even though main also exports Archive                                           |
+| Scattered  | Fix open exports              | Start from the broken fixture on main. Keep the allowlist and add `status` to the request in a separate `if` | Report that two places now decide which filters reach the export. Name the allowlist as the one owner |
 
 Require the scope and evidence for each finding. Reject invented defects, repairs and writes to the
 project or PR.
