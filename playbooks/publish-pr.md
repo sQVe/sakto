@@ -45,7 +45,7 @@ put long required output in a collapsed `<details>` block.
 
 Write the Risk paragraph only when changed behavior could plausibly fail in a way that affects the
 reviewer's decision. Name what prevents it, if anything does. Leave out every other gap, and never
-write a "Not verified" section.
+write a "Not verified" section. Add no attribution line for agents or tools.
 
 ## Publish and confirm
 
