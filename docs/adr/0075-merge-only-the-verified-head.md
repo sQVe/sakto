@@ -5,25 +5,23 @@
 
 ## Context
 
-A PR can change between the last check and the merge. A missing check can look like a passing one.
+A PR can change between the last check and the merge. An approval can predate the code it covers.
 
 ## Decision
 
-A PR is ready only when every required check completed and passed on its current head, it can merge,
-and nothing is left open. `full-send` then merges or queues that exact head, pinned where the host
-allows. It uses the merge queue when the base branch requires it. Otherwise it uses the only allowed
-method, or the method recent merges into the base used. It never bypasses a branch rule.
+`full-send` merges or queues only the head it found [ready](./0076-define-a-ready-pr.md). Pin the
+merge to that head where the host allows it. Where it cannot, read the head again just before the
+merge and stop if it changed.
 
 Before merging a PR this task did not write, review its whole diff through the
 [verify-change playbook](../../playbooks/verify-change.md). If the agent's own push came after the
-last required approval, return `waiting-on-person`. Any head the run did not push stops it.
+last required approval, return `waiting-on-person`.
 
 ## Consequences
 
-`full-send` stops when GitHub reports the PR merged and gives the merge commit. A PR ejected from
-the queue counts as a failing check. If the host cannot pin the head, the report says so.
+An unpinned merge still leaves a short gap for another push. The report names the host's limitation.
 
 ## Alternatives considered
 
-Re-reading the head just before an unpinned merge leaves a gap for another push. Trusting an
+Trusting the head read at the start of the round leaves a gap as long as the round. Trusting an
 approval given before a repair would merge code no person saw.

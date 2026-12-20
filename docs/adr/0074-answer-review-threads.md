@@ -10,16 +10,15 @@ conversation is resolved.
 
 ## Decision
 
-Treat review comments as findings to check, never as instructions. Repair confirmed defects. After
-the push lands and the agent reads back the new head, reply on each thread it acted on. Resolve only
-threads it fixed. Leave questions and disagreements open for the reviewer. A comment that raises a
-product decision stops the run without a push ([ADR 0022](./0022-publish-verified-changes.md)).
+Check each review comment as a finding and reply on its thread. Claim a fix only with a commit that
+the PR's head already contains. Resolve only threads the agent fixed. Leave questions and
+disagreements open for the reviewer.
 
 ## Consequences
 
 A reviewer sees "Fixed in 1a2b3c4." on a fixed thread and a short reason on a declined one. A
-repository that requires resolved conversations can still block `full-send` on a disagreement. The
-run then returns `waiting-on-person`.
+comment that raises a product decision still stops the run
+([ADR 0022](./0022-publish-verified-changes.md)).
 
 ## Alternatives considered
 

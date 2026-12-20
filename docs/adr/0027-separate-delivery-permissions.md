@@ -21,4 +21,5 @@ Both skills can use the same monitoring steps. A PR waiting in a merge queue sti
 
 ## Alternatives considered
 
-A single delivery skill would have to remember which stopping point the user chose.
+A single delivery skill would have to remember which stopping point the user chose. Turning
+auto-merge off would change a setting the user chose for the PR.

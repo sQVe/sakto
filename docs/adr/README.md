@@ -69,6 +69,10 @@ records, even when they arise in the same discussion.
 - [0073: Hand back when only a person is needed](./0073-hand-back-when-a-person-is-needed.md)
 - [0074: Answer review threads on the PR](./0074-answer-review-threads.md)
 - [0075: Merge only the verified head](./0075-merge-only-the-verified-head.md)
+- [0076: Define a ready PR by its current head](./0076-define-a-ready-pr.md)
+- [0077: Limit each delivery run to two hours](./0077-limit-each-delivery-run.md)
+- [0078: Repair a PR forward without weakening checks](./0078-repair-forward.md)
+- [0079: Merge with the repository's method](./0079-merge-with-the-repository-method.md)
 
 ### Evidence and review
 
@@ -123,11 +127,12 @@ case once per configuration. Pi was unavailable.
 - **Routing.** In T3 Code, do real skills need a routing hint? Repeat the comparison after
   compaction. Check actual writes and stopping points in a disposable repository, including when the
   user asks what "full send" means.
-- **Delivery.** Can a simulated GitHub service catch mistakes with merge queues and branch rules, or
-  does `full-send` need a run on a disposable GitHub repository? Does the `full-stop` description
-  route "Watch CI on #42 and fix failures" without a separate entry
-  ([ADR 0072](./0072-start-delivery-from-a-task-or-pr.md))? Can each harness wait 2 hours for CI
-  without a bundled script ([ADR 0073](./0073-hand-back-when-a-person-is-needed.md))?
+- **Delivery.** The `full-stop` and `full-send` journeys will share one simulated GitHub service.
+  Can it catch mistakes with merge queues and branch rules, or does `full-send` also need a run on a
+  disposable GitHub repository? Does the `full-stop` description route "Watch CI on #42 and fix
+  failures" without a separate entry ([ADR 0072](./0072-start-delivery-from-a-task-or-pr.md))? Can
+  each harness wait 2 hours for CI without a bundled script
+  ([ADR 0077](./0077-limit-each-delivery-run.md))?
 - **Simplicity.** Replay real tasks where agents added unnecessary code. Does the guidance reduce
   unnecessary additions while preserving the required behavior?
 
