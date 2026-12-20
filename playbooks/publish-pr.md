@@ -35,12 +35,13 @@ this shape and leave out empty parts:
 
 **Risk:** <how changed behavior could fail, and when.>
 
-Fixes <id>. References <id>.
+Fixes <id>. Part of <id>.
 ```
 
-Write the commit hash bare so the host links it. Use `Fixes` only for a ticket this PR completes and
-`References` for the rest. Keep the body to about 200 words, and put long required output in a
-collapsed `<details>` block.
+Write the commit hash bare so the host links it. Take ticket IDs from the request, the branch name
+or the commits. Write `Fixes <id>` for a ticket this PR completes and `Part of <id>` for the rest. A
+bare ID or a label such as `Ticket:` does not link the ticket. Keep the body to about 200 words, and
+put long required output in a collapsed `<details>` block.
 
 Write the Risk paragraph only when changed behavior could plausibly fail in a way that affects the
 reviewer's decision. Name what prevents it, if anything does. Leave out every other gap, and never
