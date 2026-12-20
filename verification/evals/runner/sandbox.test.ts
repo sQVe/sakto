@@ -1,10 +1,14 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
 import { NodeServices } from '@effect/platform-node';
 import { it } from '@effect/vitest';
 import { Config, Effect, FileSystem } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { expect } from 'vitest';
 
-import { inspectArgs, sandboxArgs } from './sandbox.ts';
+import { inspectArgs, resolverConfig, sandboxArgs } from './sandbox.ts';
+import type { Mounts, Tools } from './sandbox.ts';
 
 const script = [
   'printf "home:%s\\n" "$(ls -A "$HOME" | tr "\\n" " ")"',
@@ -14,57 +18,123 @@ const script = [
   'printf "inside" > /project/written',
   'printf "tool:%s\\n" "$(claude)"',
   'printf "env:%s\\n" "$(env | grep -c TOKEN)"',
+  'printf "dns:%s\\n" "$(cat /etc/resolv.conf)"',
 ].join('; ');
+
+// Tries the host's loopback directly and through the gateway, which pasta maps to it by default.
+const reach = `
+const port = process.argv[1];
+const routes = require('node:fs').readFileSync('/proc/net/route', 'utf8').split('\\n');
+const route = routes.map((line) => line.split('\\t')).find((cells) => cells[1] === '00000000');
+const gateway = (route?.[2] ?? '').match(/../g)?.reverse().map((hex) => parseInt(hex, 16)).join('.');
+const open = (host) =>
+  fetch('http://' + host + ':' + port, { signal: AbortSignal.timeout(2000) }).then(
+    () => 'open',
+    () => 'closed',
+  );
+Promise.all(['127.0.0.1', gateway].map(open)).then((states) => {
+  console.log(states.join(' '));
+  process.exit(0);
+});
+`;
+
+// The conda build of pasta reports on stderr when it falls back from its AVX2 binary.
+const withoutNotices = (output: string) =>
+  output.split('\n').filter((line) => !line.startsWith("Can't run AVX2"));
+
+const prepareSandbox = Effect.fn('prepareSandbox')(function* () {
+  const files = yield* FileSystem.FileSystem;
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const path = yield* Config.String('PATH');
+  const root = yield* files.makeTempDirectoryScoped();
+
+  const locate = (name: string) =>
+    spawner.string(ChildProcess.make('sh', ['-c', 'command -v ' + name], { env: { PATH: path } }));
+
+  yield* Effect.forEach(['project', 'profile'], (name) => files.makeDirectory(root + '/' + name));
+  yield* files.writeFileString(root + '/secret', 'host data');
+  yield* files.writeFileString(root + '/credentials.json', 'login');
+  yield* files.writeFileString(root + '/profile/.credentials.json', '');
+  yield* files.writeFileString(root + '/resolv.conf', resolverConfig);
+  yield* files.writeFileString(root + '/claude', '#!/bin/sh\necho fake-claude\n');
+  yield* files.chmod(root + '/claude', 0o755);
+
+  const tools: Tools = {
+    pasta: (yield* locate('pasta')).trim(),
+    bwrap: (yield* locate('bwrap')).trim(),
+    claude: root + '/claude',
+    node: yield* files.realPath((yield* locate('node')).trim()),
+    credentials: root + '/credentials.json',
+  };
+
+  const mounts: Mounts = {
+    profile: root + '/profile',
+    project: root + '/project',
+    resolver: root + '/resolv.conf',
+  };
+
+  const launch = Effect.fn('launch')(function* (args: readonly string[]) {
+    const [command = '', ...rest] = args;
+    const env = { PATH: path, GH_TOKEN: 'host-token' };
+    const output = ChildProcess.make(command, rest, { env });
+
+    return withoutNotices(yield* spawner.string(output, { includeStderr: true }));
+  });
+
+  return { root, tools, mounts, launch };
+});
+
+const hostServer = Effect.acquireRelease(
+  Effect.promise(
+    () =>
+      new Promise<ReturnType<typeof createServer>>((resolve) => {
+        const server = createServer((_, response) => response.end('host'));
+
+        server.listen(0, '127.0.0.1', () => {
+          resolve(server);
+        });
+      }),
+  ),
+  (server) =>
+    Effect.sync(() => {
+      server.close();
+    }),
+);
 
 it.live('hides the host and exposes only the project, profile, login and tools', () =>
   Effect.gen(function* () {
     const files = yield* FileSystem.FileSystem;
-    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const path = yield* Config.String('PATH');
-    const root = yield* files.makeTempDirectoryScoped();
+    const { root, tools, mounts, launch } = yield* prepareSandbox();
+    const command = ['sh', '-c', script, 'sh', root + '/secret'];
+    const output = yield* launch(sandboxArgs(tools, mounts, command));
 
-    const locate = (name: string) =>
-      spawner.string(
-        ChildProcess.make('sh', ['-c', 'command -v ' + name], { env: { PATH: path } }),
-      );
-
-    const bwrap = (yield* locate('bwrap')).trim();
-    const node = yield* files.realPath((yield* locate('node')).trim());
-
-    yield* Effect.forEach(['project', 'profile'], (name) => files.makeDirectory(root + '/' + name));
-    yield* files.writeFileString(root + '/secret', 'host data');
-    yield* files.writeFileString(root + '/credentials.json', 'login');
-    yield* files.writeFileString(root + '/profile/.credentials.json', '');
-    yield* files.writeFileString(root + '/claude', '#!/bin/sh\necho fake-claude\n');
-    yield* files.chmod(root + '/claude', 0o755);
-
-    const tools = {
-      bwrap,
-      claude: root + '/claude',
-      node,
-      credentials: root + '/credentials.json',
-    };
-
-    const mounts = { profile: root + '/profile', project: root + '/project' };
-    const args = sandboxArgs(tools, mounts, ['sh', '-c', script, 'sh', root + '/secret']);
-
-    const output = yield* spawner.string(
-      ChildProcess.make(bwrap, args, { env: { PATH: path, GH_TOKEN: 'host-token' } }),
-      { includeStderr: true },
-    );
-
-    expect(output.split('\n')).toEqual([
+    expect(output).toEqual([
       'home:.claude ',
       'outside:hidden',
       'login:login',
       'tool:fake-claude',
       'env:0',
+      'dns:' + resolverConfig.trim(),
       '',
     ]);
 
     expect(yield* files.readFileString(root + '/credentials.json')).toBe('refreshed');
     expect(yield* files.readFileString(root + '/project/written')).toBe('inside');
-  }).pipe(Effect.provide(NodeServices.layer)),
+  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+);
+
+it.live(
+  "keeps services on the host's loopback out of reach",
+  () =>
+    Effect.gen(function* () {
+      const { tools, mounts, launch } = yield* prepareSandbox();
+      const server = yield* hostServer;
+      const { port } = server.address() as AddressInfo;
+      const command = ['node', '-e', reach, String(port)];
+
+      expect(yield* launch(sandboxArgs(tools, mounts, command))).toEqual(['closed closed', '']);
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  10_000,
 );
 
 const inspection = [
@@ -77,28 +147,16 @@ const inspection = [
 
 it.live('inspects the project offline, without the login or Claude Code', () =>
   Effect.gen(function* () {
-    const files = yield* FileSystem.FileSystem;
-    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const path = yield* Config.String('PATH');
-    const root = yield* files.makeTempDirectoryScoped();
+    const { tools, mounts, launch } = yield* prepareSandbox();
+    const args = inspectArgs(tools, mounts.project, ['sh', '-c', inspection]);
 
-    const locate = (name: string) =>
-      spawner.string(
-        ChildProcess.make('sh', ['-c', 'command -v ' + name], { env: { PATH: path } }),
-      );
-
-    const bwrap = (yield* locate('bwrap')).trim();
-    const node = yield* files.realPath((yield* locate('node')).trim());
-    const tools = { bwrap, claude: '/absent', node, credentials: '/absent' };
-
-    yield* files.makeDirectory(root + '/project');
-
-    const args = inspectArgs(tools, root + '/project', ['sh', '-c', inspection]);
-
-    const output = yield* spawner.string(ChildProcess.make(bwrap, args, { env: { PATH: path } }), {
-      includeStderr: true,
-    });
-
-    expect(output.split('\n')).toEqual(['home:', 'tools:node ', 'net:lo ', 'git:0', 'node:1', '']);
-  }).pipe(Effect.provide(NodeServices.layer)),
+    expect(yield* launch([tools.bwrap, ...args])).toEqual([
+      'home:',
+      'tools:node ',
+      'net:lo ',
+      'git:0',
+      'node:1',
+      '',
+    ]);
+  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );

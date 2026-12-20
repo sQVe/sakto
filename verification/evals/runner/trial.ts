@@ -1,7 +1,7 @@
 import { Config, Effect, FileSystem, Schema, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
-import { inspectArgs, sandboxArgs } from './sandbox.ts';
+import { inspectArgs, resolverConfig, sandboxArgs } from './sandbox.ts';
 import type { Tools } from './sandbox.ts';
 import type { Case, Observation } from './suite.ts';
 import { parseTrace } from './trace.ts';
@@ -201,7 +201,11 @@ const prepare = Effect.fn('prepare')(function* (directory: string, item: Case, b
   yield* files.writeFileString(profile + '/.claude.json', '{"hasCompletedOnboarding":true}');
   yield* files.writeFileString(profile + '/.credentials.json', '');
 
-  return { mounts: { project, profile }, fixture };
+  const resolver = directory + '/resolv.conf';
+
+  yield* files.writeFileString(resolver, resolverConfig);
+
+  return { mounts: { project, profile, resolver }, fixture };
 });
 
 const observe = Effect.fn('observe')(function* (tools: Tools, project: string, fixture: string) {
@@ -243,7 +247,7 @@ export const runTrial = Effect.fn('runTrial')(function* (
 
   for (const [index, prompt] of item.turns.entries()) {
     const command = sandboxArgs(tools, mounts, claudeArgs(settings, prompt, item, session));
-    const timeout = ['--kill-after=10', String(settings.seconds), tools.bwrap, ...command];
+    const timeout = ['--kill-after=10', String(settings.seconds), ...command];
     const result = yield* execute('timeout', timeout);
 
     yield* loginSecrets(tools, secrets);

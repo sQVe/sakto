@@ -2,6 +2,7 @@ import { Config, Effect, FileSystem, Option, Schema } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
 export interface Tools {
+  pasta: string;
   bwrap: string;
   claude: string;
   node: string;
@@ -11,6 +12,7 @@ export interface Tools {
 export interface Mounts {
   profile: string;
   project: string;
+  resolver: string;
 }
 
 class SandboxUnavailable extends Schema.TaggedError<
@@ -20,6 +22,30 @@ class SandboxUnavailable extends Schema.TaggedError<
 
 const home = '/home/runner';
 
+// pasta answers DNS sent to this address with the host's resolver, which may itself listen on
+// loopback.
+const nameserver = '169.254.1.53';
+
+export const resolverConfig = 'nameserver ' + nameserver + '\n';
+
+// pasta gives the trial its own network that reaches the internet but not the host's loopback: by
+// default it forwards the trial's loopback ports and the gateway address to services on the host.
+const network = [
+  '--quiet',
+  '--config-net',
+  '--tcp-ports',
+  'none',
+  '--udp-ports',
+  'none',
+  '--tcp-ns',
+  'none',
+  '--udp-ns',
+  'none',
+  '--no-map-gw',
+  '--dns-forward',
+  nameserver,
+];
+
 const systemPaths = [
   ['--ro-bind', '/usr', '/usr'],
   ['--ro-bind', '/bin', '/bin'],
@@ -27,7 +53,6 @@ const systemPaths = [
   ['--ro-bind-try', '/lib64', '/lib64'],
   ['--ro-bind-try', '/nix/store', '/nix/store'],
   ['--ro-bind-try', '/run/current-system/sw', '/run/current-system/sw'],
-  ['--ro-bind', '/etc/resolv.conf', '/etc/resolv.conf'],
   ['--ro-bind-try', '/etc/hosts', '/etc/hosts'],
   ['--ro-bind-try', '/etc/nsswitch.conf', '/etc/nsswitch.conf'],
   ['--ro-bind-try', '/etc/passwd', '/etc/passwd'],
@@ -80,7 +105,14 @@ const settings = [
 // The login file is bound read-write so that a token Claude Code refreshes during a trial reaches
 // the user's real login.
 export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly string[]): string[] => [
+  tools.pasta,
+  ...network,
+  '--',
+  tools.bwrap,
   ...isolation,
+  '--ro-bind',
+  mounts.resolver,
+  '/etc/resolv.conf',
   '--ro-bind',
   tools.claude,
   '/tools/claude',
@@ -151,6 +183,7 @@ export const resolveTools = Effect.gen(function* () {
   }
 
   const tools: Tools = {
+    pasta: yield* locate('pasta', 'Run `mise install` to install passt.'),
     bwrap: yield* locate('bwrap', 'Run `mise install` to install bubblewrap.'),
     claude: yield* locate('claude', 'Install Claude Code.'),
     node: yield* locate('node', 'Run `mise install` to install Node.'),

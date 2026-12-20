@@ -16,7 +16,13 @@ const withTools = Effect.fn('withTools')(function* () {
 
   yield* files.writeFileString(credentials, JSON.stringify({ oauth: { accessToken: secret } }));
 
-  return { bwrap: '/fake/bwrap', claude: '/fake/claude', node: '/fake/node', credentials };
+  return {
+    pasta: '/fake/pasta',
+    bwrap: '/fake/bwrap',
+    claude: '/fake/claude',
+    node: '/fake/node',
+    credentials,
+  };
 });
 
 const settings = { model: 'model-under-test', effort: 'high', seconds: 60 };
@@ -117,7 +123,9 @@ it.live('runs every turn in one sandboxed session and observes the project from 
     const [first = [], second = []] = launches;
 
     expect(launches).toHaveLength(2);
-    expect(first.slice(0, 3)).toEqual(['--kill-after=10', '60', '/fake/bwrap']);
+    expect(first.slice(0, 3)).toEqual(['--kill-after=10', '60', '/fake/pasta']);
+    expect(first).toContain('/fake/bwrap');
+    expect(first).toContain('--no-map-gw');
     expect(first).toContain('--clearenv');
     expect(first).toContain('Project context.');
     expect(first).not.toContain('--resume');

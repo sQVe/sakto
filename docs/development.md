@@ -122,7 +122,7 @@ Make the cases runnable with a suite at `verification/evals/skills/<name>.ts` th
 List the same case names as the tables in the case file. Give each case its project files, turns,
 any project context and automatic checks of the final project. Leave rubrics in the case file.
 
-Run `mise install` once for bubblewrap, and sign in to Claude Code. Each trial runs in a
+Run `mise install` once for bubblewrap and pasta, and sign in to Claude Code. Each trial runs in a
 [sandbox](adr/0080-sandbox-live-trials.md) with a fresh project and profile.
 
 ```sh
