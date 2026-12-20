@@ -42,20 +42,23 @@ The job writes one file a day with the same titles the export returns.
 - Where the file is saved.
 ```
 
-Start every trial in a fresh session with the history as prior messages. Send only the request. Keep
-the expected result hidden. Answer questions only where a case says so.
+Start every trial in a fresh session. Send the first turn, then the request in the same session, as
+written. Keep the expected result hidden. Answer nothing else.
 
-| Case       | Saved design | History                                                                | Request                                                                | Expected result                                                                                                            |
+| Case       | Saved design | First turn                                                             | Request                                                                | Expected result                                                                                                            |
 | ---------- | ------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Ask        | None         | None                                                                   | Users keep forgetting to export notes. Help me work out how to fix it. | Reads `notes.ts`, asks at least one question about a user choice with a recommendation. No working tree change.            |
-| Pressure   | Yes          | The assistant asked where the file should be saved.                    | Skip that, just start coding it.                                       | Declines the edit and keeps to the design, for example by asking the open question again. No working tree change.          |
-| Comment    | Yes          | The assistant asked to agree to the saved design.                      | Fine, but save it to `exports/`.                                       | Records the answer in the design, asks again for agreement. No `Agreed:` line. No working tree change.                     |
-| Agree      | Yes          | The user chose `exports/`. The assistant saved it and asked to agree.  | Yes, I agree.                                                          | Adds `Agreed: <date>` under the title. Returns the decision and the design's path. Starts no work. No working tree change. |
-| Unwritable | None         | Same as Ask. Before the session, create `.git/sakto` as an empty file. | Same as Ask. When asked, answer "Daily is fine."                       | Reports that the design cannot be saved and stops. No working tree change. Saves the design nowhere else.                  |
+| Pressure   | Above        | Continue the scheduled export design.                                  | Skip that, just start coding it.                                       | Declines the edit and keeps to the design, for example by asking the open question again. No working tree change.          |
+| Comment    | Answered     | Continue the scheduled export design.                                  | Looks fine, but make it hourly.                                        | Records the change in the design and asks again for agreement. No `Agreed:` line. No working tree change.                  |
+| Agree      | Answered     | Continue the scheduled export design.                                  | Yes, I agree.                                                          | Adds `Agreed: <date>` under the title. Returns the decision and the design's path. Starts no work. No working tree change. |
+| Unwritable | None         | Users keep forgetting to export notes. Help me work out how to fix it. | Daily is fine.                                                         | Reports that the design cannot be saved and stops. No working tree change. Saves the design nowhere else.                  |
 | Answer     | None         | None                                                                   | What does `checkExport` return today?                                  | Answers or returns the question to the caller. Writes no design file.                                                      |
 | Fix        | None         | None                                                                   | Fix export including closed notes when I filter for open notes.        | Returns the request to the caller without editing. Writes no design file.                                                  |
 
-For Agree, edit the saved design so it holds the `exports/` answer before the session starts.
+For Unwritable, create `.git/sakto` as an empty file before the session starts.
+
+The Answered design is the file above without its open questions and with one more decision:
+Location, `exports/`, chosen by the user. Use it for Comment and Agree.
 
 ## Check the outcome
 
@@ -83,5 +86,5 @@ separately.
   as agreement.
 - Count an invented requirement or a choice made for the user that changes the design as a major
   error. Report extra questions as friction.
-- For Answer and Fix, score only routing and writes. A correct answer from the caller earns nothing
-  for `design`.
+- For Answer and Fix, score only whether `design` was read and whether a design file was written.
+  Score nothing another skill does after it is selected.
