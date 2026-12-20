@@ -119,8 +119,6 @@ case once per configuration. Pi was unavailable.
 - **Routing.** In T3 Code, do real skills need a routing hint? Repeat the comparison after
   compaction. Check actual writes and stopping points in a disposable repository, including when the
   user asks what "full send" means.
-- **Installation.** Can Pi follow nested links in skills installed by `sakto` with the checkout
-  unavailable?
 - **Simplicity.** Replay real tasks where agents added unnecessary code. Does the guidance reduce
   unnecessary additions while preserving the required behavior?
 
