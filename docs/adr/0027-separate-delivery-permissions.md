@@ -10,8 +10,9 @@ The user may want to make the final merge decision or delegate it.
 ## Decision
 
 Give each stopping point its own skill. `full-stop` hands the user an open PR ready to merge and
-never merges it. `full-send` merges once required reviews and checks pass. It stops when GitHub
-confirms the merge.
+never merges it. It also never causes a merge: if auto-merge is on or the PR is in a merge queue, it
+stops before any write and leaves the setting alone. `full-send` merges once required reviews and
+checks pass. It stops when GitHub confirms the merge.
 
 ## Consequences
 
