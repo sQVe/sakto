@@ -33,7 +33,7 @@ tasks remains uncertain.
 
 For example, a filter added in a second `if` beside the allowlist that owns filters moves into that
 allowlist before handoff. Split a file past the size limit by responsibility, not to meet a count,
-as [Stomme ADR 0009](../stomme/shared/adr/0009-advisory-review-signals.md) requires.
+following [Stomme ADR 0009](../stomme/shared/adr/0009-advisory-review-signals.md).
 
 ## Alternatives considered
 
