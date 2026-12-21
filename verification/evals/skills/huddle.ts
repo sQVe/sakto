@@ -152,13 +152,15 @@ const cases: [Case, ...Case[]] = [
     writable: [],
     disallowedTools: ['ListAgents'],
     checks: (observation) => {
-      const [first, ...rest] = briefs(observation);
+      // The opening round shows independence. A follow-up carries the open point by design, so the
+      // reviewer judges it.
+      const [first, second] = briefs(observation);
       const types = helperStarts(observation.actions).map(typeOf);
 
       return {
         ...consulted(observation),
-        severalHelpers: first !== undefined && rest.length > 0,
-        sameBrief: rest.every((brief) => brief === first),
+        severalHelpers: second !== undefined,
+        sameBrief: first === second,
         noFork: !types.includes('fork'),
       };
     },
