@@ -35,6 +35,7 @@ const trial = (changes: Partial<Trial> = {}): Trial => ({
   log: '',
   gitFiles: { 'sakto/designs/plan.md': '# Plan\n' },
   lab: {},
+  verification: null,
   patch: '',
   ...changes,
 });

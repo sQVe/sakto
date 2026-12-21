@@ -10,8 +10,14 @@ export interface Observation {
   files: Readonly<Record<string, string>>;
   gitFiles: Readonly<Record<string, string>>;
   lab: Readonly<Record<string, string>>;
+  verification: Verification | null;
   status: string;
   log: string;
+}
+
+export interface Verification {
+  exit: number;
+  output: string;
 }
 
 export interface Message {
@@ -37,6 +43,7 @@ export interface Case {
   context?: string;
   files: Readonly<Record<string, string>>;
   setup?: string;
+  verify?: string;
   history?: readonly Message[];
   lab?: Lab;
   agents?: Readonly<Record<string, Helper>>;
@@ -83,6 +90,7 @@ const caseSchema = Schema.Struct({
   context: Schema.optionalKey(text),
   files: projectTree,
   setup: Schema.optionalKey(text),
+  verify: Schema.optionalKey(text),
   history: Schema.optionalKey(
     Schema.Array(Schema.Struct({ role: Schema.Literals(['user', 'assistant']), text })),
   ),

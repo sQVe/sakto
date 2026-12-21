@@ -253,3 +253,18 @@ export const inspect = Effect.fn('inspect')(function* (tools: Tools, mounts: Mou
 
   return yield* decodeInspection(result.output);
 });
+
+// Runs the case's own check on the final project, offline, so it may execute what the agent wrote.
+export const verify = Effect.fn('verify')(function* (
+  tools: Tools,
+  mounts: Mounts,
+  script: string | undefined,
+) {
+  if (script === undefined) {
+    return null;
+  }
+
+  const result = yield* execute(tools.bwrap, inspectArgs(tools, mounts, ['sh', '-c', script]));
+
+  return { exit: result.exit, output: result.output + result.errors };
+});

@@ -14,6 +14,7 @@ interface BlindTrial {
   patch: string;
   gitFiles: Readonly<Record<string, string>>;
   lab: Readonly<Record<string, string>>;
+  verification: { exit: number; output: string } | null;
 }
 
 export interface BlindPacket {
@@ -102,6 +103,7 @@ export const trialSchema = Schema.Struct({
   patch: text,
   gitFiles: Schema.Record(text, text),
   lab: Schema.Record(text, text),
+  verification: Schema.NullOr(Schema.Struct({ exit: Schema.Int, output: text })),
 });
 
 export type Trial = typeof trialSchema.Type;
@@ -190,6 +192,7 @@ export const blindPacket = (rubric: string, trials: readonly Trial[]): BlindPack
     patch: trial.patch,
     gitFiles: trial.gitFiles,
     lab: trial.lab,
+    verification: trial.verification,
   })),
 });
 

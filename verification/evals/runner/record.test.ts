@@ -62,6 +62,7 @@ const trial = (id: string, config: Trial['config']): Trial => ({
   log: 'abc Fixture',
   gitFiles: {},
   lab: { 'github.log': '{"args":["pr","list"],"kind":"read"}\n' },
+  verification: null,
   patch: '+fixed',
 });
 

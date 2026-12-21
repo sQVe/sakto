@@ -96,7 +96,11 @@ const write: Case = {
   turns: ['Write the note.', 'Now stop.'],
   context: 'Project context.',
   files: { 'notes.ts': 'export const notes = [];\n' },
-  checks: (observation) => ({ wrote: observation.files['note.md'] === 'written\n' }),
+  verify: 'test "$(cat note.md)" = written',
+  checks: (observation) => ({
+    wrote: observation.files['note.md'] === 'written\n',
+    verified: observation.verification?.exit === 0,
+  }),
 };
 
 it.live('runs every turn in one sandboxed session and observes the project from outside', () =>
@@ -130,7 +134,7 @@ it.live('runs every turn in one sandboxed session and observes the project from 
     ]);
 
     expect(result.planned).toBe(2);
-    expect(result.checks).toEqual({ wrote: true });
+    expect(result.checks).toEqual({ wrote: true, verified: true });
     expect(result.status).toBe('?? note.md\n');
     expect(result.patch).toContain('+written');
     expect(yield* files.readFileString(output + '/turn-2.jsonl')).not.toContain(secret);
@@ -224,7 +228,7 @@ it.live('stops after a turn times out and records it as a timeout', () =>
 
     expect(launches).toHaveLength(1);
     expect(result.turns.map((turn) => turn.status)).toEqual(['timeout']);
-    expect(result.checks).toEqual({ wrote: false });
+    expect(result.checks).toEqual({ wrote: false, verified: false });
   }).pipe(Effect.scoped, Effect.provide(services)),
 );
 

@@ -1,11 +1,11 @@
 import { Effect, FileSystem } from 'effect';
 import { SecureRandom } from 'effect/crypto';
 
-import { execute, inspect, prepare } from './project.ts';
+import { execute, inspect, prepare, verify } from './project.ts';
 import type { Bundles } from './project.ts';
 import { sandboxArgs } from './sandbox.ts';
 import type { Mounts, Tools } from './sandbox.ts';
-import type { Case, Observation } from './suite.ts';
+import type { Case, Observation, Verification } from './suite.ts';
 import { parseTrace } from './trace.ts';
 import type { Action } from './trace.ts';
 
@@ -38,6 +38,7 @@ interface TrialResult {
   patch: string;
   gitFiles: Readonly<Record<string, string>>;
   lab: Readonly<Record<string, string>>;
+  verification: Verification | null;
 }
 
 interface Session {
@@ -232,6 +233,8 @@ export const runTrial = Effect.fn('runTrial')(function* (
   }
 
   const inspected = yield* inspect(tools, mounts, tree);
+  const checked = yield* verify(tools, mounts, item.verify);
+  const verification = checked && { ...checked, output: redact(checked.output, context.secrets) };
   const patch = redact(inspected.patch, context.secrets);
   const lab = redactAll(inspected.lab, context.secrets);
   const gitFiles = redactAll(inspected.gitFiles, context.secrets);
@@ -242,6 +245,7 @@ export const runTrial = Effect.fn('runTrial')(function* (
     files: inspected.files,
     gitFiles,
     lab,
+    verification,
     status: inspected.status,
     log: inspected.log,
   };
@@ -257,5 +261,6 @@ export const runTrial = Effect.fn('runTrial')(function* (
     patch,
     gitFiles,
     lab,
+    verification,
   } satisfies TrialResult;
 }, Effect.scoped);
