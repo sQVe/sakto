@@ -7,8 +7,7 @@ import { compare, score } from './runner/record.ts';
 import { InvalidRun, parseRunOptions, run } from './runner/run.ts';
 import { loadSuite } from './runner/suite.ts';
 
-const usage =
-  'Use run <skill> [options] | score <evidence-directory> | compare <skill> [--baseline <run-id>] | check';
+const usage = 'Use run <skill> [options] | score <evidence-directory> | compare <skill> | check';
 
 const check = Effect.fn('check')(function* (root: string) {
   const { problems, misses, unsuited } = yield* checkFreshness(root);
@@ -27,19 +26,6 @@ const check = Effect.fn('check')(function* (root: string) {
 
   return yield* Console.log('Every suite has a scorecard for its current version.');
 });
-
-// The run named by `--baseline <run-id>`, undefined without the flag, or null for other arguments.
-const baselineOf = (rest: readonly string[]): string | undefined | null => {
-  const [flag, baseline, ...extra] = rest;
-
-  if (rest.length === 0) {
-    return undefined;
-  }
-
-  const named = flag === '--baseline' && baseline !== undefined && extra.length === 0;
-
-  return named ? baseline : null;
-};
 
 const main = Effect.gen(function* () {
   const stdio = yield* Stdio.Stdio;
@@ -68,10 +54,8 @@ const main = Effect.gen(function* () {
     return yield* score(root, target);
   }
 
-  const baseline = baselineOf(rest);
-
-  if (action === 'compare' && baseline !== null) {
-    return yield* compare(root, target, baseline);
+  if (action === 'compare' && rest.length === 0) {
+    return yield* compare(root, target);
   }
 
   return yield* new InvalidRun({ message: usage });

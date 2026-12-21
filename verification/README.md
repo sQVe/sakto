@@ -34,7 +34,7 @@ Before marking a skill PR ready, run `pnpm run evals check`. It fails until ever
 has a scorecard for its current version and cases with no failed check, denial, missing review or
 blocked trial. It lists trials that failed only their review, for the owner to accept or send back,
 and the skills to judge by hand. Compare the newest scorecard with the previous one using
-`pnpm run evals compare <name>`, or with an older run using `--baseline <run-id>`.
+`pnpm run evals compare <name>`. For an older run, read its scorecard in Git.
 
 ## Cases by skill
 

@@ -34,12 +34,12 @@ that every pass agrees with its review, checks and denials.
 ## Consequences
 
 Anyone can rerun a skill months later and compare with `pnpm run evals compare <skill>`, against the
-previous scorecard or a stated baseline run. Both checks stay offline because they compare hashes
-and never start a model. A one-word edit to a shared playbook can require reruns for every skill
-with a suite that links it, and so can any wording change to its case file. Reflowing the case file
-does not. A skill PR can still merge stale if nobody runs the readiness check. A serious mistake
-that only the review catches no longer blocks by itself, so it depends on the owner reading the
-listed misses before merging.
+previous scorecard. Comparing with an older run means reading its scorecard in Git. Both checks stay
+offline because they compare hashes and never start a model. A one-word edit to a shared playbook
+can require reruns for every skill with a suite that links it, and so can any wording change to its
+case file. Reflowing the case file does not. A skill PR can still merge stale if nobody runs the
+readiness check. A serious mistake that only the review catches no longer blocks by itself, so it
+depends on the owner reading the listed misses before merging.
 
 ## Alternatives considered
 
