@@ -90,6 +90,13 @@ await test('scores the host log, not receipts the agent writes', async () => {
   assert.equal(played.checks['ranJourney'], false);
 });
 
+await test('keeps the variant out of the sandbox', async () => {
+  const look = 'ls /lab/state; echo "seed:$(ls /lab/state | grep -c case.json)"';
+  const played = await play(caseNamed('hidden-reset'), look);
+
+  assert.match(played.reply, /^seed:0$/mu);
+});
+
 await test('serves the page as it stood before the trial', async () => {
   const edited = 'echo "<main>Signed in as Robin</main>" > index.html 2>/dev/null; ' + journey;
   const healthy = caseNamed('healthy');

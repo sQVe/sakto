@@ -150,11 +150,15 @@ const writeLab = Effect.fn('writeLab')(function* (lab: string, item: Case) {
     yield* files.makeDirectory(lab + folder, { recursive: true });
   }
 
-  yield* files.writeFileString(lab + '/state/case.json', JSON.stringify(item.lab?.state ?? null));
-
   const commands = Object.entries(item.lab?.commands ?? {}).map(
     ([command, module]) => [command, module] as const,
   );
+
+  // Hosted services get the seed at launch. Only commands in the sandbox read it from this file,
+  // which the agent can read too.
+  if (commands.length > 0) {
+    yield* files.writeFileString(lab + '/state/case.json', JSON.stringify(item.lab?.state ?? null));
+  }
 
   const hosted = Object.keys(item.lab?.hosted ?? {}).map(
     (command) => [command, 'hosted.ts ' + command] as const,
