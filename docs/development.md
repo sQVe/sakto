@@ -126,6 +126,8 @@ A case can also [simulate what the trial needs](adr/0081-simulate-services-in-li
 
 - `setup` runs a shell script offline in the project after the fixture commit, for example to switch
   branches, leave untracked files or build a remote in `/lab/state`.
+- `verify` runs a shell script offline on the final project. Checks and the reviewer see its exit
+  code and output, so it can run code the agent wrote.
 - `lab` names commands backed by modules in `verification/evals/labs/` and the state they start
   from. `github.ts` stands in for `gh`.
 - `history` seeds earlier user and assistant messages.
