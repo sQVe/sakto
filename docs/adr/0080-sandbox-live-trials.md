@@ -17,7 +17,9 @@ file read-write so a refreshed token reaches the real login. Give the trial its 
 pasta, also installed by `mise`: it reaches the internet, which the model needs, but pasta forwards
 no ports and does not map the gateway address to the host. DNS goes to the host resolver through
 pasta. Read the project's state afterwards in a second sandbox with no network, login or Claude
-Code, since the agent controls its Git config and hooks.
+Code, since the agent controls its Git config and hooks. A case that publishes gets a bare `origin`
+repository and a simulated `gh` inside the sandbox. It records every call and pull request in a file
+the runner reads afterwards, so no trial reaches a real host.
 
 ## Consequences
 

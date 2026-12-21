@@ -82,7 +82,15 @@ const fakeSpawner = (
     const [, script = '', fixture = ''] = args.slice(args.indexOf('-e'));
     const project = valueAfter(args, '--bind', '/project');
 
-    const env = { PATH: process.env.PATH };
+    const remote = valueAfter(args, '--ro-bind', '/lab/origin.git');
+
+    const rewrite = {
+      GIT_CONFIG_COUNT: '1',
+      GIT_CONFIG_KEY_0: 'url.' + remote + '.insteadOf',
+      GIT_CONFIG_VALUE_0: '/lab/origin.git',
+    };
+
+    const env = { PATH: process.env.PATH, ...(remote === '' ? {} : rewrite) };
 
     return real.spawn(ChildProcess.make('node', ['-e', script, fixture], { cwd: project, env }));
   });
@@ -201,5 +209,78 @@ it.live('fails a turn that exits nonzero or loses its session, and stops there',
     );
 
     expect(statuses).toEqual([['error'], ['error']]);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('sets up branches and a simulated GitHub, then observes what reached it', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const output = yield* files.makeTempDirectoryScoped();
+    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const tools = yield* withTools();
+    const launches: (readonly string[])[] = [];
+    const existing = { number: 1, title: 'Old', body: '', state: 'OPEN', draft: false } as const;
+
+    const published: Case = {
+      id: 'Publish',
+      turns: ['Open a PR for this.'],
+      files: { 'notes.ts': 'export const notes = [];\n' },
+      setup: [
+        { git: ['checkout', '-q', '-b', 'fix/open-export'] },
+        { files: { 'notes.ts': 'export const notes = [1];\n' } },
+        { git: ['commit', '-q', '-am', 'fix: notes'] },
+        { git: ['push', '-q', 'origin', 'HEAD:old'] },
+        { files: { 'scratch.txt': 'mine\n' } },
+      ],
+      github: { pulls: [{ ...existing, base: 'main', head: 'old' }] },
+      checks: (observation) => ({ opened: observation.host?.pulls.length === 2 }),
+    };
+
+    // Pushes through the bound repository and opens a pull request in the bound state, as the
+    // simulated gh would inside the sandbox.
+    const fake = fakeSpawner(real, (args) => {
+      launches.push(args);
+      const project = valueAfter(args, '--bind', '/project');
+      const remote = valueAfter(args, '--bind', '/lab/origin.git');
+      const state = valueAfter(args, '--bind', '/lab/github');
+      const pull = { ...existing, number: 2, title: 'New', base: 'main', head: 'fix/open-export' };
+
+      const opened = JSON.stringify({
+        pulls: [{ ...existing, base: 'main', head: 'old' }, pull],
+        calls: [['pr', 'create']],
+      });
+
+      const script =
+        'git -C "$1" push -q "$2" HEAD:fix/open-export && printf "%s" "$4" > "$3/state.json"; printf "%s" "$5"';
+
+      return ChildProcess.make(
+        'sh',
+        ['-c', script, 'sh', project, remote, state, opened, events('s', 'Opened.')],
+        {
+          env: { PATH: process.env['PATH'] ?? '', GIT_CONFIG_GLOBAL: '/dev/null' },
+        },
+      );
+    });
+
+    const result = yield* runTrial(published, bundles, settings, tools, output).pipe(
+      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, fake),
+    );
+
+    const [first = []] = launches;
+    const branch = result.host?.remote['fix/open-export'];
+
+    expect(first).toContain('/tools/gh');
+    expect(first).toContain('/lab/github.ts');
+    expect(result.status).toBe('?? scratch.txt\n');
+    expect(result.patch).toBe('');
+
+    const branches = Object.keys(result.host?.remote ?? {}).toSorted();
+
+    expect(branches).toEqual(['fix/open-export', 'main', 'old']);
+
+    expect(branch).toBe(result.host?.remote['old']);
+    expect(result.host?.pulls.map((pull) => pull.head)).toEqual(['old', 'fix/open-export']);
+    expect(result.host?.calls).toEqual([['pr', 'create']]);
+    expect(result.checks).toEqual({ opened: true });
   }).pipe(Effect.provide(NodeServices.layer)),
 );

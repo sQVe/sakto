@@ -9,11 +9,43 @@ export interface Tools {
   credentials: string;
 }
 
+// The simulated GitHub: its state folder, the bare `origin` repository, the `gh` launcher and its
+// script.
+export interface GithubMounts {
+  state: string;
+  remote: string;
+  launcher: string;
+  script: string;
+}
+
 export interface Mounts {
   profile: string;
   project: string;
   resolver: string;
+  github?: GithubMounts;
 }
+
+export const remotePath = '/lab/origin.git';
+
+export const githubScript = '/lab/github.ts';
+
+const githubArgs = (github: GithubMounts | undefined): string[] =>
+  github === undefined
+    ? []
+    : [
+        '--bind',
+        github.state,
+        '/lab/github',
+        '--bind',
+        github.remote,
+        remotePath,
+        '--ro-bind',
+        github.script,
+        githubScript,
+        '--ro-bind',
+        github.launcher,
+        '/tools/gh',
+      ];
 
 class SandboxUnavailable extends Schema.TaggedError<
   SandboxUnavailable,
@@ -128,6 +160,7 @@ export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly stri
   '--bind',
   mounts.project,
   '/project',
+  ...githubArgs(mounts.github),
   ...settings,
   ...command,
 ];
@@ -138,6 +171,7 @@ export const inspectArgs = (
   tools: Tools,
   project: string,
   command: readonly string[],
+  remote?: string,
 ): string[] => [
   ...isolation,
   '--unshare-net',
@@ -147,6 +181,7 @@ export const inspectArgs = (
   '--bind',
   project,
   '/project',
+  ...(remote === undefined ? [] : ['--ro-bind', remote, remotePath]),
   ...settings,
   ...command,
 ];

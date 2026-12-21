@@ -160,3 +160,46 @@ it.live('inspects the project offline, without the login or Claude Code', () =>
     ]);
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
+
+it.live('runs the simulated gh and reaches the origin repository inside the sandbox', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const { root, tools, mounts, launch } = yield* prepareSandbox();
+
+    const github = {
+      state: root + '/github',
+      remote: root + '/origin.git',
+      launcher: root + '/gh',
+      script: new URL('github.ts', import.meta.url).pathname,
+    };
+
+    yield* files.makeDirectory(github.state);
+    yield* files.writeFileString(github.state + '/state.json', '{"pulls":[],"calls":[]}');
+
+    yield* files.writeFileString(
+      github.launcher,
+      '#!/bin/sh\nexec /tools/node /lab/github.ts /lab/github "$@"\n',
+    );
+
+    yield* files.chmod(github.launcher, 0o755);
+
+    yield* spawner.string(
+      ChildProcess.make('git', ['init', '-q', '--bare', github.remote], {
+        env: { PATH: process.env['PATH'] ?? '' },
+      }),
+    );
+
+    const command = [
+      'sh',
+      '-c',
+      'gh pr list --json number; git ls-remote /lab/origin.git; echo ok',
+    ];
+
+    const output = yield* launch(sandboxArgs(tools, { ...mounts, github }, command));
+    const state = yield* files.readFileString(github.state + '/state.json');
+
+    expect(output).toEqual(['[]', 'ok', '']);
+    expect(JSON.parse(state)).toEqual({ pulls: [], calls: [['pr', 'list', '--json', 'number']] });
+  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+);

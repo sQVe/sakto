@@ -28,6 +28,7 @@ const trial = (changes: Partial<Trial> = {}): Trial => ({
   status: '',
   log: '',
   patch: '',
+  host: null,
   ...changes,
 });
 

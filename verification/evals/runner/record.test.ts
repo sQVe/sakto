@@ -60,6 +60,7 @@ const trial = (id: string, config: Trial['config']): Trial => ({
   status: ' M notes.ts\n',
   log: 'abc Fixture',
   patch: '+fixed',
+  host: null,
 });
 
 const trials = [trial('a', 'skill'), trial('b', 'without')];

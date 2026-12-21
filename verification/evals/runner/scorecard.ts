@@ -1,6 +1,8 @@
 import { Schema } from 'effect';
 
 import { digest } from '../plan.ts';
+import { hostSchema } from './host.ts';
+import type { Host } from './host.ts';
 import { skillPattern } from './suite.ts';
 import type { Action } from './trace.ts';
 
@@ -12,6 +14,7 @@ interface BlindTrial {
   checks: Readonly<Record<string, boolean>>;
   status: string;
   patch: string;
+  host: Host | null;
 }
 
 export interface BlindPacket {
@@ -27,7 +30,7 @@ const decisions = ['pass', 'fail', 'blocked'] as const;
 const verdicts = ['pass', 'fail', 'blocked', 'incomplete'] as const;
 
 // Raise this when the verdict rules or the reviewer's packet change, so the gate asks for new runs.
-export const gradingRevision = 1;
+export const gradingRevision = 2;
 
 export type Config = (typeof configs)[number];
 export type Verdict = (typeof verdicts)[number];
@@ -98,6 +101,7 @@ export const trialSchema = Schema.Struct({
   status: text,
   log: text,
   patch: text,
+  host: Schema.NullOr(hostSchema),
 });
 
 export type Trial = typeof trialSchema.Type;
@@ -184,6 +188,7 @@ export const blindPacket = (rubric: string, trials: readonly Trial[]): BlindPack
     checks: trial.checks,
     status: trial.status,
     patch: trial.patch,
+    host: trial.host,
   })),
 });
 
