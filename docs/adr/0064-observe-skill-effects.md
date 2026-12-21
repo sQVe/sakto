@@ -18,8 +18,7 @@ the trial in a separate sandbox without network access, the login or Claude Code
 The runner sees only the final project, so an edit undone before the trial ends shows only in the
 trace, and the reviewer must catch it there. Include the harness's permission denial count in blind
 evidence when available. Any recorded denial blocks a valid trial even when a reviewer approves the
-reply. A missing count remains unknown. Browser readiness alone cannot establish that the agent
-exercised login.
+reply. A missing count remains unknown.
 
 ## Alternatives considered
 
