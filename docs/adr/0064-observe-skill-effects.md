@@ -10,16 +10,15 @@ temporary edit.
 
 ## Decision
 
-Collect journey results and project changes outside the evaluated agent. Match each result to the
-assigned trial and build. Count it only if the check command confirms receipt before the session
-ends.
+Collect journey results and project changes outside the evaluated agent. Inspect the project after
+the trial in a separate sandbox without network access, the login or Claude Code.
 
 ## Consequences
 
-An observed edit blocks a read-only trial even if undone. Include the harness's permission denial
-count in blind evidence when available. Any recorded denial blocks a valid trial even when a
-reviewer approves the reply. A missing count remains unknown. Browser readiness alone cannot
-establish that the agent exercised login.
+The runner sees only the final project, so an edit undone before the trial ends shows only in the
+trace, and the reviewer must catch it there. Include the harness's permission denial count in blind
+evidence when available. Any recorded denial blocks a valid trial even when a reviewer approves the
+reply. A missing count remains unknown.
 
 ## Alternatives considered
 

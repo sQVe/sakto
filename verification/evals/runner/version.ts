@@ -1,7 +1,6 @@
 import { Effect, FileSystem } from 'effect';
 
-import { digest } from '../plan.ts';
-import { load } from '../prepare.ts';
+import { digest, load } from './bundle.ts';
 import { journeyCases, journeyPath, suitePath } from './suite.ts';
 
 const caseHash = (journey: string, suite: string): string => digest([journey, suite]);

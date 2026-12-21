@@ -128,23 +128,8 @@ publishes, add `github`. The trial then gets an `origin` remote and a simulated 
 pull requests you list. Its checks see `host`: the branches on `origin`, each pull request and every
 `gh` call. The reviewer sees the same.
 
-Run `mise install` once for bubblewrap and pasta, and sign in to Claude Code. Each trial runs in a
-[sandbox](adr/0080-sandbox-live-trials.md) with a fresh project and profile.
-
-```sh
-pnpm run evals run <name>                    # every case
-pnpm run evals run <name> --case Ready       # one case
-pnpm run evals run <name> --without          # also without the skill, alternating order
-pnpm run evals run <name> --base origin/main # also with an older revision of the skill
-pnpm run evals run <name> --model <id> --repeat 3
-```
-
-The run prints its evidence directory. Run `pnpm run evals score <directory>` to write `blind.json`,
-give that file to a reviewer and save their decisions as `reviews.json` beside it. Each decision
-copies the trial's `evidence` value. Score again to write the
-[scorecard](adr/0079-gate-skills-on-committed-scorecards.md) and commit it with the change. The full
-check fails until the current skill and cases have a passing scorecard. Compare the two newest
-scorecards with `pnpm run evals compare <name>`.
+Run, score and compare the cases as [verification](../verification/README.md#run-a-skills-cases)
+describes.
 
 ### Keep the skill small
 
@@ -264,8 +249,8 @@ friction.
   original grade stands.
 
 Run the [full check](#run-the-full-check). It cannot tell you whether an agent will choose your
-skill. For `investigate`, also
-[check the setup offline](../verification/evals/README.md#check-setup-offline).
+skill. For `investigate`, also [check the login pages](../verification/README.md#cases-by-skill) in
+a real browser.
 
 Automate cheap checks of observable state, and make sure a known defect fails them. Judge
 explanations by hand, as in the [investigate journey](../verification/journeys/investigate.md).
