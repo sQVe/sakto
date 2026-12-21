@@ -139,6 +139,16 @@ const apply = Effect.fn('apply')(function* ({ target, previous, text }: Write) {
   return yield* files.rename(temporary, target);
 });
 
+// Releasing a reservation removes only a folder it finds empty, and leaves files and links alone.
+export const release = Effect.fn('release')(function* (directory: string) {
+  const files = yield* FileSystem.FileSystem;
+  const info = yield* files.lstat(directory);
+
+  if (info.type === 'Directory' && (yield* files.readDirectory(directory)).length === 0) {
+    yield* files.remove(directory);
+  }
+});
+
 // Planning saw no folder for a new skill. Creating each one exclusively keeps another tool's folder,
 // made since then, from receiving this bundle.
 export const reserve = Effect.fn('reserve')(function* (
@@ -148,28 +158,37 @@ export const reserve = Effect.fn('reserve')(function* (
   const files = yield* FileSystem.FileSystem;
   const reserved: string[] = [];
 
+  for (const directory of directories) {
+    if ((yield* inspect(directory)) !== undefined) {
+      return yield* fail('Changed during installation: ' + directory);
+    }
+  }
+
   if (directories.length > 0) {
     yield* files.makeDirectory(destination, { recursive: true });
   }
 
-  for (const directory of directories) {
-    const taken = yield* files.makeDirectory(directory).pipe(
-      Effect.as(false),
-      Effect.catchReason('PlatformError', 'AlreadyExists', () => Effect.succeed(true)),
-    );
+  const claim = Effect.fn('claim')(function* () {
+    for (const directory of directories) {
+      yield* files
+        .makeDirectory(directory)
+        .pipe(
+          Effect.catchReason('PlatformError', 'AlreadyExists', () =>
+            Effect.fail(fail('Changed during installation: ' + directory)),
+          ),
+        );
 
-    if (taken) {
-      for (const empty of reserved) {
-        yield* files.remove(empty);
-      }
-
-      return yield* fail('Changed during installation: ' + directory);
+      reserved.push(directory);
     }
 
-    reserved.push(directory);
-  }
+    return reserved;
+  });
 
-  return reserved;
+  return yield* claim().pipe(
+    Effect.onError(() =>
+      Effect.forEach(reserved, (directory) => Effect.ignore(release(directory))),
+    ),
+  );
 });
 
 const observe = Effect.fn('observe')(function* (
