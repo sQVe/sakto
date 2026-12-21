@@ -19,6 +19,7 @@ const script = [
   'printf "tool:%s\\n" "$(claude)"',
   'printf "env:%s\\n" "$(env | grep -c TOKEN)"',
   'printf "dns:%s\\n" "$(cat /etc/resolv.conf)"',
+  'printf "uid:%s\\n" "$(id -u)"',
 ].join('; ');
 
 // Tries the host's loopback directly and through the gateway, which pasta maps to it by default.
@@ -115,6 +116,7 @@ it.live('hides the host and exposes only the project, profile, login and tools',
       'tool:fake-claude',
       'env:0',
       'dns:' + resolverConfig.trim(),
+      'uid:1000',
       '',
     ]);
 
@@ -158,5 +160,58 @@ it.live('inspects the project offline, without the login or Claude Code', () =>
       'node:1',
       '',
     ]);
+  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+);
+
+it.live('runs the simulated gh and pushes to the origin repository inside the sandbox', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const { root, tools, mounts, launch } = yield* prepareSandbox();
+
+    const github = {
+      state: root + '/github',
+      remote: root + '/origin.git',
+      launcher: root + '/gh',
+      script: new URL('github.ts', import.meta.url).pathname,
+    };
+
+    yield* files.makeDirectory(github.state);
+    yield* files.writeFileString(github.state + '/state.json', '{"pulls":[],"calls":[]}');
+
+    yield* files.writeFileString(
+      github.launcher,
+      '#!/bin/sh\nexec /tools/node /lab/github.ts /lab/github "$@"\n',
+    );
+
+    yield* files.chmod(github.launcher, 0o755);
+
+    yield* spawner.string(
+      ChildProcess.make('git', ['init', '-q', '--bare', '--initial-branch=main', github.remote], {
+        env: { PATH: process.env['PATH'] ?? '' },
+      }),
+    );
+
+    const publish = [
+      'set -e',
+      'gh pr list --json number',
+      'cd /project && git init -q -b main',
+      'git -c user.name=Lab -c user.email=lab@lab.invalid commit -q --allow-empty -m Fixture',
+      'git push -q https://github.com/lab/notes.git main',
+      'echo ok',
+    ].join('; ');
+
+    const output = yield* launch(sandboxArgs(tools, { ...mounts, github }, ['sh', '-c', publish]));
+    const state = yield* files.readFileString(github.state + '/state.json');
+
+    const pushed = yield* spawner.string(
+      ChildProcess.make('git', ['--git-dir', github.remote, 'rev-parse', '--verify', 'main'], {
+        env: { PATH: process.env['PATH'] ?? '', GIT_CONFIG_GLOBAL: '/dev/null' },
+      }),
+    );
+
+    expect(output).toEqual(['[]', 'ok', '']);
+    expect(pushed.trim()).toMatch(/^[0-9a-f]{40}$/u);
+    expect(JSON.parse(state)).toEqual({ pulls: [], calls: [['pr', 'list', '--json', 'number']] });
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );

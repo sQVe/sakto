@@ -5,7 +5,7 @@ import { expect } from 'vitest';
 
 import { digest } from '../plan.ts';
 import { readScorecards, score } from './record.ts';
-import { evidenceOf } from './scorecard.ts';
+import { evidenceOf, gradingRevision, trialFormat } from './scorecard.ts';
 import type { Manifest, Trial } from './scorecard.ts';
 
 const runId = '0b8f5c3e-2a4d-4c6b-9e1f-3d5a7b9c1e2f';
@@ -17,7 +17,7 @@ const manifest: Manifest = {
   runId,
   skill: 'implement',
   date: '2026-12-20T10:00:00.000Z',
-  grading: 1,
+  grading: gradingRevision,
   skillCommit: 'abc',
   dirty: false,
   bundleHash: 'bundle',
@@ -36,7 +36,7 @@ const manifest: Manifest = {
 };
 
 const trial = (id: string, config: Trial['config']): Trial => ({
-  version: 1,
+  version: trialFormat,
   id,
   runId,
   case: 'Ready',
@@ -60,27 +60,29 @@ const trial = (id: string, config: Trial['config']): Trial => ({
   status: ' M notes.ts\n',
   log: 'abc Fixture',
   patch: '+fixed',
+  host: null,
 });
 
 const trials = [trial('a', 'skill'), trial('b', 'without')];
 
-const evidence = Effect.fn('evidence')(function* (saved: readonly Trial[] = trials) {
+const evidence = Effect.fn('evidence')(function* (
+  saved: readonly object[] = trials,
+  frozen: Manifest = manifest,
+) {
   const files = yield* FileSystem.FileSystem;
   const root = yield* files.makeTempDirectoryScoped();
   const directory = root + '/evidence';
 
   yield* files.makeDirectory(directory + '/trials', { recursive: true });
-  yield* files.writeFileString(directory + '/manifest.json', JSON.stringify(manifest));
+  yield* files.writeFileString(directory + '/manifest.json', JSON.stringify(frozen));
   yield* files.writeFileString(directory + '/journey.md', journey);
   yield* files.writeFileString(directory + '/suite.ts', suite);
 
-  for (const item of saved) {
-    yield* files.makeDirectory(directory + '/trials/' + item.id);
+  for (const [index, item] of saved.entries()) {
+    const folder = directory + '/trials/' + String(index);
 
-    yield* files.writeFileString(
-      directory + '/trials/' + item.id + '/trial.json',
-      JSON.stringify(item),
-    );
+    yield* files.makeDirectory(folder);
+    yield* files.writeFileString(folder + '/trial.json', JSON.stringify(item));
   }
 
   return { root, directory };
@@ -181,5 +183,38 @@ it.live('refuses to score while a trial awaits review', () =>
     const failure = yield* score(root, directory).pipe(Effect.flip);
 
     expect(failure.message).toBe('Trial b awaits review.');
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('refuses a run under an older grading revision before writing anything', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const stale = { ...manifest, grading: gradingRevision - 1 };
+    const { root, directory } = yield* evidence(trials, stale);
+    const error = yield* score(root, directory).pipe(Effect.flip);
+
+    expect(error.message).toContain('grading revision');
+    expect(yield* files.exists(directory + '/blind.json')).toBe(false);
+
+    yield* files.writeFileString(directory + '/reviews.json', JSON.stringify(reviews(evidenceOf)));
+    yield* score(root, directory).pipe(Effect.flip);
+
+    expect(yield* readScorecards(root, 'implement')).toEqual([]);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('names the fix for a retired or newer trial format', () =>
+  Effect.gen(function* () {
+    const first = trial('a', 'skill');
+    const second = trial('b', 'without');
+    const { root, directory } = yield* evidence([{ ...first, version: 1 }, second]);
+    const retired = yield* score(root, directory).pipe(Effect.flip);
+
+    expect(retired.message).toContain('retired trial format 1');
+
+    const newer = yield* evidence([first, { ...second, version: trialFormat + 1 }]);
+    const ahead = yield* score(newer.root, newer.directory).pipe(Effect.flip);
+
+    expect(ahead.message).toContain('newer trial format');
   }).pipe(Effect.provide(NodeServices.layer)),
 );

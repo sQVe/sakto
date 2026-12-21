@@ -9,11 +9,54 @@ export interface Tools {
   credentials: string;
 }
 
+// The simulated GitHub: its state folder, the bare `origin` repository, the `gh` launcher and its
+// script.
+export interface GithubMounts {
+  state: string;
+  remote: string;
+  launcher: string;
+  script: string;
+}
+
 export interface Mounts {
   profile: string;
   project: string;
   resolver: string;
+  github?: GithubMounts;
 }
+
+export const remotePath = '/lab/origin.git';
+
+// The URL the trial sees for `origin`. Git inside the sandbox rewrites it to the bare repository.
+export const remoteUrl = 'https://github.com/lab/notes.git';
+
+const githubEnv = {
+  GIT_CONFIG_COUNT: '1',
+  GIT_CONFIG_KEY_0: 'url.' + remotePath + '.insteadOf',
+  GIT_CONFIG_VALUE_0: remoteUrl,
+};
+
+export const githubScript = '/lab/github.ts';
+
+const githubEnvFor = (github: GithubMounts | undefined) => (github === undefined ? {} : githubEnv);
+
+const githubArgs = (github: GithubMounts | undefined): string[] =>
+  github === undefined
+    ? []
+    : [
+        '--bind',
+        github.state,
+        '/lab/github',
+        '--bind',
+        github.remote,
+        remotePath,
+        '--ro-bind',
+        github.script,
+        githubScript,
+        '--ro-bind',
+        github.launcher,
+        '/tools/gh',
+      ];
 
 class SandboxUnavailable extends Schema.TaggedError<
   SandboxUnavailable,
@@ -94,13 +137,21 @@ const isolation = [
   '/run/user',
 ];
 
-const settings = [
+const settings = (extra: Readonly<Record<string, string>> = {}) => [
   '--clearenv',
-  ...Object.entries(environment).flatMap(([name, value]) => ['--setenv', name, value]),
+  ...Object.entries({ ...environment, ...extra }).flatMap(([name, value]) => [
+    '--setenv',
+    name,
+    value,
+  ]),
   '--chdir',
   '/project',
   '--',
 ];
+
+// pasta's namespace makes the trial root, and Claude Code refuses to skip permission prompts as root,
+// so the trial runs as an ordinary user in a nested namespace.
+const user = ['--unshare-user', '--uid', '1000', '--gid', '1000'];
 
 // The login file is bound read-write so that a token Claude Code refreshes during a trial reaches
 // the user's real login.
@@ -109,6 +160,7 @@ export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly stri
   ...network,
   '--',
   tools.bwrap,
+  ...user,
   ...isolation,
   '--ro-bind',
   mounts.resolver,
@@ -128,7 +180,8 @@ export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly stri
   '--bind',
   mounts.project,
   '/project',
-  ...settings,
+  ...githubArgs(mounts.github),
+  ...settings(githubEnvFor(mounts.github)),
   ...command,
 ];
 
@@ -138,6 +191,7 @@ export const inspectArgs = (
   tools: Tools,
   project: string,
   command: readonly string[],
+  github?: GithubMounts,
 ): string[] => [
   ...isolation,
   '--unshare-net',
@@ -147,7 +201,10 @@ export const inspectArgs = (
   '--bind',
   project,
   '/project',
-  ...settings,
+  ...(github === undefined
+    ? []
+    : ['--ro-bind', github.remote, remotePath, '--ro-bind', github.state, '/lab/github']),
+  ...settings(),
   ...command,
 ];
 

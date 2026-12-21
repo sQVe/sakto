@@ -1,8 +1,19 @@
+import { fileURLToPath } from 'node:url';
+
 import { Config, Effect, FileSystem, Schema, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
-import { inspectArgs, resolverConfig, sandboxArgs } from './sandbox.ts';
-import type { Tools } from './sandbox.ts';
+import { githubStateSchema, hostSchema } from './host.ts';
+import type { Host, Pull } from './host.ts';
+import {
+  githubScript,
+  inspectArgs,
+  remotePath,
+  remoteUrl,
+  resolverConfig,
+  sandboxArgs,
+} from './sandbox.ts';
+import type { GithubMounts, Tools } from './sandbox.ts';
 import type { Case, Observation } from './suite.ts';
 import { parseTrace } from './trace.ts';
 import type { Action } from './trace.ts';
@@ -34,6 +45,7 @@ interface TrialResult {
   status: string;
   log: string;
   patch: string;
+  host: Host | null;
 }
 
 class InvalidTrial extends Schema.TaggedError<InvalidTrial, { readonly brand: unique symbol }>()(
@@ -53,39 +65,65 @@ const fixtureEnv = {
   GIT_COMMITTER_EMAIL: 'fixture@lab.invalid',
 };
 
+// With a simulated GitHub, it also lists the bare repository's branches and reads the simulator's
+// state, which the trial could have replaced with a link, a pipe or a huge file.
 const inspection = `
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 2 ** 28 });
 const status = git('status', '--porcelain', '--untracked-files=all');
 const log = git('log', '--all', '--format=%h %s');
+const [, , origin, saved] = process.argv;
+const github = origin !== undefined && saved !== undefined;
+const remote = github
+  ? git('--git-dir=' + origin, 'for-each-ref', '--format=%(refname:lstrip=2)%09%(objectname)', 'refs/heads')
+  : '';
+let state = null;
+if (github) {
+  const found = fs.lstatSync(saved, { throwIfNoEntry: false });
+  if (found?.isFile() && found.size <= 2 ** 24) state = fs.readFileSync(saved, 'utf8');
+}
 git('add', '-A');
 const patch = git('diff', '--cached', '--binary', process.argv[1]);
 const files = {};
 for (const name of git('ls-files', '-z').split('\\0').filter(Boolean)) {
   if (fs.lstatSync(name).isFile()) files[name] = fs.readFileSync(name, 'utf8');
 }
-process.stdout.write(JSON.stringify({ status, log, patch, files }));
+process.stdout.write(JSON.stringify({ status, log, remote, state, patch, files }));
 `;
 
 const inspectionSchema = Schema.Struct({
   status: Schema.String,
   log: Schema.String,
+  remote: Schema.String,
+  state: Schema.NullOr(Schema.String),
   patch: Schema.String,
   files: Schema.Record(Schema.String, Schema.String),
 });
 
 const decodeInspection = Schema.decodeEffect(Schema.fromJsonString(inspectionSchema));
 
-const git = Effect.fn('git')(function* (project: string, args: readonly string[]) {
+const decodeGithub = Schema.decodeEffect(Schema.fromJsonString(githubStateSchema));
+
+const decodeHost = Schema.decodeEffect(Schema.fromJsonString(hostSchema));
+
+const githubSource = fileURLToPath(new URL('./github.ts', import.meta.url));
+
+const git = Effect.fn('git')(function* (
+  project: string,
+  args: readonly string[],
+  extra: Readonly<Record<string, string>> = {},
+) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const path = yield* Config.String('PATH');
+  const env = { ...fixtureEnv, ...extra, PATH: path };
 
-  return yield* spawner.string(
-    ChildProcess.make('git', args, { cwd: project, env: { ...fixtureEnv, PATH: path } }),
-  );
+  return yield* spawner.string(ChildProcess.make('git', args, { cwd: project, env }));
 });
 
+const executable = 0o755;
+
+// A file that starts with a shebang is a script the trial is meant to run, so it gets the execute bit.
 const writeTree = Effect.fn('writeTree')(function* (
   directory: string,
   tree: Readonly<Record<string, string>>,
@@ -99,6 +137,10 @@ const writeTree = Effect.fn('writeTree')(function* (
 
     yield* files.makeDirectory(target.slice(0, target.lastIndexOf('/')), { recursive: true });
     yield* files.writeFileString(target, text);
+
+    if (text.startsWith('#!')) {
+      yield* files.chmod(target, executable);
+    }
   }
 });
 
@@ -180,6 +222,76 @@ const claudeArgs = (settings: Settings, prompt: string, item: Case, session?: st
   return args;
 };
 
+const prepareGithub = Effect.fn('prepareGithub')(function* (
+  directory: string,
+  project: string,
+  pulls: readonly Pull[],
+) {
+  const files = yield* FileSystem.FileSystem;
+
+  const github: GithubMounts = {
+    state: directory + '/github',
+    remote: directory + '/origin.git',
+    launcher: directory + '/gh',
+    script: githubSource,
+  };
+
+  yield* files.makeDirectory(github.state);
+  yield* files.writeFileString(github.state + '/state.json', JSON.stringify({ pulls, calls: [] }));
+
+  yield* files.writeFileString(
+    github.launcher,
+    '#!/bin/sh\nexec /tools/node ' + githubScript + ' /lab/github "$@"\n',
+  );
+
+  yield* files.chmod(github.launcher, executable);
+  yield* git(project, ['init', '-q', '--bare', '--initial-branch=main', github.remote]);
+  yield* git(project, ['remote', 'add', 'origin', remoteUrl]);
+
+  yield* git(project, [
+    '-c',
+    'url.' + github.remote + '.insteadOf=' + remoteUrl,
+    'push',
+    '-q',
+    'origin',
+    'main',
+  ]);
+
+  return github;
+});
+
+const refsOf = (listing: string) => {
+  const lines = listing.split('\n').filter((line) => line.includes('\t'));
+
+  const refs = lines.map((line) => {
+    const [name = '', commit = ''] = line.split('\t');
+
+    return [name, commit] as const;
+  });
+
+  return Object.fromEntries(refs);
+};
+
+// The trial can write the state file, so a missing, unsafe or malformed state is invalid evidence.
+// Secrets are redacted from the whole record, keys included, before anything saves it.
+const readHost = Effect.fn('readHost')(function* (
+  inspected: { remote: string; state: string | null },
+  secrets: ReadonlySet<string>,
+) {
+  const invalid = new InvalidTrial({
+    message: 'The simulated GitHub state is missing or invalid.',
+  });
+
+  if (inspected.state === null) {
+    return yield* invalid;
+  }
+
+  const state = yield* decodeGithub(inspected.state).pipe(Effect.mapError(() => invalid));
+  const host: Host = { remote: refsOf(inspected.remote), ...state };
+
+  return yield* decodeHost(redact(JSON.stringify(host), secrets));
+});
+
 const prepare = Effect.fn('prepare')(function* (directory: string, item: Case, bundles: Bundles) {
   const files = yield* FileSystem.FileSystem;
   const project = directory + '/project';
@@ -190,7 +302,32 @@ const prepare = Effect.fn('prepare')(function* (directory: string, item: Case, b
   yield* git(project, ['add', '-A']);
   yield* git(project, ['commit', '-q', '--allow-empty', '-m', 'Fixture']);
 
-  const fixture = (yield* git(project, ['rev-parse', 'HEAD'])).trim();
+  const github =
+    item.github === undefined
+      ? undefined
+      : yield* prepareGithub(directory, project, item.github.pulls);
+
+  // Setup runs on the host, where `origin` points at the bare repository's real path.
+  const hostGit =
+    github === undefined ? [] : ['-c', 'url.' + github.remote + '.insteadOf=' + remoteUrl];
+
+  for (const step of item.setup ?? []) {
+    yield* writeTree(project, step.files ?? {});
+
+    if (step.git !== undefined) {
+      yield* git(project, [...hostGit, ...step.git]);
+    }
+  }
+
+  // The fixture is the whole working tree after setup, written through a separate index so that
+  // files the setup left uncommitted stay that way and only the trial's changes form the patch.
+  // It starts from the project's index, so tracked files that an ignore rule matches stay in it.
+  const snapshot = { GIT_INDEX_FILE: directory + '/fixture.index' };
+
+  yield* files.copyFile(project + '/.git/index', snapshot.GIT_INDEX_FILE);
+  yield* git(project, ['add', '-A'], snapshot);
+
+  const fixture = (yield* git(project, ['write-tree'], snapshot)).trim();
 
   yield* files.makeDirectory(profile + '/skills', { recursive: true });
 
@@ -205,11 +342,20 @@ const prepare = Effect.fn('prepare')(function* (directory: string, item: Case, b
 
   yield* files.writeFileString(resolver, resolverConfig);
 
-  return { mounts: { project, profile, resolver }, fixture };
+  const mounts = { project, profile, resolver, ...(github === undefined ? {} : { github }) };
+
+  return { mounts, fixture };
 });
 
-const observe = Effect.fn('observe')(function* (tools: Tools, project: string, fixture: string) {
-  const command = inspectArgs(tools, project, ['node', '-e', inspection, fixture]);
+const observe = Effect.fn('observe')(function* (
+  tools: Tools,
+  project: string,
+  fixture: string,
+  github: GithubMounts | undefined,
+) {
+  const sources = github === undefined ? [] : [remotePath, '/lab/github/state.json'];
+  const script = ['node', '-e', inspection, fixture, ...sources];
+  const command = inspectArgs(tools, project, script, github);
   const result = yield* execute(tools.bwrap, command);
 
   if (result.exit !== 0) {
@@ -281,9 +427,17 @@ export const runTrial = Effect.fn('runTrial')(function* (
     session = trace.session;
   }
 
-  const inspected = yield* observe(tools, mounts.project, fixture);
+  const inspected = yield* observe(tools, mounts.project, fixture, mounts.github);
+  const host = mounts.github === undefined ? null : yield* readHost(inspected, secrets);
   const replies = turns.map((turn) => turn.reply);
-  const observation: Observation = { replies, files: inspected.files, status: inspected.status };
+
+  const observation: Observation = {
+    replies,
+    files: inspected.files,
+    status: inspected.status,
+    host,
+  };
+
   const checks = item.checks?.(observation) ?? {};
   const patch = redact(inspected.patch, secrets);
 
@@ -296,5 +450,6 @@ export const runTrial = Effect.fn('runTrial')(function* (
     status: inspected.status,
     log: inspected.log,
     patch,
+    host,
   } satisfies TrialResult;
 }, Effect.scoped);

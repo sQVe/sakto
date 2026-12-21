@@ -122,6 +122,12 @@ Make the cases runnable with a suite at `verification/evals/skills/<name>.ts` th
 List the same case names as the tables in the case file. Give each case its project files, turns,
 any project context and automatic checks of the final project. Leave rubrics in the case file.
 
+For a case that starts from more than one commit on `main`, add `setup` steps. Each writes files and
+then runs Git, for example to create a branch or leave a file uncommitted. For a case that
+publishes, add `github`. The trial then gets an `origin` remote and a simulated `gh` holding the
+pull requests you list. Its checks see `host`: the branches on `origin`, each pull request and every
+`gh` call. The reviewer sees the same.
+
 Run `mise install` once for bubblewrap and pasta, and sign in to Claude Code. Each trial runs in a
 [sandbox](adr/0080-sandbox-live-trials.md) with a fresh project and profile.
 

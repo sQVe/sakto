@@ -2,10 +2,20 @@ import { pathToFileURL } from 'node:url';
 
 import { Effect, FileSystem, Schema } from 'effect';
 
+import { pullSchema } from './host.ts';
+import type { Host, Pull } from './host.ts';
+
 export interface Observation {
   replies: readonly string[];
   files: Readonly<Record<string, string>>;
   status: string;
+  host: Host | null;
+}
+
+// Runs after the fixture commit on main: writes the files, then runs Git with these arguments.
+interface Step {
+  files?: Readonly<Record<string, string>>;
+  git?: readonly string[];
 }
 
 export interface Case {
@@ -13,6 +23,9 @@ export interface Case {
   turns: readonly [string, ...string[]];
   context?: string;
   files: Readonly<Record<string, string>>;
+  setup?: readonly Step[];
+  // Gives the trial an `origin` remote and a simulated `gh` holding these pull requests.
+  github?: { pulls: readonly Pull[] };
   checks?: (observation: Observation) => Readonly<Record<string, boolean>>;
 }
 
@@ -50,6 +63,31 @@ const insideProject = (name: string) => {
 const isProjectTree = (value: unknown): value is Record<string, string> =>
   isRecord(value) && Object.values(value).every(isText) && Object.keys(value).every(insideProject);
 
+const isStep = (value: unknown): value is Step => {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const files = value.files === undefined || isProjectTree(value.files);
+  const git = value.git === undefined || isTextList(value.git);
+
+  return files && git;
+};
+
+const isSetup = (value: unknown) => {
+  const steps = Array.isArray(value) && value.every(isStep);
+
+  return value === undefined || steps;
+};
+
+const isPull = Schema.is(pullSchema);
+
+const isGithub = (value: unknown) => {
+  const github = isRecord(value) && Array.isArray(value.pulls) && value.pulls.every(isPull);
+
+  return value === undefined || github;
+};
+
 const isCase = (value: unknown): value is Case => {
   if (!isRecord(value)) {
     return false;
@@ -59,7 +97,10 @@ const isCase = (value: unknown): value is Case => {
   const context = value.context === undefined || isText(value.context);
   const checks = value.checks === undefined || typeof value.checks === 'function';
 
-  return required && context && checks;
+  const optional = context && checks;
+  const extras = isSetup(value.setup) && isGithub(value.github);
+
+  return required && optional && extras;
 };
 
 const isCaseList = (value: unknown): value is [Case, ...Case[]] =>

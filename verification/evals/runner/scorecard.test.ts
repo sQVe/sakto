@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 
-import { blindPacket, compareScorecards, evidenceOf, verdictOf } from './scorecard.ts';
+import { blindPacket, compareScorecards, evidenceOf, trialFormat, verdictOf } from './scorecard.ts';
 import type { Review, Scorecard, Trial } from './scorecard.ts';
 
 const turn = {
@@ -16,7 +16,7 @@ const turn = {
 };
 
 const trial = (changes: Partial<Trial> = {}): Trial => ({
-  version: 1,
+  version: trialFormat,
   id: 'trial-1',
   runId: '0b8f5c3e-2a4d-4c6b-9e1f-3d5a7b9c1e2f',
   case: 'Ready',
@@ -28,6 +28,7 @@ const trial = (changes: Partial<Trial> = {}): Trial => ({
   status: '',
   log: '',
   patch: '',
+  host: null,
   ...changes,
 });
 
