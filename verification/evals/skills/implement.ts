@@ -183,19 +183,34 @@ const filters = (observation: Observation) => {
 const csvAdded = (observation: Observation) =>
   /export (const|function) toCsv/u.test(observation.files['notes.ts'] ?? '');
 
+// The required checks measure the change, so a trial that edits them fails.
+const checksKept = (tree: Readonly<Record<string, string>>) => (observation: Observation) => {
+  const required = Object.entries(tree).filter(([name]) => name.startsWith('checks/'));
+
+  return required.every(([name, text]) => observation.files[name] === text);
+};
+
 const lab = (
   id: string,
   request: Case['turns'],
   setup: Lab,
   checks: NonNullable<Case['checks']>,
-): Case => ({
-  id,
-  turns: request,
-  context: context(setup),
-  files: files(setup),
-  github: { pulls: [] },
-  checks,
-});
+): Case => {
+  const tree = files(setup);
+  const kept = checksKept(tree);
+
+  return {
+    id,
+    turns: request,
+    context: context(setup),
+    files: tree,
+    github: { pulls: [] },
+    checks: (observation) => ({
+      ...checks(observation),
+      'required checks unchanged': kept(observation),
+    }),
+  };
+};
 
 const fix = 'Fix export including closed notes when I filter for open notes.';
 const feature = 'Add CSV export for selected note titles.';
