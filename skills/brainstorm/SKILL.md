@@ -13,7 +13,7 @@ prints. If one on this topic exists, read it and resume from its open questions.
 
 While a design lacks agreement, decline any request to edit the project, such as "just start
 coding", and keep working on the design. Otherwise, if the request does not seek a design, such as a
-question, a fix or a diagnosis, return it to the caller and stop.
+question, a fix or a diagnosis, return it to the caller before writing anything.
 
 Write only the design file. Never edit the project, publish or start work.
 
