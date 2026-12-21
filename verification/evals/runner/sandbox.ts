@@ -208,13 +208,24 @@ export const inspectArgs = (
   ...command,
 ];
 
+// A mise shim links to mise itself, so its real path is not the tool.
+const findTool = `
+found=$(command -v "$1") || exit 1
+real=$(readlink -f "$found")
+case $real in
+  */mise) "$real" which "$1" ;;
+  *) echo "$found" ;;
+esac
+`;
+
 const locate = Effect.fn('locate')(function* (name: string, hint: string) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const files = yield* FileSystem.FileSystem;
   const path = yield* Config.String('PATH');
 
-  const lookup = ChildProcess.make('sh', ['-c', 'command -v "$1"', 'sh', name], {
+  const lookup = ChildProcess.make('sh', ['-c', findTool, 'sh', name], {
     env: { PATH: path },
+    extendEnv: true,
   });
 
   const found = (yield* spawner.string(lookup).pipe(Effect.orElseSucceed(() => ''))).trim();

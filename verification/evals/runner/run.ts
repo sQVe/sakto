@@ -6,7 +6,7 @@ import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
 import { digest, load } from './bundle.ts';
 import { resolveTools } from './sandbox.ts';
-import { dayOf, gradingRevision, trialFormat } from './scorecard.ts';
+import { cellKey, dayOf, gradingRevision, trialFormat } from './scorecard.ts';
 import type { Cell, Config as TrialConfig, Manifest, Trial } from './scorecard.ts';
 import type { Suite } from './suite.ts';
 import { runTrial } from './trial.ts';
@@ -227,7 +227,10 @@ export const run = Effect.fn('run')(function* (root: string, suite: Suite, optio
     const trial: Trial = { version: trialFormat, id, runId, ...cell, ...result };
 
     yield* files.writeFileString(output + '/trial.json', JSON.stringify(trial, null, 2));
-    yield* Console.log(cell.case + ' [' + cell.config + '] ' + String(cell.repeat) + ': done');
+
+    const status = result.turns.at(-1)?.status ?? 'error';
+
+    yield* Console.log(cellKey(cell) + ': ' + status);
   }
 
   yield* Console.log('Score it with `pnpm run evals score ' + directory + '`.');

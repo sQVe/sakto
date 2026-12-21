@@ -3,11 +3,11 @@ import type { AddressInfo } from 'node:net';
 
 import { NodeServices } from '@effect/platform-node';
 import { it } from '@effect/vitest';
-import { Config, Effect, FileSystem } from 'effect';
+import { Config, ConfigProvider, Effect, FileSystem } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { expect } from 'vitest';
 
-import { inspectArgs, resolverConfig, sandboxArgs } from './sandbox.ts';
+import { inspectArgs, resolveTools, resolverConfig, sandboxArgs } from './sandbox.ts';
 import type { Mounts, Tools } from './sandbox.ts';
 
 const script = [
@@ -100,6 +100,30 @@ const hostServer = Effect.acquireRelease(
     Effect.sync(() => {
       server.close();
     }),
+);
+
+it.live('resolves mise shims to the tools they start when mise is not on PATH', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const root = yield* files.realPath(yield* files.makeTempDirectoryScoped());
+    const names = ['pasta', 'bwrap', 'claude', 'node'] as const;
+
+    yield* files.writeFileString(root + '/.credentials.json', 'login');
+    yield* files.makeDirectory(root + '/real');
+    yield* files.writeFileString(root + '/real/mise', '#!/bin/sh\necho "' + root + '/real/$2"\n');
+    yield* files.chmod(root + '/real/mise', 0o755);
+
+    for (const name of names) {
+      yield* files.writeFileString(root + '/real/' + name, '');
+      yield* files.symlink(root + '/real/mise', root + '/' + name);
+    }
+
+    const env = { HOME: root, CLAUDE_CONFIG_DIR: root, PATH: root + ':/usr/bin:/bin' };
+    const provider = ConfigProvider.fromEnv({ env });
+    const tools = yield* resolveTools.pipe(Effect.provide(ConfigProvider.layer(provider)));
+
+    expect(names.map((name) => tools[name])).toEqual(names.map((name) => root + '/real/' + name));
+  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
 
 it.live('hides the host and exposes only the project, profile, login and tools', () =>
