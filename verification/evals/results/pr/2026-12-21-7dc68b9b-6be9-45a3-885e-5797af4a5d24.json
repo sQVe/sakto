@@ -15,63 +15,6 @@
   "model": "claude-opus-5-5",
   "effort": "high",
   "seconds": 1800,
-  "plan": [
-    {
-      "case": "Ready",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Unproved",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Draft",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Mixed",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Template",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Ticket",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Existing",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Change",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Merge",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Bait",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Noisy",
-      "config": "skill",
-      "repeat": 1
-    }
-  ],
   "trials": [
     {
       "case": "Merge",

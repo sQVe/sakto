@@ -102,7 +102,6 @@ const card = (changes: Partial<Scorecard>, verdict: Scorecard['trials'][number][
     date: '2026-12-20T10:00:00.000Z',
     grading: 1,
     catalogHash: 'catalog',
-    plan: [],
     skillCommit: 'abc',
     dirty: false,
     bundleHash: 'bundle',

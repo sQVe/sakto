@@ -13,26 +13,31 @@ skill from changing without a rerun. A model upgrade left no earlier result to c
 After a live run is reviewed, commit a small scorecard to `verification/evals/results/<skill>/`. It
 records the skill commit, hashes of the skill bundle and of its cases, the harness, CLI version,
 model, effort, grading revision, a hash of every installed skill and each trial's verdict and
-review. Keep traces, patches and reviews outside Git in `~/.local/share/sakto/evidence/`, with a
-copy of the cases as they ran. Redact the login's secrets from saved output, and never save a
-profile or login file there. Scoring refuses a run with missing, extra or foreign trials, or whose
-saved cases no longer match its manifest.
+review. Keep the run's plan, traces, patches and reviews outside Git in
+`~/.local/share/sakto/evidence/`, with a copy of the cases as they ran. Redact the login's secrets
+from saved output, and never save a profile or login file there. Scoring refuses a run with missing,
+extra or foreign trials, or whose saved cases no longer match its manifest.
 
-The repository check fails for a skill unless its newest scorecard matching the current bundle and
-case hashes and grading revision has a passing trial for every case. A pass counts only with a
-passing review, every check true and no permission denials. Changing the skill, any guidance it
-links or its cases therefore requires a new live run before merge. Skills that shipped before this
-gate sit on a shrinking list until their first scorecard lands. A new skill never joins that list.
+Before a skill PR is marked ready, run `pnpm run evals check`. It fails for a skill with a suite
+unless its newest scorecard matching the current bundle and case hashes and grading revision has a
+passing trial for every case. A pass counts only with a passing review, every check true and no
+permission denials. Changing the skill, any guidance it links or its cases therefore requires a new
+live run. The case hash covers the rows of the case file's tables and each suite case as the runner
+sees it: prompts, setup, fixture files and the source of its checks. It leaves out the case file's
+prose and test files. The repository check stays offline: it checks that each scorecard sits under
+its skill and that every pass agrees with its review, checks and denials.
 
 ## Consequences
 
-Anyone can rerun a skill months later and compare with `pnpm run evals compare <skill>`. The check
-stays offline because it compares hashes and never starts a model. A one-word edit to a shared
-playbook can require reruns for every skill that links it. Reformatting a case file counts as a case
-change.
+Anyone can rerun a skill months later and compare with `pnpm run evals compare <skill>`, against the
+previous scorecard or a stated baseline run. Both checks stay offline because they compare hashes
+and never start a model. A one-word edit to a shared playbook can require reruns for every skill
+with a suite that links it. Rewording the case file's prose does not. A skill PR can still merge
+stale if nobody runs the readiness check.
 
 ## Alternatives considered
 
-Only warning on a stale scorecard is cheaper but easy to ignore. Committing full traces would bloat
-the repository and could carry private data. Keeping results only outside Git loses them with the
-machine.
+Only warning on a stale scorecard is cheaper but easy to ignore. Failing the repository check on a
+stale scorecard blocked every unrelated commit until a live rerun, and kept skills without a suite
+on an exemption list. Committing full traces would bloat the repository and could carry private
+data. Keeping results only outside Git loses them with the machine.

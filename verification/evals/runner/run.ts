@@ -29,7 +29,7 @@ export class InvalidRun extends Schema.TaggedError<InvalidRun, { readonly brand:
 const maxRepeats = 10;
 
 export const frozenJourney = 'journey.md';
-export const frozenSuite = 'suite.ts';
+export const frozenCases = 'cases.json';
 
 const flags = {
   case: { type: 'string' },
@@ -157,7 +157,7 @@ export const run = Effect.fn('run')(function* (root: string, suite: Suite, optio
   const files = yield* FileSystem.FileSystem;
   const random = yield* SecureRandom.SecureRandom;
   const tools = yield* resolveTools;
-  const version = yield* skillVersion(root, suite.skill);
+  const version = yield* skillVersion(root, suite);
   const { sets, base } = yield* configurations(root, suite.skill, version.bundle, options);
   const catalog = sets[0]?.bundles ?? {};
 
@@ -204,8 +204,10 @@ export const run = Effect.fn('run')(function* (root: string, suite: Suite, optio
   };
 
   yield* files.makeDirectory(directory + '/trials', { recursive: true });
+  const frozen = JSON.stringify(version.identity.cases);
+
   yield* files.writeFileString(directory + '/' + frozenJourney, version.journey);
-  yield* files.writeFileString(directory + '/' + frozenSuite, version.suite);
+  yield* files.writeFileString(directory + '/' + frozenCases, frozen);
   yield* files.writeFileString(directory + '/manifest.json', JSON.stringify(manifest, null, 2));
   yield* Console.log('Evidence: ' + directory);
 

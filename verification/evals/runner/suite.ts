@@ -29,6 +29,11 @@ export interface Case {
   checks?: (observation: Observation) => Readonly<Record<string, boolean>>;
 }
 
+export interface JourneyRow {
+  id: string;
+  cells: Readonly<Record<string, string>>;
+}
+
 export interface Suite {
   skill: string;
   cases: readonly [Case, ...Case[]];
@@ -151,23 +156,25 @@ const cells = (line: string) =>
     .slice(1, -1)
     .map((cell) => cell.trim());
 
-export const journeyCases = (markdown: string): string[] => {
-  const ids: string[] = [];
-  let inTable = false;
+// Every row of the tables headed by Case, keyed by column header, with backticks kept in the cells.
+export const journeyRows = (markdown: string): JourneyRow[] => {
+  const rows: JourneyRow[] = [];
+  let header: string[] | null = null;
 
   for (const line of markdown.split('\n')) {
-    const row = line.startsWith('|');
-    const [cell = ''] = row ? cells(line) : [];
-    const first = cell.replaceAll('`', '');
+    const row = line.startsWith('|') ? cells(line) : null;
+    const [first = ''] = row ?? [];
 
-    if (!row) {
-      inTable = false;
+    if (row === null) {
+      header = null;
     } else if (first === 'Case') {
-      inTable = true;
-    } else if (inTable && !/^:?-+:?$/u.test(first)) {
-      ids.push(first);
+      header = row;
+    } else if (header !== null && !/^:?-+:?$/u.test(first)) {
+      const columns = header.map((name, index): [string, string] => [name, row[index] ?? '']);
+
+      rows.push({ id: first.replaceAll('`', ''), cells: Object.fromEntries(columns) });
     }
   }
 
-  return ids;
+  return rows;
 };

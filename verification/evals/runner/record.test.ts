@@ -1,16 +1,17 @@
 import { NodeServices } from '@effect/platform-node';
 import { it } from '@effect/vitest';
-import { Effect, FileSystem } from 'effect';
+import { Effect, FileSystem, Struct } from 'effect';
 import { expect } from 'vitest';
 
 import { digest } from './bundle.ts';
-import { readScorecards, score } from './record.ts';
+import { compare, readScorecards, score } from './record.ts';
 import { evidenceOf, gradingRevision, trialFormat } from './scorecard.ts';
 import type { Manifest, Trial } from './scorecard.ts';
+import { journeyRows } from './suite.ts';
 
 const runId = '0b8f5c3e-2a4d-4c6b-9e1f-3d5a7b9c1e2f';
-const journey = '# Journey\n';
-const suite = 'export const suite = {};\n';
+const journey = '# Journey\n\n| Case  | Request |\n| ----- | ------- |\n| Ready | Fix it. |\n';
+const cases = [{ id: 'Ready', turns: ['Fix it.'], files: {}, checks: null }];
 
 const manifest: Manifest = {
   version: 1,
@@ -21,7 +22,7 @@ const manifest: Manifest = {
   skillCommit: 'abc',
   dirty: false,
   bundleHash: 'bundle',
-  caseHash: digest([journey, suite]),
+  caseHash: digest({ rows: journeyRows(journey), cases }),
   catalogHash: 'catalog',
   base: { kind: 'without' },
   harness: 'claude-code',
@@ -76,7 +77,7 @@ const evidence = Effect.fn('evidence')(function* (
   yield* files.makeDirectory(directory + '/trials', { recursive: true });
   yield* files.writeFileString(directory + '/manifest.json', JSON.stringify(frozen));
   yield* files.writeFileString(directory + '/journey.md', journey);
-  yield* files.writeFileString(directory + '/suite.ts', suite);
+  yield* files.writeFileString(directory + '/cases.json', JSON.stringify(cases));
 
   for (const [index, item] of saved.entries()) {
     const folder = directory + '/trials/' + String(index);
@@ -122,6 +123,7 @@ it.live('writes a blind packet first and a scorecard once every trial has a revi
     ]);
 
     expect(card?.base).toEqual({ kind: 'without' });
+    expect(card).not.toHaveProperty('plan');
     expect(blind).toContain('# Journey');
 
     const again = yield* score(root, directory).pipe(Effect.flip);
@@ -216,5 +218,35 @@ it.live('names the fix for a retired or newer trial format', () =>
     const ahead = yield* score(newer.root, newer.directory).pipe(Effect.flip);
 
     expect(ahead.message).toContain('newer trial format');
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('compares the newest scorecard with the previous one or a stated baseline', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const root = yield* files.makeTempDirectoryScoped();
+    const folder = root + '/verification/evals/results/implement';
+    const run = Struct.omit(manifest, ['plan']);
+
+    yield* files.makeDirectory(folder, { recursive: true });
+
+    for (const [index, model] of ['first', 'second', 'third'].entries()) {
+      const id = String(index + 1).repeat(8) + '-2a4d-4c6b-9e1f-3d5a7b9c1e2f';
+      const card = { ...run, runId: id, date: '2026-12-2' + String(index) + 'T10:00:00.000Z' };
+
+      yield* files.writeFileString(
+        folder + '/' + model + '.json',
+        JSON.stringify({ ...card, model, trials: [] }),
+      );
+    }
+
+    expect(yield* compare(root, 'implement')).toContain('"second" -> "third"');
+    const baseline = '11111111-2a4d-4c6b-9e1f-3d5a7b9c1e2f';
+
+    expect(yield* compare(root, 'implement', baseline)).toContain('"first" -> "third"');
+
+    const missing = yield* compare(root, 'implement', 'gone').pipe(Effect.flip);
+
+    expect(missing.message).toBe('implement has no scorecard for run gone.');
   }).pipe(Effect.provide(NodeServices.layer)),
 );

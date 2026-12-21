@@ -1,7 +1,7 @@
-import { Console, Effect, FileSystem, Option, Schema } from 'effect';
+import { Console, Effect, FileSystem, Option, Schema, Struct } from 'effect';
 
 import { digest } from './bundle.ts';
-import { InvalidRun, frozenJourney, frozenSuite } from './run.ts';
+import { InvalidRun, frozenCases, frozenJourney } from './run.ts';
 import {
   blindPacket,
   cellKey,
@@ -18,11 +18,9 @@ import {
   verdictOf,
 } from './scorecard.ts';
 import type { Manifest, Scorecard, Trial } from './scorecard.ts';
-import { skillPattern } from './suite.ts';
+import { journeyRows, skillPattern } from './suite.ts';
 
 const strict = { onExcessProperty: 'error' } as const;
-
-const comparedRuns = 2;
 
 const decodeManifest = Schema.decodeEffect(Schema.fromJsonString(manifestSchema), strict);
 const decodeTrialRecord = Schema.decodeEffect(Schema.fromJsonString(trialSchema), strict);
@@ -32,6 +30,9 @@ const decodeVersion = Schema.decodeUnknownOption(
 );
 
 const decodeReviews = Schema.decodeEffect(Schema.fromJsonString(reviewsSchema), strict);
+const pair = 2;
+
+const decodeCases = Schema.decodeEffect(Schema.fromJsonString(Schema.Array(Schema.Unknown)));
 const decodeScorecard = Schema.decodeEffect(Schema.fromJsonString(scorecardSchema), strict);
 
 const resultsPath = (skill: string): string => 'verification/evals/results/' + skill;
@@ -111,11 +112,11 @@ const readRun = Effect.fn('readRun')(function* (directory: string) {
   }
 
   const journey = yield* files.readFileString(directory + '/' + frozenJourney);
-  const suite = yield* files.readFileString(directory + '/' + frozenSuite);
+  const cases = yield* decodeCases(yield* files.readFileString(directory + '/' + frozenCases));
   const trials = yield* readTrials(directory);
   const problem = matchPlan(manifest, trials);
 
-  if (digest([journey, suite]) !== manifest.caseHash) {
+  if (digest({ rows: journeyRows(journey), cases }) !== manifest.caseHash) {
     return yield* new InvalidRun({ message: 'The saved cases do not match the manifest.' });
   }
 
@@ -175,7 +176,7 @@ export const score = Effect.fn('score')(function* (root: string, directory: stri
     });
   }
 
-  const scorecard: Scorecard = { ...manifest, trials: entries };
+  const scorecard: Scorecard = { ...Struct.omit(manifest, ['plan']), trials: entries };
   const folder = root + '/' + resultsPath(manifest.skill);
   const target = folder + '/' + dayOf(manifest.date) + '-' + manifest.runId + '.json';
 
@@ -206,7 +207,12 @@ export const readScorecards = Effect.fn('readScorecards')(function* (root: strin
   return cards;
 });
 
-export const compare = Effect.fn('compare')(function* (root: string, skill: string) {
+// Compares the newest scorecard with the one before it, or with the stated baseline run.
+export const compare = Effect.fn('compare')(function* (
+  root: string,
+  skill: string,
+  baseline?: string,
+) {
   if (!skillPattern.test(skill)) {
     return yield* new InvalidRun({ message: 'No skill named ' + skill + '.' });
   }
@@ -215,13 +221,23 @@ export const compare = Effect.fn('compare')(function* (root: string, skill: stri
     left.date.localeCompare(right.date),
   );
 
-  const [before, after] = cards.slice(-comparedRuns);
+  const [previous, after] = cards.slice(-pair);
 
-  if (before === undefined || after === undefined) {
+  const before = baseline === undefined ? previous : cards.find((card) => card.runId === baseline);
+
+  if (baseline !== undefined && before === undefined) {
+    return yield* new InvalidRun({
+      message: skill + ' has no scorecard for run ' + baseline + '.',
+    });
+  }
+
+  if (before === undefined || after === undefined || before === after) {
     return yield* new InvalidRun({ message: skill + ' needs two scorecards to compare.' });
   }
 
   const report = compareScorecards(before, after).join('\n');
 
-  return yield* Console.log(report);
+  yield* Console.log(report);
+
+  return report;
 });

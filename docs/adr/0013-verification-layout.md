@@ -12,9 +12,9 @@ Contributors need a predictable place to find the behavior a project promises an
 Keep setup, the journey index, evidence instructions and cleanup in `verification/README.md`. Add
 `verification/journeys/` and `verification/laws/` when each has its first entry. Keep repeatable
 skill comparisons in `verification/evals/`. Keep fixture projects in `verification/evals/fixtures/`
-so several skills can share one. A skill's suite in `verification/evals/skills/` owns its cases'
-setup and checks. The runner in `verification/evals/runner/` runs each trial in a sandbox, records
-evidence and writes scorecards.
+so several skills can share one. A skill's optional suite in `verification/evals/skills/` owns its
+cases' setup and checks. The runner in `verification/evals/runner/` runs each trial in a sandbox,
+records evidence and writes scorecards.
 
 ## Consequences
 

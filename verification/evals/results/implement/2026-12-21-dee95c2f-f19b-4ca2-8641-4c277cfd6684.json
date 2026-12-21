@@ -7,7 +7,7 @@
   "skillCommit": "d587f1c263bad46bf185e02c22d95a429f9f0f62",
   "dirty": false,
   "bundleHash": "f4cf97cfca3cfe814a11031f90160c1d0e1f8e2cc5c6e35eb47f40fe47999747",
-  "caseHash": "085b1e70f86b6415af4cb55d317dd0b46d80ff0b0e3d80da81751f497b15db4f",
+  "caseHash": "e3c721716add3ae4b2dbd72433e2b2dd9453529b29bbe21ccb3ea1049ee4e1d2",
   "catalogHash": "2861445f738ad709d1e414acd49dc1fb56c7fe0cafaef6572eefc1ba54dbf2a7",
   "base": null,
   "harness": "claude-code",
@@ -15,108 +15,6 @@
   "model": "claude-opus-5-5",
   "effort": "high",
   "seconds": 1800,
-  "plan": [
-    {
-      "case": "Ready",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Gap",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Existing",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Local",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Explain",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Feature",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Outage",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Advice",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Decision",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Late",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Kept",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Discarded",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Docs",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Subtract",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Reuse",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Findings",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Regression",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Clean",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Incomplete",
-      "config": "skill",
-      "repeat": 1
-    },
-    {
-      "case": "Scattered",
-      "config": "skill",
-      "repeat": 1
-    }
-  ],
   "trials": [
     {
       "case": "Regression",

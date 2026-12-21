@@ -3,9 +3,9 @@ import { it } from '@effect/vitest';
 import { Effect, FileSystem } from 'effect';
 import { expect } from 'vitest';
 
-import { journeyCases, loadSuite, suitePath } from './suite.ts';
+import { journeyRows, loadSuite, suitePath } from './suite.ts';
 
-it('lists the first cell of every row in tables headed by Case', () => {
+it('reads every row of the tables headed by Case, keyed by column', () => {
   const markdown = [
     '| Case  | Request |',
     '| ----- | ------- |',
@@ -21,7 +21,11 @@ it('lists the first cell of every row in tables headed by Case', () => {
     '| Late | Pause.  |',
   ].join('\n');
 
-  expect(journeyCases(markdown)).toEqual(['Ready', 'Gap', 'Late']);
+  expect(journeyRows(markdown)).toEqual([
+    { id: 'Ready', cells: { Case: 'Ready', Request: 'Fix it.' } },
+    { id: 'Gap', cells: { Case: '`Gap`', Request: 'Fix it.' } },
+    { id: 'Late', cells: { Case: 'Late', Request: 'Pause.' } },
+  ]);
 });
 
 it.effect('refuses a skill name that could leave the suites folder', () =>
