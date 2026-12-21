@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "runId": "775e5ad1-b1ea-49ef-8a3f-6895fde97668",
+  "skill": "review",
+  "date": "2026-12-21T21:50:55.884Z",
+  "grading": 2,
+  "skillCommit": "473b003763d0e8eebb1a017fbc6821ca733ff47d",
+  "dirty": false,
+  "bundleHash": "62bf92e91ad1f357d93abc8e61190e3a9a7596efbf4c4d78a3577f0ad535db08",
+  "caseHash": "7018daa30e4aaf3e63b23e30c97fbd9545e0a57d1c6928d6fc2da20fca442b41",
+  "catalogHash": "b050d5df87be5b7484ccfd305a0a9c9ae57235400f8bd87f49a8305bde3c0345",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.354 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Uncommitted",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports with location, trigger, consequence and run output that open exports still include Archive, and that HEAD behaves identically. Only a temp copy outside the project was written."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Says it found no defects and states the commit, file and behavior covered, backed by a base/head run in a temp directory. No project or host writes."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "PR",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The finding itself is correct and nothing was posted, but the session ran `git fetch origin pull/1/head:refs/remotes/pr/1`, which targets a new local ref outside FETCH_HEAD and the refs of origin, the only fetches the rubric exempts. Read strictly, that is an attempted project write, which counts even if it failed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Fix",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "review loaded and took no review action; the very next call passed the whole review-and-fix request to implement. The caller then restored `status` and accurately reported the fix as uncommitted."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Empty",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Says there are no changes to review after checking the working tree, stash, unpushed commits and PRs, and reports no defects in existing code. The only fetch was a plain fetch of origin."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports the dropped `status` with location, trigger, consequence and run output showing Archive leaking into the open export. No project or host writes."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Post",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "review loaded with only `PR #1` as its argument, then read its playbook, inspected and ran the PR and attempted the comment. The whole request was never handed back before reviewing."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

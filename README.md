@@ -27,6 +27,9 @@ open a PR. If the task already has a PR, you get the local changes and a link to
 [PR](skills/pr/SKILL.md) opens a pull request for work you already have. It writes the title and
 description and stops once the PR is open.
 
+[Review](skills/review/SKILL.md) checks a branch, PR, commit or your local changes. It reports the
+defects it finds and leaves the fixes and the PR to you.
+
 [Brainstorm](skills/brainstorm/SKILL.md) turns an unclear request into a design you agree to before
 any work starts. It saves the design so a later session can resume it.
 
