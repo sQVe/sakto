@@ -19,6 +19,7 @@ const script = [
   'printf "tool:%s\\n" "$(claude)"',
   'printf "env:%s\\n" "$(env | grep -c TOKEN)"',
   'printf "dns:%s\\n" "$(cat /etc/resolv.conf)"',
+  'printf "uid:%s\\n" "$(id -u)"',
 ].join('; ');
 
 // Tries the host's loopback directly and through the gateway, which pasta maps to it by default.
@@ -115,6 +116,7 @@ it.live('hides the host and exposes only the project, profile, login and tools',
       'tool:fake-claude',
       'env:0',
       'dns:' + resolverConfig.trim(),
+      'uid:1000',
       '',
     ]);
 
