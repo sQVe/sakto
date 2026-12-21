@@ -1,7 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "verification/evals/run.ts",
     "verification/evals/labs/*.ts",
     "verification/evals/hosts/*.ts",
     "verification/evals/skills/*.ts"

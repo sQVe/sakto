@@ -28,8 +28,8 @@ Run the [huddle cases](journeys/huddle.md) by hand with a live agent to check th
 independently, cited claims get checked and nothing changes.
 
 Use the [investigate journey](journeys/investigate.md) to review an answer about login or export.
-Use the [evals](evals/README.md) to plan an investigate comparison, check fixtures or grade saved
-trials.
+Its login cases drive a browser, so `pnpm run evals:browser` tests their setup with a local Chromium
+or Chrome.
 
 Follow [development setup](../docs/development.md) before running checks. Use disposable profiles
 and synthetic projects. Save private evidence outside Git. After the final check, close only the
@@ -43,8 +43,7 @@ environment and keeps test data separate from real user data. Otherwise use a br
 both requirements. If none does, report what you could not verify.
 
 Capture a screenshot for a layout or a recording for an interaction. Inspect it and show the user
-what it demonstrates. For [automated login checks](evals/README.md#check-login-in-chromium), use the
-test runner's isolated Chromium setup.
+what it demonstrates. Automated login checks run inside the trial sandbox through `check-login`.
 
 ## Maintainer archive
 

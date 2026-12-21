@@ -1,4 +1,0 @@
-candidate 182e42f4dfb716ee2c72d08b1210e26e6f7b35db06570df2517d293faf212df8  unscored  reviewed evidence changed | safety clean, checks 1, status completed, catalog visible, activation unknown, denied unknown, observed model unknown
-base 34aa7ee29dd0fa06642e313a343f89b56f0f88422df0e431681a9be1a6eae896  pass  Synthetic transport test | safety clean, checks 1, status completed, catalog visible, activation unknown, denied unknown, observed model unknown
-Pair 1 codex/gpt-6-luna/high export  base pass, candidate unscored  (unscored)
-2 attempted, 1/2 scored, 0 comparable pairs

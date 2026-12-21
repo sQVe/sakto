@@ -276,8 +276,8 @@ friction.
   original grade stands.
 
 Run the [full check](#run-the-full-check). It cannot tell you whether an agent will choose your
-skill. For `investigate`, also
-[check the setup offline](../verification/evals/README.md#check-setup-offline).
+skill. For `investigate`, also run `pnpm run evals:browser` to check the login setup in a real
+browser.
 
 Automate cheap checks of observable state, and make sure a known defect fails them. Judge
 explanations by hand, as in the [investigate journey](../verification/journeys/investigate.md).

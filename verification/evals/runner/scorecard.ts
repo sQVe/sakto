@@ -1,6 +1,6 @@
 import { Schema } from 'effect';
 
-import { digest } from '../plan.ts';
+import { digest } from './bundle.ts';
 import { skillPattern } from './suite.ts';
 import type { Action } from './trace.ts';
 

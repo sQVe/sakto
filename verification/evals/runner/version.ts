@@ -1,7 +1,6 @@
 import { Effect, FileSystem, Schema } from 'effect';
 
-import { digest } from '../plan.ts';
-import { load } from '../prepare.ts';
+import { digest, load } from './bundle.ts';
 import { journeyCases, journeyPath, loadSuite, suitePath } from './suite.ts';
 import type { Case } from './suite.ts';
 

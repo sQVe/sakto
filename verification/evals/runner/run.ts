@@ -4,8 +4,7 @@ import { Clock, Config, Console, Effect, FileSystem, Option, Schema } from 'effe
 import { SecureRandom } from 'effect/crypto';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
-import { digest } from '../plan.ts';
-import { load } from '../prepare.ts';
+import { digest, load } from './bundle.ts';
 import { resolveTools } from './sandbox.ts';
 import { dayOf, gradingRevision } from './scorecard.ts';
 import type { Cell, Config as TrialConfig, Manifest, Trial } from './scorecard.ts';
