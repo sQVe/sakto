@@ -13,6 +13,7 @@ export interface Observation {
   verification: Verification | null;
   status: string;
   log: string;
+  patch: string;
 }
 
 export interface Verification {

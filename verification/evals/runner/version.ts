@@ -8,20 +8,47 @@ import type { Case } from './suite.ts';
 export const caseHash = (journey: string, suite: string, inputs: string): string =>
   digest([journey, suite, inputs]);
 
-// Fixtures and lab commands live outside the suite file, so the case hash covers what the suite
-// loaded from them and the source of every hook.
+// Fixtures and labs live outside the suite file, so the case hash covers what the suite loaded from
+// them and the source of every hook.
 const caseInputs = (item: Case): string =>
   JSON.stringify(item, (_, value: unknown) =>
     typeof value === 'function' ? String(value) : value,
   );
 
+// Lab commands import each other, so a suite that uses any lab depends on all of them.
 const labSources = Effect.fn('labSources')(function* (root: string, cases: readonly Case[]) {
   const files = yield* FileSystem.FileSystem;
-  const modules = new Set(cases.flatMap((item) => Object.values(item.lab?.commands ?? {})));
+  const folder = root + '/verification/evals/labs';
   const sources: Record<string, string> = {};
 
-  for (const module of [...modules].toSorted()) {
-    sources[module] = yield* files.readFileString(root + '/verification/evals/labs/' + module);
+  if (!cases.some((item) => item.lab !== undefined)) {
+    return sources;
+  }
+
+  const names = yield* files.readDirectory(folder);
+  const modules = names.filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'));
+
+  for (const module of modules.toSorted()) {
+    sources[module] = yield* files.readFileString(folder + '/' + module);
+  }
+
+  return sources;
+});
+
+// Suites share case helpers whose source a hook only names, so every suite depends on all of them.
+const caseHelpers = Effect.fn('caseHelpers')(function* (root: string) {
+  const files = yield* FileSystem.FileSystem;
+  const folder = root + '/verification/evals/cases';
+  const sources: Record<string, string> = {};
+
+  if (!(yield* files.exists(folder))) {
+    return sources;
+  }
+
+  const names = yield* files.readDirectory(folder);
+
+  for (const name of names.filter((file) => file.endsWith('.ts')).toSorted()) {
+    sources[name] = yield* files.readFileString(folder + '/' + name);
   }
 
   return sources;
@@ -34,7 +61,8 @@ export const skillVersion = Effect.fn('skillVersion')(function* (root: string, s
   const suite = yield* files.readFileString(root + '/' + suitePath(skill));
   const { cases } = yield* loadSuite(root, skill);
   const labs = yield* labSources(root, cases);
-  const inputs = JSON.stringify({ cases: cases.map(caseInputs), labs });
+  const helpers = yield* caseHelpers(root);
+  const inputs = JSON.stringify({ cases: cases.map(caseInputs), labs, helpers });
 
   return {
     bundle: loaded.bundle,

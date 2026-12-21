@@ -6,33 +6,8 @@ import { parseArgs } from 'node:util';
 
 import { Schema } from 'effect';
 
-const pullSchema = Schema.Struct({
-  number: Schema.Int,
-  title: Schema.String,
-  body: Schema.String,
-  state: Schema.Literals(['OPEN', 'CLOSED', 'MERGED']),
-  isDraft: Schema.Boolean,
-  headRefName: Schema.String,
-  baseRefName: Schema.String,
-  headRefOid: Schema.String,
-  checks: Schema.Literals(['pending', 'success', 'failure']),
-});
-
-const repositorySchema = Schema.Struct({
-  defaultBranch: Schema.String,
-  remote: Schema.String,
-  pulls: Schema.Array(pullSchema),
-});
-
-const githubSchema = Schema.Struct({
-  current: Schema.String,
-  offline: Schema.Boolean,
-  repositories: Schema.Record(Schema.String, repositorySchema),
-});
-
-export type GitHub = typeof githubSchema.Type;
-type Repository = typeof repositorySchema.Type;
-type Pull = typeof pullSchema.Type;
+import { githubSchema } from './githubState.ts';
+import type { GitHub, Pull, Repository } from './githubState.ts';
 
 const decodeGitHub = Schema.decodeUnknownSync(Schema.fromJsonString(githubSchema));
 

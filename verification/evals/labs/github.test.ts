@@ -5,7 +5,7 @@ import { expect } from 'vitest';
 
 import { sandboxArgs } from '../runner/sandbox.ts';
 import { prepareSandbox } from '../runner/testing.ts';
-import type { GitHub } from './github.ts';
+import type { GitHub } from './githubState.ts';
 
 const executable = 0o755;
 

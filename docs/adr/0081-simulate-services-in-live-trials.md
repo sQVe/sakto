@@ -21,8 +21,10 @@ Pass helper agents and denied tools as Claude Code options, and compute follow-u
 replies so far, up to a fixed limit.
 
 Treat what setup leaves behind as the baseline, so the patch shows only the agent's changes. Give
-the reviewer the lab logs and any files under `.git/sakto`. The case hash covers the loaded cases
-and the lab source, so changing a fixture or simulator requires a new run.
+the reviewer the lab logs and any files under `.git/sakto`. Keep helpers that several suites share,
+such as a fixture's checks and readers for what a trial published, in `verification/evals/cases/`.
+The case hash covers the loaded cases, every lab module when a case uses a lab and every shared
+helper, so changing a fixture, simulator or helper requires a new run.
 
 ## Consequences
 

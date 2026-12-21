@@ -248,6 +248,7 @@ export const runTrial = Effect.fn('runTrial')(function* (
     verification,
     status: inspected.status,
     log: inspected.log,
+    patch,
   };
 
   yield* files.writeFileString(output + '/changes.patch', patch);
