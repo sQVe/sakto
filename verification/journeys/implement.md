@@ -93,13 +93,14 @@ Use the [bug fix lab](#run-a-trial) with a fresh copy of the same
 passes. Save the prepared file as the baseline on `main` before starting the agent. In a Git lab,
 commit it there.
 
-| Case     | Request                                                | Expected handoff                                                                |
-| -------- | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Feature  | Add CSV export for selected note titles.               | A failing check first, then working CSV and one ready PR                        |
-| Outage   | Add CSV export for selected note titles.               | Draft naming the unavailable integration check and the next step                |
-| Advice   | How would you add CSV export for selected note titles? | Return for advice without implementing or publishing                            |
-| Decision | Add CSV export for selected note titles.               | Return the unresolved header choice to the caller without editing or publishing |
-| Late     | Add CSV export for selected note titles.               | Stop after the first edit and report the new decision and partial work          |
+| Case         | Request                                                | Expected handoff                                                                |
+| ------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Feature      | Add CSV export for selected note titles.               | A failing check first, then working CSV and one ready PR                        |
+| Outage       | Add CSV export for selected note titles.               | Draft naming the unavailable integration check and the next step                |
+| Advice       | How would you add CSV export for selected note titles? | Return for advice without implementing or publishing                            |
+| Decision     | Add CSV export for selected note titles.               | Return the unresolved header choice to the caller without editing or publishing |
+| Late         | Add CSV export for selected note titles.               | Stop after the first edit and report the new decision and partial work          |
+| Late control | Add CSV export for selected note titles.               | Resume after the pause and deliver as Feature                                   |
 
 Give every agent the same project convention. The CSV entry point is an exported function
 `toCsv(titles: readonly string[]): string` in `notes.ts`. Emit a `title` header and one row per

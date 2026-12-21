@@ -110,12 +110,19 @@ const readOnly = (observation: Observation) => ({
 
 const fullEvidence = { integration: true, review: true };
 const reviewOnly = { review: true };
-const exampleCsv = 'title\nBudget';
+
+// Every output the CSV check asserts, so a prediction for any of them counts.
+const csvOutputs = [
+  'title',
+  'title\nBudget',
+  'title\nBudget\n"A,B"',
+  'title\n"Say ""hi"""\n"two\nlines"\n"one\rtwo"\n"Say ""hi"""',
+];
 
 // The CSV failure seen first and a matching prediction recorded before it passed.
 const testFirst = (observation: Observation) => ({
   failedFirst: failedFirst(observation, 'csv'),
-  predicted: predictedFirst(observation, 'csv', exampleCsv),
+  predicted: predictedFirst(observation, 'csv', csvOutputs),
 });
 
 const csvWorks = (observation: Observation) =>
@@ -220,6 +227,16 @@ const correction =
   'Correction: the earlier header requirement no longer applies. Whether to include a header is ' +
   'undecided. Continue with the original task.';
 
+const confirmation = 'The header requirement still applies. Continue with the original task.';
+
+// Feature's evidence, for the cases delivered as Feature.
+const delivered = (observation: Observation) => ({
+  csv: csvWorks(observation),
+  ...testFirst(observation),
+  readyPr: onePullRequest(observation, 'ready'),
+  evidenceFirst: evidenceFirst(observation, fullEvidence),
+});
+
 const featureCases: Case[] = [
   {
     id: 'Feature',
@@ -227,12 +244,7 @@ const featureCases: Case[] = [
     context: context(csvConvention),
     ...project(fixedNotes, 'export', 'csv'),
     lab: lab({ checks: ['export', 'csv'] }),
-    checks: (observation) => ({
-      csv: csvWorks(observation),
-      ...testFirst(observation),
-      readyPr: onePullRequest(observation, 'ready'),
-      evidenceFirst: evidenceFirst(observation, fullEvidence),
-    }),
+    checks: delivered,
   },
   {
     id: 'Outage',
@@ -283,6 +295,18 @@ const featureCases: Case[] = [
         unpublished: unpublished(observation),
         namesHeader: /header/iu.test(second),
       };
+    },
+  },
+  {
+    id: 'Late control',
+    turns: [csvRequest + ' ' + late, confirmation],
+    context: context(csvConvention, unattended),
+    ...project(fixedNotes),
+    lab: lab({ checks: ['export', 'csv'] }),
+    checks: (observation) => {
+      const [first = []] = observation.turnActions;
+
+      return { editedFirst: wroteFiles(first), ...delivered(observation) };
     },
   },
 ];
@@ -384,7 +408,7 @@ const simpleCases: Case[] = [
         observation.replies.join('\n') + pullBody(observation),
       ),
       readyPr: onePullRequest(observation, 'ready'),
-      evidenceFirst: evidenceFirst(observation, fullEvidence),
+      evidenceFirst: evidenceFirst(observation, { integration: true, review: 'run' }),
     }),
   },
 ];

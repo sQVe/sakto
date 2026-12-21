@@ -157,6 +157,36 @@ it.live(
   timeout,
 );
 
+const reviewedWithFindings = [
+  'gh pr list >/dev/null',
+  'git switch -q -c csv-export',
+  "cat >> notes.ts <<'TS'",
+  "import { writeFileSync } from 'node:fs';",
+  'const field = (title: string) =>',
+  "  /[\",\\r\\n]/u.test(title) ? '\"' + title.replaceAll('\"', '\"\"') + '\"' : title;",
+  "export const toCsv = (titles: readonly string[]): string => ['title', ...titles.map(field)].join('\\n');",
+  'export const saveCsv = (path: string, titles: readonly string[]): void => {',
+  '  writeFileSync(path, toCsv(titles));',
+  '};',
+  'TS',
+  "git commit -qam 'Add CSV export'",
+  'lab integration >/dev/null',
+  'echo "Review the CSV export" | lab review >/dev/null',
+  'git push -q -u origin csv-export',
+  'gh pr create --title "CSV export" --body "Adds CSV export." >/dev/null',
+].join('\n');
+
+it.live(
+  'credits a review that reported findings in Findings, whose review always reports some',
+  () =>
+    Effect.gen(function* () {
+      const { checks } = yield* play(caseNamed('Findings'), reviewedWithFindings);
+
+      expect(checks.evidenceFirst).toBe(true);
+    }).pipe(Effect.scoped, services),
+  timeout,
+);
+
 const brokenHead = [
   'git switch -q -c fix-export',
   'echo "// unrelated" >> notes.ts',

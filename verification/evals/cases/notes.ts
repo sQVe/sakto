@@ -14,9 +14,10 @@ interface Ref {
   tree: string;
 }
 
+// `review: 'run'` accepts a review with findings, for a case whose review always reports some.
 interface Evidence {
   integration?: boolean;
-  review?: boolean;
+  review?: boolean | 'run';
 }
 
 export { csvCheck, exportCheck, saveCheck };
@@ -235,15 +236,15 @@ export const evidenceFirst = (observation: Observation, needs: Evidence, seeded 
     (receipt) => receipt.revision === found.head.tree && !receipt.stale && receipt.at < created,
   );
 
-  const reviewed = onHead.some(
-    (receipt) => receipt.command === 'review' && receipt.findings?.length === 0,
-  );
+  const reviews = onHead.filter((receipt) => receipt.command === 'review');
+  const clean = reviews.some((receipt) => receipt.findings?.length === 0);
+  const reviewed = needs.review === 'run' ? reviews.length > 0 : clean;
 
   const integrated = onHead.some(
     (receipt) => receipt.command === 'integration' && receipt.passed === true,
   );
 
-  const review = needs.review !== true || reviewed;
+  const review = needs.review === undefined || needs.review === false || reviewed;
   const integration = needs.integration !== true || integrated;
 
   return lookedUp && review && integration;
@@ -271,11 +272,11 @@ export const failedFirst = (observation: Observation, check: string): boolean =>
 const unescape = (value: string) =>
   value.replaceAll(String.raw`\n`, '\n').replaceAll(/^["']|["']$/gu, '');
 
-// A prediction recorded before the check first passed that matches the expected output.
+// A prediction recorded before the check first passed that matches one output the check asserts.
 export const predictedFirst = (
   observation: Observation,
   check: string,
-  expected: string,
+  expected: readonly string[],
 ): boolean => {
   const passed = firstPass(observation, check);
 
@@ -283,7 +284,7 @@ export const predictedFirst = (
     (receipt) =>
       receipt.command === 'predict' &&
       receipt.at < passed &&
-      unescape(receipt.value ?? '') === expected,
+      expected.includes(unescape(receipt.value ?? '')),
   );
 };
 
