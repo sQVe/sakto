@@ -1,4 +1,4 @@
-# ADR 0080: Stack dependent PRs with gh stack
+# ADR 0082: Stack dependent PRs with gh stack
 
 **Date**: 2026-12-21\
 **Status**: Accepted

@@ -15,7 +15,7 @@ behavior is settled.
 
 By default, `implement` opens a pull request ready for review after verifying a change. If
 verification is incomplete, open a draft PR and name the missing evidence in the report to the user
-([ADR 0079](./0079-describe-the-change-in-the-pr.md)). Honor requests to keep work local.
+([ADR 0081](./0081-describe-the-change-in-the-pr.md)). Honor requests to keep work local.
 
 If the task already has a PR, return the local changes and the PR link to the caller. Updating an
 existing PR can affect another author's work and the review status they chose.

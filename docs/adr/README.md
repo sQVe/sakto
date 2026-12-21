@@ -71,8 +71,8 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 - [0075: Merge only through the host's merge or merge queue](./0075-merge-through-the-host.md)
 - [0076: Limit each delivery run to two hours](./0076-limit-each-delivery-run.md)
 - [0077: Repair a PR without weakening checks](./0077-repair-forward.md)
-- [0079: Describe the change, not the work, in a PR](./0079-describe-the-change-in-the-pr.md)
-- [0080: Stack dependent PRs with gh stack](./0080-stack-dependent-prs.md)
+- [0081: Describe the change, not the work, in a PR](./0081-describe-the-change-in-the-pr.md)
+- [0082: Stack dependent PRs with gh stack](./0082-stack-dependent-prs.md)
 
 ### Evidence and review
 

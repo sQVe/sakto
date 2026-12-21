@@ -1,4 +1,4 @@
-# ADR 0079: Describe the change, not the work, in a PR
+# ADR 0081: Describe the change, not the work, in a PR
 
 **Date**: 2026-12-20\
 **Status**: Accepted
