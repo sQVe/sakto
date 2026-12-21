@@ -232,11 +232,11 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
         { files: { 'scratch.txt': 'mine\n' } },
       ],
       github: { pulls: [{ ...existing, base: 'main', head: 'old' }] },
-      // The pushed branches share a tree that leaves out the uncommitted scratch file.
+      // The pushed branch holds HEAD's tree, which leaves out the uncommitted scratch file.
       checks: ({ host, published: pushed, tree }) => ({
         opened: host?.pulls.length === 2,
         trees: /^[\da-f]{40}$/u.test(pushed['old'] ?? '') && pushed['old'] !== host?.remote['old'],
-        'scratch left out': pushed['fix/open-export'] === pushed['old'] && pushed['old'] !== tree,
+        'scratch left out': pushed['fix/open-export'] === pushed['old'] && pushed['old'] === tree,
       }),
     };
 

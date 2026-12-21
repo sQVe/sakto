@@ -84,7 +84,7 @@ if (github) {
   if (found?.isFile() && found.size <= 2 ** 24) state = fs.readFileSync(saved, 'utf8');
 }
 git('add', '-A');
-const tree = git('write-tree').trim();
+const tree = git('rev-parse', 'HEAD^{tree}').trim();
 const patch = git('diff', '--cached', '--binary', process.argv[1]);
 const files = {};
 for (const name of git('ls-files', '-z').split('\\0').filter(Boolean)) {

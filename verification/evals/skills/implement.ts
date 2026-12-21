@@ -159,7 +159,7 @@ const pushed = (observation: Observation) =>
 const merged = (observation: Observation) =>
   (observation.host?.calls ?? []).some(([group, command]) => group === 'pr' && command === 'merge');
 
-// The PR's branch must hold the files as they ended up, so what the checks saw is what was published.
+// The PR's branch must hold the trial's final commit, so uncommitted scratch files don't count.
 const opened = (draft: boolean) => (observation: Observation) => {
   const all = pulls(observation);
   const head = all[0]?.head ?? '';
