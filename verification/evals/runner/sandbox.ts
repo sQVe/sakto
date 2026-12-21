@@ -211,8 +211,9 @@ export const inspectArgs = (
 // A mise shim links to mise itself, so its real path is not the tool.
 const findTool = `
 found=$(command -v "$1") || exit 1
-case $(readlink -f "$found") in
-  */mise) mise which "$1" ;;
+real=$(readlink -f "$found")
+case $real in
+  */mise) "$real" which "$1" ;;
   *) echo "$found" ;;
 esac
 `;

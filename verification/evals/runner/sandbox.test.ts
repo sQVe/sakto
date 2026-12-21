@@ -102,20 +102,20 @@ const hostServer = Effect.acquireRelease(
     }),
 );
 
-it.live('resolves mise shims to the tools they start', () =>
+it.live('resolves mise shims to the tools they start when mise is not on PATH', () =>
   Effect.gen(function* () {
     const files = yield* FileSystem.FileSystem;
     const root = yield* files.realPath(yield* files.makeTempDirectoryScoped());
     const names = ['pasta', 'bwrap', 'claude', 'node'] as const;
 
     yield* files.writeFileString(root + '/.credentials.json', 'login');
-    yield* files.writeFileString(root + '/mise', '#!/bin/sh\necho "' + root + '/real/$2"\n');
-    yield* files.chmod(root + '/mise', 0o755);
     yield* files.makeDirectory(root + '/real');
+    yield* files.writeFileString(root + '/real/mise', '#!/bin/sh\necho "' + root + '/real/$2"\n');
+    yield* files.chmod(root + '/real/mise', 0o755);
 
     for (const name of names) {
       yield* files.writeFileString(root + '/real/' + name, '');
-      yield* files.symlink(root + '/mise', root + '/' + name);
+      yield* files.symlink(root + '/real/mise', root + '/' + name);
     }
 
     const env = { HOME: root, CLAUDE_CONFIG_DIR: root, PATH: root + ':/usr/bin:/bin' };
