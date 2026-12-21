@@ -34,7 +34,9 @@ Preserve unrelated work. Keep real user data unchanged. Follow
 [verification](../../playbooks/verify.md) for every check. If you have no change to deliver, return
 the evidence and blocker without publishing.
 
-Complete verification and independent review as described in the shared playbook before handoff.
+When the change is finished, [prune its comments](../../playbooks/prune-comments.md). Then complete
+verification and independent review as described in the shared playbook before handoff. Prune any
+repair before you recheck it.
 
 ## Hand off the change
 

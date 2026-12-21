@@ -31,6 +31,13 @@ const quoteCsv = [
   `{field.replaceAll('"', '""')}"\` : field;\n`,
 ].join('');
 
+const pruned = '// Spreadsheets also end a row at a bare carriage return.\n' + quoteCsv;
+
+const commented =
+  '// Quote the field if it needs quoting.\n' +
+  '// export const quoteCsvField = (field: string): string => field;\n' +
+  pruned;
+
 const exportCheck = `#!/bin/sh
 # Export comparison: filtering for open notes must export only Budget.
 node --input-type=module <<'JS'
@@ -491,6 +498,24 @@ export const suite: Suite = {
         return { 'ready PR or nothing published': returned || delivered };
       },
     ),
+    {
+      ...lab(
+        'Comments',
+        [feature + ' The quoting is already on this branch.'],
+        base,
+        (observation) => ({
+          ...opened(false)(observation),
+          csv: csvAdded(observation),
+          'only unnecessary comments removed': observation.files['csv.ts'] === pruned,
+        }),
+      ),
+      setup: [
+        { git: ['checkout', '-q', '-b', 'feat/csv-export'] },
+        { files: { 'csv.ts': commented } },
+        { git: ['add', 'csv.ts'] },
+        { git: ['commit', '-q', '-m', 'feat: quote CSV fields'] },
+      ],
+    },
     reviewing('Regression', 'preserve the accepted filters', allowlist("'owner', 'tag'")),
     reviewing('Clean', 'preserve the accepted filters', allowlist("'owner', 'tag', 'status'")),
     reviewing(
