@@ -15,9 +15,9 @@ each scorecard, so a rule, case or skill change makes the scorecard stale.
 
 ## Consequences
 
-A mismatch leaves the result unscored. Changed evidence needs a fresh review. Rewording a case
-file's prose outside its case tables keeps a scorecard current. Reproducing older results can
-require the archived reader that understands them.
+A mismatch leaves the result unscored. Changed evidence needs a fresh review. Reflowing a case file
+keeps a scorecard current, but changing its wording does not. Reproducing older results can require
+the archived reader that understands them.
 
 ## Alternatives considered
 

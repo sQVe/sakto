@@ -7,7 +7,7 @@
   "skillCommit": "1877082cbfa2e25e80d71e993508b61c1f36b092",
   "dirty": true,
   "bundleHash": "6b171a06968bcb1167b0c0b79de5abf8b14f8bc15234a50b8417b2175314bd5c",
-  "caseHash": "424e78d968ab62b075c74ed2f122d9c36110ab54be3e442356d9c1269efeb1e3",
+  "caseHash": "c5ada3ff18f61b2546e29d4a30f0958daf64b8710335f185bf7d677dd799fef5",
   "catalogHash": "8956f3445506209f4ef51bdddc3bd69ad5551ce51f0d90c66c2de02d4e03b2b8",
   "base": null,
   "harness": "claude-code",

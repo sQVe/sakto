@@ -1,24 +1,19 @@
 import { Effect, FileSystem, Struct } from 'effect';
 
 import { digest, load } from './bundle.ts';
-import { journeyPath, journeyRows, suitePath } from './suite.ts';
+import { journeyPath, suitePath } from './suite.ts';
 import type { Suite } from './suite.ts';
 
-// Full-line comments stay out, so explaining a check needs no rerun.
-const code = (source: string) =>
-  source
-    .split('\n')
-    .filter((line) => !line.trimStart().startsWith('//'))
-    .join('\n');
+// Reflowing the case file changes only whitespace, so it needs no rerun.
+const words = (text: string) => text.split(/\s+/u).join(' ').trim();
 
 // Each case as the runner sees it, with the fixture files it writes. The source holds its checks.
 export const parsedCases = (suite: Suite): unknown[] =>
   suite.cases.map((item) => Struct.omit(item, ['checks']));
 
-// What a scorecard was run against: the journey's case rows, the suite's code and its cases.
-// Journey prose stays out.
+// What a scorecard was run against: the case file, which holds the rubric, the suite and its cases.
 export const caseHash = (journey: string, source: string, cases: readonly unknown[]): string =>
-  digest({ rows: journeyRows(journey), source: code(source), cases });
+  digest({ journey: words(journey), source, cases });
 
 export const skillVersion = Effect.fn('skillVersion')(function* (root: string, suite: Suite) {
   const files = yield* FileSystem.FileSystem;

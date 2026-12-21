@@ -22,18 +22,19 @@ Before a skill PR is marked ready, run `pnpm run evals check`. It fails for a sk
 unless its newest scorecard matching the current bundle and case hashes and grading revision has a
 passing trial for every case. A pass counts only with a passing review, every check true and no
 permission denials. Changing the skill, any guidance it links or its cases therefore requires a new
-live run. The case hash covers the rows of the case file's tables, the suite's code and each case as
-the runner sees it: prompts, setup and fixture files. It leaves out the case file's prose, full-line
-comments in the suite and test files. The repository check stays offline: it checks that each
-scorecard sits under its skill and that every pass agrees with its review, checks and denials.
+live run. The case hash covers the case file's words, which hold the rubric, the suite's source and
+each case as the runner sees it: prompts, setup and fixture files. It ignores whitespace in the case
+file and leaves out test files. Each scorecard has its own format version. The repository check
+stays offline: it checks that each scorecard sits under its skill and that every pass agrees with
+its review, checks and denials.
 
 ## Consequences
 
 Anyone can rerun a skill months later and compare with `pnpm run evals compare <skill>`, against the
 previous scorecard or a stated baseline run. Both checks stay offline because they compare hashes
 and never start a model. A one-word edit to a shared playbook can require reruns for every skill
-with a suite that links it. Rewording the case file's prose does not. A skill PR can still merge
-stale if nobody runs the readiness check.
+with a suite that links it, and so can any wording change to its case file. Reflowing the case file
+does not. A skill PR can still merge stale if nobody runs the readiness check.
 
 ## Alternatives considered
 
