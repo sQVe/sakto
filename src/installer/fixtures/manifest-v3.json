@@ -1,4 +1,8 @@
 {
   "version": 3,
-  "skills": {}
+  "skills": {
+    "plain": {
+      "SKILL.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  }
 }

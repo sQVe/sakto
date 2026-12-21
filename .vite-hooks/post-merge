@@ -27,7 +27,7 @@ for skills in "$HOME"/.agents/skills "$HOME"/.claude*/skills "$HOME"/.codex*/ski
   skills=$(cd -P "$skills" && pwd -P)
 
   echo "sakto: updating $skills"
-  mise exec -- pnpm --silent sakto update -d "$skills" || status=1
+  mise exec -- pnpm --silent sakto install -d "$skills" || status=1
 done
 
 exit "$status"

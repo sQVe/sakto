@@ -30,43 +30,32 @@ const record = Schema.Record(Schema.String, hash).check(
   }),
 );
 
-const versionOne = Schema.Struct({
-  version: Schema.Literal(1),
-  skills: Schema.Record(skillName, record),
-});
+const skills = Schema.Record(skillName, record);
 
-const versionTwo = Schema.Struct({
-  version: Schema.Literal(2),
-  // True when the folder took every skill, so updates add skills new to the checkout.
-  all: Schema.Boolean,
-  skills: Schema.Record(skillName, record),
-});
+const versionOne = Schema.Struct({ version: Schema.Literal(1), skills });
 
-export const manifestVersion = 2;
+// Version 2's `all` flag is accepted and ignored.
+const versionTwo = Schema.Struct({ version: Schema.Literal(2), all: Schema.Boolean, skills });
+
+export const manifestVersion = 3;
+
+const versionThree = Schema.Struct({ version: Schema.Literal(manifestVersion), skills });
 
 const decodeVersion = Schema.decodeUnknownOption(
   Schema.fromJsonString(Schema.Struct({ version: Schema.Finite })),
 );
 
 const decodeAny = Schema.decodeEffect(
-  Schema.fromJsonString(Schema.Union([versionOne, versionTwo])),
+  Schema.fromJsonString(Schema.Union([versionOne, versionTwo, versionThree])),
   {
     onExcessProperty: 'error',
   },
 );
 
-interface Manifest {
-  all: boolean;
-  skills: typeof versionTwo.Type.skills;
-}
-
 export const isNewerManifest = (text: string): boolean =>
   decodeVersion(text).pipe(Option.exists(({ version }) => version > manifestVersion));
 
-export const decodeManifest = (text: string): Effect.Effect<Manifest, Schema.SchemaError> =>
-  decodeAny(text).pipe(
-    Effect.map((manifest) => ({
-      all: manifest.version === 2 && manifest.all,
-      skills: manifest.skills,
-    })),
-  );
+export const decodeManifest = (
+  text: string,
+): Effect.Effect<typeof skills.Type, Schema.SchemaError> =>
+  decodeAny(text).pipe(Effect.map((manifest) => manifest.skills));

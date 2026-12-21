@@ -9,19 +9,17 @@ import { decodeManifest, isNewerManifest } from './manifest.ts';
 const fixture = (name: string) =>
   readFileSync(new URL('fixtures/' + name + '.json', import.meta.url), 'utf8');
 
-it.effect('reads the previous manifest as chosen skills and the current one as recorded', () =>
+it.effect('reads the skills of every earlier manifest version', () =>
   Effect.gen(function* () {
-    const previous = yield* decodeManifest(fixture('manifest-v1'));
-    const current = yield* decodeManifest(fixture('manifest-v2'));
-    expect(previous.all).toBe(false);
-    expect(current.all).toBe(true);
-    expect(Object.keys(current.skills)).toEqual(['plain']);
+    for (const name of ['manifest-v1', 'manifest-v2', 'manifest-v3']) {
+      expect(Object.keys(yield* decodeManifest(fixture(name)))).toEqual(['plain']);
+    }
   }),
 );
 
 it.effect('tells a newer manifest apart from a malformed one', () =>
   Effect.gen(function* () {
-    expect(isNewerManifest(fixture('manifest-v3'))).toBe(true);
+    expect(isNewerManifest(fixture('manifest-v4'))).toBe(true);
 
     const malformed = fixture('manifest-v2-malformed');
     expect(isNewerManifest(malformed)).toBe(false);

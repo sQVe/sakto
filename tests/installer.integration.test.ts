@@ -43,25 +43,25 @@ const fixture = Effect.fn('fixture')(function* () {
   });
 
   const run = (...args: string[]) => sakto('install', ...args);
-  const update = (...args: string[]) => sakto('update', ...args);
 
-  return { run, update, root, destination, files, entry };
+  return { run, root, destination, files, entry };
 });
 
 it.live(
-  'previews then installs only selected guidance independently of the checkout',
+  'previews then installs every skill independently of the checkout',
   () =>
     Effect.gen(function* () {
       const { run, root, destination, files, entry } = yield* fixture();
-      const preview = yield* run('--destination', destination, '--dry-run', 'inspect');
+      const preview = yield* run('--destination', destination, '--dry-run');
       expect(preview.output).toContain('add inspect');
+      expect(preview.output).toContain('add plain');
       expect(preview.status).toBe(0);
       expect(yield* files.exists(destination)).toBe(false);
 
-      const result = yield* run('-d', destination, 'inspect');
+      const result = yield* run('-d', destination);
       expect(result).toMatchObject({ status: 0, error: '' });
       yield* files.rename(root, root + '-hidden');
-      expect(yield* files.exists(destination + '/plain')).toBe(false);
+      expect(yield* files.exists(destination + '/plain/SKILL.md')).toBe(true);
 
       expect(yield* files.readFileString(destination + '/inspect/SKILL.md')).toBe(
         entry.replace('../../', ''),
@@ -79,7 +79,7 @@ it.live(
 );
 
 it.live(
-  'protects the entire selection across updates and ownership conflicts',
+  'protects other tools and local edits across updates',
   () =>
     Effect.gen(function* () {
       const { run, root, destination, files } = yield* fixture();
@@ -91,11 +91,12 @@ it.live(
       const fyr = root + '/fyr';
 
       yield* files.symlink(fyr, plain);
-      const conflict = yield* run('-d', destination);
-      expect(conflict.status).toBe(1);
-      expect(conflict.error).toContain(plain);
+      const taken = yield* run('-d', destination);
+      expect(taken).toMatchObject({ status: 0, error: '' });
+      expect(taken.output).toContain('skipped plain: the folder holds another plain');
       expect(yield* files.readLink(plain)).toBe(fyr);
-      expect(yield* files.readDirectory(destination)).toEqual(['plain']);
+      yield* files.remove(inspect, { recursive: true });
+      yield* files.remove(manifest);
 
       yield* files.remove(plain);
       expect((yield* run('-d', destination)).status).toBe(0);
@@ -119,12 +120,13 @@ it.live(
       yield* files.writeFileString(note, 'Read only.');
       yield* files.writeFileString(inspect + '/extra', 'mine');
       yield* files.writeFileString(root + '/playbooks/look.md', 'Updated');
-      const updated = yield* run('-d', destination, 'inspect');
+      const updated = yield* run('-d', destination);
       expect(updated.output).toContain('update inspect');
+      expect(updated.output).toContain('update plain');
       expect(yield* files.exists(note)).toBe(false);
       expect(yield* files.readFileString(inspect + '/extra')).toBe('mine');
       expect(yield* files.readFileString(inspect + '/playbooks/look.md')).toBe('Updated');
-      expect(yield* files.readFileString(plain + '/SKILL.md')).toContain('Explain.\n---\nExplain.');
+      expect(yield* files.readFileString(plain + '/SKILL.md')).toContain('Explain.\n---\nNew.');
     }).pipe(Effect.provide(NodeServices.layer)),
   40000,
 );
@@ -136,13 +138,13 @@ it.live(
       const { run, root, destination, files } = yield* fixture();
       const guide = root + '/playbooks/look.md';
       yield* files.writeFileString(guide, '[outside](../../secret.md)');
-      const escape = yield* run('-d', destination, 'plain', 'inspect');
+      const escape = yield* run('-d', destination);
       expect(escape.status).toBe(1);
       expect(escape.error).toContain('../../secret.md');
       expect(yield* files.exists(destination)).toBe(false);
 
       yield* files.remove(guide);
-      const missing = yield* run('-d', destination, 'plain', 'inspect');
+      const missing = yield* run('-d', destination);
       expect(missing.status).toBe(1);
       expect(missing.error).toContain('look.md');
       expect(yield* files.exists(destination)).toBe(false);
@@ -150,7 +152,7 @@ it.live(
       yield* files.makeDirectory(destination);
       const manifest = destination + '/.sakto.json';
       yield* files.writeFileString(manifest, '{}');
-      const invalid = yield* run('-d', destination, 'plain');
+      const invalid = yield* run('-d', destination);
       expect(invalid.status).toBe(1);
       expect(invalid.error).toContain(manifest);
       expect(yield* files.readDirectory(destination)).toEqual(['.sakto.json']);
@@ -160,42 +162,11 @@ it.live(
 );
 
 it.live(
-  'keeps boolean skill names positional during previews',
-  () =>
-    Effect.gen(function* () {
-      const { run, root, destination, files } = yield* fixture();
-
-      for (const [flag, name] of [
-        ['-n', 'false'],
-        ['--dry-run', 'off'],
-      ] as const) {
-        const skill = root + '/skills/' + name;
-        yield* files.makeDirectory(skill);
-
-        yield* files.writeFileString(
-          skill + '/SKILL.md',
-          '---\nname: "' + name + '"\ndescription: Check.\n---\nTest.',
-        );
-
-        const result = yield* run('-d', destination, flag, name);
-        expect(yield* files.exists(destination)).toBe(false);
-
-        expect(result).toEqual({
-          status: 0,
-          error: '',
-          output: 'Dry run. No files written.\nadd ' + name + '\n',
-        });
-      }
-    }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
-);
-
-it.live(
   'rejects ambiguous ownership before updating any files',
   () =>
     Effect.gen(function* () {
       const { run, root, destination, files } = yield* fixture();
-      expect((yield* run('-d', destination, 'plain')).status).toBe(0);
+      expect((yield* run('-d', destination)).status).toBe(0);
       const manifest = destination + '/.sakto.json';
       const target = destination + '/plain/SKILL.md';
       const original = yield* files.readFileString(target);
@@ -207,7 +178,7 @@ it.live(
 
       yield* files.writeFileString(manifest, duplicate);
       yield* files.writeFileString(root + '/skills/plain/SKILL.md', original + ' New.');
-      const result = yield* run('-d', destination, 'plain');
+      const result = yield* run('-d', destination);
       expect(result.status).toBe(1);
       expect(result.error).toContain(manifest);
       expect(yield* files.readFileString(target)).toBe(original);
@@ -221,14 +192,14 @@ it.live(
   () =>
     Effect.gen(function* () {
       const { run, root, destination, files } = yield* fixture();
-      expect((yield* run('-d', destination, 'plain')).status).toBe(0);
+      expect((yield* run('-d', destination)).status).toBe(0);
       const manifest = destination + '/.sakto.json';
       const original = yield* files.readFileString(manifest);
       yield* files.writeFileString(manifest, '\uFEFF' + original);
       const source = root + '/skills/plain/SKILL.md';
       const updated = (yield* files.readFileString(source)) + ' New.';
       yield* files.writeFileString(source, updated);
-      const result = yield* run('-d', destination, 'plain');
+      const result = yield* run('-d', destination);
       expect(result.status).toBe(0);
       expect(yield* files.readFileString(destination + '/plain/SKILL.md')).toBe(updated);
       expect(yield* files.readFileString(manifest)).not.toBe(original);
@@ -242,7 +213,7 @@ it.live(
     Effect.gen(function* () {
       const { run, root, destination, files } = yield* fixture();
       yield* files.symlink(root + '/skills', destination);
-      const result = yield* run('-d', destination + '/../out', 'plain');
+      const result = yield* run('-d', destination + '/../out');
       expect(result.status).toBe(1);
       expect(result.error).toContain(destination);
       expect(yield* files.exists(root + '/out')).toBe(false);
@@ -275,7 +246,7 @@ it.live(
     Effect.gen(function* () {
       const { run, root, destination, files } = yield* fixture();
       yield* files.symlink(root + '/skills', destination);
-      const result = yield* run('-d', destination + '//../out', 'plain');
+      const result = yield* run('-d', destination + '//../out');
       expect(result.status).toBe(1);
       expect(result.error).toContain(destination);
       expect(yield* files.exists(root + '/out')).toBe(false);
@@ -342,7 +313,7 @@ it.live(
       yield* files.writeFileString(root + '/playbooks/look.md', '[a](note.md) [b](Note.md)');
       yield* files.writeFileString(root + '/playbooks/note.md', 'leaf');
       yield* files.writeFileString(root + '/playbooks/Note.md', 'leaf');
-      const result = yield* run('-d', destination, 'plain', 'inspect');
+      const result = yield* run('-d', destination);
       expect(result.status).toBe(1);
       expect(result.error).toContain('Note.md');
       expect(yield* files.exists(destination)).toBe(false);
@@ -351,7 +322,7 @@ it.live(
 );
 
 it.live(
-  'rejects contradictory ownership for an unselected skill before writes',
+  'rejects contradictory ownership before writes',
   () =>
     Effect.gen(function* () {
       const { run, destination, files } = yield* fixture();
@@ -361,7 +332,7 @@ it.live(
       const text = JSON.stringify({ version: 1, skills: { inspect: record } });
       yield* files.makeDirectory(destination);
       yield* files.writeFileString(manifest, text);
-      const result = yield* run('-d', destination, 'plain');
+      const result = yield* run('-d', destination);
       expect(result.status).toBe(1);
       expect(result.error).toContain(manifest);
       expect(yield* files.readDirectory(destination)).toEqual(['.sakto.json']);
@@ -371,7 +342,7 @@ it.live(
 );
 
 it.live(
-  'rejects unsupported syntax in a selected playbook before any write',
+  'rejects unsupported syntax in a playbook before any write',
   () =>
     Effect.gen(function* () {
       const { run, root, destination, files } = yield* fixture();
@@ -381,7 +352,7 @@ it.live(
         '> <a\n> href="../../secret.md">link</a>',
       );
 
-      const result = yield* run('-d', destination, 'plain', 'inspect');
+      const result = yield* run('-d', destination);
       expect(result.status).toBe(1);
       expect(result.error).toContain('playbooks/look.md');
       expect(result.error).toContain('[note](note.md)');
@@ -401,44 +372,10 @@ const addFresh = Effect.fn('addFresh')(function* (root: string) {
 });
 
 it.live(
-  'updates only the installed skills that the checkout still has',
+  'adds new skills, updates changed ones and removes skills the checkout dropped',
   () =>
     Effect.gen(function* () {
-      const { run, update, root, destination, files } = yield* fixture();
-      expect((yield* run('-d', destination, 'inspect', 'plain')).status).toBe(0);
-
-      yield* files.writeFileString(root + '/principles/note.md', 'Updated.');
-      yield* files.remove(root + '/skills/plain', { recursive: true });
-      yield* addFresh(root);
-
-      const result = yield* update('-d', destination);
-      expect(result).toMatchObject({ status: 0, error: '' });
-      expect(result.output).toContain('update inspect');
-      expect(result.output).toContain('skipped plain: not in this checkout');
-
-      expect(result.output).toContain(
-        'skipped fresh: not installed here. Run sakto install -d "' +
-          destination +
-          '" fresh to add it',
-      );
-
-      expect(yield* files.readFileString(destination + '/inspect/principles/note.md')).toBe(
-        'Updated.',
-      );
-
-      expect(yield* files.exists(destination + '/plain/SKILL.md')).toBe(true);
-      expect(yield* files.exists(destination + '/fresh')).toBe(false);
-
-      expect(yield* files.readFileString(destination + '/.sakto.json')).toContain('"plain"');
-    }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
-);
-
-it.live(
-  'adds new skills on update to a folder that installed every skill',
-  () =>
-    Effect.gen(function* () {
-      const { run, update, root, destination, files } = yield* fixture();
+      const { run, root, destination, files } = yield* fixture();
       expect((yield* run('-d', destination)).status).toBe(0);
 
       yield* files.writeFileString(
@@ -446,33 +383,107 @@ it.live(
         '---\nname: plain\ndescription: Explain.\n---\nChanged.',
       );
 
-      expect((yield* run('-d', destination, 'plain')).output).toContain('update plain');
+      yield* files.remove(root + '/skills/inspect', { recursive: true });
       yield* addFresh(root);
 
-      const result = yield* update('-d', destination);
+      const result = yield* run('-d', destination);
       expect(result).toMatchObject({ status: 0, error: '' });
-      expect(result.output).toContain('add fresh');
-      expect(result.output).not.toContain('not installed here');
-      expect(yield* files.exists(destination + '/fresh/SKILL.md')).toBe(true);
+      const actions = result.output.trim().split('\n').toSorted();
+
+      expect(actions).toEqual(['add fresh', 'remove inspect', 'update plain']);
+
+      expect((yield* files.readDirectory(destination)).toSorted()).toEqual([
+        '.sakto.json',
+        'fresh',
+        'plain',
+      ]);
+
+      expect(yield* files.readFileString(destination + '/plain/SKILL.md')).toContain('Changed.');
+      expect(yield* files.readFileString(destination + '/.sakto.json')).not.toContain('inspect');
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
 );
 
 it.live(
-  'adds new skills on update once a complete subset installs every skill',
+  'removes only unchanged files of a dropped skill',
   () =>
     Effect.gen(function* () {
-      const { run, update, root, destination, files } = yield* fixture();
-      expect((yield* run('-d', destination, 'inspect', 'plain')).status).toBe(0);
-      const manifest = yield* files.readFileString(destination + '/.sakto.json');
+      const { run, root, destination, files } = yield* fixture();
+      expect((yield* run('-d', destination)).status).toBe(0);
+      const inspect = destination + '/inspect';
+      const manifest = destination + '/.sakto.json';
+      const note = inspect + '/principles/note.md';
+      yield* files.remove(root + '/skills/inspect', { recursive: true });
+      yield* files.writeFileString(note, 'local');
+      const before = yield* files.readFileString(manifest);
 
+      const edited = yield* run('-d', destination);
+      expect(edited.status).toBe(1);
+      expect(edited.error).toContain(note);
+      expect(yield* files.readFileString(note)).toBe('local');
+      expect(yield* files.exists(inspect + '/SKILL.md')).toBe(true);
+      expect(yield* files.readFileString(manifest)).toBe(before);
+
+      yield* files.writeFileString(note, 'Read only.');
+      yield* files.writeFileString(inspect + '/playbooks/mine.md', 'mine');
+      const removed = yield* run('-d', destination);
+      expect(removed).toMatchObject({ status: 0, error: '' });
+      expect(removed.output).toContain('remove inspect');
+      expect(yield* files.readDirectory(inspect)).toEqual(['playbooks']);
+      expect(yield* files.readDirectory(inspect + '/playbooks')).toEqual(['mine.md']);
+      expect(yield* files.readFileString(manifest)).not.toContain('inspect');
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'previews a removal, then forgets a dropped skill whose folder is already gone',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+      expect((yield* run('-d', destination)).status).toBe(0);
+      const manifest = destination + '/.sakto.json';
+      yield* files.remove(root + '/skills/inspect', { recursive: true });
+      const before = yield* files.readFileString(manifest);
+
+      const preview = yield* run('-n', '-d', destination);
+      expect(preview.output).toContain('remove inspect');
+      expect(yield* files.exists(destination + '/inspect/SKILL.md')).toBe(true);
+      expect(yield* files.readFileString(manifest)).toBe(before);
+
+      yield* files.remove(destination + '/inspect', { recursive: true });
       const result = yield* run('-d', destination);
       expect(result).toMatchObject({ status: 0, error: '' });
-      expect(result.output).toContain('follow every skill');
-      expect(yield* files.readFileString(destination + '/.sakto.json')).not.toBe(manifest);
-      yield* addFresh(root);
+      expect(result.output).toContain('remove inspect');
+      expect(yield* files.readFileString(manifest)).not.toContain('inspect');
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
 
-      expect((yield* update('-d', destination)).output).toContain('add fresh');
+it.live(
+  'adds new skills to a folder installed with chosen skills by an earlier sakto',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+      expect((yield* run('-d', destination)).status).toBe(0);
+      const manifest = destination + '/.sakto.json';
+      const current = yield* files.readFileString(manifest);
+
+      for (const version of [
+        '"version": 1',
+        '"version": 2,\n  "all": false',
+        '"version": 2,\n  "all": true',
+      ]) {
+        yield* files.writeFileString(manifest, current.replace('"version": 3', version));
+        yield* files.remove(destination + '/fresh', { recursive: true }).pipe(Effect.ignore);
+        yield* files.remove(root + '/skills/fresh', { recursive: true }).pipe(Effect.ignore);
+        yield* addFresh(root);
+
+        const result = yield* run('-d', destination);
+        expect(result).toMatchObject({ status: 0, error: '' });
+        expect(result.output).toContain('add fresh');
+        expect(yield* files.readFileString(manifest)).toContain('"version": 3');
+      }
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
 );
@@ -481,14 +492,14 @@ it.live(
   'skips a new skill on update when the folder holds another skill of that name',
   () =>
     Effect.gen(function* () {
-      const { run, update, root, destination, files } = yield* fixture();
+      const { run, root, destination, files } = yield* fixture();
       expect((yield* run('-d', destination)).status).toBe(0);
       yield* addFresh(root);
       yield* files.writeFileString(root + '/principles/note.md', 'Updated.');
       yield* files.makeDirectory(destination + '/fresh');
       yield* files.writeFileString(destination + '/fresh/SKILL.md', 'Mine.');
 
-      const result = yield* update('-d', destination);
+      const result = yield* run('-d', destination);
       expect(result).toMatchObject({ status: 0, error: '' });
       expect(result.output).toContain('skipped fresh: the folder holds another fresh');
       expect(yield* files.readFileString(destination + '/fresh/SKILL.md')).toBe('Mine.');
@@ -505,7 +516,7 @@ it.live(
   () =>
     Effect.gen(function* () {
       const { run, destination, files } = yield* fixture();
-      const manifest = '{"version": 3, "skills": {}}';
+      const manifest = '{"version": 4, "skills": {}}';
       yield* files.makeDirectory(destination, { recursive: true });
       yield* files.writeFileString(destination + '/.sakto.json', manifest);
 
@@ -519,22 +530,22 @@ it.live(
 );
 
 it.live(
-  'skips an invalid new skill on update and still updates the others',
+  'stops before writing when a new skill has an invalid source',
   () =>
     Effect.gen(function* () {
-      const { run, update, root, destination, files } = yield* fixture();
+      const { run, root, destination, files } = yield* fixture();
       expect((yield* run('-d', destination)).status).toBe(0);
       yield* files.makeDirectory(root + '/skills/broken');
       yield* files.writeFileString(root + '/skills/broken/SKILL.md', 'No frontmatter.');
       yield* files.writeFileString(root + '/principles/note.md', 'Updated.');
 
-      const result = yield* update('-d', destination);
-      expect(result).toMatchObject({ status: 0, error: '' });
-      expect(result.output).toContain('skipped broken: its source in this checkout is invalid');
+      const result = yield* run('-d', destination);
+      expect(result.status).toBe(1);
+      expect(result.error).toContain('broken');
       expect(yield* files.exists(destination + '/broken')).toBe(false);
 
       expect(yield* files.readFileString(destination + '/inspect/principles/note.md')).toBe(
-        'Updated.',
+        'Read only.',
       );
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
