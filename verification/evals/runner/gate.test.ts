@@ -107,6 +107,10 @@ it('lists a trial that only its review failed instead of rejecting it', () => {
   expect(freshness(input([card([{ ...entry('fail'), review }])]), misses)).toEqual([]);
   expect(misses).toEqual(['implement: case Ready failed review: Names an unrun check.']);
   expect(freshness(input([card([{ ...entry('fail'), review, failed: ['x'] }])]))).toHaveLength(1);
+
+  for (const denied of [1, null]) {
+    expect(freshness(input([card([{ ...entry('fail'), review, denied }])]))).toHaveLength(1);
+  }
 });
 
 it('rejects a pass that disagrees with its review, checks or denials', () => {

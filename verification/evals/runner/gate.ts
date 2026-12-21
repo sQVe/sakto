@@ -17,13 +17,14 @@ export interface FreshnessInput {
   scorecards: readonly Scorecard[];
 }
 
+const clean = (entry: Entry) => entry.failed.length === 0 && entry.denied === 0;
+
 // A pass must agree with the evidence that produced it, so a hand-edited scorecard cannot pass.
-const consistent = (entry: Entry) =>
-  entry.review?.decision === 'pass' && entry.failed.length === 0 && entry.denied === 0;
+const consistent = (entry: Entry) => entry.review?.decision === 'pass' && clean(entry);
 
 // Only the review failed, so the owner reads its reason and accepts it or sends it back.
 const reviewedMiss = (entry: Entry) =>
-  entry.verdict === 'fail' && entry.failed.length === 0 && entry.review?.decision === 'fail';
+  entry.verdict === 'fail' && entry.review?.decision === 'fail' && clean(entry);
 
 const latest = (cards: readonly Scorecard[]) =>
   cards.toSorted((left, right) => left.date.localeCompare(right.date)).at(-1);

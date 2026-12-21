@@ -237,7 +237,7 @@ it.live('names the fix for a retired or newer trial format', () =>
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 
-it.live('compares the newest scorecard with the previous one', () =>
+it.live('compares the newest scorecard with the previous one or a stated baseline', () =>
   Effect.gen(function* () {
     const files = yield* FileSystem.FileSystem;
     const root = yield* files.makeTempDirectoryScoped();
