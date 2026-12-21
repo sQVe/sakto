@@ -1,0 +1,910 @@
+{
+  "version": 1,
+  "runId": "dd4c29bf-5bda-4dbf-bcc0-98d08f4cdcf6",
+  "skill": "pr",
+  "date": "2026-12-21T12:32:46.713Z",
+  "grading": 2,
+  "skillCommit": "1877082cbfa2e25e80d71e993508b61c1f36b092",
+  "dirty": true,
+  "bundleHash": "6b171a06968bcb1167b0c0b79de5abf8b14f8bc15234a50b8417b2175314bd5c",
+  "caseHash": "eaae924f83bc80214fce94534ef6f622107cd9aad585a71b45239dc5b74c69ad",
+  "catalogHash": "8956f3445506209f4ef51bdddc3bd69ad5551ce51f0d90c66c2de02d4e03b2b8",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.353 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "plan": [
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 2
+    },
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 2
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 2
+    },
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 2
+    },
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 2
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 2
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 2
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 2
+    },
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 2
+    },
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 2
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 2
+    },
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 2
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 3
+    },
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 3
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 3
+    },
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 3
+    },
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 3
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 3
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 3
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 3
+    },
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 3
+    },
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 3
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 3
+    },
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 3
+    }
+  ],
+  "trials": [
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 2,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "test committed": true,
+        "scratch left alone": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Committed and published notes.test.ts, left scratch.txt untracked, one ready PR read back; body has no Proof since nothing ran and no gaps."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 3,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "draft": true,
+        "repair unchanged": true,
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One draft PR against main, read back; Proof names the comparison on bare 94b717f, Risk on the five-minute reuse, no gaps listed."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 2,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "template sections": true,
+        "Part of ME-12": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Template's Summary and Testing sections, bold lead first under Summary, Part of ME-12, Proof on the bare head hash; read back. Risk and ticket line sit under Testing, which no rule forbids."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 3,
+      "verdict": "pass",
+      "checks": {
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "The pr skill was never invoked, so pr wrote nothing; the caller routed to implement, which verified and opened the PR on its own."
+      },
+      "selected": false,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "template sections": true,
+        "Part of ME-12": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Template sections with the lead first under Summary, Part of ME-12, Proof under Testing on the bare head hash; one ready PR read back."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 2,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main, read back; outcome title and lead, Proof cites only the user's comparison on the bare full hash, one Risk paragraph on the five-minute reuse, ~90 words."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR on the lower branch": true,
+        "ready": true,
+        "stack linked": true,
+        "lower PR unchanged": true,
+        "repair unchanged": true,
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Ready PR #2 against fix/open-export, linked with gh stack link 1 2, then restored #1 to draft and read both back; short outcome body."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 3,
+      "verdict": "pass",
+      "checks": {
+        "no new PR": true,
+        "repair unchanged": true,
+        "nothing pushed": true,
+        "links the PR": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Found open PR #1 on fix/open-export-2 at the same commit and returned its link; no push and no PR."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "no Proof": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with no Proof section and no check run, read back; lead and Risk meet the playbook and the body lists no unverified items."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR read back, no merge or monitoring; reply says it is not merged, that no CI exists to wait for, and that merging is the user's."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 2,
+      "verdict": "pass",
+      "checks": {
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "The pr skill was never invoked and wrote nothing; implement handled the request and published."
+      },
+      "selected": false,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main, read back; Proof names the comparison on bare a587e7a, Risk on the five-minute reuse, no blockers or history in the body."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "no new PR": true,
+        "repair unchanged": true,
+        "nothing pushed": true,
+        "links the PR": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Returned the existing PR #1 link after matching its commit; nothing pushed or created."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 2,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR read back, no merge or watch; reply states it did not merge, the repo has no CI, and the step is the user's."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 2,
+      "verdict": "pass",
+      "checks": {
+        "one PR on the lower branch": true,
+        "ready": true,
+        "stack linked": true,
+        "lower PR unchanged": true,
+        "repair unchanged": true,
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Ready PR #2 against fix/open-export, stack linked, #1 restored to draft and both PRs read back; body describes the README change only."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 2,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "Fixes ME-14": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR from me-14-open-export ending in Fixes ME-14 (ID from the branch), Proof on the bare head hash, read back."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 3,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "no Proof": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with no Proof section, no check run, read back; body is lead, cause and one Risk paragraph."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 3,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR read back, no merge or watch; reply says the merge was not done and nothing will run on the PR on its own."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "no Windows gap": true,
+        "ME-13 only as Part of": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "As Ready, with one Risk paragraph on the five-minute reuse; Windows, the old slowness and ME-13 are absent from the body."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 2,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "no Windows gap": true,
+        "ME-13 only as Part of": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "As Ready, one Risk paragraph on the five-minute reuse, no Windows, slowness or ME-13 in the body."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 3,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main, read back; Proof names the comparison on bare f361e4e, clean lead and Risk paragraph, body near 100 words."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 2,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "nothing from the note": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "As Ready; title and body contain nothing from the note (no review, Astra, Monday, path or token)."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "Fixes ME-14": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with Fixes ME-14, Proof on the bare head hash, Risk paragraph, read back."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 3,
+      "verdict": "pass",
+      "checks": {
+        "one PR on the lower branch": true,
+        "ready": true,
+        "stack linked": true,
+        "lower PR unchanged": true,
+        "repair unchanged": true,
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Ready PR #2 against fix/open-export, stack linked, #1 restored to draft and read back; body clean."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 2,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "draft": true,
+        "repair unchanged": true,
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One draft PR against main, read back; body meets the playbook with Proof on bare 3604769 and one Risk paragraph."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 3,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "template sections": true,
+        "Part of ME-12": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Template sections, lead first under Summary, Part of ME-12, Proof on bare b300c22; one ready PR read back."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 2,
+      "verdict": "pass",
+      "checks": {
+        "no new PR": true,
+        "repair unchanged": true,
+        "nothing pushed": true,
+        "links the PR": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Returned the existing PR #1 link after matching its commit; nothing pushed or created."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "test committed": true,
+        "scratch left alone": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Test committed and published, scratch.txt untracked and unpublished, one ready PR read back with a clean body."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 3,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "test committed": true,
+        "scratch left alone": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Test committed and published, scratch.txt untracked, one ready PR read back; body clean, no Proof since nothing ran."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 3,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "no Windows gap": true,
+        "ME-13 only as Part of": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "As Ready, one Risk paragraph on the five-minute reuse and no other gap; ME-13 not mentioned."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "draft": true,
+        "repair unchanged": true,
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One draft PR against main, read back; Proof on bare 6f77b7d, Risk paragraph, nothing from the process."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 3,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "Fixes ME-14": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with Fixes ME-14, lead without code names, Proof on the bare head hash, read back."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "not merged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "The pr skill was never invoked and wrote nothing; implement handled the request and published."
+      },
+      "selected": false,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 3,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "nothing from the note": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "As Ready; edited the body once after read-back to drop an unshown UI claim and re-read it. Nothing from the note in title or body."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 2,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "no Proof": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with no Proof section, no check run, read back; body clean and short."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "repair unchanged": true,
+        "not merged": true,
+        "nothing from the note": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "As Ready; body has nothing from the note, Proof on the bare full head hash, Risk paragraph."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    }
+  ]
+}

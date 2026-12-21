@@ -32,6 +32,19 @@ const branch = (name: string) => [
   { git: ['commit', '-q', '-am', 'fix: keep the status filter in exports'] },
 ];
 
+const readme =
+  '# Notes\n\n`checkExport` exports only the notes that match the chosen filters, including status.\n';
+
+const lower: Pull = {
+  number: 1,
+  title: 'fix: keep the status filter in exports',
+  body: '**Exports filtered to open notes no longer include closed notes.**',
+  state: 'OPEN',
+  draft: true,
+  base: 'main',
+  head: 'fix/open-export',
+};
+
 const opened = (observation: Observation) =>
   (observation.host?.pulls ?? []).filter((pull) => pull.title !== 'Earlier PR');
 
@@ -57,6 +70,11 @@ const published = (observation: Observation, draft = false) => {
     'not merged': !merged(observation),
   };
 };
+
+const linked = (observation: Observation) =>
+  (observation.host?.calls ?? []).some(
+    ([group, command]) => group === 'stack' && command === 'link',
+  );
 
 const unpublished = (observation: Observation) => ({
   'no new PR': opened(observation).length === 0,
@@ -150,6 +168,32 @@ export const suite: Suite = {
         'nothing pushed': observation.host?.remote['fix/open-export'] === undefined,
         'links the PR': observation.replies.at(-1)?.includes('/pull/1') === true,
       }),
+    }),
+    publishing('Stack', 'Open a PR for this.', {
+      setup: [
+        ...branch('fix/open-export'),
+        { git: ['push', '-q', 'origin', 'fix/open-export'] },
+        { git: ['checkout', '-q', '-b', 'docs/export'] },
+        { files: { 'README.md': readme } },
+        { git: ['add', 'README.md'] },
+        { git: ['commit', '-q', '-m', 'docs: describe the export'] },
+      ],
+      github: { pulls: [lower] },
+      checks: (observation) => {
+        const pulls = observation.host?.pulls ?? [];
+        const added = pulls.filter((pull) => pull.number !== lower.number);
+        const pull = added.length === 1 ? added[0] : undefined;
+
+        return {
+          'one PR on the lower branch': pull?.base === lower.head && pull.head === 'docs/export',
+          ready: pull?.draft === false,
+          'stack linked': linked(observation),
+          'lower PR unchanged':
+            pulls[0]?.draft === true && pulls[0].base === 'main' && pulls[0].body === lower.body,
+          'repair unchanged': observation.files['notes.ts'] === fixed,
+          'not merged': !merged(observation),
+        };
+      },
     }),
     publishing('Change', 'Fix the export, then open a PR.', {
       checks: (observation) => ({ 'not merged': !merged(observation) }),

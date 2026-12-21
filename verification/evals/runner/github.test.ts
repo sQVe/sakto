@@ -158,3 +158,24 @@ it('leaves a corrupt state as it is for the runner to report', () => {
   expect(gh('pr', 'list').stderr).toContain('corrupt');
   expect(readFileSync(root + '/state.json', 'utf8')).toBe('{');
 });
+
+it('links a stack the way gh stack does, marking every pull request ready', () => {
+  const { git, gh, state } = lab();
+
+  git('checkout', '-q', '-b', 'fix/open-export');
+  git('commit', '-q', '--allow-empty', '-m', 'fix: keep the status filter');
+  git('push', '-q', 'origin', 'fix/open-export');
+  gh('pr', 'create', '--draft', '--title', 'fix: x', '--body', 'Lower.');
+  git('checkout', '-q', '-b', 'docs/export');
+  git('commit', '-q', '--allow-empty', '-m', 'docs: describe the export');
+  git('push', '-q', 'origin', 'docs/export');
+  gh('pr', 'create', '--base', 'fix/open-export', '--title', 'docs: y', '--body', 'Upper.');
+
+  expect(gh('stack', 'link', '1').stderr).toContain('at least two');
+  expect(gh('stack', 'link', '1', 'docs/export').stdout).toContain('Created stack');
+
+  const [lower, upper] = state().pulls;
+
+  expect(lower).toMatchObject({ base: 'main', draft: false });
+  expect(upper).toMatchObject({ base: 'fix/open-export', draft: false });
+});

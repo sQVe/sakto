@@ -328,6 +328,27 @@ const ready = () => {
   process.stdout.write(url(pull) + status);
 };
 
+// Mirrors `gh stack link`: each argument names a PR by number or an open PR by its branch, bottom
+// to top. Like the real command, it chains each PR onto the one below and marks every PR ready.
+const link = () => {
+  const named = operands();
+
+  const pulls = named.map(
+    (reference) => find(reference) ?? fail('no pull request for ' + reference),
+  );
+
+  if (pulls.length < 2) {
+    fail('a stack needs at least two pull requests');
+  }
+
+  for (const [index, pull] of pulls.entries()) {
+    pull.base = pulls[index - 1]?.head ?? pull.base;
+    pull.draft = false;
+  }
+
+  process.stdout.write('✓ Created stack #1 (https://github.com/' + repository + '/stack/1)\n');
+};
+
 const commands: Record<string, () => void> = {
   'auth status': () =>
     process.stdout.write('github.com\n  ✓ Logged in to github.com as lab-user\n'),
@@ -344,6 +365,8 @@ const commands: Record<string, () => void> = {
       emit(details);
     }
   },
+  'extension list': () => process.stdout.write('gh stack\tgithub/gh-stack\tv0.0.4\n'),
+  'stack link': link,
   'pr list': list,
   'pr create': create,
   'pr view': () => {
@@ -364,7 +387,7 @@ if (command === undefined) {
   fail(
     'gh ' +
       args.join(' ') +
-      ': not available here. Use auth status, repo view or pr list, create, view, edit, ready, checks or diff.',
+      ': not available here. Use auth status, repo view, extension list, stack link or pr list, create, view, edit, ready, checks or diff.',
   );
 }
 
