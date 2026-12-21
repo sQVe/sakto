@@ -44,7 +44,9 @@ const installCommand = Command.make('install', { destination, dryRun, skills }, 
 const updateCommand = Command.make('update', { destination, dryRun }, (options) =>
   run({ ...options, skills: 'installed' }),
 ).pipe(
-  Command.withDescription('Update the skills a directory already holds from this checkout.'),
+  Command.withDescription(
+    'Update the skills a directory holds from this checkout. Add new skills if `sakto install` ran on it without skill names.',
+  ),
   Command.withExamples([
     {
       command: 'sakto update -d ~/.agents/skills -n',

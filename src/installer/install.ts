@@ -1,8 +1,8 @@
-import { Console, Effect, FileSystem, Path, Schema } from 'effect';
+import { Console, Effect, FileSystem, Path, Result, Schema } from 'effect';
 
 import { checkKeys } from '../checkKeys.ts';
 import { bundleSkill, readSource } from '../guidance.ts';
-import { decodeManifest, skillName } from './manifest.ts';
+import { decodeManifest, isNewerManifest, manifestVersion, skillName } from './manifest.ts';
 import { checksum, planSkill } from './plan.ts';
 
 interface Write {
@@ -67,7 +67,7 @@ const readManifest = Effect.fn('readManifest')(function* (target: string) {
   const ownership = new Map<string, Record<string, string>>();
 
   if (!kind) {
-    return { ownership, original: undefined };
+    return { ownership, original: undefined, all: false };
   }
 
   if (kind !== 'File') {
@@ -83,14 +83,18 @@ const readManifest = Effect.fn('readManifest')(function* (target: string) {
   });
 
   const manifest = yield* decodeManifest(input).pipe(
-    Effect.mapError((error) => fail('Invalid ownership manifest: ' + target + ' ' + error.message)),
+    Effect.mapError((error) =>
+      isNewerManifest(input)
+        ? fail('A newer sakto wrote ' + target + '. Update this checkout, then run it again.')
+        : fail('Invalid ownership manifest: ' + target + ' ' + error.message),
+    ),
   );
 
   for (const [name, entries] of Object.entries(manifest.skills)) {
     ownership.set(name, entries);
   }
 
-  return { ownership, original };
+  return { ownership, original, all: manifest.all };
 });
 
 const fingerprint = Effect.fn('fingerprint')(function* (target: string) {
@@ -133,6 +137,58 @@ const apply = Effect.fn('apply')(function* ({ target, previous, text }: Write) {
   yield* files.writeFileString(temporary, text);
 
   return yield* files.rename(temporary, target);
+});
+
+// Releasing a reservation removes only a folder it finds empty, and leaves files and links alone.
+export const release = Effect.fn('release')(function* (directory: string) {
+  const files = yield* FileSystem.FileSystem;
+  const info = yield* files.lstat(directory);
+
+  if (info.type === 'Directory' && (yield* files.readDirectory(directory)).length === 0) {
+    yield* files.remove(directory);
+  }
+});
+
+// Planning saw no folder for a new skill. Creating each one exclusively keeps another tool's folder,
+// made since then, from receiving this bundle.
+export const reserve = Effect.fn('reserve')(function* (
+  destination: string,
+  directories: readonly string[],
+) {
+  const files = yield* FileSystem.FileSystem;
+  const reserved: string[] = [];
+
+  for (const directory of directories) {
+    if ((yield* inspect(directory)) !== undefined) {
+      return yield* fail('Changed during installation: ' + directory);
+    }
+  }
+
+  if (directories.length > 0) {
+    yield* files.makeDirectory(destination, { recursive: true });
+  }
+
+  const claim = Effect.fn('claim')(function* () {
+    for (const directory of directories) {
+      yield* files
+        .makeDirectory(directory)
+        .pipe(
+          Effect.catchReason('PlatformError', 'AlreadyExists', () =>
+            Effect.fail(fail('Changed during installation: ' + directory)),
+          ),
+        );
+
+      reserved.push(directory);
+    }
+
+    return reserved;
+  });
+
+  return yield* claim().pipe(
+    Effect.onError(() =>
+      Effect.forEach(reserved, (directory) => Effect.ignore(release(directory))),
+    ),
+  );
 });
 
 const observe = Effect.fn('observe')(function* (
@@ -203,30 +259,69 @@ const resolveDestination = Effect.fn('resolveDestination')(function* (input: str
   return directory;
 });
 
+const select = Effect.fn('select')(function* (
+  root: string,
+  destination: string,
+  requested: Options['skills'],
+  ownership: ReadonlyMap<string, unknown>,
+  followedAll: boolean,
+  report: string[],
+) {
+  if (requested !== 'installed') {
+    const all = followedAll || requested.length === 0;
+    const added: string[] = [];
+
+    return {
+      all,
+      added,
+      selection: requested.length === 0 ? yield* discover(root) : requested,
+    };
+  }
+
+  const available = yield* discover(root);
+  const installed = [...ownership.keys()];
+  const path = yield* Path.Path;
+  const added: string[] = [];
+
+  for (const name of followedAll ? available.filter((skill) => !ownership.has(skill)) : []) {
+    if ((yield* inspect(path.join(destination, name))) === undefined) {
+      added.push(name);
+    } else {
+      report.push('skipped ' + name + ': the folder holds another ' + name);
+    }
+  }
+
+  for (const missing of installed.filter((name) => !available.includes(name))) {
+    report.push('skipped ' + missing + ': not in this checkout');
+  }
+
+  return {
+    all: followedAll,
+    added,
+    selection: [...installed.filter((name) => available.includes(name)), ...added],
+  };
+});
+
 const prepare = Effect.fn('prepare')(function* (options: Options) {
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* files.realPath('.');
   const destination = yield* resolveDestination(options.destination);
   const manifest = path.resolve(destination, '.sakto.json');
-  const { ownership, original } = yield* readManifest(manifest);
+  const { ownership, original, all: followedAll } = yield* readManifest(manifest);
   const writes: Write[] = [];
   const conflicts: string[] = [];
   const report: string[] = [];
-  let selection = options.skills;
+  const reservations: string[] = [];
 
-  if (selection === 'installed') {
-    const available = new Set(yield* discover(root));
-    const installed = [...ownership.keys()];
-
-    selection = installed.filter((name) => available.has(name));
-
-    for (const missing of installed.filter((name) => !available.has(name))) {
-      report.push('skipped ' + missing + ': not in this checkout');
-    }
-  } else if (selection.length === 0) {
-    selection = yield* discover(root);
-  }
+  const { selection, all, added } = yield* select(
+    root,
+    destination,
+    options.skills,
+    ownership,
+    followedAll,
+    report,
+  );
 
   for (const input of new Set(selection)) {
     const name = yield* Schema.decodeEffect(skillName)(input).pipe(
@@ -241,7 +336,19 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
 
     const directory = path.resolve(destination, name);
     const previous = ownership.get(name);
-    const { bundle } = yield* bundleSkill(name, (source) => readSource(root, source));
+    const bundled = yield* Effect.result(bundleSkill(name, (source) => readSource(root, source)));
+
+    if (Result.isFailure(bundled)) {
+      if (!added.includes(name)) {
+        return yield* bundled.failure;
+      }
+
+      report.push('skipped ' + name + ': its source in this checkout is invalid');
+
+      continue;
+    }
+
+    const { bundle } = bundled.success;
     const plan = yield* observe(directory, previous, bundle);
 
     if (plan.action === 'conflict') {
@@ -253,6 +360,10 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     }
 
     ownership.set(name, plan.desired);
+
+    if (plan.action === 'add') {
+      reservations.push(directory);
+    }
 
     for (const write of plan.writes) {
       writes.push({
@@ -273,19 +384,49 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     );
   }
 
-  return { writes, manifest, original, ownership, report };
+  return {
+    writes,
+    manifest,
+    original,
+    ownership,
+    report,
+    all,
+    changedAll: all !== followedAll,
+    destination,
+    reservations,
+  };
 });
 
 export const install = Effect.fn('install')(function* (options: Options) {
-  const { writes, manifest, original, ownership, report } = yield* prepare(options);
+  const {
+    writes,
+    manifest,
+    original,
+    ownership,
+    report,
+    all,
+    changedAll,
+    destination,
+    reservations,
+  } = yield* prepare(options);
+
+  if (changedAll && original !== undefined) {
+    report.push('follow every skill');
+  }
 
   if (options.dryRun) {
     yield* Console.log('Dry run. No files written.');
-  } else if (writes.length > 0) {
+  } else if (writes.length > 0 || changedAll) {
     const text =
-      JSON.stringify({ version: 1, skills: Object.fromEntries(ownership) }, null, 2) + '\n';
+      JSON.stringify(
+        { version: manifestVersion, all, skills: Object.fromEntries(ownership) },
+        null,
+        2,
+      ) + '\n';
 
     const previous = original === undefined ? undefined : checksum(original);
+
+    yield* reserve(destination, reservations);
 
     for (const write of writes) {
       yield* apply(write);

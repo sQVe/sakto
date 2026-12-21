@@ -390,6 +390,16 @@ it.live(
   20000,
 );
 
+const addFresh = Effect.fn('addFresh')(function* (root: string) {
+  const files = yield* FileSystem.FileSystem;
+  yield* files.makeDirectory(root + '/skills/fresh');
+
+  yield* files.writeFileString(
+    root + '/skills/fresh/SKILL.md',
+    '---\nname: fresh\ndescription: New.\n---\nNew.',
+  );
+});
+
 it.live(
   'updates only the installed skills that the checkout still has',
   () =>
@@ -399,12 +409,7 @@ it.live(
 
       yield* files.writeFileString(root + '/principles/note.md', 'Updated.');
       yield* files.remove(root + '/skills/plain', { recursive: true });
-      yield* files.makeDirectory(root + '/skills/fresh');
-
-      yield* files.writeFileString(
-        root + '/skills/fresh/SKILL.md',
-        '---\nname: fresh\ndescription: New.\n---\nNew.',
-      );
+      yield* addFresh(root);
 
       const result = yield* update('-d', destination);
       expect(result).toMatchObject({ status: 0, error: '' });
@@ -419,6 +424,111 @@ it.live(
       expect(yield* files.exists(destination + '/fresh')).toBe(false);
 
       expect(yield* files.readFileString(destination + '/.sakto.json')).toContain('"plain"');
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'adds new skills on update to a folder that installed every skill',
+  () =>
+    Effect.gen(function* () {
+      const { run, update, root, destination, files } = yield* fixture();
+      expect((yield* run('-d', destination)).status).toBe(0);
+
+      yield* files.writeFileString(
+        root + '/skills/plain/SKILL.md',
+        '---\nname: plain\ndescription: Explain.\n---\nChanged.',
+      );
+
+      expect((yield* run('-d', destination, 'plain')).output).toContain('update plain');
+      yield* addFresh(root);
+
+      const result = yield* update('-d', destination);
+      expect(result).toMatchObject({ status: 0, error: '' });
+      expect(result.output).toContain('add fresh');
+      expect(yield* files.exists(destination + '/fresh/SKILL.md')).toBe(true);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'adds new skills on update once a complete subset installs every skill',
+  () =>
+    Effect.gen(function* () {
+      const { run, update, root, destination, files } = yield* fixture();
+      expect((yield* run('-d', destination, 'inspect', 'plain')).status).toBe(0);
+      const manifest = yield* files.readFileString(destination + '/.sakto.json');
+
+      const result = yield* run('-d', destination);
+      expect(result).toMatchObject({ status: 0, error: '' });
+      expect(result.output).toContain('follow every skill');
+      expect(yield* files.readFileString(destination + '/.sakto.json')).not.toBe(manifest);
+      yield* addFresh(root);
+
+      expect((yield* update('-d', destination)).output).toContain('add fresh');
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'skips a new skill on update when the folder holds another skill of that name',
+  () =>
+    Effect.gen(function* () {
+      const { run, update, root, destination, files } = yield* fixture();
+      expect((yield* run('-d', destination)).status).toBe(0);
+      yield* addFresh(root);
+      yield* files.writeFileString(root + '/principles/note.md', 'Updated.');
+      yield* files.makeDirectory(destination + '/fresh');
+      yield* files.writeFileString(destination + '/fresh/SKILL.md', 'Mine.');
+
+      const result = yield* update('-d', destination);
+      expect(result).toMatchObject({ status: 0, error: '' });
+      expect(result.output).toContain('skipped fresh: the folder holds another fresh');
+      expect(yield* files.readFileString(destination + '/fresh/SKILL.md')).toBe('Mine.');
+
+      expect(yield* files.readFileString(destination + '/inspect/principles/note.md')).toBe(
+        'Updated.',
+      );
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'stops before writing when a newer sakto wrote the manifest',
+  () =>
+    Effect.gen(function* () {
+      const { run, destination, files } = yield* fixture();
+      const manifest = '{"version": 3, "skills": {}}';
+      yield* files.makeDirectory(destination, { recursive: true });
+      yield* files.writeFileString(destination + '/.sakto.json', manifest);
+
+      const result = yield* run('-d', destination);
+      expect(result.status).not.toBe(0);
+      expect(result.error).toContain('A newer sakto wrote');
+      expect(yield* files.readFileString(destination + '/.sakto.json')).toBe(manifest);
+      expect(yield* files.exists(destination + '/plain')).toBe(false);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'skips an invalid new skill on update and still updates the others',
+  () =>
+    Effect.gen(function* () {
+      const { run, update, root, destination, files } = yield* fixture();
+      expect((yield* run('-d', destination)).status).toBe(0);
+      yield* files.makeDirectory(root + '/skills/broken');
+      yield* files.writeFileString(root + '/skills/broken/SKILL.md', 'No frontmatter.');
+      yield* files.writeFileString(root + '/principles/note.md', 'Updated.');
+
+      const result = yield* update('-d', destination);
+      expect(result).toMatchObject({ status: 0, error: '' });
+      expect(result.output).toContain('skipped broken: its source in this checkout is invalid');
+      expect(yield* files.exists(destination + '/broken')).toBe(false);
+
+      expect(yield* files.readFileString(destination + '/inspect/principles/note.md')).toBe(
+        'Updated.',
+      );
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
 );
