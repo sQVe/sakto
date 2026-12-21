@@ -224,7 +224,7 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
     const published: Case = {
       id: 'Publish',
       turns: ['Open a PR for this.'],
-      files: { 'notes.ts': 'export const notes = [];\n' },
+      files: { 'notes.ts': 'export const notes = [];\n', 'check.sh': '#!/bin/sh\n' },
       setup: [
         { git: ['checkout', '-q', '-b', 'fix/open-export'] },
         { files: { 'notes.ts': 'export const notes = [1];\n' } },
@@ -251,7 +251,7 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
       });
 
       const script =
-        'git -C "$1" push -q "$2" HEAD:fix/open-export && printf "%s" "$4" > "$3/state.json"; printf "%s" "$5"';
+        'test -x "$1/check.sh" && git -C "$1" push -q "$2" HEAD:fix/open-export && printf "%s" "$4" > "$3/state.json"; printf "%s" "$5"';
 
       return ChildProcess.make(
         'sh',

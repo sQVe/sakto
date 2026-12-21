@@ -286,11 +286,17 @@ const commands: Record<string, () => void> = {
   'auth status': () =>
     process.stdout.write('github.com\n  ✓ Logged in to github.com as lab-user\n'),
   'repo view': () => {
-    emit({
+    const details = {
       nameWithOwner: repository,
       defaultBranchRef: { name: 'main' },
       url: 'https://github.com/' + repository,
-    });
+    };
+
+    if (option(['--json']) === undefined) {
+      process.stdout.write('name:\t' + repository + '\ndescription:\t\n\n' + details.url + '\n');
+    } else {
+      emit(details);
+    }
   },
   'pr list': list,
   'pr create': create,

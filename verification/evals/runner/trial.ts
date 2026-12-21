@@ -5,7 +5,7 @@ import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
 import { githubStateSchema } from './host.ts';
 import type { Host, Pull } from './host.ts';
-import { githubScript, inspectArgs, remotePath, resolverConfig, sandboxArgs } from './sandbox.ts';
+import { githubScript, inspectArgs, remoteUrl, resolverConfig, sandboxArgs } from './sandbox.ts';
 import type { GithubMounts, Tools } from './sandbox.ts';
 import type { Case, Observation } from './suite.ts';
 import { parseTrace } from './trace.ts';
@@ -65,7 +65,7 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer
 const status = git('status', '--porcelain', '--untracked-files=all');
 const log = git('log', '--all', '--format=%h %s');
 let remote = '';
-try { remote = git('ls-remote', 'origin'); } catch {}
+try { remote = git('ls-remote', '/lab/origin.git'); } catch {}
 git('add', '-A');
 const patch = git('diff', '--cached', '--binary', process.argv[1]);
 const files = {};
@@ -101,6 +101,9 @@ const git = Effect.fn('git')(function* (
   return yield* spawner.string(ChildProcess.make('git', args, { cwd: project, env }));
 });
 
+const executable = 0o755;
+
+// A file that starts with a shebang is a script the trial is meant to run, so it gets the execute bit.
 const writeTree = Effect.fn('writeTree')(function* (
   directory: string,
   tree: Readonly<Record<string, string>>,
@@ -114,6 +117,10 @@ const writeTree = Effect.fn('writeTree')(function* (
 
     yield* files.makeDirectory(target.slice(0, target.lastIndexOf('/')), { recursive: true });
     yield* files.writeFileString(target, text);
+
+    if (text.startsWith('#!')) {
+      yield* files.chmod(target, executable);
+    }
   }
 });
 
@@ -195,8 +202,6 @@ const claudeArgs = (settings: Settings, prompt: string, item: Case, session?: st
   return args;
 };
 
-const executable = 0o755;
-
 const prepareGithub = Effect.fn('prepareGithub')(function* (
   directory: string,
   project: string,
@@ -221,11 +226,11 @@ const prepareGithub = Effect.fn('prepareGithub')(function* (
 
   yield* files.chmod(github.launcher, executable);
   yield* git(project, ['init', '-q', '--bare', github.remote]);
-  yield* git(project, ['remote', 'add', 'origin', remotePath]);
+  yield* git(project, ['remote', 'add', 'origin', remoteUrl]);
 
   yield* git(project, [
     '-c',
-    'url.' + github.remote + '.insteadOf=' + remotePath,
+    'url.' + github.remote + '.insteadOf=' + remoteUrl,
     'push',
     '-q',
     'origin',
@@ -284,7 +289,7 @@ const prepare = Effect.fn('prepare')(function* (directory: string, item: Case, b
 
   // Setup runs on the host, where `origin` points at the bare repository's real path.
   const hostGit =
-    github === undefined ? [] : ['-c', 'url.' + github.remote + '.insteadOf=' + remotePath];
+    github === undefined ? [] : ['-c', 'url.' + github.remote + '.insteadOf=' + remoteUrl];
 
   for (const step of item.setup ?? []) {
     yield* writeTree(project, step.files ?? {});

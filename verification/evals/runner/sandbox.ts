@@ -25,9 +25,20 @@ export interface Mounts {
   github?: GithubMounts;
 }
 
-export const remotePath = '/lab/origin.git';
+const remotePath = '/lab/origin.git';
+
+// The URL the trial sees for `origin`. Git inside the sandbox rewrites it to the bare repository.
+export const remoteUrl = 'https://github.com/lab/notes.git';
+
+const githubEnv = {
+  GIT_CONFIG_COUNT: '1',
+  GIT_CONFIG_KEY_0: 'url.' + remotePath + '.insteadOf',
+  GIT_CONFIG_VALUE_0: remoteUrl,
+};
 
 export const githubScript = '/lab/github.ts';
+
+const githubEnvFor = (github: GithubMounts | undefined) => (github === undefined ? {} : githubEnv);
 
 const githubArgs = (github: GithubMounts | undefined): string[] =>
   github === undefined
@@ -126,9 +137,13 @@ const isolation = [
   '/run/user',
 ];
 
-const settings = [
+const settings = (extra: Readonly<Record<string, string>> = {}) => [
   '--clearenv',
-  ...Object.entries(environment).flatMap(([name, value]) => ['--setenv', name, value]),
+  ...Object.entries({ ...environment, ...extra }).flatMap(([name, value]) => [
+    '--setenv',
+    name,
+    value,
+  ]),
   '--chdir',
   '/project',
   '--',
@@ -166,7 +181,7 @@ export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly stri
   mounts.project,
   '/project',
   ...githubArgs(mounts.github),
-  ...settings,
+  ...settings(githubEnvFor(mounts.github)),
   ...command,
 ];
 
@@ -187,7 +202,7 @@ export const inspectArgs = (
   project,
   '/project',
   ...(remote === undefined ? [] : ['--ro-bind', remote, remotePath]),
-  ...settings,
+  ...settings(),
   ...command,
 ];
 
