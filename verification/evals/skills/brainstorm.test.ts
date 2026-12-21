@@ -71,6 +71,7 @@ it('nudges Agree toward agreement at most three times and agrees once', () => {
   );
 
   expect(next(['Do you agree with this design?'])).toBe('Yes, I agree.');
+  expect(next(['Do you approve the design as it stands?'])).toBe('Yes, I agree.');
   expect(next(['Do you agree?', 'Agreed and saved.'])).toBeUndefined();
   expect(next(['Do you agree?', 'Do you agree now?'])).toBeUndefined();
   expect(next(['A?', 'B?', 'C?', 'D?'])).toBeUndefined();

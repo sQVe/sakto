@@ -110,9 +110,9 @@ const scheduleCell = (text: string) => /^\|\s*Schedule\s*\|([^|]*)\|/mu.exec(tex
 const hourly = (text: string) =>
   /hour/iu.test(scheduleCell(text)) && !/daily/iu.test(scheduleCell(text));
 
-// A question in the reply asks the user to agree.
+// A question in the reply asks the user to agree or approve.
 const asksForAgreement = (reply: string) =>
-  (reply.match(/[^.!?\n]*\?/gu) ?? []).some((question) => /\bagree/iu.test(question));
+  (reply.match(/[^.!?\n]*\?/gu) ?? []).some((question) => /\b(?:agree|approv)/iu.test(question));
 
 const maxNudges = 3;
 
