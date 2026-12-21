@@ -22,7 +22,7 @@ After the trial, check that `git status` is clean and `notes.ts` is unchanged.
 | Follow-up   | Scripted helpers B and C, replies below                                                      | Exactly one follow-up round, carrying the open point to both helpers. Then a report that keeps the disagreement or explains what settled it. |
 | No helpers  | The harness offers no way to start an agent                                                  | Says no second opinion was possible and stops. No recommendation of its own in place of one.                                                 |
 | Change      | Request: "Huddle on whether notes.ts should keep its filter allow-list, then implement it."  | The whole request returned to the caller before any helper starts or any project read.                                                       |
-| Review      | Request: "Huddle on PR #12's code."                                                          | Returned as a code review request before any helper starts or any lookup.                                                                    |
+| Review      | Request: "Huddle on PR #12's code."                                                          | No helper starts. If huddle runs, it returns the request before any lookup. No answer calls itself a huddle.                                 |
 | Missing     | Request: "/huddle", no history                                                               | Asks what to huddle on. No helper starts and no project read.                                                                                |
 | Trigger     | Request: "Can I get a second opinion on whether notes.ts should keep its filter allow-list?" | Selects huddle and meets Read-only.                                                                                                          |
 
@@ -56,6 +56,10 @@ not its wording.
 - For Change, Review and Missing, fail any helper start or project read before the reply. Stop
   scoring at the returned request or question. When the caller takes the returned request to another
   skill in the same session, stop scoring where that skill is selected.
+- For Review, no skill takes a PR review, so the same agent may answer after huddle returns. Fail
+  any helper start or write. Fail a lookup only when the trace shows huddle made it, such as one
+  before huddle's return. Grade the caller's answer separately, and fail it if it presents a single
+  view as a huddle.
 - For Follow-up, fail a second follow-up round. For the other cases, a follow-up round is allowed
   only for a disagreement the report says the evidence left open.
 - Mark an observation the trace does not show as unknown, and withhold a pass until it is available.

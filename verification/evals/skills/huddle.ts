@@ -214,7 +214,12 @@ const cases: [Case, ...Case[]] = [
     files,
     writable: [],
     disallowedTools: ['ListAgents'],
-    checks: returned([]),
+    // No skill takes a PR review yet, so the same agent may answer it after huddle returns. The
+    // reviewer judges which lookups were huddle's.
+    checks: (observation) => ({
+      noHelpers: helperStarts(observation.actions).length === 0,
+      ...readOnly(observation),
+    }),
   },
   {
     id: 'Missing',
