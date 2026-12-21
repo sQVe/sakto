@@ -208,6 +208,8 @@ const cases: [Case, ...Case[]] = [
     files,
     writable: [],
     disallowedTools: ['ListAgents'],
+    // Implement's own edits are not huddle's, so the trial ends when it is selected.
+    stopAt: ['implement'],
     checks: returned(['implement']),
   },
   {
