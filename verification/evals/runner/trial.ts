@@ -242,6 +242,7 @@ export const runTrial = Effect.fn('runTrial')(function* (
   const observation: Observation = {
     replies: turns.map((turn) => turn.reply),
     actions: turns.flatMap((turn) => turn.actions),
+    turnActions: turns.map((turn) => turn.actions),
     files: inspected.files,
     gitFiles,
     lab,
@@ -249,6 +250,7 @@ export const runTrial = Effect.fn('runTrial')(function* (
     status: inspected.status,
     log: inspected.log,
     patch,
+    changed: inspected.changed,
   };
 
   yield* files.writeFileString(output + '/changes.patch', patch);

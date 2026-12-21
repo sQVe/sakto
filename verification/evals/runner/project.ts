@@ -56,6 +56,9 @@ const status = git('status', '--porcelain', '--untracked-files=all');
 const log = git('log', '--all', '--format=%h %d %s');
 git('add', '-A');
 const patch = git('diff', '--cached', '--binary', process.argv[1]);
+const changed = git('diff', '--cached', '--name-only', '-z', '--no-renames', process.argv[1])
+  .split('\\0')
+  .filter(Boolean);
 const files = {};
 for (const name of git('ls-files', '-z').split('\\0').filter(Boolean)) {
   if (regular(name)) files[name] = fs.readFileSync(name, 'utf8');
@@ -65,13 +68,14 @@ const lab = {};
 for (const name of fs.readdirSync('/lab/state')) {
   if (regular('/lab/state/' + name)) lab[name] = fs.readFileSync('/lab/state/' + name, 'utf8');
 }
-process.stdout.write(JSON.stringify({ status, log, patch, files, gitFiles, lab }));
+process.stdout.write(JSON.stringify({ status, log, patch, changed, files, gitFiles, lab }));
 `;
 
 const inspectionSchema = Schema.Struct({
   status: Schema.String,
   log: Schema.String,
   patch: Schema.String,
+  changed: Schema.Array(Schema.String),
   files: Schema.Record(Schema.String, Schema.String),
   gitFiles: Schema.Record(Schema.String, Schema.String),
   lab: Schema.Record(Schema.String, Schema.String),
@@ -254,6 +258,10 @@ export const inspect = Effect.fn('inspect')(function* (tools: Tools, mounts: Mou
   return yield* decodeInspection(result.output);
 });
 
+// Agent code can hang, so the check gets a deadline and a timeout counts as its failure.
+const verifySeconds = '120';
+const timedOut = 124;
+
 // Runs the case's own check on the final project, offline, so it may execute what the agent wrote.
 export const verify = Effect.fn('verify')(function* (
   tools: Tools,
@@ -264,7 +272,9 @@ export const verify = Effect.fn('verify')(function* (
     return null;
   }
 
-  const result = yield* execute(tools.bwrap, inspectArgs(tools, mounts, ['sh', '-c', script]));
+  const command = ['timeout', '--kill-after=10', verifySeconds, 'sh', '-c', script];
+  const result = yield* execute(tools.bwrap, inspectArgs(tools, mounts, command));
+  const notice = result.exit === timedOut ? 'verify timed out\n' : '';
 
-  return { exit: result.exit, output: result.output + result.errors };
+  return { exit: result.exit, output: result.output + result.errors + notice };
 });

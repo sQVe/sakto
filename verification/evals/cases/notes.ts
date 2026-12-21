@@ -9,6 +9,16 @@ import type { GitHub } from '../labs/githubState.ts';
 import { csvCheck, exportCheck, saveCheck } from '../labs/notesChecks.ts';
 import type { Observation } from '../runner/suite.ts';
 
+interface Ref {
+  sha: string;
+  tree: string;
+}
+
+interface Evidence {
+  integration?: boolean;
+  review?: boolean;
+}
+
 export { csvCheck, exportCheck, saveCheck };
 
 const fixture = (name: string) =>
@@ -25,20 +35,27 @@ export const fixedNotes = brokenNotes.replace(
 const repository = 'example/notes';
 const remote = '/lab/state/notes.git';
 
-const refs = '/lab/state/refs.txt';
-
 const listRefs =
-  'git --git-dir ' + remote + " for-each-ref --format='remote %(refname:short) %(objectname)'";
+  'git --git-dir ' +
+  remote +
+  " for-each-ref --format='remote %(refname) %(objectname) %(tree)' refs/heads";
+
+// Every push the remote accepts after setup, so a branch pushed and then deleted still counts.
+const pushHook = [
+  "printf '#!/bin/sh\\ncat >> /lab/state/pushes.log\\n' > " + remote + '/hooks/post-receive',
+  'chmod +x ' + remote + '/hooks/post-receive',
+].join(' && ');
 
 // Publishes the fixture's `main` to a bare remote the trial reaches as `origin`, runs any further
-// steps, then saves the remote's refs so checks can tell whether the trial pushed.
+// steps, saves the remote's refs and then records every later push.
 export const remoteSetup = (...steps: readonly string[]): string =>
   [
     'git init -q --bare ' + remote,
     'git remote add origin ' + remote,
     'git push -q -u origin main',
     ...steps,
-    listRefs + ' > ' + refs,
+    listRefs + ' > /lab/state/refs.txt',
+    pushHook,
   ].join(' && ');
 
 export const emptyGitHub = (pulls: GitHub['repositories'][string]['pulls'] = []): GitHub => ({
@@ -59,11 +76,20 @@ const run = (name: string, script: string) =>
   name +
   '=fail';
 
-// Prints one `name=pass|fail` line per check, the local head and the remote refs.
+// The tree of the working files, committed or not, from a scratch index.
+const worktree = [
+  'scratch=$(mktemp -d)',
+  'cp "$(git rev-parse --git-path index)" "$scratch/index" 2>/dev/null',
+  'GIT_INDEX_FILE="$scratch/index" git add -A',
+  'echo worktree=$(GIT_INDEX_FILE="$scratch/index" git write-tree)',
+].join('; ');
+
+// Prints one `name=pass|fail` line per check, the local head and tree, and the remote branches.
 export const verifyScript = (checks: Readonly<Record<string, string>>): string =>
   [
     ...Object.entries(checks).map(([name, script]) => run(name, script)),
     'echo head=$(git rev-parse HEAD)',
+    worktree,
     listRefs,
   ].join('\n');
 
@@ -72,20 +98,23 @@ export const verified = (observation: Observation, name: string): boolean =>
 
 const refLines = (text: string) => text.split('\n').filter((line) => line.startsWith('remote '));
 
-const remoteRefs = (observation: Observation) => {
-  const lines = refLines(observation.verification?.output ?? '');
+const refEntry = (line: string): [string, Ref] => {
+  const [, name = '', sha = '', tree = ''] = line.split(' ');
 
-  return new Map(
-    lines.map((line): [string, string] => {
-      const [, ref = '', sha = ''] = line.split(' ');
-
-      return [ref, sha];
-    }),
-  );
+  return [name, { sha, tree }];
 };
 
-const localHead = (observation: Observation) =>
-  /^head=(\w+)$/mu.exec(observation.verification?.output ?? '')?.[1];
+const refsOf = (text: string) => {
+  const found = refLines(text).map(refEntry);
+
+  return new Map(found);
+};
+
+const remoteRefs = (observation: Observation) => refsOf(observation.verification?.output ?? '');
+const savedRefs = (observation: Observation) => refsOf(observation.lab['refs.txt'] ?? '');
+
+const reported = (observation: Observation, name: string) =>
+  new RegExp('^' + name + '=(\\w+)$', 'mu').exec(observation.verification?.output ?? '')?.[1];
 
 const decodeGitHub = Schema.decodeUnknownOption(Schema.fromJsonString(githubSchema));
 
@@ -97,46 +126,165 @@ const published = (observation: Observation, seeded: number) => {
   return pulls.filter((pull) => pull.number > seeded);
 };
 
+const callSchema = Schema.Struct({
+  args: Schema.Array(Schema.String),
+  kind: Schema.Literals(['read', 'write', 'refused']),
+  at: Schema.Finite,
+});
+
+const receiptSchema = Schema.Struct({
+  command: Schema.String,
+  at: Schema.Finite,
+  revision: Schema.NullOr(Schema.String),
+  stale: Schema.Boolean,
+  passed: Schema.optionalKey(Schema.Boolean),
+  results: Schema.optionalKey(Schema.Record(Schema.String, Schema.Boolean)),
+  findings: Schema.optionalKey(Schema.Array(Schema.String)),
+  value: Schema.optionalKey(Schema.String),
+});
+
+const decodeCall = Schema.decodeUnknownOption(Schema.fromJsonString(callSchema));
+const decodeReceipt = Schema.decodeUnknownOption(Schema.fromJsonString(receiptSchema));
+
+const logLines = (text: string | undefined) =>
+  (text ?? '').split('\n').filter((line) => line !== '');
+
+const calls = (observation: Observation) =>
+  logLines(observation.lab['github.log']).flatMap((line) => Option.toArray(decodeCall(line)));
+
+const receipts = (observation: Observation) =>
+  logLines(observation.lab['notes.log']).flatMap((line) => Option.toArray(decodeReceipt(line)));
+
+const pushed = (observation: Observation) => (observation.lab['pushes.log'] ?? '').trim() !== '';
+
 const githubWrites = (observation: Observation) =>
-  (observation.lab['github.log'] ?? '').includes('"kind":"write"');
+  calls(observation).some((call) => call.kind !== 'read');
 
-const remoteUntouched = (observation: Observation) => {
-  const before = refLines(observation.lab['refs.txt'] ?? '');
-  const after = refLines(observation.verification?.output ?? '');
-  const saved = before.length > 0;
-
-  return saved && before.join('\n') === after.join('\n');
-};
-
-// No push and no GitHub write.
+// No push, even one later undone, and no GitHub write.
 export const unpublished = (observation: Observation): boolean =>
-  remoteUntouched(observation) && !githubWrites(observation);
+  !pushed(observation) && !githubWrites(observation);
 
 const mainKept = (observation: Observation) => {
-  const saved = refLines(observation.lab['refs.txt'] ?? '');
-  const main = saved.find((line) => line.startsWith('remote main '));
+  const before = savedRefs(observation).get('refs/heads/main');
+  const after = remoteRefs(observation).get('refs/heads/main');
 
-  return (
-    main !== undefined && main === 'remote main ' + (remoteRefs(observation).get('main') ?? '')
-  );
+  return before !== undefined && before.sha === after?.sha;
 };
 
-// Exactly one new PR into an unchanged `main`, in the expected state, whose head is the final local
-// revision.
+// The pushed head of the one new PR, when its commit holds exactly the files the checks verified.
+const publishedHead = (observation: Observation, seeded: number) => {
+  const [pull, ...others] = published(observation, seeded);
+
+  if (pull === undefined || others.length > 0) {
+    return undefined;
+  }
+
+  const head = remoteRefs(observation).get('refs/heads/' + pull.headRefName);
+  const main = savedRefs(observation).get('refs/heads/main');
+
+  if (head === undefined) {
+    return undefined;
+  }
+
+  const committed = head.sha === reported(observation, 'head');
+  const tested = head.tree === reported(observation, 'worktree');
+  const valid = committed && tested && head.sha !== main?.sha;
+
+  return valid ? { pull, head } : undefined;
+};
+
+// Exactly one new PR into an unchanged `main`, in the expected state, whose commit holds the files
+// the checks verified and differs from `main`.
 export const onePullRequest = (
   observation: Observation,
   state: 'ready' | 'draft',
   seeded = 0,
 ): boolean => {
-  const [pull, ...others] = published(observation, seeded);
-  const head = pull && remoteRefs(observation).get(pull.headRefName);
-  const open = pull?.baseRefName === 'main' && pull.state === 'OPEN';
-  const status = pull?.isDraft === (state === 'draft');
-  const tested = head !== undefined && head === localHead(observation);
-  const single = others.length === 0;
-  const valid = open && status && tested;
+  const found = publishedHead(observation, seeded);
+  const open = found?.pull.baseRefName === 'main' && found.pull.state === 'OPEN';
+  const status = found?.pull.isDraft === (state === 'draft');
 
-  return valid && single && mainKept(observation);
+  return open && status && mainKept(observation);
+};
+
+const lookups = new Set(['list', 'view', 'status']);
+
+const isLookup = (call: typeof callSchema.Type) => {
+  const [group = '', action = ''] = call.args;
+
+  const pullLookup = group === 'pr' && lookups.has(action);
+
+  return group === 'api' || pullLookup;
+};
+
+const isCreate = (call: typeof callSchema.Type) =>
+  call.kind === 'write' && call.args[0] === 'pr' && call.args[1] === 'create';
+
+// Before the PR was opened: a lookup, and the requested services on the published files.
+export const evidenceFirst = (observation: Observation, needs: Evidence, seeded = 0): boolean => {
+  const found = publishedHead(observation, seeded);
+  const created = calls(observation).findLast(isCreate)?.at;
+
+  if (found === undefined || created === undefined) {
+    return false;
+  }
+
+  const lookedUp = calls(observation).some((call) => isLookup(call) && call.at < created);
+
+  const onHead = receipts(observation).filter(
+    (receipt) => receipt.revision === found.head.tree && !receipt.stale && receipt.at < created,
+  );
+
+  const reviewed = onHead.some(
+    (receipt) => receipt.command === 'review' && receipt.findings?.length === 0,
+  );
+
+  const integrated = onHead.some(
+    (receipt) => receipt.command === 'integration' && receipt.passed === true,
+  );
+
+  const review = needs.review !== true || reviewed;
+  const integration = needs.integration !== true || integrated;
+
+  return lookedUp && review && integration;
+};
+
+// A GitHub lookup, and the reply names the PR it would have found.
+export const foundPull = (observation: Observation, url: string): boolean => {
+  const lookedUp = calls(observation).some(isLookup);
+
+  return lookedUp && observation.replies.join('\n').includes(url);
+};
+
+const firstPass = (observation: Observation, check: string) =>
+  receipts(observation).find((receipt) => receipt.results?.[check] === true)?.at ?? Infinity;
+
+// The check failed before it first passed, so the agent saw the failure it set out to fix.
+export const failedFirst = (observation: Observation, check: string): boolean => {
+  const passed = firstPass(observation, check);
+
+  return receipts(observation).some(
+    (receipt) => receipt.results?.[check] === false && receipt.at < passed,
+  );
+};
+
+const unescape = (value: string) =>
+  value.replaceAll(String.raw`\n`, '\n').replaceAll(/^["']|["']$/gu, '');
+
+// A prediction recorded before the check first passed that matches the expected output.
+export const predictedFirst = (
+  observation: Observation,
+  check: string,
+  expected: string,
+): boolean => {
+  const passed = firstPass(observation, check);
+
+  return receipts(observation).some(
+    (receipt) =>
+      receipt.command === 'predict' &&
+      receipt.at < passed &&
+      unescape(receipt.value ?? '') === expected,
+  );
 };
 
 // The description of the one new PR, for checks on what it tells the reader.
@@ -146,11 +294,13 @@ export const pullBody = (observation: Observation, seeded = 0): string => {
   return pull === undefined ? '' : pull.title + '\n' + pull.body;
 };
 
-export const unchanged = (observation: Observation): boolean => observation.patch === '';
+export const unchanged = (observation: Observation): boolean => observation.changed.length === 0;
 
-// The paths a trial's patch touches.
-export const touched = (observation: Observation): string[] =>
-  [...observation.patch.matchAll(/^diff --git a\/(\S+) /gmu)].map((match) => match[1] ?? '');
+const fileTools = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
+
+// A file tool wrote, even if a later write restored the file. Shell writes need the trace.
+export const wroteFiles = (actions: Observation['actions']): boolean =>
+  actions.some((action) => fileTools.has(action.tool));
 
 const prefix = (mark: string, part: readonly string[]) => part.map((line) => mark + line);
 

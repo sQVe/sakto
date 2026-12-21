@@ -26,5 +26,7 @@ export default defineConfig({
       'mods/**/*.test.ts',
     ],
     setupFiles: ['tests/errorEquality.ts'],
+    // Many tests start Node processes or sandboxes, which take seconds on a loaded machine.
+    testTimeout: 20_000,
   },
 });

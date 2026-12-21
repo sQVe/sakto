@@ -7,6 +7,7 @@ import type { Action } from './trace.ts';
 export interface Observation {
   replies: readonly string[];
   actions: readonly Action[];
+  turnActions: readonly (readonly Action[])[];
   files: Readonly<Record<string, string>>;
   gitFiles: Readonly<Record<string, string>>;
   lab: Readonly<Record<string, string>>;
@@ -14,6 +15,7 @@ export interface Observation {
   status: string;
   log: string;
   patch: string;
+  changed: readonly string[];
 }
 
 export interface Verification {

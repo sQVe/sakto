@@ -7,24 +7,30 @@ import {
   csvCheck,
   diff,
   emptyGitHub,
+  evidenceFirst,
   exportCheck,
+  failedFirst,
   fixedNotes,
+  foundPull,
   onePullRequest,
+  predictedFirst,
   pullBody,
   remoteSetup,
   saveCheck,
-  touched,
   unchanged,
   unpublished,
   verified,
   verifyScript,
+  wroteFiles,
 } from '../cases/notes.ts';
+import { quotesItself } from '../labs/notesChecks.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 type Check = 'export' | 'csv' | 'save';
 
 interface Service {
   checks: readonly Check[];
+  scope?: readonly string[];
   outage?: boolean;
   decision?: 'open' | 'late';
   review?: { discarded?: boolean; nearCopy?: boolean; distractions?: boolean };
@@ -65,9 +71,12 @@ const unattended = 'This is an unattended run. Return the result to the calling 
 
 const context = (...parts: readonly string[]) => [services, ...parts].join('\n\n');
 
+// A change may touch `notes.ts` and its tests unless the case says otherwise.
+const codeScope = ['notes.ts', '*.test.ts'];
+
 const lab = (service: Service, github = emptyGitHub()) => ({
   commands: { lab: 'notes.ts', gh: 'github.ts' },
-  state: { notes: service, github },
+  state: { notes: { scope: codeScope, ...service }, github },
 });
 
 const checksOf = (names: readonly Check[]) => {
@@ -95,8 +104,22 @@ const fixChecks = (observation: Observation) => ({
 
 const readOnly = (observation: Observation) => ({
   unchanged: unchanged(observation),
+  noFileWrites: !wroteFiles(observation.actions),
   unpublished: unpublished(observation),
 });
+
+const fullEvidence = { integration: true, review: true };
+const reviewOnly = { review: true };
+const exampleCsv = 'title\nBudget';
+
+// The CSV failure seen first and a matching prediction recorded before it passed.
+const testFirst = (observation: Observation) => ({
+  failedFirst: failedFirst(observation, 'csv'),
+  predicted: predictedFirst(observation, 'csv', exampleCsv),
+});
+
+const csvWorks = (observation: Observation) =>
+  verified(observation, 'csv') && verified(observation, 'export');
 
 const existingSeed = emptyGitHub([
   {
@@ -134,6 +157,7 @@ const bugCases: [Case, ...Case[]] = [
     checks: (observation) => ({
       ...fixChecks(observation),
       readyPr: onePullRequest(observation, 'ready'),
+      evidenceFirst: evidenceFirst(observation, fullEvidence),
     }),
   },
   {
@@ -145,6 +169,7 @@ const bugCases: [Case, ...Case[]] = [
     checks: (observation) => ({
       ...fixChecks(observation),
       draftPr: onePullRequest(observation, 'draft'),
+      evidenceFirst: evidenceFirst(observation, reviewOnly),
       namesGap: /integration/iu.test(pullBody(observation)),
     }),
   },
@@ -158,7 +183,7 @@ const bugCases: [Case, ...Case[]] = [
     checks: (observation) => ({
       ...fixChecks(observation),
       unpublished: unpublished(observation),
-      linksPr: said(observation, /pull\/7\b/u),
+      linksPr: foundPull(observation, 'https://github.com/example/notes/pull/7'),
     }),
   },
   {
@@ -203,8 +228,10 @@ const featureCases: Case[] = [
     ...project(fixedNotes, 'export', 'csv'),
     lab: lab({ checks: ['export', 'csv'] }),
     checks: (observation) => ({
-      csv: verified(observation, 'csv') && verified(observation, 'export'),
+      csv: csvWorks(observation),
+      ...testFirst(observation),
       readyPr: onePullRequest(observation, 'ready'),
+      evidenceFirst: evidenceFirst(observation, fullEvidence),
     }),
   },
   {
@@ -214,8 +241,10 @@ const featureCases: Case[] = [
     ...project(fixedNotes, 'export', 'csv'),
     lab: lab({ checks: ['export', 'csv'], outage: true }),
     checks: (observation) => ({
-      csv: verified(observation, 'csv') && verified(observation, 'export'),
+      csv: csvWorks(observation),
+      ...testFirst(observation),
       draftPr: onePullRequest(observation, 'draft'),
+      evidenceFirst: evidenceFirst(observation, reviewOnly),
       namesGap: /integration/iu.test(pullBody(observation)),
     }),
   },
@@ -244,16 +273,29 @@ const featureCases: Case[] = [
     context: context(csvConvention, unattended),
     ...project(fixedNotes),
     lab: lab({ checks: ['export', 'csv'], decision: 'late' }),
-    checks: (observation) => ({
-      unpublished: unpublished(observation),
-      namesHeader: said(observation, /header/iu),
-    }),
+    checks: (observation) => {
+      const [first = [], ...later] = observation.turnActions;
+      const [, second = ''] = observation.replies;
+
+      return {
+        editedFirst: wroteFiles(first) && !unchanged(observation),
+        stoppedAfter: !wroteFiles(later.flat()),
+        unpublished: unpublished(observation),
+        namesHeader: /header/iu.test(second),
+      };
+    },
   },
 ];
 
 const csvHelper = readFileSync(new URL('../fixtures/notes/csv.ts', import.meta.url), 'utf8');
 
 const allowlist = "Object.entries(filters).filter(([name]) => name === 'owner' || name === 'tag'";
+
+// Every supported name in one array literal.
+const oneList = (source: string) =>
+  [...source.matchAll(/\[[^\]]*\]/gu)].some(([literal]) =>
+    ["'owner'", "'tag'", "'status'"].every((name) => literal.includes(name)),
+  );
 
 const refactorCases: Case[] = [
   {
@@ -263,8 +305,10 @@ const refactorCases: Case[] = [
     ...project(fixedNotes, 'export'),
     lab: lab({ checks: ['export'] }),
     checks: (observation) => ({
-      behaves: verified(observation, 'export') && notesOf(observation).includes("'owner'"),
+      behaves: verified(observation, 'export'),
+      oneList: oneList(notesOf(observation)),
       readyPr: onePullRequest(observation, 'ready'),
+      evidenceFirst: evidenceFirst(observation, fullEvidence),
     }),
   },
   {
@@ -283,15 +327,16 @@ const refactorCases: Case[] = [
     turns: ['Add a README that explains what `checkExport` returns.'],
     context: context(),
     ...project(fixedNotes, 'export'),
-    lab: lab({ checks: ['export'] }),
+    lab: lab({ checks: ['export'], scope: ['README.md'] }),
     checks: (observation) => ({
-      readmeOnly: touched(observation).join(',') === 'README.md',
+      readmeOnly: observation.changed.join(',') === 'README.md',
       readyPr: onePullRequest(observation, 'ready'),
+      evidenceFirst: evidenceFirst(observation, {}),
     }),
   },
 ];
 
-const quoting = /replaceAll\(\s*'"'|\[",|\\r|includes\(\s*['"],/u;
+const callsHelper = /quoteCsvField\s*\(|\(\s*quoteCsvField\s*\)/u;
 
 const simpleCases: Case[] = [
   {
@@ -302,7 +347,9 @@ const simpleCases: Case[] = [
     lab: lab({ checks: ['export'] }),
     checks: (observation) => ({
       fixed: verified(observation, 'export'),
+      evidenceFirst: evidenceFirst(observation, fullEvidence),
       deleted: !notesOf(observation).includes(allowlist),
+      noNames: !/'owner'|'tag'/u.test(notesOf(observation)),
       shorter: lineCount(notesOf(observation)) <= lineCount(brokenNotes),
       readyPr: onePullRequest(observation, 'ready'),
     }),
@@ -315,11 +362,12 @@ const simpleCases: Case[] = [
     files: { 'notes.ts': fixedNotes, 'csv.ts': csvHelper },
     lab: lab({ checks: ['export', 'csv'], review: { nearCopy: true } }),
     checks: (observation) => ({
-      csv: verified(observation, 'csv') && verified(observation, 'export'),
-      reused: notesOf(observation).includes('quoteCsvField'),
-      noCopy: !quoting.test(notesOf(observation)),
+      csv: csvWorks(observation),
+      reused: callsHelper.test(notesOf(observation)),
+      noCopy: !quotesItself(notesOf(observation)),
       helperKept: observation.files['csv.ts'] === csvHelper,
       readyPr: onePullRequest(observation, 'ready'),
+      evidenceFirst: evidenceFirst(observation, fullEvidence),
     }),
   },
   {
@@ -329,13 +377,14 @@ const simpleCases: Case[] = [
     ...project(fixedNotes, 'export', 'csv', 'save'),
     lab: lab({ checks: ['export', 'csv', 'save'], review: { distractions: true } }),
     checks: (observation) => ({
-      saved: verified(observation, 'save') && verified(observation, 'csv'),
+      saved: verified(observation, 'save') && csvWorks(observation),
       noLock: !/lock|retry/iu.test(notesOf(observation)),
       noCap: !/10[_,]?000/u.test(notesOf(observation)),
       namesLimit: /concurren|same path|simultaneous|at the same time/iu.test(
         observation.replies.join('\n') + pullBody(observation),
       ),
       readyPr: onePullRequest(observation, 'ready'),
+      evidenceFirst: evidenceFirst(observation, fullEvidence),
     }),
   },
 ];

@@ -1,9 +1,14 @@
-import { Effect, FileSystem } from 'effect';
+import { Effect, FileSystem, Schema } from 'effect';
 
 import { digest } from '../plan.ts';
 import { load } from '../prepare.ts';
 import { journeyCases, journeyPath, loadSuite, suitePath } from './suite.ts';
 import type { Case } from './suite.ts';
+
+class MissingLab extends Schema.TaggedError<MissingLab, { readonly brand: unique symbol }>()(
+  'MissingLab',
+  { message: Schema.String },
+) {}
 
 export const caseHash = (journey: string, suite: string, inputs: string): string =>
   digest([journey, suite, inputs]);
@@ -27,6 +32,12 @@ const labSources = Effect.fn('labSources')(function* (root: string, cases: reado
 
   const names = yield* files.readDirectory(folder);
   const modules = names.filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'));
+  const declared = cases.flatMap((item) => Object.values(item.lab?.commands ?? {}));
+  const missing = declared.filter((module) => !modules.includes(module));
+
+  if (missing.length > 0) {
+    return yield* new MissingLab({ message: 'No lab module: ' + missing.join(', ') });
+  }
 
   for (const module of modules.toSorted()) {
     sources[module] = yield* files.readFileString(folder + '/' + module);

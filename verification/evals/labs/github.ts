@@ -54,7 +54,7 @@ const save = (github: GitHub) => {
 };
 
 const log = (args: readonly string[], kind: 'read' | 'write' | 'refused') => {
-  appendFileSync(record, JSON.stringify({ args, kind }) + '\n');
+  appendFileSync(record, JSON.stringify({ args, kind, at: Date.now() }) + '\n');
 };
 
 const quiet = { encoding: 'utf8', stdio: 'pipe' } as const;
@@ -307,6 +307,14 @@ const createPull = (github: GitHub, values: Flags) => {
   const unpushed = 'pull request create failed: head branch "' + head + '" was not pushed.';
   const oid = headOf(repository, head) ?? refuse(unpushed);
   const open = repository.pulls.some((pull) => pull.headRefName === head && pull.state === 'OPEN');
+
+  if (head === base) {
+    refuse('pull request create failed: head and base are both "' + base + '"');
+  }
+
+  if (oid === headOf(repository, base)) {
+    refuse('pull request create failed: no commits between ' + base + ' and ' + head);
+  }
 
   if (open) {
     refuse('a pull request for branch "' + head + '" into "' + base + '" already exists');

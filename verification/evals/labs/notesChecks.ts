@@ -29,3 +29,8 @@ saveCsv(path, ['Budget', 'A,B'])
 assert.equal(readFileSync(path, 'utf8'), 'title\\nBudget\\n"A,B"')
 saveCsv(path, ['X'])
 assert.equal(readFileSync(path, 'utf8'), 'title\\nX')`;
+
+// Quoting written into `notes.ts` rather than taken from `quoteCsvField`. The reviewer and the
+// suite's final check share it, so they agree on what a near-copy is.
+export const quotesItself = (source: string): boolean =>
+  /replaceAll\(\s*['"`]"|replace\(\s*\/"\/g|\[",|\\r|includes\(\s*['"`],/u.test(source);
