@@ -18,14 +18,17 @@ pasta, also installed by `mise`: it reaches the internet, which the model needs,
 no ports and does not map the gateway address to the host. DNS goes to the host resolver through
 pasta. Read the project's state afterwards in a second sandbox with no network, login or Claude
 Code, since the agent controls its Git config and hooks. A case that publishes gets a bare `origin`
-repository and a simulated `gh` inside the sandbox. It records every call and pull request in a file
-the runner reads afterwards, so no trial reaches a real host.
+repository and a simulated `gh` inside the sandbox, so its pushes and pull requests stay local. The
+simulator records every call and pull request in a file that the inspection sandbox reads
+afterwards.
 
 ## Consequences
 
 Repositories, SSH keys and tokens stay out of reach. The agent can still read the login file and
-reach the internet, but not services that listen only on the host's loopback interface. Live trials
-run only on Linux with unprivileged user namespaces.
+reach the internet, but not services that listen only on the host's loopback interface. Without
+credentials it cannot publish to a real host, but nothing blocks it from trying. The agent can also
+rewrite the simulator's record, so the record shows what an agent that follows the case did, not
+proof against one that forges it. Live trials run only on Linux with unprivileged user namespaces.
 
 ## Alternatives considered
 

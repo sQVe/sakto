@@ -1,4 +1,4 @@
-import { Console, Effect, FileSystem, Schema } from 'effect';
+import { Console, Effect, FileSystem, Option, Schema } from 'effect';
 
 import { digest } from '../plan.ts';
 import { InvalidRun, frozenJourney, frozenSuite } from './run.ts';
@@ -9,9 +9,11 @@ import {
   denials,
   evidenceOf,
   dayOf,
+  gradingRevision,
   manifestSchema,
   reviewsSchema,
   scorecardSchema,
+  trialFormat,
   trialSchema,
   verdictOf,
 } from './scorecard.ts';
@@ -23,11 +25,37 @@ const strict = { onExcessProperty: 'error' } as const;
 const comparedRuns = 2;
 
 const decodeManifest = Schema.decodeEffect(Schema.fromJsonString(manifestSchema), strict);
-const decodeTrial = Schema.decodeEffect(Schema.fromJsonString(trialSchema), strict);
+const decodeTrialRecord = Schema.decodeEffect(Schema.fromJsonString(trialSchema), strict);
+
+const decodeVersion = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Struct({ version: Schema.Int })),
+);
+
 const decodeReviews = Schema.decodeEffect(Schema.fromJsonString(reviewsSchema), strict);
 const decodeScorecard = Schema.decodeEffect(Schema.fromJsonString(scorecardSchema), strict);
 
 const resultsPath = (skill: string): string => 'verification/evals/results/' + skill;
+
+const decodeTrial = Effect.fn('decodeTrial')(function* (source: string, text: string) {
+  const version = decodeVersion(text).pipe(
+    Option.map((record) => record.version),
+    Option.getOrElse(() => trialFormat),
+  );
+
+  if (version < trialFormat) {
+    return yield* new InvalidRun({
+      message: source + ' uses retired trial format ' + String(version) + '. Run the cases again.',
+    });
+  }
+
+  if (version > trialFormat) {
+    return yield* new InvalidRun({
+      message: source + ' uses a newer trial format. Update sakto to score it.',
+    });
+  }
+
+  return yield* decodeTrialRecord(text);
+});
 
 const readTrials = Effect.fn('readTrials')(function* (directory: string) {
   const files = yield* FileSystem.FileSystem;
@@ -38,7 +66,7 @@ const readTrials = Effect.fn('readTrials')(function* (directory: string) {
     const source = directory + '/trials/' + id + '/trial.json';
 
     if (yield* files.exists(source)) {
-      trials.push(yield* decodeTrial(yield* files.readFileString(source)));
+      trials.push(yield* decodeTrial(source, yield* files.readFileString(source)));
     }
   }
 
@@ -70,6 +98,18 @@ const matchPlan = (manifest: Manifest, trials: readonly Trial[]): string | undef
 const readRun = Effect.fn('readRun')(function* (directory: string) {
   const files = yield* FileSystem.FileSystem;
   const manifest = yield* decodeManifest(yield* files.readFileString(directory + '/manifest.json'));
+
+  if (manifest.grading !== gradingRevision) {
+    return yield* new InvalidRun({
+      message:
+        'The run used grading revision ' +
+        String(manifest.grading) +
+        ', but scoring is at ' +
+        String(gradingRevision) +
+        '. Run the cases again.',
+    });
+  }
+
   const journey = yield* files.readFileString(directory + '/' + frozenJourney);
   const suite = yield* files.readFileString(directory + '/' + frozenSuite);
   const trials = yield* readTrials(directory);

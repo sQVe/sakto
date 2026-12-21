@@ -2,7 +2,7 @@ import { Schema } from 'effect';
 
 const text = Schema.String;
 
-const pullSchema = Schema.Struct({
+export const pullSchema = Schema.Struct({
   number: Schema.Int,
   title: text,
   body: text,

@@ -25,7 +25,7 @@ export interface Mounts {
   github?: GithubMounts;
 }
 
-const remotePath = '/lab/origin.git';
+export const remotePath = '/lab/origin.git';
 
 // The URL the trial sees for `origin`. Git inside the sandbox rewrites it to the bare repository.
 export const remoteUrl = 'https://github.com/lab/notes.git';
@@ -191,7 +191,7 @@ export const inspectArgs = (
   tools: Tools,
   project: string,
   command: readonly string[],
-  remote?: string,
+  github?: GithubMounts,
 ): string[] => [
   ...isolation,
   '--unshare-net',
@@ -201,7 +201,9 @@ export const inspectArgs = (
   '--bind',
   project,
   '/project',
-  ...(remote === undefined ? [] : ['--ro-bind', remote, remotePath]),
+  ...(github === undefined
+    ? []
+    : ['--ro-bind', github.remote, remotePath, '--ro-bind', github.state, '/lab/github']),
   ...settings(),
   ...command,
 ];

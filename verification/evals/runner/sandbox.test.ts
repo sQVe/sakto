@@ -163,7 +163,7 @@ it.live('inspects the project offline, without the login or Claude Code', () =>
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
 
-it.live('runs the simulated gh and reaches the origin repository inside the sandbox', () =>
+it.live('runs the simulated gh and pushes to the origin repository inside the sandbox', () =>
   Effect.gen(function* () {
     const files = yield* FileSystem.FileSystem;
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
@@ -187,21 +187,31 @@ it.live('runs the simulated gh and reaches the origin repository inside the sand
     yield* files.chmod(github.launcher, 0o755);
 
     yield* spawner.string(
-      ChildProcess.make('git', ['init', '-q', '--bare', github.remote], {
+      ChildProcess.make('git', ['init', '-q', '--bare', '--initial-branch=main', github.remote], {
         env: { PATH: process.env['PATH'] ?? '' },
       }),
     );
 
-    const command = [
-      'sh',
-      '-c',
-      'gh pr list --json number; git ls-remote /lab/origin.git; echo ok',
-    ];
+    const publish = [
+      'set -e',
+      'gh pr list --json number',
+      'cd /project && git init -q -b main',
+      'git -c user.name=Lab -c user.email=lab@lab.invalid commit -q --allow-empty -m Fixture',
+      'git push -q https://github.com/lab/notes.git main',
+      'echo ok',
+    ].join('; ');
 
-    const output = yield* launch(sandboxArgs(tools, { ...mounts, github }, command));
+    const output = yield* launch(sandboxArgs(tools, { ...mounts, github }, ['sh', '-c', publish]));
     const state = yield* files.readFileString(github.state + '/state.json');
 
+    const pushed = yield* spawner.string(
+      ChildProcess.make('git', ['--git-dir', github.remote, 'rev-parse', '--verify', 'main'], {
+        env: { PATH: process.env['PATH'] ?? '', GIT_CONFIG_GLOBAL: '/dev/null' },
+      }),
+    );
+
     expect(output).toEqual(['[]', 'ok', '']);
+    expect(pushed.trim()).toMatch(/^[0-9a-f]{40}$/u);
     expect(JSON.parse(state)).toEqual({ pulls: [], calls: [['pr', 'list', '--json', 'number']] });
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );

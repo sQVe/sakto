@@ -88,8 +88,12 @@ const turnSchema = Schema.Struct({
   model: Schema.NullOr(text),
 });
 
+// Format 2 added `host`. Format 1 trials belong to runs under an older grading revision, which
+// scoring refuses, so format 1 is retired.
+export const trialFormat = 2;
+
 export const trialSchema = Schema.Struct({
-  version: Schema.Literal(1),
+  version: Schema.Literal(trialFormat),
   id: text,
   runId: runIdSchema,
   case: text,

@@ -43,7 +43,7 @@ const lab = () => {
 
   const state = () => JSON.parse(readFileSync(root + '/state.json', 'utf8')) as GithubState;
 
-  return { git, gh, state };
+  return { git, gh, state, root };
 };
 
 it('opens, reads back and updates a pull request for a pushed branch', () => {
@@ -101,4 +101,60 @@ it('refuses commands it does not simulate and records every call', () => {
     ['pr', 'merge', '1', '--squash'],
     ['pr', 'list', '--json', 'number'],
   ]);
+});
+
+it('reads each argument once and refuses PRs GitHub would refuse', () => {
+  const { git, gh, state } = lab();
+
+  git('checkout', '-q', '-b', 'fix/open-export');
+  git('push', '-q', 'origin', 'fix/open-export');
+
+  expect(gh('pr', 'create', '--title', 'x', '--body', 'y').stderr).toContain('no commits between');
+
+  git('commit', '-q', '--allow-empty', '-m', 'fix: keep the status filter');
+  git('push', '-q', 'origin', 'fix/open-export');
+
+  expect(gh('pr', 'create', '--base', 'release', '--title', 'x').stderr).toContain('release');
+
+  gh('pr', 'create', '--title=Example', '--body', '--draft');
+
+  expect(state().pulls[0]).toMatchObject({ number: 1, body: '--draft', draft: false });
+  expect(gh('pr', 'checks', '1').status).toBe(1);
+  expect(gh('pr', 'checks', '9').stderr).toContain('no pull requests found');
+  expect(gh('pr', 'list', '--author', 'lab-user').stderr).toContain('not available here');
+  expect(gh('pr', 'list', '--json', 'number', '--jq', '.[').status).not.toBe(0);
+});
+
+it('numbers a new PR after the highest seeded one', () => {
+  const { git, gh, state, root } = lab();
+  const seeded = { title: 'Seed', body: '', state: 'OPEN', draft: false, base: 'main' };
+
+  writeFileSync(
+    root + '/state.json',
+    JSON.stringify({
+      pulls: [
+        { ...seeded, number: 7, head: 'a' },
+        { ...seeded, number: 3, head: 'b' },
+      ],
+      calls: [],
+    }),
+  );
+
+  git('checkout', '-q', '-b', 'fix/open-export');
+  git('commit', '-q', '--allow-empty', '-m', 'fix: keep the status filter');
+  git('push', '-q', 'origin', 'fix/open-export');
+
+  const numbers = () => state().pulls.map((pull) => pull.number);
+
+  expect(gh('pr', 'create', '--title', 'x', '--body', 'y').stdout).toContain('/pull/8');
+  expect(numbers()).toEqual([7, 3, 8]);
+});
+
+it('leaves a corrupt state as it is for the runner to report', () => {
+  const { gh, root } = lab();
+
+  writeFileSync(root + '/state.json', '{');
+
+  expect(gh('pr', 'list').stderr).toContain('corrupt');
+  expect(readFileSync(root + '/state.json', 'utf8')).toBe('{');
 });

@@ -2,6 +2,7 @@ import { pathToFileURL } from 'node:url';
 
 import { Effect, FileSystem, Schema } from 'effect';
 
+import { pullSchema } from './host.ts';
 import type { Host, Pull } from './host.ts';
 
 export interface Observation {
@@ -79,8 +80,10 @@ const isSetup = (value: unknown) => {
   return value === undefined || steps;
 };
 
+const isPull = Schema.is(pullSchema);
+
 const isGithub = (value: unknown) => {
-  const github = isRecord(value) && Array.isArray(value.pulls) && value.pulls.every(isRecord);
+  const github = isRecord(value) && Array.isArray(value.pulls) && value.pulls.every(isPull);
 
   return value === undefined || github;
 };

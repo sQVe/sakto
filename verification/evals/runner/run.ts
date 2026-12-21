@@ -7,7 +7,7 @@ import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { digest } from '../plan.ts';
 import { load } from '../prepare.ts';
 import { resolveTools } from './sandbox.ts';
-import { dayOf, gradingRevision } from './scorecard.ts';
+import { dayOf, gradingRevision, trialFormat } from './scorecard.ts';
 import type { Cell, Config as TrialConfig, Manifest, Trial } from './scorecard.ts';
 import type { Suite } from './suite.ts';
 import { runTrial } from './trial.ts';
@@ -214,7 +214,7 @@ export const run = Effect.fn('run')(function* (root: string, suite: Suite, optio
     const id = yield* random.uuidV4();
     const output = directory + '/trials/' + id;
     const result = yield* runTrial(item, set.bundles, options.settings, tools, output);
-    const trial: Trial = { version: 1, id, runId, ...cell, ...result };
+    const trial: Trial = { version: trialFormat, id, runId, ...cell, ...result };
 
     yield* files.writeFileString(output + '/trial.json', JSON.stringify(trial, null, 2));
     yield* Console.log(cell.case + ' [' + cell.config + '] ' + String(cell.repeat) + ': done');

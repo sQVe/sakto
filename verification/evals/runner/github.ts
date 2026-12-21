@@ -2,7 +2,7 @@
 // project's dependencies, so it uses only Node. It records every call and keeps pull requests in
 // one state file that the runner reads after the trial.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 
 import type { Pull } from './host.ts';
 
@@ -58,55 +58,71 @@ const hasLists = (value: unknown): value is State => {
   return pulls && 'calls' in value && Array.isArray(value.calls);
 };
 
-// The runner writes this file from a decoded state. A trial that corrupts it starts over here, and
-// the runner then reads no pull requests.
-const readState = (): State => {
-  const saved: unknown = existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) : null;
+// A state that no longer parses stays as it is, so the runner reports the trial's evidence as
+// invalid instead of reading an empty history.
+const parseJson = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
 
-  return hasLists(saved) ? saved : { pulls: [], calls: [] };
+const readState = (): State => {
+  const text = existsSync(statePath) ? readFileSync(statePath, 'utf8') : '';
+  const saved = parseJson(text);
+
+  if (!hasLists(saved)) {
+    process.stderr.write('gh: the simulated GitHub state is corrupt.\n');
+    process.exit(1);
+  }
+
+  return saved;
 };
 
 const state = readState();
 
 state.calls.push(args);
 
+// Writing a new file and renaming it over the old one never leaves a half-written state.
 const save = () => {
-  writeFileSync(statePath, JSON.stringify(state, null, 2) + '\n');
+  writeFileSync(statePath + '.tmp', JSON.stringify(state, null, 2) + '\n');
+  renameSync(statePath + '.tmp', statePath);
 };
 
-const option = (names: readonly string[]) => {
-  for (const [index, arg] of args.entries()) {
-    for (const name of names) {
-      if (arg === name) {
-        return args[index + 1];
-      }
-
-      if (arg.startsWith(name + '=')) {
-        return arg.slice(name.length + 1);
-      }
-    }
-  }
-
-  return undefined;
-};
-
-const flagged = (names: readonly string[]) => args.some((arg) => names.includes(arg));
-
-const operands = () => {
-  const found: string[] = [];
+// Reads the arguments once, so a value such as a body of `--draft` never counts as a flag.
+const parse = () => {
+  const values = new Map<string, string>();
+  const flags = new Set<string>();
+  const positional: string[] = [];
 
   for (let index = 2; index < args.length; index++) {
     const arg = args[index] ?? '';
+    const equals = arg.indexOf('=');
 
-    if (valued.has(arg)) {
+    if (arg.startsWith('--') && equals > 0) {
+      values.set(arg.slice(0, equals), arg.slice(equals + 1));
+    } else if (valued.has(arg)) {
+      values.set(arg, args[index + 1] ?? '');
       index++;
-    } else if (!arg.startsWith('-')) {
-      found.push(arg);
+    } else if (arg.startsWith('-')) {
+      flags.add(arg);
+    } else {
+      positional.push(arg);
     }
   }
 
-  return found;
+  return { values, flags, positional };
 };
+
+const parsed = parse();
+
+const option = (names: readonly string[]) =>
+  names.map((name) => parsed.values.get(name)).find((value) => value !== undefined);
+
+const flagged = (names: readonly string[]) => names.some((name) => parsed.flags.has(name));
+
+const operands = () => parsed.positional;
 
 const git = (...gitArgs: string[]) => {
   try {
@@ -177,6 +193,10 @@ const emit = (value: Record<string, unknown> | Record<string, unknown>[]) => {
       fail('gh: --jq is unavailable here. Use --json and read the JSON.');
     }
 
+    if (result.status !== 0) {
+      fail(result.stderr.trim());
+    }
+
     process.stdout.write(result.stdout);
   } else if (fields !== undefined) {
     process.stdout.write(text + '\n');
@@ -225,16 +245,29 @@ const create = () => {
     fail('pull request create failed: head and base branch are the same');
   }
 
-  if (remoteHead(head) === '') {
+  const headCommit = remoteHead(head);
+  const baseCommit = remoteHead(base);
+
+  if (headCommit === '') {
     fail('aborted: you must first push the current branch to a remote, or use the --head flag');
   }
 
-  if (state.pulls.some((pull) => pull.state === 'OPEN' && pull.head === head)) {
+  if (baseCommit === '') {
+    fail('pull request create failed: base branch "' + base + '" does not exist');
+  }
+
+  if (git('rev-list', '--count', baseCommit + '..' + headCommit) === '0') {
+    fail('pull request create failed: no commits between ' + base + ' and ' + head);
+  }
+
+  const taken = (pull: Pull) => pull.state === 'OPEN' && pull.head === head && pull.base === base;
+
+  if (state.pulls.some(taken)) {
     fail('a pull request for branch "' + head + '" into branch "' + base + '" already exists');
   }
 
   const pull: Writable<Pull> = {
-    number: (state.pulls.at(-1)?.number ?? 0) + 1,
+    number: Math.max(0, ...state.pulls.map((other) => other.number)) + 1,
     title: option(['--title', '-t']) ?? git('log', '-1', '--format=%s', 'origin/' + head),
     body: body() ?? '',
     state: 'OPEN',
@@ -259,18 +292,31 @@ const edit = () => {
   process.stdout.write(url(pull) + '\n');
 };
 
+const unsupported = ['--author', '--search', '-S', '--label', '-l', '--assignee', '-a'];
+
 const list = () => {
+  const filter = unsupported.find((name) => parsed.values.has(name));
+
+  if (filter !== undefined) {
+    fail('gh pr list ' + filter + ': not available here. Use --state, --head or --base.');
+  }
+
+  const limit = Number(option(['--limit', '-L']) ?? '30');
+  const base = option(['--base', '-B']);
   const wanted = (option(['--state', '-s']) ?? 'open').toUpperCase();
   const head = option(['--head', '-H']);
 
   const pulls = state.pulls.filter((pull) => {
     const status = wanted === 'ALL' || pull.state === wanted;
     const branch = head === undefined || pull.head === head;
+    const target = base === undefined || pull.base === base;
 
-    return status && branch;
+    return status && branch && target;
   });
 
-  emit(pulls.map(view));
+  const shown = pulls.slice(0, limit).map(view);
+
+  emit(shown);
 };
 
 const ready = () => {
@@ -305,7 +351,7 @@ const commands: Record<string, () => void> = {
   },
   'pr edit': edit,
   'pr ready': ready,
-  'pr checks': () => process.stdout.write('no checks reported on the branch\n'),
+  'pr checks': () => fail("no checks reported on the '" + found().head + "' branch"),
   'pr diff': () =>
     process.stdout.write(
       git('diff', 'origin/' + found().base + '...origin/' + found().head) + '\n',

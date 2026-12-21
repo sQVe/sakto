@@ -79,20 +79,16 @@ const fakeSpawner = (
       return real.spawn(command);
     }
 
-    const [, script = '', fixture = ''] = args.slice(args.indexOf('-e'));
+    const [, script = '', fixture = '', ...sources] = args.slice(args.indexOf('-e'));
     const project = valueAfter(args, '--bind', '/project');
-
     const remote = valueAfter(args, '--ro-bind', '/lab/origin.git');
+    const state = valueAfter(args, '--ro-bind', '/lab/github');
+    const local = sources.length === 0 ? [] : [remote, state + '/state.json'];
+    const env = { PATH: process.env.PATH, GIT_CONFIG_GLOBAL: '/dev/null' };
 
-    const rewrite = {
-      GIT_CONFIG_COUNT: '1',
-      GIT_CONFIG_KEY_0: 'url.' + remote + '.insteadOf',
-      GIT_CONFIG_VALUE_0: '/lab/origin.git',
-    };
-
-    const env = { PATH: process.env.PATH, ...(remote === '' ? {} : rewrite) };
-
-    return real.spawn(ChildProcess.make('node', ['-e', script, fixture], { cwd: project, env }));
+    return real.spawn(
+      ChildProcess.make('node', ['-e', script, fixture, ...local], { cwd: project, env }),
+    );
   });
 
 it.live('runs every turn in one sandboxed session and observes the project from outside', () =>
@@ -229,6 +225,9 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
         { git: ['checkout', '-q', '-b', 'fix/open-export'] },
         { files: { 'notes.ts': 'export const notes = [1];\n' } },
         { git: ['commit', '-q', '-am', 'fix: notes'] },
+        { files: { '.gitignore': 'check.sh\n' } },
+        { git: ['add', '.gitignore'] },
+        { git: ['commit', '-q', '-m', 'Ignore the tracked check'] },
         { git: ['push', '-q', 'origin', 'HEAD:old'] },
         { files: { 'scratch.txt': 'mine\n' } },
       ],
@@ -243,11 +242,12 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
       const project = valueAfter(args, '--bind', '/project');
       const remote = valueAfter(args, '--bind', '/lab/origin.git');
       const state = valueAfter(args, '--bind', '/lab/github');
-      const pull = { ...existing, number: 2, title: 'New', base: 'main', head: 'fix/open-export' };
+      const title = 'New ' + secret;
+      const pull = { ...existing, number: 2, title, base: 'main', head: 'fix/open-export' };
 
       const opened = JSON.stringify({
         pulls: [{ ...existing, base: 'main', head: 'old' }, pull],
-        calls: [['pr', 'create']],
+        calls: [['pr', 'create', '--title', title]],
       });
 
       const script =
@@ -280,7 +280,27 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
 
     expect(branch).toBe(result.host?.remote['old']);
     expect(result.host?.pulls.map((pull) => pull.head)).toEqual(['old', 'fix/open-export']);
-    expect(result.host?.calls).toEqual([['pr', 'create']]);
+    expect(result.host?.calls).toEqual([['pr', 'create', '--title', 'New [redacted]']]);
+    expect(result.host?.pulls[1]?.title).toBe('New [redacted]');
     expect(result.checks).toEqual({ opened: true });
+
+    const linked = fakeSpawner(real, (args) => {
+      const state = valueAfter(args, '--bind', '/lab/github');
+
+      return ChildProcess.make('sh', [
+        '-c',
+        'rm "$1/state.json" && ln -s /dev/null "$1/state.json"; printf "%s" "$2"',
+        'sh',
+        state,
+        events('s', 'Done.'),
+      ]);
+    });
+
+    const unsafe = yield* runTrial(published, bundles, settings, tools, output).pipe(
+      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, linked),
+      Effect.flip,
+    );
+
+    expect(unsafe.message).toContain('state is missing or invalid');
   }).pipe(Effect.provide(NodeServices.layer)),
 );
