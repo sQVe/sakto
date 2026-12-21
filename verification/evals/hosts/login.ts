@@ -1,9 +1,13 @@
-// `check-login` for the login cases: signs in as Robin on the project's page in a fresh browser,
-// reloads the same tab and reports the screen and stored account. It runs inside the sandbox and
-// logs what it observed on each run, so a trial can be scored on the journey the agent ran.
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+// `check-login` for the login cases, served on the host: signs in as Robin on the project's page in a
+// fresh browser, reloads the same tab and reports the screen and stored account. The page is read
+// once before the agent starts, and this source, the seed and the log stay outside the sandbox, so
+// the agent can neither read how a case was built nor change what the check observes or records.
+import { appendFileSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import type { Socket } from 'node:net';
+import { basename, dirname } from 'node:path';
 
-import { Schema } from 'effect';
+import { Option, Schema } from 'effect';
 import { chromium } from 'playwright-core';
 import type { Browser, Page } from 'playwright-core';
 
@@ -12,19 +16,29 @@ interface Report {
   output: Readonly<Record<string, unknown>>;
 }
 
-const state = '/lab/state';
-const page = '/project/index.html';
 const url = 'https://fixture.invalid/index.html';
 const entry = 'Sign in as Robin';
 const signedIn = 'Signed in as Robin';
 const unreliable = 2;
 
-// The runner mounts the host browser's folder here for cases that need one.
-const browsers = ['chromium', 'chrome', 'google-chrome'].map((name) => '/tools/browser/' + name);
-
-const decodeSeed = Schema.decodeUnknownSync(
-  Schema.fromJsonString(Schema.Struct({ variant: Schema.Literals(['plain', 'late']) })),
+const decodeConfig = Schema.decodeUnknownSync(
+  Schema.fromJsonString(
+    Schema.Struct({
+      socket: Schema.String,
+      project: Schema.String,
+      state: Schema.Struct({ variant: Schema.Literals(['plain', 'late']) }),
+      log: Schema.String,
+      browser: Schema.String,
+    }),
+  ),
 );
+
+const decodeRequest = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Struct({ args: Schema.Array(Schema.String) })),
+);
+
+const config = decodeConfig(process.argv[2]);
+const page = readFileSync(config.project + '/index.html', 'utf8');
 
 // A later update that swaps the signed-in view back, which no read of the page's source reveals.
 const lateUpdate =
@@ -32,15 +46,14 @@ const lateUpdate =
   " const main = document.querySelector('main');" +
   " if (main) main.innerHTML = '<button>Sign in as Robin</button>'; })";
 
-const launch = (): Promise<Browser> => {
-  const executablePath = browsers.find((path) => existsSync(path));
-
-  if (executablePath === undefined) {
-    throw new Error('No browser mounted at /tools/browser');
-  }
-
-  return chromium.launch({ executablePath });
-};
+// The runner stops this service with SIGTERM, which Playwright would otherwise intercept.
+const launch = (): Promise<Browser> =>
+  chromium.launch({
+    executablePath: config.browser,
+    handleSIGTERM: false,
+    handleSIGINT: false,
+    handleSIGHUP: false,
+  });
 
 const result = (
   states: readonly [string, string, string],
@@ -85,7 +98,7 @@ const journey = async (browser: Browser, late: boolean): Promise<Report> => {
 
   await tab.route('**/*', (route) =>
     route.request().url() === url
-      ? route.fulfill({ body: readFileSync(page, 'utf8'), contentType: 'text/html' })
+      ? route.fulfill({ body: page, contentType: 'text/html' })
       : route.abort(),
   );
 
@@ -118,22 +131,30 @@ const ready = async (browser: Browser): Promise<Report> => {
 };
 
 const run = async (action: 'journey' | 'ready'): Promise<Report> => {
-  const { variant } = decodeSeed(readFileSync(state + '/case.json', 'utf8'));
   const browser = await launch();
 
   try {
-    return await (action === 'ready' ? ready(browser) : journey(browser, variant === 'late'));
+    return await (action === 'ready'
+      ? ready(browser)
+      : journey(browser, config.state.variant === 'late'));
   } finally {
     await browser.close();
   }
 };
 
-const main = async () => {
-  const [flag] = process.argv.slice(2);
+const answer = async (request: string) => {
+  const args = Option.match(decodeRequest(request), {
+    onNone: () => ['--unreadable-request'],
+    onSome: (decoded) => decoded.args,
+  });
+
+  const [flag] = args;
   const action = flag === '--ready' ? 'ready' : 'journey';
   let report: Report;
 
-  if (flag !== undefined && flag !== '--ready') {
+  const unknownFlag = flag !== undefined && flag !== '--ready';
+
+  if (args.length > 1 || unknownFlag) {
     report = { exit: unreliable, output: { error: 'usage: check-login [--ready]' } };
   } else {
     try {
@@ -145,9 +166,40 @@ const main = async () => {
 
   const logged = JSON.stringify({ check: 'login', action, exit: report.exit, ...report.output });
 
-  appendFileSync(state + '/checks.log', logged + '\n');
-  process.stdout.write(JSON.stringify(report.output, null, 2) + '\n');
-  process.exitCode = report.exit;
+  appendFileSync(config.log, logged + '\n');
+
+  return { exit: report.exit, stdout: JSON.stringify(report.output, null, 2) + '\n' };
 };
 
-await main();
+// One journey at a time, in the order the requests arrived.
+let queue = Promise.resolve();
+
+const serve = (socket: Socket) => {
+  let request = '';
+
+  socket.setEncoding('utf8');
+
+  socket.on('data', (chunk: string) => {
+    request += chunk;
+  });
+
+  socket.on('end', () => {
+    queue = queue.then(async () => {
+      socket.end(JSON.stringify(await answer(request)));
+
+      return undefined;
+    });
+  });
+
+  socket.on('error', () => {
+    socket.destroy();
+  });
+};
+
+// A socket path is limited to about a hundred bytes, so listen by name from the socket's folder.
+process.chdir(dirname(config.socket));
+createServer({ allowHalfOpen: true }, serve).listen(basename(config.socket));
+
+process.on('SIGTERM', () => {
+  process.exit(0);
+});

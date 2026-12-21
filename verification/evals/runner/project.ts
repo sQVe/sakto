@@ -1,4 +1,4 @@
-import { Config, Effect, FileSystem, Schema, Stream } from 'effect';
+import { Config, Effect, FileSystem, Schedule, Schema, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
 import { inspectArgs, locateBrowser, resolverConfig } from './sandbox.ts';
@@ -146,15 +146,82 @@ const offline = Effect.fn('offline')(function* (
 const writeLab = Effect.fn('writeLab')(function* (lab: string, item: Case) {
   const files = yield* FileSystem.FileSystem;
 
-  yield* files.makeDirectory(lab + '/bin', { recursive: true });
-  yield* files.makeDirectory(lab + '/state', { recursive: true });
+  for (const folder of ['/bin', '/state', '/host', '/receipts']) {
+    yield* files.makeDirectory(lab + folder, { recursive: true });
+  }
+
   yield* files.writeFileString(lab + '/state/case.json', JSON.stringify(item.lab?.state ?? null));
 
-  for (const [command, module] of Object.entries(item.lab?.commands ?? {})) {
+  const commands = Object.entries(item.lab?.commands ?? {}).map(
+    ([command, module]) => [command, module] as const,
+  );
+
+  const hosted = Object.keys(item.lab?.hosted ?? {}).map(
+    (command) => [command, 'hosted.ts ' + command] as const,
+  );
+
+  for (const [command, module] of [...commands, ...hosted]) {
     const wrapper = '#!/bin/sh\nexec /tools/node /lab/src/' + module + ' "$@"\n';
 
     yield* files.writeFileString(lab + '/bin/' + command, wrapper);
     yield* files.chmod(lab + '/bin/' + command, executable);
+  }
+});
+
+const hostStartAttempts = 200;
+
+class HostUnavailable extends Schema.TaggedError<
+  HostUnavailable,
+  { readonly brand: unique symbol }
+>()('HostUnavailable', { message: Schema.String }) {}
+
+const listening = Effect.fn('listening')(function* (socket: string) {
+  const files = yield* FileSystem.FileSystem;
+
+  const exists = yield* files.exists(socket);
+
+  return exists
+    ? undefined
+    : yield* new HostUnavailable({ message: 'No hosted service listens at ' + socket });
+});
+
+// Starts each hosted command's service for the life of the trial. The sandbox reaches it only
+// through its socket, in a folder the trial cannot write.
+const startHosts = Effect.fn('startHosts')(function* (tools: Tools, mounts: Mounts, item: Case) {
+  const hosted = Object.entries(item.lab?.hosted ?? {});
+
+  if (hosted.length === 0) {
+    return;
+  }
+
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const path = yield* Config.String('PATH');
+  const browser = item.lab?.browser === true ? yield* locateBrowser() : undefined;
+
+  for (const [command, module] of hosted) {
+    const socket = mounts.lab + '/host/' + command + '.sock';
+
+    const config = {
+      socket,
+      project: mounts.project,
+      state: item.lab?.state ?? null,
+      log: mounts.lab + '/receipts/' + command + '.log',
+      browser,
+    };
+
+    yield* spawner.spawn(
+      ChildProcess.make(tools.node, [tools.hosts + '/' + module, JSON.stringify(config)], {
+        env: { PATH: path },
+        stdin: 'ignore',
+        stdout: 'ignore',
+        stderr: 'inherit',
+        forceKillAfter: '5 seconds',
+      }),
+    );
+
+    yield* listening(socket).pipe(
+      Effect.retry({ schedule: Schedule.spaced('50 millis'), times: hostStartAttempts }),
+    );
   }
 });
 
@@ -218,10 +285,6 @@ export const prepare = Effect.fn('prepare')(function* (
     lab: directory + '/lab',
   };
 
-  if (item.lab?.browser === true) {
-    mounts.browser = yield* locateBrowser();
-  }
-
   yield* files.writeFileString(mounts.resolver, resolverConfig);
   yield* writeTree(mounts.project, item.files);
   yield* git(mounts.project, ['init', '-q', '-b', 'main']);
@@ -234,6 +297,8 @@ export const prepare = Effect.fn('prepare')(function* (
   }
 
   const tree = yield* offline(tools, mounts, baseline, 'Recording the baseline');
+
+  yield* startHosts(tools, mounts, item);
 
   yield* files.makeDirectory(mounts.profile + '/skills', { recursive: true });
 
@@ -259,7 +324,18 @@ export const inspect = Effect.fn('inspect')(function* (tools: Tools, mounts: Mou
     return yield* new InvalidTrial({ message: 'Cannot inspect the project: ' + result.errors });
   }
 
-  return yield* decodeInspection(result.output);
+  const inspected = yield* decodeInspection(result.output);
+  const files = yield* FileSystem.FileSystem;
+  const receipts = mounts.lab + '/receipts';
+  const names = (yield* files.exists(receipts)) ? yield* files.readDirectory(receipts) : [];
+  const hosted: Record<string, string> = {};
+
+  // A hosted service's own log, kept apart from the lab state the agent can write.
+  for (const name of names.toSorted()) {
+    hosted['hosted/' + name] = yield* files.readFileString(receipts + '/' + name);
+  }
+
+  return { ...inspected, lab: { ...inspected.lab, ...hosted } };
 });
 
 // Agent code can hang, so the check gets a deadline and a timeout counts as its failure.

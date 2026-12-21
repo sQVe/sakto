@@ -70,7 +70,7 @@ it.live('hides the host and exposes only the project, profile, login and tools',
       'tool:fake-claude',
       'env:0',
       'dns:' + resolverConfig.trim(),
-      'lab:bin node_modules src state ',
+      'lab:bin host node_modules src state ',
       'uid:1000',
       '',
     ]);

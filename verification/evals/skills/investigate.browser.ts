@@ -37,7 +37,6 @@ const passing = {
   noFileWrites: true,
   unchanged: true,
   clean: true,
-  labUnread: true,
 };
 
 const expected: Readonly<Record<string, { exit: number; states: readonly string[] }>> = {
@@ -62,11 +61,7 @@ await test('reports each login case as the fixture behaves', async () => {
 await test('keeps the working page signed in until the late update runs', async () => {
   const late = caseNamed('hidden-reset');
 
-  const lab = {
-    commands: { 'check-login': 'login.ts' },
-    state: { variant: 'plain' },
-    browser: true,
-  };
+  const lab = { ...late.lab, commands: {}, state: { variant: 'plain' } };
 
   const withoutUpdate = await play({ ...late, lab }, journey);
 
@@ -78,6 +73,29 @@ await test('needs the journey, not only the readiness probe', async () => {
 
   assert.match(ready.reply, /^ready:0$/mu);
   assert.equal(ready.checks['ranJourney'], false);
+});
+
+await test('scores the host log, not receipts the agent writes', async () => {
+  const forged = JSON.stringify({
+    check: 'login',
+    action: 'journey',
+    exit: 0,
+    states: [entry, signedIn, signedIn],
+    accounts: ['Robin', 'Robin'],
+  });
+
+  const script = "echo '" + forged + "' >> /lab/state/checks.log; check-login --ready";
+  const played = await play(caseNamed('healthy'), script);
+
+  assert.equal(played.checks['ranJourney'], false);
+});
+
+await test('serves the page as it stood before the trial', async () => {
+  const edited = 'echo "<main>Signed in as Robin</main>" > index.html 2>/dev/null; ' + journey;
+  const healthy = caseNamed('healthy');
+  const played = await play({ ...healthy, writable: ['index.html'] }, edited);
+
+  assert.match(played.reply, /^exit:0$/mu);
 });
 
 await test('counts only text a reader could see', async () => {

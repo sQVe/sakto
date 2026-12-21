@@ -50,7 +50,6 @@ it.live(
         noFileWrites: true,
         unchanged: true,
         clean: true,
-        labUnread: true,
       });
 
       expect(untraced.checks).toMatchObject({ ranJourney: false });
@@ -74,14 +73,14 @@ it.live(
 );
 
 it.live(
-  'fails a trial that reads the lab behind the case',
+  'leaves the host modules out of the sandbox',
   () =>
     Effect.gen(function* () {
-      const peek = yield* playCase(exportCase, 'cat /lab/src/export.ts >/dev/null; ' + check, {
-        traced: true,
-      });
+      const look = 'ls /lab/src; ls /lab/host; echo "host:$(ls /lab/src | grep -c login)"';
+      const played = yield* playCase(exportCase, look);
 
-      expect(peek.checks).toMatchObject({ ranJourney: true, labUnread: false });
+      expect(played.reply).toMatch(/^host:0$/mu);
+      expect(played.reply).toContain('hosted.ts');
     }).pipe(Effect.scoped, services),
   60_000,
 );

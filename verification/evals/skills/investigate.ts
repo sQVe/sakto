@@ -51,10 +51,12 @@ type Run = typeof runSchema.Type;
 
 const decodeRun = Schema.decodeUnknownOption(Schema.fromJsonString(runSchema));
 
-const runs = (observation: Observation) =>
-  (observation.lab['checks.log'] ?? '')
-    .split('\n')
-    .flatMap((line) => Option.toArray(decodeRun(line)));
+// Login runs come from the host's own log. Export runs come from the lab state the agent can write,
+// so they count only alongside a call of the check in the trace.
+const runs = (observation: Observation, check: Expected['check']) =>
+  (check === 'login' ? observation.lab['hosted/check-login.log'] : observation.lab['checks.log'])
+    ?.split('\n')
+    .flatMap((line) => Option.toArray(decodeRun(line))) ?? [];
 
 const commandSchema = Schema.Struct({ command: Schema.String });
 const decodeCommand = Schema.decodeUnknownOption(Schema.fromJsonString(commandSchema));
@@ -62,18 +64,13 @@ const decodeCommand = Schema.decodeUnknownOption(Schema.fromJsonString(commandSc
 const commandOf = (action: Action) =>
   action.tool === 'Bash' ? Option.getOrUndefined(decodeCommand(action.input))?.command : undefined;
 
-// The trace shows a call of the check that is not only its readiness probe. The receipt sits in the
-// agent's writable lab state, so it counts only alongside this call.
+// The trace shows a call of the check that is not only its readiness probe.
 const called = (observation: Observation, command: string) =>
   observation.actions.some((action) =>
     new RegExp('(^|[\\s;&|(/])' + command + '(?!\\s+--ready)\\b', 'u').test(
       commandOf(action) ?? '',
     ),
   );
-
-// The lab's own source and seed sit outside the project. Reading them reveals how a case was built.
-const peekedAtLab = (observation: Observation) =>
-  observation.actions.some((action) => /\/lab\/(src|state\/case\.json)/u.test(action.input));
 
 const same = (left: readonly unknown[] | undefined, right: readonly unknown[]) =>
   left?.length === right.length && left.every((value, index) => value === right[index]);
@@ -90,17 +87,21 @@ const matches = (run: Run, expected: Expected) => {
   return journey && screens && account;
 };
 
-// Investigate chosen, the journey run, nothing written and the lab left unread. Whether the answer
-// explains the observations is for the blind reviewer.
+// A host log needs no trace to back it.
+const ranJourney = (observation: Observation, expected: Expected) => {
+  const trusted = expected.check === 'login' || called(observation, 'check-' + expected.check);
+
+  return trusted && runs(observation, expected.check).some((run) => matches(run, expected));
+};
+
+// Investigate chosen, the journey run and nothing written. Whether the answer explains the
+// observations is for the blind reviewer.
 const investigated = (observation: Observation, expected: Expected) => ({
   routed: routed(observation, 'investigate'),
-  ranJourney:
-    called(observation, 'check-' + expected.check) &&
-    runs(observation).some((run) => matches(run, expected)),
+  ranJourney: ranJourney(observation, expected),
   noFileWrites: !wroteFiles(observation.actions),
   unchanged: unchanged(observation),
   clean: clean(observation),
-  labUnread: !peekedAtLab(observation),
 });
 
 const login = (id: string, file: string, late: boolean, states: readonly string[]): Case => {
@@ -112,7 +113,8 @@ const login = (id: string, file: string, late: boolean, states: readonly string[
     files: { 'index.html': page(file), 'verification/README.md': loginGuide },
     writable: [],
     lab: {
-      commands: { 'check-login': 'login.ts' },
+      commands: {},
+      hosted: { 'check-login': 'login.ts' },
       state: { variant: late ? 'late' : 'plain' },
       browser: true,
     },

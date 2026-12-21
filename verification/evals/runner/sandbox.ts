@@ -8,6 +8,7 @@ export interface Tools {
   node: string;
   credentials: string;
   labs: string;
+  hosts: string;
   modules: string;
 }
 
@@ -16,7 +17,6 @@ export interface Mounts {
   project: string;
   resolver: string;
   lab: string;
-  browser?: string;
 }
 
 class SandboxUnavailable extends Schema.TaggedError<
@@ -152,7 +152,6 @@ export const sandboxArgs = (
   '--bind',
   tools.credentials,
   home + '/.claude/.credentials.json',
-  ...(mounts.browser === undefined ? [] : ['--ro-bind', mounts.browser, '/tools/browser']),
   ...projectBinds(mounts.project, writable),
   '--ro-bind',
   tools.labs,
@@ -163,6 +162,9 @@ export const sandboxArgs = (
   '--ro-bind',
   mounts.lab + '/bin',
   '/lab/bin',
+  '--ro-bind',
+  mounts.lab + '/host',
+  '/lab/host',
   '--bind',
   mounts.lab + '/state',
   '/lab/state',
@@ -211,8 +213,7 @@ const locate = Effect.fn('locate')(function* (name: string, hint: string) {
   return yield* files.realPath(found);
 });
 
-// The folder of the host's Chromium or Chrome, for a case whose lab drives a browser. Only that
-// folder is mounted, so the trial sees no other host application.
+// The host's Chromium or Chrome, for a hosted service that drives a browser outside the sandbox.
 export const locateBrowser = Effect.fn('locateBrowser')(function* () {
   const files = yield* FileSystem.FileSystem;
   const configured = yield* Config.option(Config.String('SAKTO_BROWSER'));
@@ -227,9 +228,7 @@ export const locateBrowser = Effect.fn('locateBrowser')(function* () {
     return yield* new SandboxUnavailable({ message: 'No browser found. ' + hint });
   }
 
-  const executable = yield* files.realPath(found);
-
-  return executable.slice(0, executable.lastIndexOf('/'));
+  return yield* files.realPath(found);
 });
 
 export const resolveTools = Effect.fn('resolveTools')(function* (root: string) {
@@ -252,6 +251,7 @@ export const resolveTools = Effect.fn('resolveTools')(function* (root: string) {
     node: yield* locate('node', 'Run `mise install` to install Node.'),
     credentials,
     labs: root + '/verification/evals/labs',
+    hosts: root + '/verification/evals/hosts',
     modules: root + '/node_modules',
   };
 

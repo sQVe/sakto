@@ -23,7 +23,7 @@ export const prepareSandbox = Effect.fn('prepareSandbox')(function* () {
   const locate = (name: string) =>
     spawner.string(ChildProcess.make('sh', ['-c', 'command -v ' + name], { env: { PATH: path } }));
 
-  for (const folder of ['project', 'profile', 'lab/bin', 'lab/state']) {
+  for (const folder of ['project', 'profile', 'lab/bin', 'lab/host', 'lab/state']) {
     yield* files.makeDirectory(root + '/' + folder, { recursive: true });
   }
 
@@ -41,6 +41,7 @@ export const prepareSandbox = Effect.fn('prepareSandbox')(function* () {
     node: yield* files.realPath((yield* locate('node')).trim()),
     credentials: root + '/credentials.json',
     labs: repository + '/verification/evals/labs',
+    hosts: repository + '/verification/evals/hosts',
     modules: repository + '/node_modules',
   };
 

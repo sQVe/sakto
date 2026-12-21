@@ -20,19 +20,14 @@ const caseInputs = (item: Case): string =>
     typeof value === 'function' ? String(value) : value,
   );
 
-// Lab commands import each other, so a suite that uses any lab depends on all of them.
-const labSources = Effect.fn('labSources')(function* (root: string, cases: readonly Case[]) {
+const moduleSources = Effect.fn('moduleSources')(function* (
+  folder: string,
+  declared: readonly string[],
+) {
   const files = yield* FileSystem.FileSystem;
-  const folder = root + '/verification/evals/labs';
   const sources: Record<string, string> = {};
-
-  if (!cases.some((item) => item.lab !== undefined)) {
-    return sources;
-  }
-
-  const names = yield* files.readDirectory(folder);
+  const names = (yield* files.exists(folder)) ? yield* files.readDirectory(folder) : [];
   const modules = names.filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'));
-  const declared = cases.flatMap((item) => Object.values(item.lab?.commands ?? {}));
   const missing = declared.filter((module) => !modules.includes(module));
 
   if (missing.length > 0) {
@@ -44,6 +39,21 @@ const labSources = Effect.fn('labSources')(function* (root: string, cases: reado
   }
 
   return sources;
+});
+
+// Lab commands and hosted services import each other, so a suite that uses any lab depends on all
+// of them.
+const labSources = Effect.fn('labSources')(function* (root: string, cases: readonly Case[]) {
+  if (!cases.some((item) => item.lab !== undefined)) {
+    return {};
+  }
+
+  const commands = cases.flatMap((item) => Object.values(item.lab?.commands ?? {}));
+  const hosted = cases.flatMap((item) => Object.values(item.lab?.hosted ?? {}));
+  const labs = yield* moduleSources(root + '/verification/evals/labs', commands);
+  const hosts = yield* moduleSources(root + '/verification/evals/hosts', hosted);
+
+  return { labs, hosts };
 });
 
 // Suites share case helpers whose source a hook only names, so every suite depends on all of them.

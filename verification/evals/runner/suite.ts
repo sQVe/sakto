@@ -37,8 +37,11 @@ export interface Message {
   text: string;
 }
 
+// `hosted` commands are answered by a module in `verification/evals/hosts/`, run on the host where
+// the agent cannot read or change it. `browser` gives those services the host's browser.
 interface Lab {
   commands: Readonly<Record<string, string>>;
+  hosted?: Readonly<Record<string, string>>;
   state?: unknown;
   browser?: boolean;
 }
@@ -123,6 +126,9 @@ const caseSchema = Schema.Struct({
   lab: Schema.optionalKey(
     Schema.Struct({
       commands: Schema.Record(text.check(Schema.isPattern(skillPattern)), moduleName),
+      hosted: Schema.optionalKey(
+        Schema.Record(text.check(Schema.isPattern(skillPattern)), moduleName),
+      ),
       state: Schema.optionalKey(Schema.Unknown),
       browser: Schema.optionalKey(Schema.Boolean),
     }),

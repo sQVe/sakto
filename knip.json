@@ -3,6 +3,7 @@
   "entry": [
     "verification/evals/run.ts",
     "verification/evals/labs/*.ts",
+    "verification/evals/hosts/*.ts",
     "verification/evals/skills/*.ts"
   ],
   "ignoreBinaries": ["jq"],
