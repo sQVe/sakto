@@ -12,12 +12,13 @@ isolation it can read other repositories, use the maintainer's SSH keys and chan
 
 Launch each trial through bubblewrap, installed by `mise`. Inside, only the disposable project and
 trial profile are writable. The home folder is empty apart from that profile, the environment is
-cleared, and the Claude Code and Node binaries are mounted read-only. Bind the Claude Code login
-file read-write so a refreshed token reaches the real login. Give the trial its own network through
-pasta, also installed by `mise`: it reaches the internet, which the model needs, but pasta forwards
-no ports and does not map the gateway address to the host. DNS goes to the host resolver through
-pasta. Read the project's state afterwards in a second sandbox with no network, login or Claude
-Code, since the agent controls its Git config and hooks.
+cleared, and the Claude Code and Node binaries are mounted read-only, with the lab sources and the
+repository's Node packages for [simulated services](./0081-simulate-services-in-live-trials.md).
+Bind the Claude Code login file read-write so a refreshed token reaches the real login. Give the
+trial its own network through pasta, also installed by `mise`: it reaches the internet, which the
+model needs, but pasta forwards no ports and does not map the gateway address to the host. DNS goes
+to the host resolver through pasta. Read the project's state afterwards in a second sandbox with no
+network, login or Claude Code, since the agent controls its Git config and hooks.
 
 ## Consequences
 

@@ -1,7 +1,6 @@
 import { Console, Effect, FileSystem, Schema } from 'effect';
 
-import { digest } from '../plan.ts';
-import { InvalidRun, frozenJourney, frozenSuite } from './run.ts';
+import { InvalidRun, frozenInputs, frozenJourney, frozenSuite } from './run.ts';
 import {
   blindPacket,
   cellKey,
@@ -17,6 +16,7 @@ import {
 } from './scorecard.ts';
 import type { Manifest, Scorecard, Trial } from './scorecard.ts';
 import { skillPattern } from './suite.ts';
+import { caseHash } from './version.ts';
 
 const strict = { onExcessProperty: 'error' } as const;
 
@@ -72,10 +72,11 @@ const readRun = Effect.fn('readRun')(function* (directory: string) {
   const manifest = yield* decodeManifest(yield* files.readFileString(directory + '/manifest.json'));
   const journey = yield* files.readFileString(directory + '/' + frozenJourney);
   const suite = yield* files.readFileString(directory + '/' + frozenSuite);
+  const inputs = yield* files.readFileString(directory + '/' + frozenInputs);
   const trials = yield* readTrials(directory);
   const problem = matchPlan(manifest, trials);
 
-  if (digest([journey, suite]) !== manifest.caseHash) {
+  if (caseHash(journey, suite, inputs) !== manifest.caseHash) {
     return yield* new InvalidRun({ message: 'The saved cases do not match the manifest.' });
   }
 

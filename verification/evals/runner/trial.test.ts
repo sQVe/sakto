@@ -1,31 +1,25 @@
 import { NodeServices } from '@effect/platform-node';
 import { it } from '@effect/vitest';
-import { Effect, FileSystem } from 'effect';
+import { Effect, FileSystem, Layer } from 'effect';
+import { SecureRandom } from 'effect/crypto';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { expect } from 'vitest';
 
 import type { Case } from './suite.ts';
+import { prepareSandbox } from './testing.ts';
 import { runTrial } from './trial.ts';
 
+interface Launch {
+  args: readonly string[];
+  project: string;
+  profile: string;
+  turn: number;
+}
+
 const secret = 'sk-ant-secret-token-0123456789';
-
-const withTools = Effect.fn('withTools')(function* () {
-  const files = yield* FileSystem.FileSystem;
-  const directory = yield* files.makeTempDirectoryScoped();
-  const credentials = directory + '/credentials.json';
-
-  yield* files.writeFileString(credentials, JSON.stringify({ oauth: { accessToken: secret } }));
-
-  return {
-    pasta: '/fake/pasta',
-    bwrap: '/fake/bwrap',
-    claude: '/fake/claude',
-    node: '/fake/node',
-    credentials,
-  };
-});
-
 const settings = { model: 'model-under-test', effort: 'high', seconds: 60 };
+const bundles = { note: { 'SKILL.md': '---\nname: note\ndescription: Notes.\n---\nWrite.' } };
+const services = Layer.mergeAll(NodeServices.layer, SecureRandom.layerWebCrypto);
 
 const events = (session: string, reply: string) =>
   [
@@ -34,20 +28,10 @@ const events = (session: string, reply: string) =>
       type: 'assistant',
       message: { content: [{ type: 'tool_use', name: 'Skill', input: { skill: 'note' } }] },
     },
-    { type: 'result', subtype: 'success', is_error: false, result: reply },
+    { type: 'result', subtype: 'success', is_error: false, result: reply, permission_denials: [] },
   ]
     .map((event) => JSON.stringify(event))
     .join('\n');
-
-const item: Case = {
-  id: 'Write',
-  turns: ['Write the note.', 'Now stop.'],
-  context: 'Project context.',
-  files: { 'notes.ts': 'export const notes = [];\n' },
-  checks: (observation) => ({ wrote: observation.files['note.md'] === 'written\n' }),
-};
-
-const bundles = { note: { 'SKILL.md': '---\nname: note\ndescription: Notes.\n---\nWrite.' } };
 
 const valueAfter = (args: readonly string[], flag: string, target: string) => {
   const index = args.findIndex((arg, at) => arg === flag && args[at + 2] === target);
@@ -55,88 +39,90 @@ const valueAfter = (args: readonly string[], flag: string, target: string) => {
   return args[index + 1] ?? '';
 };
 
-const stringsOf = (command: ChildProcess.StandardCommand) =>
-  command.args.filter((arg) => typeof arg === 'string');
+// Stands in for Claude Code: every agent turn runs `agent` on the host instead of in the sandbox.
+// Setup and inspection still run in the real offline sandbox.
+const withAgent = Effect.fn('withAgent')(function* (
+  agent: (launch: Launch) => ChildProcess.Command,
+) {
+  const real = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const files = yield* FileSystem.FileSystem;
+  const sandbox = yield* prepareSandbox();
+  const output = yield* files.makeTempDirectoryScoped();
+  const launches: Launch[] = [];
 
-// Stands in for bubblewrap: the agent turn runs `agent`, and the inspection runs its Node script
-// directly in the project, so the test needs no sandbox.
-const fakeSpawner = (
-  real: ChildProcessSpawner.ChildProcessSpawner['Service'],
-  agent: (args: readonly string[]) => ChildProcess.Command,
-) =>
-  ChildProcessSpawner.make((command) => {
-    if (!ChildProcess.isStandardCommand(command)) {
+  yield* files.writeFileString(
+    sandbox.tools.credentials,
+    JSON.stringify({ oauth: { accessToken: secret } }),
+  );
+
+  const spawner = ChildProcessSpawner.make((command) => {
+    if (!ChildProcess.isStandardCommand(command) || command.command !== 'timeout') {
       return real.spawn(command);
     }
 
-    const args = stringsOf(command);
+    const args = command.args.filter((arg) => typeof arg === 'string');
 
-    if (command.command === 'timeout') {
-      return real.spawn(agent(args));
-    }
+    const launch: Launch = {
+      args,
+      project: valueAfter(args, '--bind', '/project'),
+      profile: valueAfter(args, '--bind', '/home/runner/.claude'),
+      turn: launches.length + 1,
+    };
 
-    if (command.command !== '/fake/bwrap') {
-      return real.spawn(command);
-    }
+    launches.push(launch);
 
-    const [, script = '', fixture = ''] = args.slice(args.indexOf('-e'));
-    const project = valueAfter(args, '--bind', '/project');
-
-    const env = { PATH: process.env.PATH };
-
-    return real.spawn(ChildProcess.make('node', ['-e', script, fixture], { cwd: project, env }));
+    return real.spawn(agent(launch));
   });
+
+  const run = (item: Case) =>
+    runTrial(item, bundles, settings, sandbox.tools, output).pipe(
+      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+    );
+
+  return { run, launches, output };
+});
+
+const reply = (trace: string, script = 'true', ...rest: readonly string[]) =>
+  ChildProcess.make('sh', ['-c', script + '; printf "%s" "$1"', 'sh', trace, ...rest]);
+
+const plain: Case = {
+  id: 'Write',
+  turns: ['Write the note.', 'Now stop.'],
+  files: { 'notes.ts': 'export const notes = [];\n' },
+};
+
+const write: Case = {
+  id: 'Write',
+  turns: ['Write the note.', 'Now stop.'],
+  context: 'Project context.',
+  files: { 'notes.ts': 'export const notes = [];\n' },
+  checks: (observation) => ({ wrote: observation.files['note.md'] === 'written\n' }),
+};
 
 it.live('runs every turn in one sandboxed session and observes the project from outside', () =>
   Effect.gen(function* () {
     const files = yield* FileSystem.FileSystem;
-    const output = yield* files.makeTempDirectoryScoped();
-    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const tools = yield* withTools();
-    const launches: (readonly string[])[] = [];
-    const installed: string[] = [];
 
-    const fake = fakeSpawner(real, (args) => {
-      const project = valueAfter(args, '--bind', '/project');
-      const profile = valueAfter(args, '--bind', '/home/runner/.claude');
-      const turn = launches.push(args);
-      const script = 'ls "$2/skills" > "$3"; printf "written\\n" > "$1/note.md"; printf "%s" "$4"';
-      const trace = events('session-1', 'Reply ' + String(turn) + ' ' + secret);
+    const { run, launches, output } = yield* withAgent((launch) => {
+      const trace = events('session-1', 'Reply ' + String(launch.turn) + ' ' + secret);
 
-      installed.push(output + '/skills-' + String(turn));
-
-      return ChildProcess.make('sh', [
-        '-c',
-        script,
-        'sh',
-        project,
-        profile,
-        installed.at(-1) ?? '',
-        trace,
-      ]);
+      return reply(trace, 'printf "written\\n" > "$2/note.md"', launch.project);
     });
 
-    const result = yield* runTrial(item, bundles, settings, tools, output).pipe(
-      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, fake),
-    );
+    const result = yield* run(write);
+    const [first, second] = launches;
 
-    const [first = [], second = []] = launches;
-
-    expect(launches).toHaveLength(2);
-    expect(first.slice(0, 3)).toEqual(['--kill-after=10', '60', '/fake/pasta']);
-    expect(first).toContain('/fake/bwrap');
-    expect(first).toContain('--no-map-gw');
-    expect(first).toContain('--clearenv');
-    expect(first).toContain('Project context.');
-    expect(first).not.toContain('--resume');
-    expect(first.slice(-2)).toEqual(['--', 'Write the note.']);
-
-    expect(second.slice(second.indexOf('--resume'), second.indexOf('--resume') + 2)).toEqual([
-      '--resume',
-      'session-1',
+    expect(first?.args.slice(0, 3)).toEqual([
+      '--kill-after=10',
+      '60',
+      expect.stringContaining('pasta'),
     ]);
 
-    expect(yield* files.readFileString(installed[0] ?? '')).toBe('note\n');
+    expect(first?.args).toContain('--no-map-gw');
+    expect(first?.args).toContain('Project context.');
+    expect(first?.args).not.toContain('--resume');
+    expect(first?.args.slice(-2)).toEqual(['--', 'Write the note.']);
+    expect(second?.args.join(' ')).toContain('--resume session-1');
 
     expect(result.turns.map((turn) => [turn.status, turn.reply, turn.selected])).toEqual([
       ['completed', 'Reply 1 [redacted]', ['note']],
@@ -144,62 +130,114 @@ it.live('runs every turn in one sandboxed session and observes the project from 
     ]);
 
     expect(result.planned).toBe(2);
-    expect(result.log).toContain('Fixture');
-
     expect(result.checks).toEqual({ wrote: true });
     expect(result.status).toBe('?? note.md\n');
     expect(result.patch).toContain('+written');
     expect(yield* files.readFileString(output + '/turn-2.jsonl')).not.toContain(secret);
-  }).pipe(Effect.provide(NodeServices.layer)),
+  }).pipe(Effect.scoped, Effect.provide(services)),
+);
+
+const seeded: Case = {
+  id: 'Seeded',
+  turns: ['Where did we leave this?'],
+  files: { 'notes.ts': 'export const notes = [];\n' },
+  setup: [
+    'git switch -q -c export',
+    'printf "draft\\n" > note.txt',
+    'mkdir -p .git/sakto/designs && printf "# Plan\\n" > .git/sakto/designs/plan.md',
+  ].join(' && '),
+  history: [
+    { role: 'user', text: 'I opened PR #12.' },
+    { role: 'assistant', text: 'Noted.' },
+  ],
+  lab: { commands: { gh: 'github.ts' }, state: { variant: 'closed' } },
+  checks: (observation) => ({
+    design: observation.gitFiles['sakto/designs/plan.md'] === '# Plan\n',
+  }),
+};
+
+it.live('seeds history, runs setup offline and leaves its changes out of the patch', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const kept = (yield* files.makeTempDirectoryScoped()) + '/transcript.jsonl';
+    const script = 'printf "late\\n" >> "$2/note.txt" && cp "$3" "$4"';
+    let session = '';
+    let command = '';
+
+    const { run, launches } = yield* withAgent((launch) => {
+      session = valueAfter([...launch.args, '', ''], '--resume', '--');
+      command = launch.args.join(' ');
+
+      const transcript = launch.profile + '/projects/-project/' + session + '.jsonl';
+
+      return reply(events(session, 'Seen.'), script, launch.project, transcript, kept);
+    });
+
+    const result = yield* run(seeded);
+    const lines = (yield* files.readFileString(kept)).split('\n');
+
+    expect(launches).toHaveLength(1);
+    expect(session).toMatch(/^[0-9a-f-]{36}$/u);
+    expect(lines.map((line) => /"type":"(\w+)"/u.exec(line)?.[1])).toEqual(['user', 'assistant']);
+    expect(command).toContain('/lab/bin');
+    expect(result.turns.map((turn) => turn.status)).toEqual(['completed']);
+    expect(result.patch).toContain('+late');
+    expect(result.patch).not.toContain('+draft');
+    expect(result.log).toContain('export');
+    expect(result.gitFiles).toEqual({ 'sakto/designs/plan.md': '# Plan\n' });
+    expect(result.lab['case.json']).toBe('{"variant":"closed"}');
+    expect(result.checks).toEqual({ design: true });
+  }).pipe(Effect.scoped, Effect.provide(services)),
+);
+
+const counting = (launch: Launch) => reply(events('s', 'Reply ' + String(launch.turn)));
+
+it.live('adds follow-up turns until the case is done, up to a limit', () =>
+  Effect.gen(function* () {
+    const agent = counting;
+    const settled = yield* withAgent(agent);
+    const endless = yield* withAgent(agent);
+
+    const finished = yield* settled.run({
+      ...plain,
+      next: (replies) => (replies.length < 3 ? 'Go on.' : undefined),
+    });
+
+    const unfinished = yield* endless.run({ ...plain, next: () => 'Go on.' });
+
+    expect(finished.turns.map((turn) => turn.prompt)).toEqual([
+      'Write the note.',
+      'Now stop.',
+      'Go on.',
+    ]);
+
+    expect(finished.planned).toBe(3);
+    expect(unfinished.turns).toHaveLength(7);
+    expect(unfinished.planned).toBe(8);
+  }).pipe(Effect.scoped, Effect.provide(services)),
 );
 
 it.live('stops after a turn times out and records it as a timeout', () =>
   Effect.gen(function* () {
-    const files = yield* FileSystem.FileSystem;
-    const output = yield* files.makeTempDirectoryScoped();
-    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const tools = yield* withTools();
-    let launches = 0;
+    const { run, launches } = yield* withAgent(() => ChildProcess.make('sh', ['-c', 'exit 124']));
+    const result = yield* run(write);
 
-    const fake = fakeSpawner(real, () => {
-      launches++;
-
-      return ChildProcess.make('sh', ['-c', 'exit 124']);
-    });
-
-    const result = yield* runTrial(item, bundles, settings, tools, output).pipe(
-      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, fake),
-    );
-
-    expect(launches).toBe(1);
+    expect(launches).toHaveLength(1);
     expect(result.turns.map((turn) => turn.status)).toEqual(['timeout']);
     expect(result.checks).toEqual({ wrote: false });
-  }).pipe(Effect.provide(NodeServices.layer)),
+  }).pipe(Effect.scoped, Effect.provide(services)),
 );
 
 it.live('fails a turn that exits nonzero or loses its session, and stops there', () =>
   Effect.gen(function* () {
-    const files = yield* FileSystem.FileSystem;
-    const output = yield* files.makeTempDirectoryScoped();
-    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const tools = yield* withTools();
+    const crash = yield* withAgent(() => reply(events('s', 'Reply'), 'exit 1'));
     const sessionless = events('', 'Reply').replace('"session_id":"",', '');
+    const lost = yield* withAgent(() => reply(sessionless));
 
-    const crashed = fakeSpawner(real, () =>
-      ChildProcess.make('sh', ['-c', 'printf "%s" "$1"; exit 1', 'sh', events('s', 'Reply')]),
-    );
-
-    const lost = fakeSpawner(real, () =>
-      ChildProcess.make('sh', ['-c', 'printf "%s" "$1"', 'sh', sessionless]),
-    );
-
-    const statuses = yield* Effect.forEach([crashed, lost], (spawner) =>
-      runTrial(item, bundles, settings, tools, output).pipe(
-        Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
-        Effect.map((result) => result.turns.map((turn) => turn.status)),
-      ),
+    const statuses = yield* Effect.forEach([crash, lost], ({ run }) =>
+      run(write).pipe(Effect.map((result) => result.turns.map((turn) => turn.status))),
     );
 
     expect(statuses).toEqual([['error'], ['error']]);
-  }).pipe(Effect.provide(NodeServices.layer)),
+  }).pipe(Effect.scoped, Effect.provide(services)),
 );

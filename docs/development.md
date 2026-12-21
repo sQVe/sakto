@@ -122,6 +122,16 @@ Make the cases runnable with a suite at `verification/evals/skills/<name>.ts` th
 List the same case names as the tables in the case file. Give each case its project files, turns,
 any project context and automatic checks of the final project. Leave rubrics in the case file.
 
+A case can also [simulate what the trial needs](adr/0081-simulate-services-in-live-trials.md).
+
+- `setup` runs a shell script offline in the project after the fixture commit, for example to switch
+  branches, leave untracked files or build a remote in `/lab/state`.
+- `lab` names commands backed by modules in `verification/evals/labs/` and the state they start
+  from. `github.ts` stands in for `gh`.
+- `history` seeds earlier user and assistant messages.
+- `agents` and `disallowedTools` pass helper agents and denied tools to Claude Code.
+- `next` returns a follow-up prompt from the replies so far, or nothing when the case is done.
+
 Run `mise install` once for bubblewrap and pasta, and sign in to Claude Code. Each trial runs in a
 [sandbox](adr/0080-sandbox-live-trials.md) with a fresh project and profile.
 

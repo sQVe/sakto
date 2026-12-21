@@ -1,6 +1,12 @@
 import { expect, it } from 'vitest';
 
-import { blindPacket, compareScorecards, evidenceOf, verdictOf } from './scorecard.ts';
+import {
+  blindPacket,
+  gradingRevision,
+  compareScorecards,
+  evidenceOf,
+  verdictOf,
+} from './scorecard.ts';
 import type { Review, Scorecard, Trial } from './scorecard.ts';
 
 const turn = {
@@ -27,6 +33,8 @@ const trial = (changes: Partial<Trial> = {}): Trial => ({
   checks: { exported: true },
   status: '',
   log: '',
+  gitFiles: { 'sakto/designs/plan.md': '# Plan\n' },
+  lab: {},
   patch: '',
   ...changes,
 });
@@ -99,7 +107,7 @@ const card = (changes: Partial<Scorecard>, verdict: Scorecard['trials'][number][
     runId: 'run',
     skill: 'implement',
     date: '2026-12-20T10:00:00.000Z',
-    grading: 1,
+    grading: gradingRevision,
     catalogHash: 'catalog',
     plan: [],
     skillCommit: 'abc',

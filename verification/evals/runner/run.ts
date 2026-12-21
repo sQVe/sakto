@@ -31,6 +31,7 @@ const maxRepeats = 10;
 
 export const frozenJourney = 'journey.md';
 export const frozenSuite = 'suite.ts';
+export const frozenInputs = 'inputs.json';
 
 const flags = {
   case: { type: 'string' },
@@ -150,7 +151,7 @@ const evidenceRoot = Effect.gen(function* () {
 export const run = Effect.fn('run')(function* (root: string, suite: Suite, options: RunOptions) {
   const files = yield* FileSystem.FileSystem;
   const random = yield* SecureRandom.SecureRandom;
-  const tools = yield* resolveTools;
+  const tools = yield* resolveTools(root);
   const version = yield* skillVersion(root, suite.skill);
   const { sets, base } = yield* configurations(root, suite.skill, version.bundle, options);
   const catalog = sets[0]?.bundles ?? {};
@@ -200,6 +201,7 @@ export const run = Effect.fn('run')(function* (root: string, suite: Suite, optio
   yield* files.makeDirectory(directory + '/trials', { recursive: true });
   yield* files.writeFileString(directory + '/' + frozenJourney, version.journey);
   yield* files.writeFileString(directory + '/' + frozenSuite, version.suite);
+  yield* files.writeFileString(directory + '/' + frozenInputs, version.inputs);
   yield* files.writeFileString(directory + '/manifest.json', JSON.stringify(manifest, null, 2));
   yield* Console.log('Evidence: ' + directory);
 

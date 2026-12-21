@@ -7,12 +7,15 @@ export interface Tools {
   claude: string;
   node: string;
   credentials: string;
+  labs: string;
+  modules: string;
 }
 
 export interface Mounts {
   profile: string;
   project: string;
   resolver: string;
+  lab: string;
 }
 
 class SandboxUnavailable extends Schema.TaggedError<
@@ -65,7 +68,8 @@ const environment = {
   USER: 'runner',
   LANG: 'C.UTF-8',
   TERM: 'dumb',
-  PATH: '/tools:/run/current-system/sw/bin:/usr/bin:/bin',
+  PATH: '/lab/bin:/tools:/run/current-system/sw/bin:/usr/bin:/bin',
+  LAB_STATE: '/lab/state',
   CLAUDE_CONFIG_DIR: home + '/.claude',
   GIT_CONFIG_GLOBAL: '/dev/null',
   GIT_AUTHOR_NAME: 'Lab Dev',
@@ -128,15 +132,28 @@ export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly stri
   '--bind',
   mounts.project,
   '/project',
+  '--ro-bind',
+  tools.labs,
+  '/lab/src',
+  '--ro-bind',
+  tools.modules,
+  '/lab/node_modules',
+  '--ro-bind',
+  mounts.lab + '/bin',
+  '/lab/bin',
+  '--bind',
+  mounts.lab + '/state',
+  '/lab/state',
   ...settings,
   ...command,
 ];
 
 // The trial controls the project's Git config, hooks and attributes, so inspect it in a sandbox
 // with no network and no login rather than on the host.
+// Case setup runs here too, so it may also build a simulated remote in the lab state.
 export const inspectArgs = (
   tools: Tools,
-  project: string,
+  mounts: Pick<Mounts, 'project' | 'lab'>,
   command: readonly string[],
 ): string[] => [
   ...isolation,
@@ -145,8 +162,11 @@ export const inspectArgs = (
   tools.node,
   '/tools/node',
   '--bind',
-  project,
+  mounts.project,
   '/project',
+  '--bind',
+  mounts.lab + '/state',
+  '/lab/state',
   ...settings,
   ...command,
 ];
@@ -169,7 +189,7 @@ const locate = Effect.fn('locate')(function* (name: string, hint: string) {
   return yield* files.realPath(found);
 });
 
-export const resolveTools = Effect.gen(function* () {
+export const resolveTools = Effect.fn('resolveTools')(function* (root: string) {
   const files = yield* FileSystem.FileSystem;
   const userHome = yield* Config.String('HOME');
   const configured = yield* Config.option(Config.String('CLAUDE_CONFIG_DIR'));
@@ -188,6 +208,8 @@ export const resolveTools = Effect.gen(function* () {
     claude: yield* locate('claude', 'Install Claude Code.'),
     node: yield* locate('node', 'Run `mise install` to install Node.'),
     credentials,
+    labs: root + '/verification/evals/labs',
+    modules: root + '/node_modules',
   };
 
   return tools;

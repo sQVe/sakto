@@ -2,10 +2,33 @@ import { pathToFileURL } from 'node:url';
 
 import { Effect, FileSystem, Schema } from 'effect';
 
+import type { Action } from './trace.ts';
+
 export interface Observation {
   replies: readonly string[];
+  actions: readonly Action[];
   files: Readonly<Record<string, string>>;
+  gitFiles: Readonly<Record<string, string>>;
+  lab: Readonly<Record<string, string>>;
   status: string;
+  log: string;
+}
+
+export interface Message {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+interface Lab {
+  commands: Readonly<Record<string, string>>;
+  state?: unknown;
+}
+
+interface Helper {
+  description: string;
+  prompt: string;
+  model?: string;
+  tools?: readonly string[];
 }
 
 export interface Case {
@@ -13,6 +36,12 @@ export interface Case {
   turns: readonly [string, ...string[]];
   context?: string;
   files: Readonly<Record<string, string>>;
+  setup?: string;
+  history?: readonly Message[];
+  lab?: Lab;
+  agents?: Readonly<Record<string, Helper>>;
+  disallowedTools?: readonly string[];
+  next?: (replies: readonly string[]) => string | undefined;
   checks?: (observation: Observation) => Readonly<Record<string, boolean>>;
 }
 
@@ -32,14 +61,6 @@ export const journeyPath = (skill: string): string => 'verification/journeys/' +
 
 export const suitePath = (skill: string): string => 'verification/evals/skills/' + skill + '.ts';
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
-
-const isText = (value: unknown): value is string => typeof value === 'string';
-
-const isTextList = (value: unknown): value is [string, ...string[]] =>
-  Array.isArray(value) && value.length > 0 && value.every(isText);
-
 const insideProject = (name: string) => {
   const parts = name.split('/');
   const escapes = parts.some((part) => part === '' || part === '.' || part === '..');
@@ -47,26 +68,50 @@ const insideProject = (name: string) => {
   return !escapes && parts[0] !== '.git';
 };
 
-const isProjectTree = (value: unknown): value is Record<string, string> =>
-  isRecord(value) && Object.values(value).every(isText) && Object.keys(value).every(insideProject);
+const text = Schema.String;
 
-const isCase = (value: unknown): value is Case => {
-  if (!isRecord(value)) {
-    return false;
-  }
+const projectTree = Schema.Record(text, text).check(
+  Schema.makeFilter((tree) => Object.keys(tree).every(insideProject)),
+);
 
-  const required = isText(value.id) && isTextList(value.turns) && isProjectTree(value.files);
-  const context = value.context === undefined || isText(value.context);
-  const checks = value.checks === undefined || typeof value.checks === 'function';
+const hook = Schema.declare((value): value is () => unknown => typeof value === 'function');
+const moduleName = text.check(Schema.isPattern(/^[a-z][a-z0-9-]*\.ts$/u));
 
-  return required && context && checks;
-};
+const caseSchema = Schema.Struct({
+  id: text,
+  turns: Schema.NonEmptyArray(text),
+  context: Schema.optionalKey(text),
+  files: projectTree,
+  setup: Schema.optionalKey(text),
+  history: Schema.optionalKey(
+    Schema.Array(Schema.Struct({ role: Schema.Literals(['user', 'assistant']), text })),
+  ),
+  lab: Schema.optionalKey(
+    Schema.Struct({
+      commands: Schema.Record(text.check(Schema.isPattern(skillPattern)), moduleName),
+      state: Schema.optionalKey(Schema.Unknown),
+    }),
+  ),
+  agents: Schema.optionalKey(
+    Schema.Record(
+      text,
+      Schema.Struct({
+        description: text,
+        prompt: text,
+        model: Schema.optionalKey(text),
+        tools: Schema.optionalKey(Schema.Array(text)),
+      }),
+    ),
+  ),
+  disallowedTools: Schema.optionalKey(Schema.Array(text)),
+  next: Schema.optionalKey(hook),
+  checks: Schema.optionalKey(hook),
+});
 
-const isCaseList = (value: unknown): value is [Case, ...Case[]] =>
-  Array.isArray(value) && value.length > 0 && value.every(isCase);
+const suiteSchema = Schema.Struct({ skill: text, cases: Schema.NonEmptyArray(caseSchema) });
 
-const isSuite = (value: unknown): value is Suite =>
-  isRecord(value) && isText(value.skill) && isCaseList(value.cases);
+// The schema checks every field. It sees hooks only as functions, as the suite author typed them.
+const isSuite = (value: unknown): value is Suite => Schema.is(suiteSchema)(value);
 
 export const duplicates = (ids: readonly string[]): string[] =>
   ids.filter((id, index) => ids.indexOf(id) !== index);

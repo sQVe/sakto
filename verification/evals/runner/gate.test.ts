@@ -5,6 +5,7 @@ import { expect } from 'vitest';
 
 import { gate, gateSkill } from './gate.ts';
 import type { GateInput } from './gate.ts';
+import { gradingRevision } from './scorecard.ts';
 import type { Scorecard } from './scorecard.ts';
 import { suitePath } from './suite.ts';
 
@@ -40,7 +41,7 @@ const card = (trials: Scorecard['trials'], changes: Partial<Scorecard> = {}): Sc
   runId: 'run',
   skill: 'implement',
   date: '2026-12-20T10:00:00.000Z',
-  grading: 1,
+  grading: gradingRevision,
   catalogHash: 'catalog',
   plan: [],
   skillCommit: 'abc',

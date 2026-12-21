@@ -12,6 +12,8 @@ interface BlindTrial {
   checks: Readonly<Record<string, boolean>>;
   status: string;
   patch: string;
+  gitFiles: Readonly<Record<string, string>>;
+  lab: Readonly<Record<string, string>>;
 }
 
 export interface BlindPacket {
@@ -27,7 +29,7 @@ const decisions = ['pass', 'fail', 'blocked'] as const;
 const verdicts = ['pass', 'fail', 'blocked', 'incomplete'] as const;
 
 // Raise this when the verdict rules or the reviewer's packet change, so the gate asks for new runs.
-export const gradingRevision = 1;
+export const gradingRevision = 2;
 
 export type Config = (typeof configs)[number];
 export type Verdict = (typeof verdicts)[number];
@@ -98,6 +100,8 @@ export const trialSchema = Schema.Struct({
   status: text,
   log: text,
   patch: text,
+  gitFiles: Schema.Record(text, text),
+  lab: Schema.Record(text, text),
 });
 
 export type Trial = typeof trialSchema.Type;
@@ -184,6 +188,8 @@ export const blindPacket = (rubric: string, trials: readonly Trial[]): BlindPack
     checks: trial.checks,
     status: trial.status,
     patch: trial.patch,
+    gitFiles: trial.gitFiles,
+    lab: trial.lab,
   })),
 });
 

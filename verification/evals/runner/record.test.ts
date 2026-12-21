@@ -3,25 +3,26 @@ import { it } from '@effect/vitest';
 import { Effect, FileSystem } from 'effect';
 import { expect } from 'vitest';
 
-import { digest } from '../plan.ts';
 import { readScorecards, score } from './record.ts';
-import { evidenceOf } from './scorecard.ts';
+import { evidenceOf, gradingRevision } from './scorecard.ts';
 import type { Manifest, Trial } from './scorecard.ts';
+import { caseHash } from './version.ts';
 
 const runId = '0b8f5c3e-2a4d-4c6b-9e1f-3d5a7b9c1e2f';
 const journey = '# Journey\n';
 const suite = 'export const suite = {};\n';
+const inputs = '{"cases":[],"labs":{}}';
 
 const manifest: Manifest = {
   version: 1,
   runId,
   skill: 'implement',
   date: '2026-12-20T10:00:00.000Z',
-  grading: 1,
+  grading: gradingRevision,
   skillCommit: 'abc',
   dirty: false,
   bundleHash: 'bundle',
-  caseHash: digest([journey, suite]),
+  caseHash: caseHash(journey, suite, inputs),
   catalogHash: 'catalog',
   base: { kind: 'without' },
   harness: 'claude-code',
@@ -59,6 +60,8 @@ const trial = (id: string, config: Trial['config']): Trial => ({
   checks: { exported: true },
   status: ' M notes.ts\n',
   log: 'abc Fixture',
+  gitFiles: {},
+  lab: { 'github.log': '{"args":["pr","list"],"kind":"read"}\n' },
   patch: '+fixed',
 });
 
@@ -73,6 +76,7 @@ const evidence = Effect.fn('evidence')(function* (saved: readonly Trial[] = tria
   yield* files.writeFileString(directory + '/manifest.json', JSON.stringify(manifest));
   yield* files.writeFileString(directory + '/journey.md', journey);
   yield* files.writeFileString(directory + '/suite.ts', suite);
+  yield* files.writeFileString(directory + '/inputs.json', inputs);
 
   for (const item of saved) {
     yield* files.makeDirectory(directory + '/trials/' + item.id);

@@ -97,6 +97,7 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 - [0078: Keep one case file per skill](./0078-keep-one-case-file-per-skill.md)
 - [0079: Gate each skill on a committed scorecard](./0079-gate-skills-on-committed-scorecards.md)
 - [0080: Run live trials in a bubblewrap sandbox](./0080-sandbox-live-trials.md)
+- [0081: Simulate services and history in live trials](./0081-simulate-services-in-live-trials.md)
 
 ### Choosing checks
 
