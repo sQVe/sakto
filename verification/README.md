@@ -53,6 +53,7 @@ and the skills to judge by hand. Compare the newest scorecard with the previous 
   and GitHub. Check the tickets, links and PRs the trial leaves behind.
 - Run the [huddle cases](journeys/huddle.md) by hand with a live agent to check that helpers answer
   independently, cited claims get checked and nothing changes.
+- Run the [judo cases](journeys/judo.md) by hand with a live agent.
 - Use the [investigate journey](journeys/investigate.md) to review an answer about login or export.
   Its login pages live in `evals/fixtures/login/`. Run `pnpm run evals:browser` with `SAKTO_BROWSER`
   set to a local Chromium or Chrome to check that each page behaves as its case says.
