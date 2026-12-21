@@ -24,6 +24,10 @@ it('lists the first cell of every row in tables headed by Case', () => {
   expect(journeyCases(markdown)).toEqual(['Ready', 'Gap', 'Late']);
 });
 
+it('names the suite file of a hyphenated skill in camelCase', () => {
+  expect(suitePath('catch-up')).toBe('verification/evals/skills/catchUp.ts');
+});
+
 it.effect('refuses a skill name that could leave the suites folder', () =>
   Effect.gen(function* () {
     const failure = yield* loadSuite('/repository', '../secrets').pipe(Effect.flip);

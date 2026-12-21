@@ -430,16 +430,42 @@ const restRef = (repository: Repository, resource: string, id: string | undefine
   return resource === 'branches' ? { name: branch, commit: { sha } } : { sha };
 };
 
+const showFile = (repository: Repository, ref: string, path: string) => {
+  try {
+    return execFileSync('git', ['--git-dir', repository.remote, 'show', ref + ':' + path], quiet);
+  } catch {
+    return undefined;
+  }
+};
+
+// A file at a revision, as the contents API returns it.
+const restContents = (repository: Repository, path: string | undefined, query: string) => {
+  const ref = new URLSearchParams(query).get('ref') ?? repository.defaultBranch;
+  const shown = path === undefined ? undefined : showFile(repository, ref, path);
+  const found = shown ?? refuse(notFound);
+
+  return {
+    type: 'file',
+    path,
+    encoding: 'base64',
+    content: Buffer.from(found).toString('base64'),
+  };
+};
+
 const api = (github: GitHub, values: Flags, path: string | undefined) => {
-  const route = /^\/?repos\/([^/]+\/[^/]+)(?:\/(pulls|branches|commits)(?:\/([^?]+))?)?/u;
+  const route =
+    /^\/?repos\/([^/]+\/[^/]+)(?:\/(pulls|branches|commits|contents)(?:\/([^?]+))?)?(?:\?(.*))?$/u;
+
   const unsupported = 'gh api: unsupported path ' + String(path);
-  const [, name = '', resource, id] = route.exec(path ?? '') ?? refuse(unsupported);
+  const [, name = '', resource, id, query = ''] = route.exec(path ?? '') ?? refuse(unsupported);
 
   const repository = github.repositories[name] ?? refuse(notFound);
   const jq = option(values, 'jq');
 
   if (resource === 'pulls') {
     print(restPulls(name, repository, id), jq);
+  } else if (resource === 'contents') {
+    print(restContents(repository, id, query), jq);
   } else if (resource === undefined) {
     print({ full_name: name, default_branch: repository.defaultBranch }, jq);
   } else {

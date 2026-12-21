@@ -12,10 +12,10 @@ from shipping without cases.
 ## Decision
 
 Give each skill one case file at `verification/journeys/<skill>.md`. Make its cases runnable with a
-suite at `verification/evals/skills/<skill>.ts`, run by `pnpm run evals run <skill>`. The suite
-lists the same cases as the tables in the case file and adds their setup, turns, simulated services
-and automatic checks. The repository check fails for a directory under `skills/` without a case
-file. Each file holds one of two kinds of cases.
+suite at `verification/evals/skills/<skill>.ts` (the skill name in camelCase), run by
+`pnpm run evals run <skill>`. The suite lists the same cases as the tables in the case file and adds
+their setup, turns, simulated services and automatic checks. The repository check fails for a
+directory under `skills/` without a case file. Each file holds one of two kinds of cases.
 
 - Conversation cases give the prompt, prior messages, expected decision, forbidden actions and
   rubric.

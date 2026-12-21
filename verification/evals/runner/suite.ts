@@ -79,7 +79,12 @@ export const skillPattern = /^[a-z][a-z0-9-]*$/u;
 
 export const journeyPath = (skill: string): string => 'verification/journeys/' + skill + '.md';
 
-export const suitePath = (skill: string): string => 'verification/evals/skills/' + skill + '.ts';
+// File names are camelCase, so `catch-up` lives in `catchUp.ts`.
+export const suitePath = (skill: string): string => {
+  const file = skill.replaceAll(/-(\w)/gu, (_match, letter: string) => letter.toUpperCase());
+
+  return 'verification/evals/skills/' + file + '.ts';
+};
 
 const insideProject = (name: string) => {
   const parts = name.split('/');

@@ -118,9 +118,10 @@ when it should have stopped. Use a disposable project and check for unintended c
 
 ### Run the cases live
 
-Make the cases runnable with a suite at `verification/evals/skills/<name>.ts` that exports `suite`.
-List the same case names as the tables in the case file. Give each case its project files, turns,
-any project context and automatic checks of the final project. Leave rubrics in the case file.
+Make the cases runnable with a suite at `verification/evals/skills/<name>.ts` (the name in
+camelCase) that exports `suite`. List the same case names as the tables in the case file. Give each
+case its project files, turns, any project context and automatic checks of the final project. Leave
+rubrics in the case file.
 
 A case can also [simulate what the trial needs](adr/0081-simulate-services-in-live-trials.md).
 

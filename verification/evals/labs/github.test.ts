@@ -109,3 +109,25 @@ it.live(
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   30_000,
 );
+
+it.live(
+  'serves file contents at a remote ref and refuses a missing path',
+  () =>
+    Effect.gen(function* () {
+      const { tools, mounts, launch } = yield* withLab(false);
+
+      const reads = [
+        'git init -q -b main && printf one > notes.ts && git add notes.ts && git commit -q -m one',
+        'git remote add origin /lab/state/notes.git && git push -q origin main',
+        'git switch -q -c next && printf two > notes.ts && git commit -q -am two && git push -q origin next',
+        "gh api 'repos/example/notes/contents/notes.ts?ref=next' --jq .content | base64 -d; echo",
+        'gh api repos/example/notes/contents/notes.ts --jq .content | base64 -d; echo',
+        'gh api repos/example/notes/contents/gone.ts >/dev/null 2>&1; echo "gone:$?"',
+      ].join('\n');
+
+      const output = yield* launch(sandboxArgs(tools, mounts, ['sh', '-c', reads]));
+
+      expect(output.slice(0, -1)).toEqual(['two', 'one', 'gone:1']);
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  30_000,
+);
