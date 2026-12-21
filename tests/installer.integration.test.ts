@@ -416,6 +416,12 @@ it.live(
       expect(result.output).toContain('update inspect');
       expect(result.output).toContain('skipped plain: not in this checkout');
 
+      expect(result.output).toContain(
+        'skipped fresh: not installed here. Run sakto install -d "' +
+          destination +
+          '" fresh to add it',
+      );
+
       expect(yield* files.readFileString(destination + '/inspect/principles/note.md')).toBe(
         'Updated.',
       );
@@ -446,6 +452,7 @@ it.live(
       const result = yield* update('-d', destination);
       expect(result).toMatchObject({ status: 0, error: '' });
       expect(result.output).toContain('add fresh');
+      expect(result.output).not.toContain('not installed here');
       expect(yield* files.exists(destination + '/fresh/SKILL.md')).toBe(true);
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,

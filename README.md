@@ -50,8 +50,9 @@ Omit skill names to install all skills. To install only some skills, name them. 
 with `pnpm sakto install -d ~/.agents/skills -n investigate huh`. Remove `-n` to apply the changes.
 Run `pnpm sakto update -d ~/.agents/skills` to update the skills a directory already holds. If you
 installed without skill names, the update also adds skills new to the checkout. Rerun the install
-without skill names to give an existing directory that behavior. On `main`, a `git pull` that merges
-or fast-forwards does this for you, unless the checkout has uncommitted changes. It updates
+without skill names to give an existing directory that behavior. Otherwise the update lists the
+skills it leaves out and the command that adds each. On `main`, a `git pull` that merges or
+fast-forwards does this for you, unless the checkout has uncommitted changes. It updates
 `~/.agents/skills`, `~/.claude*/skills`, `~/.codex*/skills` and `~/.gemini/config/skills`.
 
 Skills that publish PRs use the GitHub CLI. Install its
