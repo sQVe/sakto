@@ -7,5 +7,5 @@
 3. Run the checks again and confirm behavior still matches.
 4. Keep the refactoring only if behavior still matches, you can show what became easier to
    understand and nothing became harder to understand or change, such as logic now copied to several
-   places. Otherwise undo all your edits, including added checks, and return what you tried and why
-   you discarded it.
+   places. Otherwise undo all your edits, including added checks, even when the user named the
+   restructuring. Return what you tried and why you discarded it.
