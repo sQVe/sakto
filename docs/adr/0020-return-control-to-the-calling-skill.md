@@ -24,9 +24,9 @@ needed, for example to name a missing reference.
 For "Full stop. Fix login", `implement` returns the PR and evidence. The calling skill then monitors
 the PR until it is ready to merge, waits only on a person, or is blocked.
 
-For "Catch me up and rebase export", `catch-up` runs no lookup and the agent selects `implement` for
-the whole request. For "Huddle on PR #12's code", `huddle` starts no helper. The agent may review
-the PR itself but must not call one view a huddle.
+For "Catch me up and fix the export bug", `catch-up` runs no lookup and the agent selects
+`implement` for the whole request. For "Huddle on PR #12's code", `huddle` starts no helper. The
+agent may review the PR itself but must not call one view a huddle.
 
 ## Alternatives considered
 

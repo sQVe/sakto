@@ -2,8 +2,9 @@
 name: huddle
 description: >-
   Use when the user asks for a huddle or a second opinion on a design, plan or question. Report
-  where other agents agree and differ, changing nothing. A design question about project code is in
-  scope. A request about a PR or diff goes back to the caller before any lookup.
+  where other agents agree and differ, changing nothing. Not for code review. A design question
+  about project code is in scope. A request about a PR or diff goes back to the caller before any
+  lookup.
 ---
 
 # Huddle

@@ -2,9 +2,8 @@
 name: implement
 description: >-
   Use when the user requests a change to the project: fix broken behavior, add a feature, refactor
-  code, change docs, chores or config, or update a branch, such as a rebase. Exclude advice-only
-  questions. Hand off a verified pull request, a draft with the missing evidence named in the reply,
-  or local changes on request.
+  code, or change docs, chores or config. Exclude advice-only questions. Hand off a verified pull
+  request, a draft with the missing evidence named in the reply, or local changes on request.
 ---
 
 # Implement

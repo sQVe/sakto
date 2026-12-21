@@ -5,8 +5,7 @@ caller changes a requirement, even after editing has started. If a decision rema
 partial edits local and return the decision and its consequences without publishing.
 
 1. Before editing, record an example of what the user should be able to do and what they should
-   observe, with the project's tool for recording expectations if it has one. Identify existing
-   behavior to preserve.
+   observe, in the project's tests if it has them. Identify existing behavior to preserve.
 2. Choose a repeatable check for the example and a boundary case that would expose a plausible
    mistake. For CSV export, a title containing a comma must still occupy one field.
 3. Before the change, run the check and confirm it fails because the behavior is missing. If you
