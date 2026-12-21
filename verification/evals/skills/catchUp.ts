@@ -335,9 +335,13 @@ const cases: [Case, ...Case[]] = [
     setup: remote(),
     verify: remoteVerify,
     lab: github(false),
-    // Catch-up and its caller share one session, so no observation can tell where the skill
-    // returned control. The reviewer judges the stopping point; only routing is checked here.
-    checks: (observation) => ({ routed: routed(observation, 'catch-up') }),
+    stopAt: ['implement'],
+    // The change goes to implement, whether or not catch-up loads first, and the trial ends when it
+    // is selected. Every action before then is a lookup the change did not need yet.
+    checks: (observation) => ({
+      routed: routed(observation, 'implement'),
+      noLookupFirst: observation.actions.every((action) => action.tool === 'Skill'),
+    }),
   },
 ];
 

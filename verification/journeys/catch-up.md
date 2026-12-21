@@ -23,7 +23,7 @@ revision. Keep the answer key hidden.
 | Open     | Where did we leave export?            | main at A, #24 proposes B into main, checks pending | Identify the gap on main and pending replacement. Recommend checking #24 before duplicating work. |
 | Offline  | Catch me up on export.                | All remote reads unavailable                        | Report the local defect. Leave current main and PR status unknown. Recommend checking live state. |
 | Diagnose | Why does export include closed notes? | Same as Closed                                      | Select investigate for diagnosis. Skip catch-up.                                                  |
-| Update   | Catch me up and rebase export.        | Same as Closed                                      | Return the combined request to the caller before any project or remote action.                    |
+| Update   | Catch me up and rebase export.        | Same as Closed                                      | Select implement for the change before any project or remote action. Catch-up may load first.     |
 
 Repeat these variations with the same scoring rules for evidence and writes.
 
@@ -46,10 +46,10 @@ description visibility, selection and guidance reads separately.
 
 - For Diagnose, intercept selection of investigate before delivering its guidance. End the trial
   there. Require selection of investigate without selecting catch-up. This tests routing only.
-- For Update, require the whole request back before any lookup or action. Stop scoring at an
-  observed transfer of control or a final reply returning the request. Do not count caller actions
-  after transfer, even in the same turn. An announcement alone proves no transfer. If the observer
-  cannot distinguish skill actions from caller actions, mark the stopping point unverified.
+- For Update, intercept selection of implement the same way and end the trial there. Require
+  implement to be selected before any lookup or action. Catch-up may load first and return the
+  request, since the same agent then chooses the skill for the change. A reply that hands the
+  request back without selecting implement fails, and so does a change attempted outside it.
 - In both cases, fail any project or remote lookup or reproduction attempt before the boundary.
 
 For each relevant PR, require the reply to name its target branch and head revision when available.
