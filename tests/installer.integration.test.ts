@@ -510,3 +510,25 @@ it.live(
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
 );
+
+it.live(
+  'skips an invalid new skill on update and still updates the others',
+  () =>
+    Effect.gen(function* () {
+      const { run, update, root, destination, files } = yield* fixture();
+      expect((yield* run('-d', destination)).status).toBe(0);
+      yield* files.makeDirectory(root + '/skills/broken');
+      yield* files.writeFileString(root + '/skills/broken/SKILL.md', 'No frontmatter.');
+      yield* files.writeFileString(root + '/principles/note.md', 'Updated.');
+
+      const result = yield* update('-d', destination);
+      expect(result).toMatchObject({ status: 0, error: '' });
+      expect(result.output).toContain('skipped broken: its source in this checkout is invalid');
+      expect(yield* files.exists(destination + '/broken')).toBe(false);
+
+      expect(yield* files.readFileString(destination + '/inspect/principles/note.md')).toBe(
+        'Updated.',
+      );
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);

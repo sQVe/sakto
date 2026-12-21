@@ -1,4 +1,4 @@
-import { Console, Effect, FileSystem, Path, Schema } from 'effect';
+import { Console, Effect, FileSystem, Path, Result, Schema } from 'effect';
 
 import { checkKeys } from '../checkKeys.ts';
 import { bundleSkill, readSource } from '../guidance.ts';
@@ -217,8 +217,13 @@ const select = Effect.fn('select')(function* (
 ) {
   if (requested !== 'installed') {
     const all = followedAll || requested.length === 0;
+    const added: string[] = [];
 
-    return { all, selection: requested.length === 0 ? yield* discover(root) : requested };
+    return {
+      all,
+      added,
+      selection: requested.length === 0 ? yield* discover(root) : requested,
+    };
   }
 
   const available = yield* discover(root);
@@ -240,6 +245,7 @@ const select = Effect.fn('select')(function* (
 
   return {
     all: followedAll,
+    added,
     selection: [...installed.filter((name) => available.includes(name)), ...added],
   };
 });
@@ -255,7 +261,7 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
   const conflicts: string[] = [];
   const report: string[] = [];
 
-  const { selection, all } = yield* select(
+  const { selection, all, added } = yield* select(
     root,
     destination,
     options.skills,
@@ -277,7 +283,19 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
 
     const directory = path.resolve(destination, name);
     const previous = ownership.get(name);
-    const { bundle } = yield* bundleSkill(name, (source) => readSource(root, source));
+    const bundled = yield* Effect.result(bundleSkill(name, (source) => readSource(root, source)));
+
+    if (Result.isFailure(bundled)) {
+      if (!added.includes(name)) {
+        return yield* bundled.failure;
+      }
+
+      report.push('skipped ' + name + ': its source in this checkout is invalid');
+
+      continue;
+    }
+
+    const { bundle } = bundled.success;
     const plan = yield* observe(directory, previous, bundle);
 
     if (plan.action === 'conflict') {

@@ -26,11 +26,11 @@ when the checkout has uncommitted changes. Other branches never update installed
 
 Users choose which skills each folder gets, and pulling `main` keeps them current. A folder that
 took every skill gets new skills on the next pull, except one whose name another folder there
-already uses, which the update skips and reports. A folder with chosen skills needs an explicit
-install for a new skill. A folder installed before the record existed counts as chosen until
-`sakto install` runs on it without skill names. A skill removed from `main` stays installed until
-the user removes it. A checkout older than the manifest it finds stops before writing. Each machine
-updates when its checkout pulls `main`. A rebase pull does not run the hook.
+already uses or whose source is invalid. The update skips and reports those. A folder with chosen
+skills needs an explicit install for a new skill. A folder installed before the record existed
+counts as chosen until `sakto install` runs on it without skill names. A skill removed from `main`
+stays installed until the user removes it. A checkout older than the manifest it finds stops before
+writing. Each machine updates when its checkout pulls `main`. A rebase pull does not run the hook.
 
 ## Alternatives considered
 
