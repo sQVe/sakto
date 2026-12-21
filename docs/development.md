@@ -130,7 +130,9 @@ A case can also [simulate what the trial needs](adr/0081-simulate-services-in-li
 - `verify` runs a shell script offline on the final project. Checks and the reviewer see its exit
   code and output, so it can run code the agent wrote.
 - `lab` names commands backed by modules in `verification/evals/labs/` and the state they start
-  from. `github.ts` stands in for `gh`.
+  from. `github.ts` stands in for `gh`. With `browser`, the trial also sees the folder of the host's
+  Chromium or Chrome, found on `PATH` or named by `SAKTO_BROWSER`. Cases that drive a browser are
+  tested by `pnpm run evals:browser`, not the default check.
 - `history` seeds earlier user and assistant messages.
 - `agents` and `disallowedTools` pass helper agents and denied tools to Claude Code.
 - `next` returns a follow-up prompt from the replies so far, or nothing when the case is done.

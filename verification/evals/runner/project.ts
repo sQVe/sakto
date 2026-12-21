@@ -1,7 +1,7 @@
 import { Config, Effect, FileSystem, Schema, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
-import { inspectArgs, resolverConfig } from './sandbox.ts';
+import { inspectArgs, locateBrowser, resolverConfig } from './sandbox.ts';
 import type { Mounts, Tools } from './sandbox.ts';
 import type { Case, Message } from './suite.ts';
 
@@ -217,6 +217,10 @@ export const prepare = Effect.fn('prepare')(function* (
     resolver: directory + '/resolv.conf',
     lab: directory + '/lab',
   };
+
+  if (item.lab?.browser === true) {
+    mounts.browser = yield* locateBrowser();
+  }
 
   yield* files.writeFileString(mounts.resolver, resolverConfig);
   yield* writeTree(mounts.project, item.files);

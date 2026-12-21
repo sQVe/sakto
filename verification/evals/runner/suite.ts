@@ -40,6 +40,7 @@ export interface Message {
 interface Lab {
   commands: Readonly<Record<string, string>>;
   state?: unknown;
+  browser?: boolean;
 }
 
 interface Helper {
@@ -123,6 +124,7 @@ const caseSchema = Schema.Struct({
     Schema.Struct({
       commands: Schema.Record(text.check(Schema.isPattern(skillPattern)), moduleName),
       state: Schema.optionalKey(Schema.Unknown),
+      browser: Schema.optionalKey(Schema.Boolean),
     }),
   ),
   agents: Schema.optionalKey(

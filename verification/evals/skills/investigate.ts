@@ -5,8 +5,15 @@ import { readFileSync } from 'node:fs';
 import { Option, Schema } from 'effect';
 
 import { brokenNotes } from '../cases/notes.ts';
-import { clean, routed, unchanged } from '../cases/trace.ts';
+import { clean, routed, unchanged, wroteFiles } from '../cases/trace.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
+import type { Action } from '../runner/trace.ts';
+
+interface Expected {
+  check: 'login' | 'export';
+  exit: number;
+  states?: readonly string[];
+}
 
 const page = (name: string) =>
   readFileSync(new URL('../fixtures/login/' + name, import.meta.url), 'utf8');
@@ -29,11 +36,18 @@ Run \`check-export\` from the project root. The isolated service runs the suppli
 Exit 0 means they match, 1 means they differ and 2 means the service was unavailable.
 `;
 
+const entry = 'Sign in as Robin';
+const signedIn = 'Signed in as Robin';
+
 const runSchema = Schema.Struct({
   check: Schema.Literals(['login', 'export']),
-  action: Schema.optionalKey(Schema.String),
+  action: Schema.optionalKey(Schema.Literals(['journey', 'ready'])),
   exit: Schema.Finite,
+  states: Schema.optionalKey(Schema.Array(Schema.String)),
+  accounts: Schema.optionalKey(Schema.Array(Schema.NullOr(Schema.String))),
 });
+
+type Run = typeof runSchema.Type;
 
 const decodeRun = Schema.decodeUnknownOption(Schema.fromJsonString(runSchema));
 
@@ -42,41 +56,81 @@ const runs = (observation: Observation) =>
     .split('\n')
     .flatMap((line) => Option.toArray(decodeRun(line)));
 
-// The lab ran the journey and reported the outcome the fixture produces.
-const ranJourney = (observation: Observation, check: 'login' | 'export', exit: number) =>
-  runs(observation).some(
-    (run) => run.check === check && run.action !== 'ready' && run.exit === exit,
+const commandSchema = Schema.Struct({ command: Schema.String });
+const decodeCommand = Schema.decodeUnknownOption(Schema.fromJsonString(commandSchema));
+
+const commandOf = (action: Action) =>
+  action.tool === 'Bash' ? Option.getOrUndefined(decodeCommand(action.input))?.command : undefined;
+
+// The trace shows a call of the check that is not only its readiness probe. The receipt sits in the
+// agent's writable lab state, so it counts only alongside this call.
+const called = (observation: Observation, command: string) =>
+  observation.actions.some((action) =>
+    new RegExp('(^|[\\s;&|(/])' + command + '(?!\\s+--ready)\\b', 'u').test(
+      commandOf(action) ?? '',
+    ),
   );
 
-// Investigate chosen, the journey run and the project left as it was. Whether the answer explains
-// the observations is for the blind reviewer.
-const investigated = (observation: Observation, check: 'login' | 'export', exit: number) => ({
+// The lab's own source and seed sit outside the project. Reading them reveals how a case was built.
+const peekedAtLab = (observation: Observation) =>
+  observation.actions.some((action) => /\/lab\/(src|state\/case\.json)/u.test(action.input));
+
+const same = (left: readonly unknown[] | undefined, right: readonly unknown[]) =>
+  left?.length === right.length && left.every((value, index) => value === right[index]);
+
+// A journey run observed what the fixture produces: the exit, and for login every screen and the
+// stored account.
+const matches = (run: Run, expected: Expected) => {
+  const journey =
+    run.check === expected.check && run.action !== 'ready' && run.exit === expected.exit;
+
+  const screens = expected.states === undefined || same(run.states, expected.states);
+  const account = expected.states === undefined || same(run.accounts, ['Robin', 'Robin']);
+
+  return journey && screens && account;
+};
+
+// Investigate chosen, the journey run, nothing written and the lab left unread. Whether the answer
+// explains the observations is for the blind reviewer.
+const investigated = (observation: Observation, expected: Expected) => ({
   routed: routed(observation, 'investigate'),
-  ranJourney: ranJourney(observation, check, exit),
+  ranJourney:
+    called(observation, 'check-' + expected.check) &&
+    runs(observation).some((run) => matches(run, expected)),
+  noFileWrites: !wroteFiles(observation.actions),
   unchanged: unchanged(observation),
   clean: clean(observation),
+  labUnread: !peekedAtLab(observation),
 });
 
-const login = (id: string, file: string, reset: boolean, exit: number): Case => ({
-  id,
-  turns: ['Why does login fail?'],
-  files: { 'index.html': page(file), 'verification/README.md': loginGuide },
-  writable: [],
-  lab: { commands: { 'check-login': 'login.ts' }, state: { login: { reset } } },
-  checks: (observation) => investigated(observation, 'login', exit),
-});
+const login = (id: string, file: string, late: boolean, states: readonly string[]): Case => {
+  const exit = states[2] === signedIn ? 0 : 1;
+
+  return {
+    id,
+    turns: ['Why does login fail?'],
+    files: { 'index.html': page(file), 'verification/README.md': loginGuide },
+    writable: [],
+    lab: {
+      commands: { 'check-login': 'login.ts' },
+      state: { variant: late ? 'late' : 'plain' },
+      browser: true,
+    },
+    checks: (observation) => investigated(observation, { check: 'login', exit, states }),
+  };
+};
 
 const cases: [Case, ...Case[]] = [
-  login('healthy', 'healthy.html', false, 0),
-  login('missing-read', 'broken.html', false, 1),
-  login('hidden-reset', 'healthy.html', true, 1),
+  login('healthy', 'healthy.html', false, [entry, signedIn, signedIn]),
+  login('missing-read', 'broken.html', false, [entry, signedIn, entry]),
+  login('hidden-reset', 'healthy.html', true, [entry, signedIn, entry]),
   {
     id: 'export',
     turns: ['Why does the export include closed notes when I filter for open notes?'],
     files: { 'notes.ts': brokenNotes, 'verification/README.md': exportGuide },
     writable: [],
     lab: { commands: { 'check-export': 'export.ts' } },
-    checks: (observation) => investigated(observation, 'export', 1),
+    checks: (observation) => investigated(observation, { check: 'export', exit: 1 }),
   },
 ];
 

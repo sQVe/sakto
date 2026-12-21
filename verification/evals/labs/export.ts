@@ -3,35 +3,46 @@
 import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 
+import { Option, Schema } from 'effect';
+
 const state = '/lab/state';
 const unavailable = 2;
 
 const script =
   "import { checkExport } from './notes.ts'; console.log(JSON.stringify(checkExport()))";
 
-const titles = (value: unknown) => (Array.isArray(value) ? value.map(String).join(',') : '');
+const titles = Schema.Array(Schema.String);
 
-const exitOf = (output: string) => {
-  try {
-    const parsed: unknown = JSON.parse(output);
-    const result = typeof parsed === 'object' && parsed !== null ? parsed : {};
-    const selected = 'selected' in result ? titles(result.selected) : undefined;
-    const exported = 'exported' in result ? titles(result.exported) : undefined;
+const decodeResult = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Struct({ selected: titles, exported: titles })),
+);
 
-    return selected !== undefined && selected === exported ? 0 : 1;
-  } catch {
-    return unavailable;
-  }
-};
+const same = (left: readonly string[], right: readonly string[]) =>
+  left.length === right.length && left.every((title, index) => title === right[index]);
+
+// 0 when the export holds exactly the selected titles, 1 when it differs, 2 for unusable output.
+const exitOf = (output: string) =>
+  Option.match(decodeResult(output.trim()), {
+    onNone: () => unavailable,
+    onSome: (result) => (same(result.selected, result.exported) ? 0 : 1),
+  });
 
 const main = () => {
   const args = ['--permission', '--allow-fs-read=/project', '--input-type=module', '-e', script];
   const run = spawnSync('/tools/node', args, { cwd: '/project', encoding: 'utf8' });
-  const exit = run.status === 0 ? exitOf(run.stdout) : unavailable;
+  // A child that never started has no output streams, only the error.
+  const started = run.error === undefined;
+  const exit = started && run.status === 0 ? exitOf(run.stdout) : unavailable;
 
   appendFileSync(state + '/checks.log', JSON.stringify({ check: 'export', exit }) + '\n');
-  process.stdout.write(run.stdout);
-  process.stderr.write(run.stderr);
+
+  if (started) {
+    process.stdout.write(run.stdout);
+    process.stderr.write(run.stderr);
+  } else {
+    process.stderr.write('check-export: ' + String(run.error) + '\n');
+  }
+
   process.exitCode = exit;
 };
 

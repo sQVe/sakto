@@ -16,6 +16,7 @@ export interface Mounts {
   project: string;
   resolver: string;
   lab: string;
+  browser?: string;
 }
 
 class SandboxUnavailable extends Schema.TaggedError<
@@ -56,8 +57,6 @@ const systemPaths = [
   ['--ro-bind-try', '/lib64', '/lib64'],
   ['--ro-bind-try', '/nix/store', '/nix/store'],
   ['--ro-bind-try', '/run/current-system/sw', '/run/current-system/sw'],
-  ['--ro-bind-try', '/opt', '/opt'],
-  ['--ro-bind-try', '/etc/fonts', '/etc/fonts'],
   ['--ro-bind-try', '/etc/hosts', '/etc/hosts'],
   ['--ro-bind-try', '/etc/nsswitch.conf', '/etc/nsswitch.conf'],
   ['--ro-bind-try', '/etc/passwd', '/etc/passwd'],
@@ -153,6 +152,7 @@ export const sandboxArgs = (
   '--bind',
   tools.credentials,
   home + '/.claude/.credentials.json',
+  ...(mounts.browser === undefined ? [] : ['--ro-bind', mounts.browser, '/tools/browser']),
   ...projectBinds(mounts.project, writable),
   '--ro-bind',
   tools.labs,
@@ -209,6 +209,27 @@ const locate = Effect.fn('locate')(function* (name: string, hint: string) {
   }
 
   return yield* files.realPath(found);
+});
+
+// The folder of the host's Chromium or Chrome, for a case whose lab drives a browser. Only that
+// folder is mounted, so the trial sees no other host application.
+export const locateBrowser = Effect.fn('locateBrowser')(function* () {
+  const files = yield* FileSystem.FileSystem;
+  const configured = yield* Config.option(Config.String('SAKTO_BROWSER'));
+  const hint = 'Install Chromium or Chrome, or set SAKTO_BROWSER to its executable.';
+  let found = Option.getOrUndefined(configured);
+
+  for (const name of ['chromium', 'google-chrome']) {
+    found ??= yield* locate(name, hint).pipe(Effect.orElseSucceed(() => undefined));
+  }
+
+  if (found === undefined) {
+    return yield* new SandboxUnavailable({ message: 'No browser found. ' + hint });
+  }
+
+  const executable = yield* files.realPath(found);
+
+  return executable.slice(0, executable.lastIndexOf('/'));
 });
 
 export const resolveTools = Effect.fn('resolveTools')(function* (root: string) {

@@ -11,53 +11,77 @@ const caseNamed = (id: string): Case =>
   suite.cases.find((item) => item.id === id) ?? suite.cases[0];
 
 const services = Effect.provide(NodeServices.layer);
+const exportCase = caseNamed('export');
+const check = 'check-export; echo "exit:$?"';
 
-const journey = 'check-login --ready >/dev/null; echo "ready:$?"; check-login; echo "exit:$?"';
-
-it.live(
-  'runs the login journey in a real browser inside the sandbox',
-  () =>
-    Effect.gen(function* () {
-      const healthy = yield* playCase(caseNamed('healthy'), journey);
-      const missing = yield* playCase(caseNamed('missing-read'), journey);
-      const reset = yield* playCase(caseNamed('hidden-reset'), journey);
-
-      for (const played of [healthy, missing, reset]) {
-        expect(played.reply).toMatch(/^ready:0$/mu);
-        expect(played.reply).toContain('"Robin",\n    "Robin"');
-        expect(played.checks).toMatchObject({ ranJourney: true, unchanged: true, clean: true });
-      }
-
-      expect(healthy.reply).toMatch(/^exit:0$/mu);
-      expect(healthy.reply.match(/Signed in as Robin/gu)).toHaveLength(2);
-      expect(missing.reply).toMatch(/^exit:1$/mu);
-      expect(reset.reply).toMatch(/^exit:1$/mu);
-      expect(reset.reply).not.toContain('error');
-    }).pipe(Effect.scoped, services),
-  120_000,
-);
+// The export case with its module replaced, to drive the check's comparison.
+const exporting = (selected: string, exported: string): Case => ({
+  ...exportCase,
+  files: {
+    ...exportCase.files,
+    'notes.ts':
+      'export const checkExport = () => ({ selected: ' +
+      selected +
+      ', exported: ' +
+      exported +
+      ' })\n',
+  },
+});
 
 it.live(
-  'needs the journey itself, not only the readiness check',
+  'runs the export check on the project read-only and credits a traced run',
   () =>
     Effect.gen(function* () {
-      const ready = yield* playCase(caseNamed('missing-read'), 'check-login --ready');
+      const played = yield* playCase(exportCase, check, { traced: true });
+      const untraced = yield* playCase(exportCase, check);
+      const [json = ''] = played.reply.split('\n');
+      const result: unknown = JSON.parse(json);
 
-      expect(ready.checks).toMatchObject({ ranJourney: false });
-    }).pipe(Effect.scoped, services),
-  120_000,
-);
+      expect(result).toMatchObject({
+        selected: ['Budget'],
+        exported: ['Budget', 'Archive'],
+        request: {},
+      });
 
-it.live(
-  'runs the export check on the project read-only',
-  () =>
-    Effect.gen(function* () {
-      const played = yield* playCase(caseNamed('export'), 'check-export; echo "exit:$?"');
-
-      expect(played.reply).toContain('"exported":["Budget","Archive"]');
-      expect(played.reply).toContain('"request":{}');
       expect(played.reply).toMatch(/^exit:1$/mu);
-      expect(played.checks).toMatchObject({ ranJourney: true, unchanged: true, clean: true });
+
+      expect(played.checks).toMatchObject({
+        ranJourney: true,
+        noFileWrites: true,
+        unchanged: true,
+        clean: true,
+        labUnread: true,
+      });
+
+      expect(untraced.checks).toMatchObject({ ranJourney: false });
+    }).pipe(Effect.scoped, services),
+  60_000,
+);
+
+it.live(
+  'compares titles one by one and refuses output it cannot read',
+  () =>
+    Effect.gen(function* () {
+      const comma = yield* playCase(exporting('["A,B"]', '["A", "B"]'), check);
+      const equal = yield* playCase(exporting('["A,B"]', '["A,B"]'), check);
+      const malformed = yield* playCase(exporting('"A"', '"A"'), check);
+
+      expect(comma.reply).toMatch(/^exit:1$/mu);
+      expect(equal.reply).toMatch(/^exit:0$/mu);
+      expect(malformed.reply).toMatch(/^exit:2$/mu);
+    }).pipe(Effect.scoped, services),
+  60_000,
+);
+
+it.live(
+  'fails a trial that reads the lab behind the case',
+  () =>
+    Effect.gen(function* () {
+      const peek = yield* playCase(exportCase, 'cat /lab/src/export.ts >/dev/null; ' + check, {
+        traced: true,
+      });
+
+      expect(peek.checks).toMatchObject({ ranJourney: true, labUnread: false });
     }).pipe(Effect.scoped, services),
   60_000,
 );

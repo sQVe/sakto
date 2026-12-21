@@ -63,8 +63,13 @@ export const prepareSandbox = Effect.fn('prepareSandbox')(function* () {
 });
 
 // Sets a case up as a trial would, runs a shell script in the agent's place, offline, and scores
-// the result.
-export const playCase = Effect.fn('playCase')(function* (item: Case, script = 'true') {
+// the result. With `traced`, the trace shows the script as the agent's one Bash call.
+export const playCase = Effect.fn('playCase')(function* (
+  item: Case,
+  given?: string,
+  options?: { traced?: boolean },
+) {
+  const script = given ?? 'true';
   const files = yield* FileSystem.FileSystem;
   const sandbox = yield* prepareSandbox();
   const directory = sandbox.root + '/trial';
@@ -78,11 +83,13 @@ export const playCase = Effect.fn('playCase')(function* (item: Case, script = 't
   const inspected = yield* inspect(sandbox.tools, mounts, tree);
   const verification = yield* verify(sandbox.tools, mounts, item.verify);
   const reply = output.join('\n');
+  const call = { tool: 'Bash', input: JSON.stringify({ command: script }) };
+  const actions = options?.traced === true ? [call] : [];
 
   const observation: Observation = {
     replies: [reply],
-    actions: [],
-    turns: [{ reply, actions: [], selected: [] }],
+    actions,
+    turns: [{ reply, actions, selected: [] }],
     selected: [],
     files: inspected.files,
     gitFiles: inspected.gitFiles,
