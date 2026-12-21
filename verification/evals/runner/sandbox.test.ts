@@ -118,7 +118,7 @@ it.live('resolves mise shims to the tools they start when mise is not on PATH', 
       yield* files.symlink(root + '/real/mise', root + '/' + name);
     }
 
-    const env = { HOME: root, CLAUDE_CONFIG_DIR: root, PATH: root + ':/usr/bin:/bin' };
+    const env = { HOME: root, CLAUDE_CONFIG_DIR: root, PATH: root + ':' + process.env.PATH };
     const provider = ConfigProvider.fromEnv({ env });
     const tools = yield* resolveTools.pipe(Effect.provide(ConfigProvider.layer(provider)));
 
