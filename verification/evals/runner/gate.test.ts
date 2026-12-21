@@ -11,15 +11,7 @@ import { suitePath } from './suite.ts';
 
 // Skills that shipped before the gate. Remove each once its first passing scorecard lands. A new
 // skill never joins this list: it ships with its suite and scorecard.
-const awaitingBaseline = [
-  'brainstorm',
-  'catch-up',
-  'getme',
-  'huddle',
-  'huh',
-  'implement',
-  'investigate',
-];
+const awaitingBaseline = ['brainstorm', 'catch-up', 'getme', 'huddle', 'huh', 'investigate'];
 
 const entry = (
   verdict: Scorecard['trials'][number]['verdict'],
