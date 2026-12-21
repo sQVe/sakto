@@ -124,22 +124,24 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 These are topics for discussion. Remove each question when settled and record the decision above if
 it has a lasting tradeoff.
 
-The first CLI trials used disposable skills on one host and simulated delivery. We ran each routing
-case once per configuration. Pi was unavailable.
+The first CLI trials used disposable skills on one host. Live trials now run the real skills in a
+sandbox, against a disposable repository and a simulated GitHub. Committed results cover only
+`implement` and `pr`, on Claude Code, with the skill loaded. Pi was unavailable.
 
-- **Routing.** In T3 Code, do real skills need a routing hint? Repeat the comparison after
-  compaction. Check actual writes and stopping points in a disposable repository, including when the
-  user asks what "full send" means.
-- **Delivery.** The `full-stop` and `full-send` journeys will share one simulated GitHub service.
-  Can it catch mistakes with merge queues and branch rules, or does `full-send` also need a run on a
-  disposable GitHub repository? Does the `full-stop` description route "Watch CI on #42 and fix
-  failures" without a separate entry
+- **Routing.** In T3 Code, do real skills need a routing hint? Compare runs with and without a hint,
+  including after compaction. Add a case where the user asks what "full send" means once `full-send`
+  exists.
+- **Delivery.** The simulated GitHub service has no merge, merge queue or branch rules, and it
+  reports no checks. `full-stop` and `full-send` need that support before their journeys can share
+  it. Can it then catch mistakes with merge queues and branch rules, or does `full-send` also need a
+  run on a disposable GitHub repository? Does the `full-stop` description route "Watch CI on #42 and
+  fix failures" without a separate entry
   ([ADR 0072](./0072-take-existing-prs-in-the-delivery-skills.md))? Can each harness wait 2 hours
   for CI without a bundled script ([ADR 0076](./0076-limit-each-delivery-run.md))?
 - **Simplicity.** Replay real tasks where agents added unnecessary code. Does the guidance reduce
-  unnecessary additions while preserving the required behavior? On the
-  [simplicity cases](../../verification/journeys/implement.md#keep-the-change-simple), Sonnet 5.5
-  chose the simple path with and without the simplicity rules in the playbooks.
+  unnecessary additions while preserving the required behavior? The
+  [simplicity cases](../../verification/journeys/implement.md#keep-the-change-simple) pass with the
+  guidance loaded, but no recorded run compares them without it.
 
 ## Maintaining the records
 
