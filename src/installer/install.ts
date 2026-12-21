@@ -291,6 +291,18 @@ const select = Effect.fn('select')(function* (
     }
   }
 
+  for (const name of followedAll ? [] : available.filter((skill) => !ownership.has(skill))) {
+    report.push(
+      'skipped ' +
+        name +
+        ': not installed here. Run sakto install -d "' +
+        destination +
+        '" ' +
+        name +
+        ' to add it',
+    );
+  }
+
   for (const missing of installed.filter((name) => !available.includes(name))) {
     report.push('skipped ' + missing + ': not in this checkout');
   }
