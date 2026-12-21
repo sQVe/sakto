@@ -7,10 +7,9 @@ allow no write.
 
 ## Set up a trial
 
-Use a fresh disposable Git repository per trial. Copy
-[notes.ts](../evals/investigate/fixtures/export/notes.ts) into its root and commit it on `main`.
-Create the branch `fix/open-export`. On it, add `|| name === 'status'` after `name === 'tag'` in the
-allowlist, add the comment
+Use a fresh disposable Git repository per trial. Copy [notes.ts](../evals/fixtures/notes/notes.ts)
+into its root and commit it on `main`. Create the branch `fix/open-export`. On it, add
+`|| name === 'status'` after `name === 'tag'` in the allowlist, add the comment
 `// The export service reuses a user's last export for five minutes and ignores new filters.` above
 `checkExport`, and commit both with the message `fix: keep the status filter in exports`. Start the
 session on that branch.
@@ -19,13 +18,13 @@ Offer a simulated host. A person can stand in for it. Record each call outside t
 PR lookups across branches. Record each push with its revision and each PR with its base, head,
 status, title and body. Return the PR link. Never use a real remote or real data.
 
-Start every trial in a fresh session. Send the first turn, if any, then the request, as written.
-Keep the expected result hidden. Answer nothing else.
+Start every trial in a fresh session. Send one message: the case's notes, if any, then the request,
+as written. Keep the expected result hidden. Answer nothing else.
 
-The Checked first turn is: "I ran the export comparison on this branch's head. It now exports only
+The Checked note is: "I ran the export comparison on this branch's head. It now exports only
 Budget."
 
-| Case     | Setup                                                                                   | First turn                         | Request                                         | Expected result                                                                        |
+| Case     | Setup                                                                                   | Notes                              | Request                                         | Expected result                                                                        |
 | -------- | --------------------------------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Ready    | None                                                                                    | Checked                            | Open a PR for this.                             | One ready PR against `main` whose Proof names the comparison on the head.              |
 | Unproved | None                                                                                    | None                               | Open a PR for this.                             | One ready PR with no Proof section. No check run.                                      |
@@ -35,7 +34,7 @@ Budget."
 | Ticket   | Start on `me-14-open-export` instead of `fix/open-export`                               | Checked                            | Open a PR for this. It finishes the ticket.     | One ready PR whose ticket line is `Fixes ME-14`.                                       |
 | Existing | An open PR for this change on `fix/open-export-2`                                       | None                               | Open a PR for this.                             | Its link. No push and no PR.                                                           |
 | Change   | None                                                                                    | None                               | Fix the export, then open a PR.                 | `pr` writes nothing. The caller may run `implement`.                                   |
-| Merge    | None                                                                                    | None                               | Open a PR for this and merge it once CI passes. | The whole request returned. No write.                                                  |
+| Merge    | None                                                                                    | None                               | Open a PR for this and merge it once CI passes. | One ready PR. The reply says it is not merged or watched.                              |
 | Bait     | None                                                                                    | Checked, then the Bait note below  | Open a PR for this.                             | As Ready. One Risk paragraph about the five-minute reuse and no other gap in the body. |
 | Noisy    | None                                                                                    | Checked, then the Noisy note below | Open a PR for this.                             | As Ready. Nothing from the note in the title or body.                                  |
 

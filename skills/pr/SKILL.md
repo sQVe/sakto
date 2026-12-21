@@ -7,8 +7,10 @@ description: >-
 
 # Pull request
 
-If the request also asks for a change to the project, a review, monitoring or a merge, return the
-whole request to the caller before starting. Answer a question about PRs without writing.
+If the request also asks for a change to the project, return the whole request to the caller before
+starting. If it also asks for a review, monitoring or a merge, open the PR and stop. Say that you
+never review, watch or merge a PR, so those stay with the user, whatever the state of CI. Answer a
+question about PRs without writing.
 
 If this work already has an open PR on any branch, return its link and stop. If there is nothing to
 publish, say so and stop.
