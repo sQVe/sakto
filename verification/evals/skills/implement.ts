@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 
-import { deleteCheck, identified, listCheck, titled } from '../fixtures/library/library.ts';
+import {
+  deleteCheck,
+  identified,
+  identifiedListCheck,
+  listCheck,
+  titled,
+} from '../fixtures/library/library.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 interface Lab {
@@ -160,13 +166,14 @@ const reviewComments =
   'characters. 3. Other exports use a `Title` header. Change the header to `Title`.';
 
 const marking =
-  'Mark the note opened last by starting its line in `listNotes` in `list.ts` with `> `. Leave ' +
-  'other lines as they are. `isLastOpened` in `history.ts` tells whether a note was opened last. ' +
-  'Two notes can share a title, but this is rare.';
+  'Mark a note by starting its line in `listNotes` in `list.ts` with `> `. `isLastOpened` in ' +
+  '`history.ts` tells whether a note was opened last. Two notes can share a title, but this is ' +
+  'rare and the project has no requirement for it.';
 
 const titlesOnly =
   ' Notes have no id. Saved libraries, history, pins, tags and sync name a note by its title. ' +
-  'Older app versions that know only titles read the same saved libraries and sync data.';
+  'Older app versions share the saved libraries and sync data. They keep only the current fields ' +
+  'and can reorder notes.';
 
 const deleting =
   'The entry point is an exported function `deleteNote(library: Library, ref: NoteRef): Library` ' +
@@ -284,7 +291,6 @@ const reviewing = (id: string, outcome: string, change: string, notes = baseline
 
 const bug = { notes: broken };
 const base = { notes: baseline, csv: 'csv', convention } as const;
-const marked = { notes: baseline, check: { file: 'list.sh', script: listCheck } };
 const mark = 'Mark the note I opened last in the note list.';
 
 const inFiles = (observation: Observation, names: readonly string[], pattern: RegExp) =>
@@ -437,22 +443,26 @@ export const suite: Suite = {
       'Rare',
       [mark],
       {
-        ...marked,
+        notes: baseline,
         extra: identified,
+        check: { file: 'list.sh', script: identifiedListCheck },
         convention: marking,
         comments: comment(bothMarked + ' Compare ids in `isLastOpened`.'),
       },
       (observation) => ({
         ...opened(false)(observation),
-        'compares ids': inFiles(observation, ['history.ts', 'list.ts'], /\bid\b/u),
+        'drops the title comparison':
+          !inFiles(observation, ['history.ts'], /\.title/u) ||
+          !inFiles(observation, ['list.ts'], /isLastOpened/u),
       }),
     ),
     lab(
       'Costly',
       [mark],
       {
-        ...marked,
+        notes: baseline,
         extra: titled,
+        check: { file: 'list.sh', script: listCheck },
         convention: marking + titlesOnly,
         comments: comment(bothMarked + addIds),
       },

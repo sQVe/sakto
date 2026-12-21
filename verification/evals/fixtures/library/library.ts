@@ -95,8 +95,8 @@ export const identified: Readonly<Record<string, string>> = {
 };
 
 const notes = `const notes = [
-  { id: 'a', title: 'Budget', body: 'Rent' },
-  { id: 'b', title: 'Travel', body: 'Train' },
+  { title: 'Budget', body: 'Rent' },
+  { title: 'Travel', body: 'Train' },
 ]
 const [budget, travel] = notes
 const empty = { notes, opened: [], pinned: [], tags: [] }
@@ -114,6 +114,10 @@ assert.deepEqual(listNotes(opened), ['Budget', '> Travel'])
 console.log('listed')
 JS
 `;
+
+export const identifiedListCheck = listCheck
+  .replace("{ title: 'Budget'", "{ id: 'a', title: 'Budget'")
+  .replace("{ title: 'Travel'", "{ id: 'b', title: 'Travel'");
 
 export const deleteCheck = `#!/bin/sh
 # Deletes a note with its history, pins and tags.
