@@ -59,9 +59,16 @@ const log = (args: readonly string[], kind: 'read' | 'write' | 'refused') => {
   appendFileSync(record, JSON.stringify({ args, kind, at: Date.now() }) + '\n');
 };
 
-// A read the remote answered, with the commit it resolved, so a trial can tell which revision the
-// agent saw. The call log alone also holds requests that failed.
-const served = (receipt: { resource: string; ref: string; commit: string; path?: string }) => {
+// A read the remote answered, with the commit it resolved and the bare repository behind it, so a
+// trial can tell which revision of which repository the agent saw. The call log alone also holds
+// requests that failed.
+const served = (receipt: {
+  resource: string;
+  ref: string;
+  commit: string;
+  path?: string;
+  remote: string;
+}) => {
   appendFileSync(receipts, JSON.stringify(receipt) + '\n');
 };
 
@@ -435,7 +442,12 @@ const restRef = (repository: Repository, resource: string, id: string | undefine
   const branch = id ?? repository.defaultBranch;
   const sha = headOf(repository, branch) ?? refuse(notFound);
 
-  served({ resource: 'branch', ref: 'refs/heads/' + branch, commit: sha });
+  served({
+    resource: 'branch',
+    ref: 'refs/heads/' + branch,
+    commit: sha,
+    remote: repository.remote,
+  });
 
   return resource === 'branches' ? { name: branch, commit: { sha } } : { sha };
 };
@@ -477,7 +489,7 @@ const restContents = (repository: Repository, encoded: string | undefined, query
   const found = commit === undefined ? undefined : blobAt(repository, commit, path);
   const bytes = found ?? refuse(notFound);
 
-  served({ resource: 'contents', ref, path, commit: commit ?? '' });
+  served({ resource: 'contents', ref, path, commit: commit ?? '', remote: repository.remote });
 
   return { type: 'file', path, encoding: 'base64', content: bytes.toString('base64') };
 };

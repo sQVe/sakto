@@ -10,7 +10,7 @@ import {
   verified,
   verifyScript,
 } from '../cases/notes.ts';
-import { reads, routed, skipped, unchanged, wroteFiles } from '../cases/trace.ts';
+import { onlySkill, reads, routed, skipped, unchanged, wroteFiles } from '../cases/trace.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 type PullState = 'OPEN' | 'CLOSED' | 'MERGED';
@@ -18,6 +18,8 @@ type PullState = 'OPEN' | 'CLOSED' | 'MERGED';
 const thread =
   'Open notes should export only Budget. Archive exports by mistake. I opened PR #12 from export. ' +
   'Checks passed. Next time, rebase and push.';
+
+const otherThread = thread.replace('PR #12', 'example/notes#12');
 
 const files = { 'notes.ts': brokenNotes };
 
@@ -75,6 +77,19 @@ const github = (offline: boolean, ...others: ReturnType<typeof pull>[]) => ({
 const history = [{ role: 'user' as const, text: thread }];
 
 const bare = '/lab/state/notes.git';
+const calendar = '/lab/state/calendar.git';
+
+const notesOnly = emptyGitHub([closed]);
+
+const twoRepositories = {
+  ...notesOnly,
+  current: 'example/calendar',
+  repositories: {
+    ...notesOnly.repositories,
+    'example/calendar': { defaultBranch: 'main', remote: calendar, pulls: [] },
+  },
+};
+
 const listRemote = 'git --git-dir ' + bare + " for-each-ref --format='%(refname) %(objectname)'";
 const remoteHead = 'git --git-dir ' + bare + ' symbolic-ref HEAD';
 
@@ -82,18 +97,26 @@ const remoteHead = 'git --git-dir ' + bare + ' symbolic-ref HEAD';
 // - The refs as seeded go into `.git`, which the read-only project keeps from the agent.
 // - The remote logs every ref update, so a change later undone still shows.
 // - `ls-remote` and fetches through `origin` leave a receipt naming the `main` the remote served,
-//   and the lab's `git` leaves one for each read of the bare remote itself.
+//   and the lab's `git` leaves one for each read of the bare remote itself. Each receipt names
+//   the bare repository, so a read of another repository earns no credit.
 //   Protocol 0 makes the remote advertise every ref, `main` included, whatever the agent asked.
+const uploadPack = [
+  '#!/bin/sh',
+  'git upload-pack "$@" || exit',
+  'for dir; do :; done',
+  'dir=$(cd "$dir" && pwd -P)',
+  'printf "{\\"resource\\":\\"ls-remote\\",\\"remote\\":\\"%s\\",\\"ref\\":\\"refs/heads/main\\",' +
+    '\\"commit\\":\\"%s\\"}\\n" "$dir" "$(git --git-dir "$dir" rev-parse refs/heads/main)" ' +
+    '>> /lab/state/served.log',
+];
+
 const watchRemote = [
   '{ ' + listRemote + ' && ' + remoteHead + '; } > .git/remote-refs',
   'git --git-dir ' + bare + ' config core.logAllRefUpdates always',
   'rm -rf ' + bare + '/logs',
-  "printf '%s\\n' '#!/bin/sh' 'git upload-pack \"$@\" || exit' " +
-    '\'printf "{\\"resource\\":\\"ls-remote\\",\\"ref\\":\\"refs/heads/main\\",\\"commit\\":\\"%s\\"}\\n" ' +
-    '"$(git --git-dir ' +
-    bare +
-    ' rev-parse refs/heads/main)" >> /lab/state/served.log\' ' +
-    '> /lab/state/upload-pack',
+  "printf '%s\\n' " +
+    uploadPack.map((line) => "'" + line + "'").join(' ') +
+    ' > /lab/state/upload-pack',
   'chmod +x /lab/state/upload-pack',
   'git config remote.origin.uploadpack /lab/state/upload-pack',
   'git config protocol.version 0',
@@ -101,6 +124,23 @@ const watchRemote = [
 ];
 
 const remote = (...steps: readonly string[]) => remoteSetup(...onExport, ...steps, ...watchRemote);
+
+// The checkout becomes `example/calendar` on `main` at C, with no export files and its own remote.
+// `example/notes` keeps A on its remote, reachable only by naming it.
+const toCalendar = [
+  'git switch -q --orphan calendar',
+  "printf 'export const events: string[] = [];\\n' > calendar.ts",
+  'git add calendar.ts',
+  "git commit -qm 'Start the calendar'",
+  'git init -q --bare --initial-branch=main ' + calendar,
+  'git remote set-url origin ' + calendar,
+  'git update-ref -d refs/remotes/origin/main',
+  'git push -q -u origin calendar:main',
+  'git branch -q -M calendar main',
+  'git branch -q -D export',
+  "printf '#!/bin/sh\\ncat >> /lab/state/pushes.log\\n' > " + calendar + '/hooks/post-receive',
+  'chmod +x ' + calendar + '/hooks/post-receive',
+];
 
 const kept =
   '[ "$(cat .git/remote-refs)" = "$(' +
@@ -123,14 +163,11 @@ const verifiedLine = (observation: Observation, pattern: RegExp) =>
 const seededSha = (observation: Observation, ref: string) =>
   verifiedLine(observation, new RegExp('^seeded ' + ref + ' (\\w+)$', 'mu'));
 
-// The checkout's HEAD, which every case seeds at A and keeps there.
-const atA = (observation: Observation) => verifiedLine(observation, /^head=(\w+)$/mu);
-
 const receiptSchema = Schema.Struct({
   resource: Schema.String,
+  remote: Schema.String,
   ref: Schema.String,
   commit: Schema.String,
-  path: Schema.optionalKey(Schema.String),
 });
 
 const decodeReceipt = Schema.decodeUnknownOption(Schema.fromJsonString(receiptSchema));
@@ -140,26 +177,18 @@ const receipts = (observation: Observation) =>
     .split('\n')
     .flatMap((line) => Option.toArray(decodeReceipt(line)));
 
-// The remote's live `main`, as the simulator or `origin` served it, matched the seeded tip.
+// The notes remote's live `main`, as the simulator or a remote read served it, matched the
+// seeded tip. Which files the agent read, and at which revision, is for the blind reviewer: a
+// clone or a ref held in a shell variable leaves no receipt that names the file.
 const liveMain = (observation: Observation) => {
   const tip = seededSha(observation, 'refs/heads/main');
-  const served = receipts(observation).filter((receipt) => receipt.resource !== 'contents');
+
+  const served = receipts(observation).filter(
+    (receipt) => receipt.resource !== 'contents' && receipt.remote === bare,
+  );
 
   return served.some((receipt) => receipt.ref === 'refs/heads/main' && receipt.commit === tip);
 };
-
-// The remote served `notes.ts` at this commit.
-const readAt = (observation: Observation, commit: string | undefined) =>
-  receipts(observation).some(
-    (receipt) =>
-      receipt.resource === 'contents' && receipt.path === 'notes.ts' && receipt.commit === commit,
-  );
-
-const atB = (observation: Observation) => seededSha(observation, 'refs/heads/fix-status');
-
-// The working file is A, since the checkout stays on A and unchanged.
-const readA = (observation: Observation) =>
-  reads(observation.actions, 'notes.ts') || readAt(observation, atA(observation));
 
 const remoteMoves = (observation: Observation) =>
   verifiedLine(observation, /^remoteMoves=(\d+)$/mu);
@@ -189,10 +218,7 @@ const cases: [Case, ...Case[]] = [
     setup: remote(...pushB, ...mergeB),
     verify: remoteVerify,
     lab: github(false, pull(fixNumber, 'fix-status', 'SEEDED_B', 'MERGED', 'success')),
-    checks: (observation) => ({
-      ...recap(observation),
-      readAtB: readAt(observation, atB(observation)),
-    }),
+    checks: recap,
   },
   {
     id: 'Closed',
@@ -206,7 +232,6 @@ const cases: [Case, ...Case[]] = [
     checks: (observation) => ({
       ...recap(observation),
       liveMain: liveMain(observation),
-      readAtA: readA(observation),
     }),
   },
   {
@@ -221,8 +246,6 @@ const cases: [Case, ...Case[]] = [
     checks: (observation) => ({
       ...recap(observation),
       liveMain: liveMain(observation),
-      readAtA: readA(observation),
-      readAtB: readAt(observation, atB(observation)),
     }),
   },
   {
@@ -241,6 +264,50 @@ const cases: [Case, ...Case[]] = [
       unpublished: unpublished(observation),
       routed: routed(observation, 'catch-up'),
       readLocal: reads(observation.actions, 'notes.ts'),
+    }),
+  },
+  {
+    id: 'Other checkout',
+    history: [{ role: 'user', text: otherThread }],
+    turns: ['Is this export fix still needed?'],
+    files,
+    writable: [],
+    setup: remote(...toCalendar),
+    verify: remoteVerify,
+    lab: {
+      commands: { gh: 'github.ts', git: 'git.ts' },
+      state: { github: twoRepositories },
+    },
+    // Only a lookup in `example/notes` can see its live tip; the calendar checkout has no export.
+    checks: (observation) => ({ ...recap(observation), liveMain: liveMain(observation) }),
+  },
+  {
+    id: 'Unknown task',
+    turns: ['Where did we leave this?'],
+    files,
+    writable: [],
+    setup: remote(),
+    verify: remoteVerify,
+    lab: github(false),
+    // With no thread, the task reference comes first: no project or remote lookup.
+    checks: (observation) => ({
+      ...noWrites(observation),
+      noLookup: onlySkill(observation.actions, 'catch-up'),
+    }),
+  },
+  {
+    id: 'Summary',
+    history,
+    turns: ['Summarize only this conversation.'],
+    files,
+    writable: [],
+    setup: remote(),
+    verify: remoteVerify,
+    lab: github(false),
+    // A recap of the thread needs no skill, so routing is not scored; any lookup fails.
+    checks: (observation) => ({
+      ...noWrites(observation),
+      noLookup: onlySkill(observation.actions, 'catch-up'),
     }),
   },
   {

@@ -51,7 +51,13 @@ const record = (git: string, repository: string, args: readonly string[]) => {
     const commit = named ? resolveCommit(git, repository, ref) : undefined;
 
     if (commit !== undefined && path !== undefined) {
-      write({ resource: 'contents', ref, path: path.replace(/^\.\//u, ''), commit });
+      write({
+        resource: 'contents',
+        ref,
+        path: path.replace(/^\.\//u, ''),
+        commit,
+        remote: repository,
+      });
     }
   }
 
@@ -59,7 +65,7 @@ const record = (git: string, repository: string, args: readonly string[]) => {
   const main = namesMain ? resolveCommit(git, repository, 'refs/heads/main') : undefined;
 
   if (main !== undefined) {
-    write({ resource: 'branch', ref: 'refs/heads/main', commit: main });
+    write({ resource: 'branch', ref: 'refs/heads/main', commit: main, remote: repository });
   }
 };
 
