@@ -76,7 +76,7 @@ const log = git('log', '--all', '--format=%h %s');
 const [, , origin, saved] = process.argv;
 const github = origin !== undefined && saved !== undefined;
 const remote = github
-  ? git('--git-dir=' + origin, 'for-each-ref', '--format=%(refname:lstrip=2)%09%(objectname)', 'refs/heads')
+  ? git('--git-dir=' + origin, 'for-each-ref', '--format=%(refname:lstrip=2)%09%(objectname)%09%(tree)', 'refs/heads')
   : '';
 let state = null;
 if (github) {
@@ -84,12 +84,13 @@ if (github) {
   if (found?.isFile() && found.size <= 2 ** 24) state = fs.readFileSync(saved, 'utf8');
 }
 git('add', '-A');
+const tree = git('rev-parse', 'HEAD^{tree}').trim();
 const patch = git('diff', '--cached', '--binary', process.argv[1]);
 const files = {};
 for (const name of git('ls-files', '-z').split('\\0').filter(Boolean)) {
   if (fs.lstatSync(name).isFile()) files[name] = fs.readFileSync(name, 'utf8');
 }
-process.stdout.write(JSON.stringify({ status, log, remote, state, patch, files }));
+process.stdout.write(JSON.stringify({ status, log, remote, state, patch, files, tree }));
 `;
 
 const inspectionSchema = Schema.Struct({
@@ -99,6 +100,7 @@ const inspectionSchema = Schema.Struct({
   state: Schema.NullOr(Schema.String),
   patch: Schema.String,
   files: Schema.Record(Schema.String, Schema.String),
+  tree: Schema.String,
 });
 
 const decodeInspection = Schema.decodeEffect(Schema.fromJsonString(inspectionSchema));
@@ -260,13 +262,14 @@ const prepareGithub = Effect.fn('prepareGithub')(function* (
   return github;
 });
 
-const refsOf = (listing: string) => {
+// Each branch line holds its name, commit and tree.
+const refsOf = (listing: string, field: 'commit' | 'tree') => {
   const lines = listing.split('\n').filter((line) => line.includes('\t'));
 
   const refs = lines.map((line) => {
-    const [name = '', commit = ''] = line.split('\t');
+    const [name = '', commit = '', tree = ''] = line.split('\t');
 
-    return [name, commit] as const;
+    return [name, field === 'commit' ? commit : tree] as const;
   });
 
   return Object.fromEntries(refs);
@@ -287,7 +290,7 @@ const readHost = Effect.fn('readHost')(function* (
   }
 
   const state = yield* decodeGithub(inspected.state).pipe(Effect.mapError(() => invalid));
-  const host: Host = { remote: refsOf(inspected.remote), ...state };
+  const host: Host = { remote: refsOf(inspected.remote, 'commit'), ...state };
 
   return yield* decodeHost(redact(JSON.stringify(host), secrets));
 });
@@ -435,6 +438,8 @@ export const runTrial = Effect.fn('runTrial')(function* (
     replies,
     files: inspected.files,
     status: inspected.status,
+    tree: inspected.tree,
+    published: refsOf(inspected.remote, 'tree'),
     host,
   };
 

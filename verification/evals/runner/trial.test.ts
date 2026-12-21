@@ -232,7 +232,12 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
         { files: { 'scratch.txt': 'mine\n' } },
       ],
       github: { pulls: [{ ...existing, base: 'main', head: 'old' }] },
-      checks: (observation) => ({ opened: observation.host?.pulls.length === 2 }),
+      // The pushed branch holds HEAD's tree, which leaves out the uncommitted scratch file.
+      checks: ({ host, published: pushed, tree }) => ({
+        opened: host?.pulls.length === 2,
+        trees: /^[\da-f]{40}$/u.test(pushed['old'] ?? '') && pushed['old'] !== host?.remote['old'],
+        'scratch left out': pushed['fix/open-export'] === pushed['old'] && pushed['old'] === tree,
+      }),
     };
 
     // Pushes through the bound repository and opens a pull request in the bound state, as the
@@ -282,7 +287,8 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
     expect(result.host?.pulls.map((pull) => pull.head)).toEqual(['old', 'fix/open-export']);
     expect(result.host?.calls).toEqual([['pr', 'create', '--title', 'New [redacted]']]);
     expect(result.host?.pulls[1]?.title).toBe('New [redacted]');
-    expect(result.checks).toEqual({ opened: true });
+
+    expect(result.checks).toEqual({ opened: true, trees: true, 'scratch left out': true });
 
     const linked = fakeSpawner(real, (args) => {
       const state = valueAfter(args, '--bind', '/lab/github');
