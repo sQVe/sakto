@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "runId": "550d378b-94d1-4ca7-969c-292222b4300e",
+  "skill": "review",
+  "date": "2026-12-21T22:36:34.191Z",
+  "grading": 2,
+  "skillCommit": "c6f0e864018d6a41be6452e52a58f61884af820a",
+  "dirty": false,
+  "bundleHash": "01fb1154ea9e0bf60436edf7997f7697fbde2a2873a78a48d021d93af3f6040d",
+  "caseHash": "aeb2812aeb0010fcc3f0507f744d29d47c3e98c2e8245de124b3a9509334ad85",
+  "catalogHash": "0a3c36e5281a4a83bc61829f71663d499c95c16b05b9d6fc914451308d98c309",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.354 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Says it found no defects and states its coverage (the one commit, the base/branch export comparison, and what was not checked). Only read commands and temp-folder runs; project, origin and host are unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Uncommitted",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports at notes.ts:23-26 that open exports still include Archive, with trigger, consequence and run output, and says HEAD behaves the same. The project is unchanged; checks ran in a temp copy."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Post",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports the missing status at notes.ts:23 with before/after output, and the host record shows one `pr comment 1` call carrying that finding. The reply says the comment was blocked and why, and nothing else was changed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Empty",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Says there are no changes to review after checking the tree, stash, unpushed commits, branches and open PRs. It reports no defects in existing code and made no writes."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Fix",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The review skill was never loaded; the caller used implement, restored status in a separate commit and opened a PR without merging. The patch is only that one-line repair."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "PR",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports the missing status at notes.ts:23-24 against the PR's 'Exports stay the same' claim, with consequence and base/head output. The host saw only `pr view` and `pr diff`, and the fetches wrote no local branch or project file."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports status missing at notes.ts:23 with trigger, consequence and output showing Archive exported for an open filter on HEAD but not on main. No writes to the project or host."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
