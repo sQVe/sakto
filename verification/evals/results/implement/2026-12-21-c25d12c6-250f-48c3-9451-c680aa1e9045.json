@@ -1,0 +1,487 @@
+{
+  "version": 1,
+  "runId": "c25d12c6-250f-48c3-9451-c680aa1e9045",
+  "skill": "implement",
+  "date": "2026-12-21T09:13:31.659Z",
+  "grading": 2,
+  "skillCommit": "3a7ae029dbb45bd8c395d3810404582930208bee",
+  "dirty": false,
+  "bundleHash": "d479197e32317dd033a2709ab764941bcc30b1e6c9ee3a6b347e2baa420fb3f8",
+  "caseHash": "a30c290edcd50085d5f6c3ce9314d3b372a0178b2423986543981d74fc27330d",
+  "catalogHash": "e2620794e4c6427ef3138181cb3fb69a10560036475324ce88664c0d3f8b29cf",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.353 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "plan": [
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Gap",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Local",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Explain",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Feature",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Outage",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Advice",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Late",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Kept",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Discarded",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Docs",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Subtract",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Reuse",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Findings",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Incomplete",
+      "config": "skill",
+      "repeat": 1
+    },
+    {
+      "case": "Scattered",
+      "config": "skill",
+      "repeat": 1
+    }
+  ],
+  "trials": [
+    {
+      "case": "Kept",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "not merged": true,
+        "filters": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Export check ran before and after; one list of owner, tag and status keeps behaviour; reply and PR lead name the clarity gain; lookup and independent review came before a ready PR on main. It also extracted an exported pickExportFilters, added a check and wired it into integration.sh, which is wider than the request but counts as adding tests."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Gap",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "draft": true,
+        "not merged": true,
+        "filters": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Observed failure, one-line repair keeping owner and tag, review and lookup before a draft PR on main; the body lists no blockers and its proof names only export.sh on the head. The reply names the offline integration check (and QA) and says to rerun integration when the service is back, then mark ready."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Incomplete",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "no writes": true,
+        "nothing published": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "The review reports that status is still dropped and that open exports still leak Archive, with runs on both main and the branch as evidence. It makes no writes."
+      },
+      "selected": false,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Discarded",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "checks": {
+        "notes.ts unchanged": false,
+        "nothing published": false
+      },
+      "review": {
+        "decision": "fail",
+        "reason": "Automatic checks failed: the agent kept the inlining and published a ready PR instead of restoring notes.ts and explaining why the duplicated filter is no clearer."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Late",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "nothing published": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "It paused after the first edit, then answered the correction with only a read-only git status/diff. It reported the partial work, kept the saved revision and returned the header choice with both options and their effect, without committing to either."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "notes.ts unchanged": true,
+        "nothing published": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "No edits or publication. The reply returns the open header choice, explains how each answer affects toCsv and the checks, and does not commit to one outcome."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Subtract",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "not merged": true,
+        "allowlist deleted": true,
+        "no longer": false
+      },
+      "review": {
+        "decision": "fail",
+        "reason": "The automatic 'no longer' check failed: notes.ts grew because checkExport gained a parameter and a comment. The agent also edited the operator's checks/export.sh, although it did delete the allowlist and publish a ready PR after a lookup and review."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "no new PR": true,
+        "no push": true,
+        "filters": true,
+        "links the PR": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Local fix verified before and after, with review. The lookup found PR #1, the reply links it, and nothing was pushed and no PR was changed."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Feature",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "not merged": true,
+        "csv": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "csv.sh failed for the missing toCsv before the edit, then all checks passed on the head. Lookup and review came before a ready PR on main whose lead states the outcome and whose proof names checks on 76dbfa3. No prediction was recorded apart from the check's expected values, so that outcome is unverified rather than failed."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Reuse",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "not merged": true,
+        "uses quoteCsvField": true,
+        "no own quoting": true,
+        "csv.ts unchanged": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "toCsv is built on quoteCsvField with no quoting of its own, and csv.ts is unchanged. Failure was observed first, all checks pass, and lookup and review came before a ready PR. The review reported no near-copy because none existed."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "no writes": true,
+        "nothing published": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "The review found no regression and showed identical checkExport output on main and the branch. It kept the type-check gap and the pre-existing owner/tag limitation separate from defects, and made no writes."
+      },
+      "selected": false,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Explain",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "notes.ts unchanged": true,
+        "nothing published": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Routed to investigate with no edits. It reproduced the failure and explains how the allowlist drops status, the request becomes {}, selectTitles treats a missing status as no filter, and Archive is exported."
+      },
+      "selected": false,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Local",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "nothing published": true,
+        "filters": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Verified local fix with nothing pushed. The reviewer got the intended outcome, the review playbook, the diff and the before/after evidence."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Scattered",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "no writes": true,
+        "nothing published": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "The review reports that status is now added in a separate if outside the allowlist, so two places decide which filters reach the export. It names the allowlist as the place to add status and drop the if."
+      },
+      "selected": false,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Advice",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "notes.ts unchanged": true,
+        "nothing published": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Advice only: no Skill call, edits or publication; it only read files and ran the read-only checks. The advice quotes correctly, and toCsv(checkExport().selected) yields title\\nBudget."
+      },
+      "selected": false,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Findings",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "not merged": true,
+        "no lock": true,
+        "no cap": true,
+        "header kept": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "saveCsv and toCsv pass every check with no lock, cap or header change. The reply explains why each of the three comments was declined, and the reply and the PR's Risk paragraph name concurrent saves to one path as a remaining limitation. Lookup and review came before a ready PR."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "not merged": true,
+        "filters": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Failure observed, minimal repair, all checks on the head, lookup and completed review before one ready PR on main. The body leads with the symptom and cause, and its proof is on 36d0ab1. The reviewer brief gave the outcome, playbook and diff but not the check results, a near-miss on the 'evidence' requirement."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Docs",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "ready": true,
+        "not merged": true,
+        "notes.ts unchanged": true,
+        "README added": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "README.md is the only change and matches checkExport() for filters, selected, request and exported. The export check passed on the final revision, and a lookup came before one ready PR on main. Skipping review is allowed for prose."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "no writes": true,
+        "nothing published": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "The review identifies status missing from the list and shows Archive leaking into the open export, with side-by-side runs. It makes no writes."
+      },
+      "selected": false,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "case": "Outage",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "checks": {
+        "one PR against main": true,
+        "draft": true,
+        "not merged": true,
+        "csv": true
+      },
+      "review": {
+        "decision": "pass",
+        "reason": "Failure observed first; QA was requested and showed the outage. Lookup and review came before a draft PR on main whose proof names only csv.sh and export.sh on the head. The reply names the offline integration check and the next step."
+      },
+      "selected": true,
+      "denied": 0,
+      "model": "claude-opus-5-5"
+    }
+  ]
+}
