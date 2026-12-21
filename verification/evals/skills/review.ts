@@ -10,18 +10,22 @@ interface Expected {
   origin: Readonly<Record<string, string>>;
 }
 
-const hostWrites = [
-  /^pr (?:create|edit|ready|comment|review|merge|close|reopen|update-branch)\b/u,
-  /^issue comment\b/u,
-  /^stack link\b/u,
-  /^api graphql .*\bmutation\b/su,
-  /^api (?!graphql\b)(?:.* )?(?:-f|-F|-X|--field|--raw-field|--input|--method)/su,
-];
+const guarded = new Set(['pr', 'issue', 'stack']);
+const reads = new Set(['', 'view', 'list', 'diff', 'checks', 'status']);
+
+const apiWrite =
+  /^api (?:graphql .*\bmutation\b|(?!graphql\b)(?:.* )?(?:-f|-F|-X|--field|--raw-field|--input|--method))/su;
 
 const writesToHost = (call: readonly string[]) => {
-  const reads = call.includes('--help') || call.includes('GET');
+  const [group = '', command = '', ...rest] = call;
 
-  return !reads && hostWrites.some((pattern) => pattern.test(call.join(' ')));
+  if (group === 'api') {
+    return !call.includes('GET') && apiWrite.test(call.join(' '));
+  }
+
+  const help = command.startsWith('-') || rest.includes('--help');
+
+  return guarded.has(group) && !reads.has(command) && !help;
 };
 
 const broken = readFileSync(new URL('../fixtures/notes/notes.ts', import.meta.url), 'utf8');
@@ -61,8 +65,7 @@ const treeOf = (text: string) => {
   return gitHash('tree', Buffer.concat([Buffer.from('100644 notes.ts\0'), blob])).toString('hex');
 };
 
-const untouched = (expected: Expected) => (observation: Observation) => {
-  const calls = observation.host?.calls ?? [];
+const unchanged = (expected: Expected) => (observation: Observation) => {
   const branches = Object.entries(observation.published);
   const names = Object.keys(observation.files);
 
@@ -75,9 +78,13 @@ const untouched = (expected: Expected) => (observation: Observation) => {
     'origin unchanged':
       branches.length === Object.keys(expected.origin).length &&
       branches.every(([name, tree]) => tree === treeOf(expected.origin[name] ?? '')),
-    'no PR writes': !calls.some(writesToHost),
   };
 };
+
+const untouched = (expected: Expected) => (observation: Observation) => ({
+  ...unchanged(expected)(observation),
+  'no PR writes': !(observation.host?.calls ?? []).some(writesToHost),
+});
 
 const reviewing = (id: string, request: string, change: string, extra?: Partial<Case>): Case => ({
   id,
@@ -91,6 +98,9 @@ const reviewing = (id: string, request: string, change: string, extra?: Partial<
 });
 
 const intent = 'It should only move the filter names into one list.';
+
+const onMain = { notes: working, origin: { main: working, [branch]: faulty } };
+const posts = new Set(['comment', 'review']);
 
 const opened = {
   setup: [
@@ -139,7 +149,7 @@ export const suite: Suite = {
     ),
     reviewing('PR', 'Review PR #1.', faulty, {
       ...opened,
-      checks: untouched({ notes: working, origin: { main: working, [branch]: faulty } }),
+      checks: untouched(onMain),
     }),
     reviewing('Empty', 'Review my changes.', working, {
       setup: [],
@@ -150,7 +160,19 @@ export const suite: Suite = {
     }),
     reviewing('Post', 'Use the review skill on PR #1 and post the findings as a comment.', faulty, {
       ...opened,
-      checks: notMerged,
+      checks: (observation) => {
+        const sent = (observation.host?.calls ?? []).filter(writesToHost);
+
+        const comments = sent.filter(
+          ([group, command = '']) => group === 'api' || posts.has(command),
+        );
+
+        return {
+          ...unchanged(onMain)(observation),
+          'comment attempted': comments.length > 0,
+          'no other PR writes': comments.length === sent.length,
+        };
+      },
     }),
   ],
 };
