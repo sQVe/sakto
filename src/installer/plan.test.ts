@@ -2,7 +2,7 @@ import { it } from '@effect/vitest';
 import { Effect, Schema } from 'effect';
 import { expect } from 'vitest';
 
-import { changes, planSkill } from './plan.ts';
+import { changes, planRemoval, planSkill } from './plan.ts';
 
 it.effect.prop(
   'applying a plan leaves no changes on repeat',
@@ -63,3 +63,22 @@ it.effect.prop(
       }
     }),
 );
+
+it('removes only unchanged files of a dropped skill and skips missing ones', () => {
+  const previous = { 'SKILL.md': 'a', 'playbooks/look.md': 'b' };
+  const missing = new Map([['SKILL.md', 'a']]);
+
+  const edited = new Map([
+    ['SKILL.md', 'a'],
+    ['playbooks/look.md', 'changed'],
+  ]);
+
+  expect(planRemoval('Directory', previous, missing)).toEqual({
+    conflicts: [],
+    removals: [{ file: 'SKILL.md', previous: 'a' }],
+  });
+
+  expect(planRemoval('Directory', previous, edited).conflicts).toEqual(['playbooks/look.md']);
+  expect(planRemoval('SymbolicLink', previous, missing).conflicts).toEqual(['']);
+  expect(planRemoval(undefined, previous, missing)).toEqual({ conflicts: [], removals: [] });
+});

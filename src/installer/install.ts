@@ -1,9 +1,9 @@
-import { Console, Effect, FileSystem, Path, Result, Schema } from 'effect';
+import { Console, Effect, FileSystem, Path, Schema } from 'effect';
 
 import { checkKeys } from '../checkKeys.ts';
 import { bundleSkill, readSource } from '../guidance.ts';
 import { decodeManifest, isNewerManifest, manifestVersion, skillName } from './manifest.ts';
-import { checksum, planSkill } from './plan.ts';
+import { checksum, planRemoval, planSkill } from './plan.ts';
 
 interface Write {
   target: string;
@@ -14,8 +14,6 @@ interface Write {
 interface Options {
   destination: string;
   dryRun: boolean;
-  // An empty list selects every skill in the checkout.
-  skills: readonly string[] | 'installed';
 }
 
 class InstallationError extends Schema.TaggedError<
@@ -67,7 +65,7 @@ const readManifest = Effect.fn('readManifest')(function* (target: string) {
   const ownership = new Map<string, Record<string, string>>();
 
   if (!kind) {
-    return { ownership, original: undefined, all: false };
+    return { ownership, original: undefined };
   }
 
   if (kind !== 'File') {
@@ -90,11 +88,11 @@ const readManifest = Effect.fn('readManifest')(function* (target: string) {
     ),
   );
 
-  for (const [name, entries] of Object.entries(manifest.skills)) {
+  for (const [name, entries] of Object.entries(manifest)) {
     ownership.set(name, entries);
   }
 
-  return { ownership, original, all: manifest.all };
+  return { ownership, original };
 });
 
 const fingerprint = Effect.fn('fingerprint')(function* (target: string) {
@@ -146,6 +144,13 @@ export const release = Effect.fn('release')(function* (directory: string) {
 
   if (info.type === 'Directory' && (yield* files.readDirectory(directory)).length === 0) {
     yield* files.remove(directory);
+  }
+});
+
+// A parent swapped for a link since planning fails the check instead of being followed.
+const releaseChecked = Effect.fn('releaseChecked')(function* (directory: string) {
+  if ((yield* inspect(directory)) === 'Directory') {
+    yield* release(directory);
   }
 });
 
@@ -262,28 +267,22 @@ const resolveDestination = Effect.fn('resolveDestination')(function* (input: str
 const select = Effect.fn('select')(function* (
   root: string,
   destination: string,
-  requested: Options['skills'],
   ownership: ReadonlyMap<string, unknown>,
-  followedAll: boolean,
   report: string[],
 ) {
-  if (requested !== 'installed') {
-    const all = followedAll || requested.length === 0;
-    const added: string[] = [];
+  const path = yield* Path.Path;
+  const available = yield* discover(root);
 
-    return {
-      all,
-      added,
-      selection: requested.length === 0 ? yield* discover(root) : requested,
-    };
+  if (available.length === 0) {
+    return yield* fail(
+      'No skills in ' + path.join(root, 'skills') + '. Run sakto from its checkout.',
+    );
   }
 
-  const available = yield* discover(root);
   const installed = [...ownership.keys()];
-  const path = yield* Path.Path;
   const added: string[] = [];
 
-  for (const name of followedAll ? available.filter((skill) => !ownership.has(skill)) : []) {
+  for (const name of available.filter((skill) => !ownership.has(skill))) {
     if ((yield* inspect(path.join(destination, name))) === undefined) {
       added.push(name);
     } else {
@@ -291,26 +290,59 @@ const select = Effect.fn('select')(function* (
     }
   }
 
-  for (const name of followedAll ? [] : available.filter((skill) => !ownership.has(skill))) {
-    report.push(
-      'skipped ' +
-        name +
-        ': not installed here. Run sakto install -d "' +
-        destination +
-        '" ' +
-        name +
-        ' to add it',
-    );
+  return {
+    removed: installed.filter((name) => !available.includes(name)),
+    selection: [...installed.filter((name) => available.includes(name)), ...added],
+  };
+});
+
+// Deepest folders first, so a skill folder empties before its own removal.
+const folders = (directory: string, files: Iterable<string>) => {
+  const found = new Set([directory]);
+
+  for (const file of files) {
+    const parts = file.split('/');
+
+    for (parts.pop(); parts.length > 0; parts.pop()) {
+      found.add(directory + '/' + parts.join('/'));
+    }
   }
 
-  for (const missing of installed.filter((name) => !available.includes(name))) {
-    report.push('skipped ' + missing + ': not in this checkout');
+  return [...found].toSorted((left, right) => right.length - left.length);
+};
+
+const removeSkill = Effect.fn('removeSkill')(function* (
+  root: string,
+  directory: string,
+  previous: Record<string, string>,
+) {
+  const path = yield* Path.Path;
+  const name = path.basename(directory);
+
+  // A skill folder without its entry may be an incomplete checkout, not a dropped skill.
+  if ((yield* inspect(path.join(root, 'skills', name))) !== undefined) {
+    return yield* fail('skills/' + name + ' in this checkout has no SKILL.md');
   }
+
+  const kind = yield* inspect(directory);
+  const observed = new Map<string, string | null | undefined>();
+
+  if (kind === 'Directory') {
+    for (const file of Object.keys(previous)) {
+      observed.set(file, yield* fingerprint(path.join(directory, file)));
+    }
+  }
+
+  const { conflicts, removals } = planRemoval(kind, previous, observed);
 
   return {
-    all: followedAll,
-    added,
-    selection: [...installed.filter((name) => available.includes(name)), ...added],
+    conflicts: conflicts.map((file) => path.join(directory, file)),
+    writes: removals.map(({ file, previous: hash }) => ({
+      target: path.join(directory, file),
+      previous: hash,
+      text: undefined,
+    })),
+    emptied: conflicts.length > 0 ? [] : folders(directory, Object.keys(previous)),
   };
 });
 
@@ -320,47 +352,44 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
   const root = yield* files.realPath('.');
   const destination = yield* resolveDestination(options.destination);
   const manifest = path.resolve(destination, '.sakto.json');
-  const { ownership, original, all: followedAll } = yield* readManifest(manifest);
+  const { ownership, original } = yield* readManifest(manifest);
   const writes: Write[] = [];
+  const removals: Write[] = [];
   const conflicts: string[] = [];
   const report: string[] = [];
   const reservations: string[] = [];
+  const emptied: string[] = [];
+  const { selection, removed } = yield* select(root, destination, ownership, report);
 
-  const { selection, all, added } = yield* select(
-    root,
-    destination,
-    options.skills,
-    ownership,
-    followedAll,
-    report,
-  );
+  for (const name of removed) {
+    const removal = yield* removeSkill(
+      root,
+      path.resolve(destination, name),
+      ownership.get(name) ?? {},
+    );
+
+    conflicts.push(...removal.conflicts);
+
+    if (removal.conflicts.length === 0) {
+      removals.push(...removal.writes);
+      emptied.push(...removal.emptied);
+      ownership.delete(name);
+      report.push('remove ' + name);
+    }
+  }
 
   for (const input of new Set(selection)) {
     const name = yield* Schema.decodeEffect(skillName)(input).pipe(
       Effect.mapError(() => fail('Invalid skill name: ' + input)),
     );
 
-    const sourceKind = yield* inspect(path.join(root, 'skills', name, 'SKILL.md'));
-
-    if (sourceKind === undefined) {
-      return yield* fail('Unknown skill: ' + name);
-    }
-
     const directory = path.resolve(destination, name);
     const previous = ownership.get(name);
-    const bundled = yield* Effect.result(bundleSkill(name, (source) => readSource(root, source)));
 
-    if (Result.isFailure(bundled)) {
-      if (!added.includes(name)) {
-        return yield* bundled.failure;
-      }
+    const { bundle } = yield* bundleSkill(name, (source) => readSource(root, source)).pipe(
+      Effect.mapError((error) => fail(name + ': ' + error.message)),
+    );
 
-      report.push('skipped ' + name + ': its source in this checkout is invalid');
-
-      continue;
-    }
-
-    const { bundle } = bundled.success;
     const plan = yield* observe(directory, previous, bundle);
 
     if (plan.action === 'conflict') {
@@ -390,7 +419,7 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
 
   if (conflicts.length > 0) {
     return yield* fail(
-      'Installation conflicts. Resolve these paths or select other skills:\n' +
+      'Installation conflicts. Resolve these paths:\n' +
         conflicts.join('\n') +
         '\nNo files changed.',
     );
@@ -402,10 +431,11 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     original,
     ownership,
     report,
-    all,
-    changedAll: all !== followedAll,
+    changed: writes.length > 0 || removed.length > 0,
+    removals,
     destination,
     reservations,
+    emptied,
   };
 });
 
@@ -416,33 +446,38 @@ export const install = Effect.fn('install')(function* (options: Options) {
     original,
     ownership,
     report,
-    all,
-    changedAll,
+    changed,
     destination,
     reservations,
+    emptied,
+    removals,
   } = yield* prepare(options);
-
-  if (changedAll && original !== undefined) {
-    report.push('follow every skill');
-  }
 
   if (options.dryRun) {
     yield* Console.log('Dry run. No files written.');
-  } else if (writes.length > 0 || changedAll) {
+  } else if (changed) {
     const text =
-      JSON.stringify(
-        { version: manifestVersion, all, skills: Object.fromEntries(ownership) },
-        null,
-        2,
-      ) + '\n';
+      JSON.stringify({ version: manifestVersion, skills: Object.fromEntries(ownership) }, null, 2) +
+      '\n';
 
     const previous = original === undefined ? undefined : checksum(original);
 
-    yield* reserve(destination, reservations);
-
-    for (const write of writes) {
+    // Removals finish first, so a failure leaves only removals for a retry to resume.
+    for (const write of removals) {
       yield* apply(write);
     }
+
+    for (const directory of emptied) {
+      yield* releaseChecked(directory);
+    }
+
+    const reserved = yield* reserve(destination, reservations);
+
+    yield* Effect.forEach(writes, (write) => apply(write), { discard: true }).pipe(
+      Effect.onError(() =>
+        Effect.forEach(reserved, (directory) => Effect.ignore(releaseChecked(directory))),
+      ),
+    );
 
     yield* apply({ target: manifest, text, previous });
   }

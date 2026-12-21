@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "all": true,
+  "all": false,
   "skills": {
     "plain": {
       "SKILL.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"

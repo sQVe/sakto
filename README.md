@@ -46,14 +46,11 @@ pnpm sakto install --destination ~/.agents/skills --dry-run
 pnpm sakto install -d ~/.agents/skills
 ```
 
-Omit skill names to install all skills. To install only some skills, name them. For example, preview
-with `pnpm sakto install -d ~/.agents/skills -n investigate huh`. Remove `-n` to apply the changes.
-Run `pnpm sakto update -d ~/.agents/skills` to update the skills a directory already holds. If you
-installed without skill names, the update also adds skills new to the checkout. Rerun the install
-without skill names to give an existing directory that behavior. Otherwise the update lists the
-skills it leaves out and the command that adds each. On `main`, a `git pull` that merges or
-fast-forwards does this for you, unless the checkout has uncommitted changes. It updates
-`~/.agents/skills`, `~/.claude*/skills`, `~/.codex*/skills` and `~/.gemini/config/skills`.
+The install makes the directory match the checkout. It adds new skills, updates changed ones and
+removes skills the checkout no longer has. Run it again at any time to sync. On `main`, a `git pull`
+that merges or fast-forwards does this for you, unless the checkout has uncommitted changes. It
+syncs `~/.agents/skills`, `~/.claude*/skills`, `~/.codex*/skills` and `~/.gemini/config/skills` when
+they hold a `.sakto.json`.
 
 Skills that publish PRs use the GitHub CLI. Install its
 [stack extension](https://github.com/github/gh-stack) with `gh extension install github/gh-stack` so
@@ -63,9 +60,9 @@ Sakto copies [linked guidance](docs/development.md#link-shared-guidance) into ea
 move the checkout after installation. Keep `.sakto.json` in the destination. It records file
 ownership and checksums. Sakto leaves agent settings alone.
 
-If a selected skill belongs to another tool or contains an edited or missing managed file, Sakto
-stops before writing. Use the real directory path without symlinks. Resolve the reported conflicts
-or select other skills.
+If the directory already holds a folder with a new skill's name, Sakto skips that skill and says so.
+If an installed skill contains an edited or missing managed file, Sakto stops before writing. Use
+the real directory path without symlinks, and resolve the reported conflicts.
 
 Run one installer at a time. An interrupted update can leave some files changed. Back up the
 destination, compare the affected files with the previous installation and restore the previous

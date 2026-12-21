@@ -98,3 +98,27 @@ export const planSkill = (
 
   return { action: label, desired, writes };
 };
+
+// A skill the checkout dropped. A missing file needs no removal, so an interrupted removal can resume.
+export const planRemoval = (
+  kind: string | undefined,
+  previous: Records,
+  observed: ReadonlyMap<string, string | null | undefined>,
+): { conflicts: string[]; removals: { file: string; previous: string }[] } => {
+  if (kind === undefined) {
+    return { conflicts: [], removals: [] };
+  }
+
+  if (kind !== 'Directory') {
+    return { conflicts: [''], removals: [] };
+  }
+
+  const present = Object.entries(previous).filter(([file]) => observed.get(file) !== undefined);
+  const conflicts = present.filter(([file, hash]) => observed.get(file) !== hash);
+
+  if (conflicts.length > 0) {
+    return { conflicts: conflicts.map(([file]) => file), removals: [] };
+  }
+
+  return { conflicts: [], removals: present.map(([file, hash]) => ({ file, previous: hash })) };
+};
