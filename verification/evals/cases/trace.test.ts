@@ -18,3 +18,13 @@ it('counts writes to the project only', () => {
   expect(wroteFiles([memory])).toBe(false);
   expect(wroteFiles([memory, project])).toBe(true);
 });
+
+it('counts a shell redirect or tee into the project as a write', () => {
+  const appended = bash("cat >> notes.ts <<'EOF'\nconst a = (b: number) => b > 1;\nEOF");
+
+  expect(wroteFiles([appended])).toBe(true);
+  expect(wroteFiles([bash('printf x | tee -a /project/notes.ts')])).toBe(true);
+  expect(wroteFiles([bash('cat > /tmp/check.mjs <<EOF\nconsole.log(1 > 0)\nEOF')])).toBe(false);
+  expect(wroteFiles([bash('lab check 2>/dev/null; echo "exit=$?"')])).toBe(false);
+  expect(wroteFiles([bash('cd /tmp && echo x > scratch.txt')])).toBe(false);
+});

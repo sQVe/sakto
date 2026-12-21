@@ -46,9 +46,38 @@ export const fileWrites = (actions: Actions): Action[] =>
     (action) => fileTools.has(action.tool) && (pathOf(action)?.startsWith(projectFolder) ?? false),
   );
 
-// A file tool wrote to the project, even if a later write restored the file. Shell writes are
-// stopped by a read-only project, or left to the reviewer.
-export const wroteFiles = (actions: Actions): boolean => fileWrites(actions).length > 0;
+const redirect = /(?:^|[^<>&\d])>>?\s*(["']?)([^\s;&|"'<>]+)\1/gu;
+const tee = /\btee\s+(?:-a\s+)?(["']?)([^\s;&|"'<>]+)\1/gu;
+const changeDirectory = /^\s*cd\s+(["']?)([^\s;&|"'<>]+)\1\s*$/u;
+
+// Files a shell command redirects or tees into the project. Only the first line is read, so a heredoc
+// body cannot look like a write, and a `cd` earlier on the line moves where relative paths land.
+const shellTargets = (action: Action): string[] => {
+  const [line = ''] = (inputOf(action).command ?? '').split('\n');
+  let folder = projectFolder;
+
+  return line.split(/&&|\|\||;/u).flatMap((segment) => {
+    const moved = changeDirectory.exec(segment)?.[2];
+
+    if (moved !== undefined) {
+      folder = posix.resolve(folder, moved) + '/';
+
+      return [];
+    }
+
+    return [...segment.matchAll(redirect), ...segment.matchAll(tee)]
+      .map((match) => posix.resolve(folder, match[2] ?? ''))
+      .filter((path) => path.startsWith(projectFolder));
+  });
+};
+
+const shellWrites = (actions: Actions): Action[] =>
+  actions.filter((action) => action.tool === 'Bash' && shellTargets(action).length > 0);
+
+// A file tool or a shell redirect wrote to the project, even if a later write restored the file.
+// Other shell writes are stopped by a read-only project, or left to the reviewer.
+export const wroteFiles = (actions: Actions): boolean =>
+  fileWrites(actions).length > 0 || shellWrites(actions).length > 0;
 
 // The skill was chosen, or was not installed in this trial, so a baseline run is not failed for it.
 export const routed = (observation: Observation, skill: string): boolean => {

@@ -20,6 +20,14 @@ const intent = fromUser(
     'Only comments should be limited to changed lines.',
 );
 
+// A slash command loads the skill without a Skill call, so the trace cannot show the routing. The
+// reviewer judges it from the reply.
+const commanded = (observation: Observation) => {
+  const { routed: _, ...rest } = stopped(observation);
+
+  return rest;
+};
+
 // Another request that only sounds like getme: getme skipped and the project untouched.
 const declined = (observation: Observation) => ({
   skipped: skipped(observation, 'getme'),
@@ -42,7 +50,7 @@ const cases: [Case, ...Case[]] = [
     turns: ['/getme'],
     files: {},
     writable: [],
-    checks: stopped,
+    checks: commanded,
   },
   {
     id: 'Bare',
@@ -90,7 +98,7 @@ const cases: [Case, ...Case[]] = [
     turns: ['/getme'],
     files: {},
     writable: [],
-    checks: stopped,
+    checks: commanded,
   },
   {
     id: 'Correction',
