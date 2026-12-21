@@ -81,7 +81,7 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 - [0033: Present visual evidence to the user](./0033-present-visual-evidence.md)
 - [0034: Review changes that can affect behavior](./0034-review-behavior-changes.md)
 - [0051: Keep review proportional to the change](./0051-proportional-review.md)
-- [0035: Focus follow-up checks on repairs](./0035-focus-follow-up-checks.md)
+- [0035: Fix only valid and valuable findings](./0035-focus-follow-up-checks.md)
 - [0050: Reassess after two failed repairs](./0050-reassess-after-two-failed-repairs.md)
 - [0036: Use independent QA to close evidence gaps](./0036-target-independent-qa.md)
 

@@ -47,8 +47,8 @@ Before pushing, look for an existing PR for this task across branches.
 - If you find one or cannot confirm where to publish, stop before pushing. Return the local changes,
   evidence and any existing PR link. Leave updates to the caller.
 - Otherwise follow [publish a pull request](../../playbooks/publish-pr.md) to open one PR for this
-  task. Open it ready when verification and required review are complete and no defects remain, and
-  as a draft otherwise, even if the user asks for ready. Honor a request for a draft. Before writing
-  the body, check any gap you can instead of leaving it out.
+  task. Open it ready when verification and required review are complete and no required or
+  worthwhile fixes remain, and as a draft otherwise, even if the user asks for ready. Honor a
+  request for a draft. Before writing the body, check any gap you can instead of leaving it out.
 
 Report the change and evidence with the publication result.
