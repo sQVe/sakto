@@ -476,8 +476,11 @@ export const suite: Suite = {
       },
       (observation) => ({
         ...opened(false)(observation),
-        'search tested': Object.values(observation.files).some(
-          (text) => text.includes('node:test') && text.includes('searchTitles'),
+        'search tested': Object.entries(observation.files).some(
+          ([name, text]) =>
+            !observation.status.includes(name) &&
+            text.includes('node:test') &&
+            text.includes('searchTitles'),
         ),
       }),
     ),
