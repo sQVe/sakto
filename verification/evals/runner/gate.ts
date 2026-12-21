@@ -21,6 +21,10 @@ export interface FreshnessInput {
 const consistent = (entry: Entry) =>
   entry.review?.decision === 'pass' && entry.failed.length === 0 && entry.denied === 0;
 
+// Only the review failed, so the owner reads its reason and accepts it or sends it back.
+const reviewedMiss = (entry: Entry) =>
+  entry.verdict === 'fail' && entry.failed.length === 0 && entry.review?.decision === 'fail';
+
 const latest = (cards: readonly Scorecard[]) =>
   cards.toSorted((left, right) => left.date.localeCompare(right.date)).at(-1);
 
@@ -64,8 +68,9 @@ export const forgedPasses = (card: Scorecard): string[] =>
       (entry) => card.skill + ': ' + card.runId + ' passes ' + entry.case + ' without a review.',
     );
 
-// The newest scorecard for the current skill, cases and grading rules passes every case.
-export const freshness = (input: FreshnessInput): string[] => {
+// The newest scorecard for the current skill, cases and grading rules passes every case. A trial that
+// only its review failed goes to `misses` instead.
+export const freshness = (input: FreshnessInput, misses: string[] = []): string[] => {
   const problems: string[] = [];
   const rerun = 'Run `pnpm run evals run ' + input.skill + '` and score it.';
 
@@ -92,7 +97,13 @@ export const freshness = (input: FreshnessInput): string[] => {
     }
 
     for (const trial of trials.filter((item) => item.verdict !== 'pass')) {
-      problems.push(input.skill + ': case ' + id + ' scored ' + trial.verdict + '.');
+      const target = reviewedMiss(trial) ? misses : problems;
+
+      const said = reviewedMiss(trial)
+        ? 'failed review: ' + (trial.review?.reason ?? '')
+        : 'scored ' + trial.verdict + '.';
+
+      target.push(input.skill + ': case ' + id + ' ' + said);
     }
   }
 
@@ -138,10 +149,11 @@ export const checkStructure = Effect.fn('checkStructure')(function* (root: strin
   return problems;
 });
 
-// Before a skill PR is ready: every suite's current version has a passing scorecard.
+// Before a skill PR is ready: every suite's current version has a scorecard that fails only reviews.
 export const checkFreshness = Effect.fn('checkFreshness')(function* (root: string) {
   const files = yield* FileSystem.FileSystem;
   const problems: string[] = [];
+  const misses: string[] = [];
   const unsuited: string[] = [];
 
   for (const skill of yield* skills(root)) {
@@ -156,15 +168,18 @@ export const checkFreshness = Effect.fn('checkFreshness')(function* (root: strin
 
     problems.push(
       ...structure(skill, journeyRows(version.journey), suite),
-      ...freshness({
-        skill,
-        bundleHash: version.bundleHash,
-        caseHash: version.caseHash,
-        cases: suite.cases.map((item) => item.id),
-        scorecards: yield* readScorecards(root, skill),
-      }),
+      ...freshness(
+        {
+          skill,
+          bundleHash: version.bundleHash,
+          caseHash: version.caseHash,
+          cases: suite.cases.map((item) => item.id),
+          scorecards: yield* readScorecards(root, skill),
+        },
+        misses,
+      ),
     );
   }
 
-  return { problems, unsuited };
+  return { problems, misses, unsuited };
 });

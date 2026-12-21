@@ -20,13 +20,16 @@ extra or foreign trials, or whose saved cases no longer match its manifest.
 
 Before a skill PR is marked ready, run `pnpm run evals check`. It fails for a skill with a suite
 unless its newest scorecard matching the current bundle and case hashes and grading revision has a
-passing trial for every case. A pass counts only with a passing review, every check true and no
-permission denials. Changing the skill, any guidance it links or its cases therefore requires a new
-live run. The case hash covers the case file's words, which hold the rubric, the suite's source and
-each case as the runner sees it: prompts, setup and fixture files. It ignores whitespace in the case
-file and leaves out test files. Each scorecard has its own format version. The repository check
-stays offline: it checks that each scorecard sits under its skill and that every pass agrees with
-its review, checks and denials.
+trial for every case. A pass counts only with a passing review, every check true and no permission
+denials. A missing, incomplete or blocked trial, a failed check, a permission denial or a missing
+review fails the check. A trial that failed only its review keeps its `fail` verdict but doesn't
+fail the check. The check lists it with the skill, case and the reviewer's reason, and the owner
+accepts it or sends it back before merging. Changing the skill, any guidance it links or its cases
+therefore requires a new live run. The case hash covers the case file's words, which hold the
+rubric, the suite's source and each case as the runner sees it: prompts, setup and fixture files. It
+ignores whitespace in the case file and leaves out test files. Each scorecard has its own format
+version. The repository check stays offline: it checks that each scorecard sits under its skill and
+that every pass agrees with its review, checks and denials.
 
 ## Consequences
 
@@ -34,9 +37,15 @@ Anyone can rerun a skill months later and compare with `pnpm run evals compare <
 previous scorecard or a stated baseline run. Both checks stay offline because they compare hashes
 and never start a model. A one-word edit to a shared playbook can require reruns for every skill
 with a suite that links it, and so can any wording change to its case file. Reflowing the case file
-does not. A skill PR can still merge stale if nobody runs the readiness check.
+does not. A skill PR can still merge stale if nobody runs the readiness check. A serious mistake
+that only the review catches no longer blocks by itself, so it depends on the owner reading the
+listed misses before merging.
 
 ## Alternatives considered
+
+Requiring every case to pass its review on one try failed correct work on borderline wording calls,
+a different case on each rerun. A pass-rate threshold or a file recording each acceptance would add
+rules and state for the same owner judgment.
 
 Only warning on a stale scorecard is cheaper but easy to ignore. Failing the repository check on a
 stale scorecard blocked every unrelated commit until a live rerun, and kept skills without a suite

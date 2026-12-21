@@ -11,17 +11,21 @@ const usage =
   'Use run <skill> [options] | score <evidence-directory> | compare <skill> [--baseline <run-id>] | check';
 
 const check = Effect.fn('check')(function* (root: string) {
-  const { problems, unsuited } = yield* checkFreshness(root);
+  const { problems, misses, unsuited } = yield* checkFreshness(root);
 
   if (unsuited.length > 0) {
     yield* Console.log('Judge by hand from transcripts: ' + unsuited.join(', ') + '.');
+  }
+
+  if (misses.length > 0) {
+    yield* Console.log('Accept or send back before merging:\n' + misses.join('\n'));
   }
 
   if (problems.length > 0) {
     return yield* new InvalidRun({ message: problems.join('\n') });
   }
 
-  return yield* Console.log('Every suite has a passing scorecard for its current version.');
+  return yield* Console.log('Every suite has a scorecard for its current version.');
 });
 
 // The run named by `--baseline <run-id>`, undefined without the flag, or null for other arguments.
