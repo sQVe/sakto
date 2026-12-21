@@ -56,6 +56,8 @@ const systemPaths = [
   ['--ro-bind-try', '/lib64', '/lib64'],
   ['--ro-bind-try', '/nix/store', '/nix/store'],
   ['--ro-bind-try', '/run/current-system/sw', '/run/current-system/sw'],
+  ['--ro-bind-try', '/opt', '/opt'],
+  ['--ro-bind-try', '/etc/fonts', '/etc/fonts'],
   ['--ro-bind-try', '/etc/hosts', '/etc/hosts'],
   ['--ro-bind-try', '/etc/nsswitch.conf', '/etc/nsswitch.conf'],
   ['--ro-bind-try', '/etc/passwd', '/etc/passwd'],
