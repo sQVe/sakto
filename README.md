@@ -50,6 +50,10 @@ Run `pnpm sakto update -d ~/.agents/skills` to update the skills a directory alr
 uncommitted changes. It updates `~/.agents/skills`, `~/.claude*/skills`, `~/.codex*/skills` and
 `~/.gemini/config/skills`.
 
+Skills that publish PRs use the GitHub CLI. Install its
+[stack extension](https://github.com/github/gh-stack) with `gh extension install github/gh-stack` so
+that a PR built on another open PR is stacked on it.
+
 Sakto copies [linked guidance](docs/development.md#link-shared-guidance) into each skill. You can
 move the checkout after installation. Keep `.sakto.json` in the destination. It records file
 ownership and checksums. Sakto leaves agent settings alone.

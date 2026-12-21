@@ -1,9 +1,10 @@
 # Publish a pull request
 
 Publish only the task's changes, on a new branch, against the intended base. Stop before pushing if
-the scope or base is unclear or a decision about user-visible behavior is open. Use the status the
-calling skill chose. Keep blockers out of the body. A draft status signals them, and your report
-names each one and what clears it.
+the scope or base is unclear or a decision about user-visible behavior is open. If the work builds
+on another open PR, also follow [stack a pull request](stack-pr.md). Use the status the calling
+skill chose. Keep blockers out of the body. A draft status signals them, and your report names each
+one and what clears it.
 
 ## Write the title and body
 
