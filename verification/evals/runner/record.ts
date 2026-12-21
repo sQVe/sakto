@@ -105,12 +105,7 @@ const readRun = Effect.fn('readRun')(function* (directory: string) {
 
   if (manifest.grading !== gradingRevision) {
     return yield* new InvalidRun({
-      message:
-        'The run used grading revision ' +
-        String(manifest.grading) +
-        ', but scoring is at ' +
-        String(gradingRevision) +
-        '. Run the cases again.',
+      message: 'The run used another grading revision. Run the cases again.',
     });
   }
 
@@ -232,12 +227,8 @@ export const readScorecards = Effect.fn('readScorecards')(function* (root: strin
   return cards;
 });
 
-// Compares the newest scorecard with the one before it, or with the stated baseline run.
-export const compare = Effect.fn('compare')(function* (
-  root: string,
-  skill: string,
-  baseline?: string,
-) {
+// Compares the newest scorecard with the one before it.
+export const compare = Effect.fn('compare')(function* (root: string, skill: string) {
   if (!skillPattern.test(skill)) {
     return yield* new InvalidRun({ message: 'No skill named ' + skill + '.' });
   }
@@ -246,21 +237,7 @@ export const compare = Effect.fn('compare')(function* (
     left.date.localeCompare(right.date),
   );
 
-  const [previous, after] = cards.slice(-pair);
-
-  const before = baseline === undefined ? previous : cards.find((card) => card.runId === baseline);
-
-  if (baseline !== undefined && before === undefined) {
-    return yield* new InvalidRun({
-      message: skill + ' has no scorecard for run ' + baseline + '.',
-    });
-  }
-
-  if (before !== undefined && before === after) {
-    return yield* new InvalidRun({
-      message: 'Run ' + before.runId + ' is the newest. Name an older one.',
-    });
-  }
+  const [before, after] = cards.slice(-pair);
 
   if (before === undefined || after === undefined) {
     return yield* new InvalidRun({ message: skill + ' needs two scorecards to compare.' });

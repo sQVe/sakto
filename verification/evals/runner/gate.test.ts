@@ -100,6 +100,19 @@ it('judges only the newest scorecard for the current version', () => {
   expect(freshness(input([newer, older]))).toEqual(['implement: case Ready scored fail.']);
 });
 
+it('lists a trial that only its review failed instead of rejecting it', () => {
+  const review = { decision: 'fail' as const, reason: 'Names an unrun check.' };
+  const misses: string[] = [];
+
+  expect(freshness(input([card([{ ...entry('fail'), review }])]), misses)).toEqual([]);
+  expect(misses).toEqual(['implement: case Ready failed review: Names an unrun check.']);
+  expect(freshness(input([card([{ ...entry('fail'), review, failed: ['x'] }])]))).toHaveLength(1);
+
+  for (const denied of [1, null]) {
+    expect(freshness(input([card([{ ...entry('fail'), review, denied }])]))).toHaveLength(1);
+  }
+});
+
 it('rejects a pass that disagrees with its review, checks or denials', () => {
   const unreviewed = { ...entry('pass'), review: null };
   const failedCheck = { ...entry('pass'), failed: ['exported'] };

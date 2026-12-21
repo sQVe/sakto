@@ -262,17 +262,5 @@ it.live('compares the newest scorecard with the previous one or a stated baselin
 
     expect(yield* readScorecards(root, 'implement')).toHaveLength(3);
     expect(yield* compare(root, 'implement')).toContain('"second" -> "third"');
-    const baseline = '11111111-2a4d-4c6b-9e1f-3d5a7b9c1e2f';
-
-    expect(yield* compare(root, 'implement', baseline)).toContain('"first" -> "third"');
-
-    const missing = yield* compare(root, 'implement', 'gone').pipe(Effect.flip);
-
-    expect(missing.message).toBe('implement has no scorecard for run gone.');
-
-    const newest = '33333333-2a4d-4c6b-9e1f-3d5a7b9c1e2f';
-    const itself = yield* compare(root, 'implement', newest).pipe(Effect.flip);
-
-    expect(itself.message).toBe('Run ' + newest + ' is the newest. Name an older one.');
   }).pipe(Effect.provide(NodeServices.layer)),
 );

@@ -31,9 +31,10 @@ Score again to write the [scorecard](../docs/adr/0079-gate-skills-on-committed-s
 `evals/results/<name>/` and commit it with the change.
 
 Before marking a skill PR ready, run `pnpm run evals check`. It fails until every skill with a suite
-has a passing scorecard for its current version and cases, and it lists the skills to judge by hand.
-Compare the newest scorecard with the previous one using `pnpm run evals compare <name>`, or with an
-older run using `--baseline <run-id>`.
+has a scorecard for its current version and cases with no failed check, denial, missing review or
+blocked trial. It lists trials that failed only their review, for the owner to accept or send back,
+and the skills to judge by hand. Compare the newest scorecard with the previous one using
+`pnpm run evals compare <name>`. For an older run, read its scorecard in Git.
 
 ## Cases by skill
 
