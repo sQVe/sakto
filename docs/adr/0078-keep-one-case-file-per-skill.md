@@ -26,7 +26,11 @@ Keep each rubric in the case file. The suite holds only what the runner needs. A
 check fails the trial even when the blind reviewer passes it, so automatic checks test only what the
 trace and the final state show: actions, routing, files, refs and published records. Whether a reply
 means the right thing stays with the reviewer. A routing check passes in a trial where the skill is
-not installed, so a baseline is scored on its outcome.
+not installed, so a baseline is scored on its outcome. A routing case can end the session when the
+agent selects a named skill, before that skill's guidance arrives. An automatic check scores only
+what the observer can attribute. Where a skill and its caller share one session, the reviewer judges
+the stopping point. Evidence of a read or lookup comes from what the simulated service served, not
+from the request.
 
 ## Consequences
 

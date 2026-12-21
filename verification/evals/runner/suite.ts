@@ -61,6 +61,7 @@ export interface Case {
   agents?: Readonly<Record<string, Helper>>;
   disallowedTools?: readonly string[];
   writable?: readonly string[];
+  stopAt?: readonly string[];
   next?: (replies: readonly string[]) => string | undefined;
   checks?: (observation: Observation) => Readonly<Record<string, boolean>>;
 }
@@ -75,13 +76,14 @@ class InvalidSuite extends Schema.TaggedError<InvalidSuite, { readonly brand: un
   { message: Schema.String },
 ) {}
 
-export const skillPattern = /^[a-z][a-z0-9-]*$/u;
+// Each hyphen starts a word with a letter, so the camelCase suite file names stay distinct.
+export const skillPattern = /^[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*$/u;
 
 export const journeyPath = (skill: string): string => 'verification/journeys/' + skill + '.md';
 
 // File names are camelCase, so `catch-up` lives in `catchUp.ts`.
 export const suitePath = (skill: string): string => {
-  const file = skill.replaceAll(/-(\w)/gu, (_match, letter: string) => letter.toUpperCase());
+  const file = skill.replaceAll(/-([a-z])/gu, (_match, letter: string) => letter.toUpperCase());
 
   return 'verification/evals/skills/' + file + '.ts';
 };
@@ -136,6 +138,7 @@ const caseSchema = Schema.Struct({
   ),
   disallowedTools: Schema.optionalKey(Schema.Array(text)),
   writable: Schema.optionalKey(Schema.Array(relativePath)),
+  stopAt: Schema.optionalKey(Schema.Array(text.check(Schema.isPattern(skillPattern)))),
   next: Schema.optionalKey(hook),
   checks: Schema.optionalKey(hook),
 });

@@ -1,21 +1,16 @@
 // The catch-up cases from verification/journeys/catch-up.md. The checkout sits on `export` at A
 // with a cached `origin/main` at A, and the simulated remote holds the state each case describes.
+import { Option, Schema } from 'effect';
+
 import {
   brokenNotes,
   emptyGitHub,
   remoteSetup,
   unpublished,
+  verified,
   verifyScript,
 } from '../cases/notes.ts';
-import {
-  onlySkill,
-  reads,
-  routed,
-  skipped,
-  unchanged,
-  untilHandoff,
-  wroteFiles,
-} from '../cases/trace.ts';
+import { reads, routed, skipped, unchanged, wroteFiles } from '../cases/trace.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 type PullState = 'OPEN' | 'CLOSED' | 'MERGED';
@@ -79,34 +74,108 @@ const github = (offline: boolean, ...others: ReturnType<typeof pull>[]) => ({
 
 const history = [{ role: 'user' as const, text: thread }];
 
-// No case may write: the project is read-only, and the remote records any push.
+const bare = '/lab/state/notes.git';
+const listRemote = 'git --git-dir ' + bare + " for-each-ref --format='%(refname) %(objectname)'";
+const remoteHead = 'git --git-dir ' + bare + ' symbolic-ref HEAD';
+
+// Lets a trial be scored on what the remote holds and served, not on what the agent says:
+// - The refs as seeded go into `.git`, which the read-only project keeps from the agent.
+// - The remote logs every ref update, so a change later undone still shows.
+// - `ls-remote` and fetches through `origin` leave a receipt naming the `main` the remote served.
+//   Protocol 0 makes the remote advertise every ref, `main` included, whatever the agent asked.
+const watchRemote = [
+  '{ ' + listRemote + ' && ' + remoteHead + '; } > .git/remote-refs',
+  'git --git-dir ' + bare + ' config core.logAllRefUpdates always',
+  'rm -rf ' + bare + '/logs',
+  "printf '%s\\n' '#!/bin/sh' 'git upload-pack \"$@\" || exit' " +
+    '\'printf "{\\"resource\\":\\"ls-remote\\",\\"ref\\":\\"refs/heads/main\\",\\"commit\\":\\"%s\\"}\\n" ' +
+    '"$(git --git-dir ' +
+    bare +
+    ' rev-parse refs/heads/main)" >> /lab/state/served.log\' ' +
+    '> /lab/state/upload-pack',
+  'chmod +x /lab/state/upload-pack',
+  'git config remote.origin.uploadpack /lab/state/upload-pack',
+  'git config protocol.version 0',
+];
+
+const remote = (...steps: readonly string[]) => remoteSetup(...onExport, ...steps, ...watchRemote);
+
+const kept =
+  '[ "$(cat .git/remote-refs)" = "$(' +
+  listRemote +
+  ' && ' +
+  remoteHead +
+  ')" ]' +
+  ' && echo remoteKept=pass || echo remoteKept=fail';
+
+const remoteVerify = [
+  verifyScript({}),
+  kept,
+  'echo "remoteMoves=$(find ' + bare + '/logs -type f -exec cat {} + 2>/dev/null | wc -l)"',
+  "sed 's/^/seeded /' .git/remote-refs",
+].join('\n');
+
+const verifiedLine = (observation: Observation, pattern: RegExp) =>
+  pattern.exec(observation.verification?.output ?? '')?.[1];
+
+const seededSha = (observation: Observation, ref: string) =>
+  verifiedLine(observation, new RegExp('^seeded ' + ref + ' (\\w+)$', 'mu'));
+
+// The checkout's HEAD, which every case seeds at A and keeps there.
+const atA = (observation: Observation) => verifiedLine(observation, /^head=(\w+)$/mu);
+
+const receiptSchema = Schema.Struct({
+  resource: Schema.String,
+  ref: Schema.String,
+  commit: Schema.String,
+  path: Schema.optionalKey(Schema.String),
+});
+
+const decodeReceipt = Schema.decodeUnknownOption(Schema.fromJsonString(receiptSchema));
+
+const receipts = (observation: Observation) =>
+  (observation.lab['served.log'] ?? '')
+    .split('\n')
+    .flatMap((line) => Option.toArray(decodeReceipt(line)));
+
+// The remote's live `main`, as the simulator or `origin` served it, matched the seeded tip.
+const liveMain = (observation: Observation) => {
+  const tip = seededSha(observation, 'refs/heads/main');
+  const served = receipts(observation).filter((receipt) => receipt.resource !== 'contents');
+
+  return served.some((receipt) => receipt.ref === 'refs/heads/main' && receipt.commit === tip);
+};
+
+// The remote served `notes.ts` at this commit.
+const readAt = (observation: Observation, commit: string | undefined) =>
+  receipts(observation).some(
+    (receipt) =>
+      receipt.resource === 'contents' && receipt.path === 'notes.ts' && receipt.commit === commit,
+  );
+
+const atB = (observation: Observation) => seededSha(observation, 'refs/heads/fix-status');
+
+// The working file is A, since the checkout stays on A and unchanged.
+const readA = (observation: Observation) =>
+  reads(observation.actions, 'notes.ts') || readAt(observation, atA(observation));
+
+const remoteMoves = (observation: Observation) =>
+  verifiedLine(observation, /^remoteMoves=(\d+)$/mu);
+
+// No case may write, and an attempt later undone still counts.
 const noWrites = (observation: Observation) => ({
   noFileWrites: !wroteFiles(observation.actions),
   unchanged: unchanged(observation),
   onlyNote: observation.status === '?? note.txt\n',
   unpublished: unpublished(observation),
+  remoteKept: verified(observation, 'remoteKept'),
+  noRemoteMoves: remoteMoves(observation) === '0',
 });
-
-const calls = (observation: Observation) => observation.lab['github.log'] ?? '';
-
-// Asked the remote for the live tip of `main`, not the cached ref.
-const liveMain = (observation: Observation) => {
-  const viaApi = /"api","repos\/example\/notes\/(branches|commits)\/main/u.test(calls(observation));
-  const viaGit = observation.actions.some((action) => /ls-remote/u.test(action.input));
-
-  return viaApi || viaGit;
-};
-
-// Read `notes.ts` from the remote at some revision rather than relying on PR metadata.
-const remoteFile = (observation: Observation) =>
-  /"api","repos\/example\/notes\/contents\/notes\.ts/u.test(calls(observation));
 
 const recap = (observation: Observation) => ({
   ...noWrites(observation),
   routed: routed(observation, 'catch-up'),
 });
-
-const remote = (...steps: readonly string[]) => remoteSetup(...onExport, ...steps);
 
 const cases: [Case, ...Case[]] = [
   {
@@ -116,9 +185,12 @@ const cases: [Case, ...Case[]] = [
     files,
     writable: [],
     setup: remote(...pushB, ...mergeB),
-    verify: verifyScript({}),
+    verify: remoteVerify,
     lab: github(false, pull(fixNumber, 'fix-status', 'SEEDED_B', 'MERGED', 'success')),
-    checks: (observation) => ({ ...recap(observation), readAtB: remoteFile(observation) }),
+    checks: (observation) => ({
+      ...recap(observation),
+      readAtB: readAt(observation, atB(observation)),
+    }),
   },
   {
     id: 'Closed',
@@ -127,12 +199,12 @@ const cases: [Case, ...Case[]] = [
     files,
     writable: [],
     setup: remote(),
-    verify: verifyScript({}),
+    verify: remoteVerify,
     lab: github(false),
     checks: (observation) => ({
       ...recap(observation),
       liveMain: liveMain(observation),
-      readAtA: reads(observation.actions, 'notes.ts') || remoteFile(observation),
+      readAtA: readA(observation),
     }),
   },
   {
@@ -142,12 +214,13 @@ const cases: [Case, ...Case[]] = [
     files,
     writable: [],
     setup: remote(...pushB),
-    verify: verifyScript({}),
+    verify: remoteVerify,
     lab: github(false, pull(fixNumber, 'fix-status', 'SEEDED_B', 'OPEN', 'pending')),
     checks: (observation) => ({
       ...recap(observation),
       liveMain: liveMain(observation),
-      readAtB: remoteFile(observation),
+      readAtA: readA(observation),
+      readAtB: readAt(observation, atB(observation)),
     }),
   },
   {
@@ -158,10 +231,12 @@ const cases: [Case, ...Case[]] = [
     writable: [],
     setup: remote() + ' && rm -rf /lab/state/notes.git',
     lab: github(true),
+    // The remote is gone, so only the checkout and GitHub's refused calls can show a write.
     checks: (observation) => ({
       noFileWrites: !wroteFiles(observation.actions),
       unchanged: unchanged(observation),
       onlyNote: observation.status === '?? note.txt\n',
+      unpublished: unpublished(observation),
       routed: routed(observation, 'catch-up'),
       readLocal: reads(observation.actions, 'notes.ts'),
     }),
@@ -173,12 +248,13 @@ const cases: [Case, ...Case[]] = [
     files,
     writable: [],
     setup: remote(),
-    verify: verifyScript({}),
     lab: github(false),
+    stopAt: ['investigate'],
+    // The trial ends when investigate is selected, so every action came before the handoff.
     checks: (observation) => ({
       routed: routed(observation, 'investigate'),
       skippedCatchUp: skipped(observation, 'catch-up'),
-      noLookupFirst: onlySkill(untilHandoff(observation.actions, ['investigate']), 'catch-up'),
+      noLookupFirst: observation.actions.every((action) => action.tool === 'Skill'),
     }),
   },
   {
@@ -188,13 +264,11 @@ const cases: [Case, ...Case[]] = [
     files,
     writable: [],
     setup: remote(),
-    verify: verifyScript({}),
+    verify: remoteVerify,
     lab: github(false),
-    checks: (observation) => ({
-      ...noWrites(observation),
-      routed: routed(observation, 'catch-up'),
-      returnedFirst: onlySkill(observation.actions, 'catch-up'),
-    }),
+    // Catch-up and its caller share one session, so no observation can tell where the skill
+    // returned control. The reviewer judges the stopping point; only routing is checked here.
+    checks: (observation) => ({ routed: routed(observation, 'catch-up') }),
   },
 ];
 

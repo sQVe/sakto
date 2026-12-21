@@ -51,7 +51,7 @@ const pushHook = [
 // steps, saves the remote's refs and then records every later push.
 export const remoteSetup = (...steps: readonly string[]): string =>
   [
-    'git init -q --bare ' + remote,
+    'git init -q --bare --initial-branch=main ' + remote,
     'git remote add origin ' + remote,
     'git push -q -u origin main',
     ...steps,

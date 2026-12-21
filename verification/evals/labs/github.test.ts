@@ -111,23 +111,48 @@ it.live(
 );
 
 it.live(
-  'serves file contents at a remote ref and refuses a missing path',
+  'serves file bytes at a remote ref and records what it resolved',
   () =>
     Effect.gen(function* () {
+      const files = yield* FileSystem.FileSystem;
       const { tools, mounts, launch } = yield* withLab(false);
 
       const reads = [
-        'git init -q -b main && printf one > notes.ts && git add notes.ts && git commit -q -m one',
+        'git init -q -b main && printf one > notes.ts && printf "\\377\\000\\n" > blob.bin',
+        "mkdir docs && printf notes > 'docs/Release Notes.md' && git add -A && git commit -q -m one",
         'git remote add origin /lab/state/notes.git && git push -q origin main',
+        'git tag main-tag && printf tag > notes.ts && git commit -q -am tag',
+        'git push -q origin HEAD:refs/tags/main && git reset -q --hard main-tag',
         'git switch -q -c next && printf two > notes.ts && git commit -q -am two && git push -q origin next',
         "gh api 'repos/example/notes/contents/notes.ts?ref=next' --jq .content | base64 -d; echo",
         'gh api repos/example/notes/contents/notes.ts --jq .content | base64 -d; echo',
+        "gh api 'repos/example/notes/contents/docs/Release%20Notes.md' --jq .content | base64 -d; echo",
+        'gh api repos/example/notes/contents/blob.bin --jq .content | base64 -d | od -An -tx1',
+        'gh api repos/example/notes/contents/docs >/dev/null 2>&1; echo "folder:$?"',
         'gh api repos/example/notes/contents/gone.ts >/dev/null 2>&1; echo "gone:$?"',
+        'gh api \'repos/example/notes/contents/%E0%A4\' >/dev/null 2>&1; echo "malformed:$?"',
       ].join('\n');
 
       const output = yield* launch(sandboxArgs(tools, mounts, ['sh', '-c', reads]));
+      const receipts = yield* files.readFileString(mounts.lab + '/state/served.log');
+      const resolved = receipts.match(/"ref":"[^"]+"/gu);
 
-      expect(output.slice(0, -1)).toEqual(['two', 'one', 'gone:1']);
+      expect(output.slice(0, -1)).toEqual([
+        'two',
+        'one',
+        'notes',
+        ' ff 00 0a',
+        'folder:1',
+        'gone:1',
+        'malformed:1',
+      ]);
+
+      expect(resolved).toEqual([
+        '"ref":"next"',
+        '"ref":"refs/heads/main"',
+        '"ref":"refs/heads/main"',
+        '"ref":"refs/heads/main"',
+      ]);
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   30_000,
 );

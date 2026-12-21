@@ -18,6 +18,7 @@ const decodeSeed = Schema.decodeUnknownSync(
 const state = '/lab/state';
 const live = state + '/github.json';
 const record = state + '/github.log';
+const receipts = state + '/served.log';
 const pendingExit = 8;
 
 const writes = new Set([
@@ -55,6 +56,12 @@ const save = (github: GitHub) => {
 
 const log = (args: readonly string[], kind: 'read' | 'write' | 'refused') => {
   appendFileSync(record, JSON.stringify({ args, kind, at: Date.now() }) + '\n');
+};
+
+// A read the remote answered, with the commit it resolved, so a trial can tell which revision the
+// agent saw. The call log alone also holds requests that failed.
+const served = (receipt: { resource: string; ref: string; commit: string; path?: string }) => {
+  appendFileSync(receipts, JSON.stringify(receipt) + '\n');
 };
 
 const quiet = { encoding: 'utf8', stdio: 'pipe' } as const;
@@ -427,29 +434,51 @@ const restRef = (repository: Repository, resource: string, id: string | undefine
   const branch = id ?? repository.defaultBranch;
   const sha = headOf(repository, branch) ?? refuse(notFound);
 
+  served({ resource: 'branch', ref: 'refs/heads/' + branch, commit: sha });
+
   return resource === 'branches' ? { name: branch, commit: { sha } } : { sha };
 };
 
-const showFile = (repository: Repository, ref: string, path: string) => {
+const remoteGit = (repository: Repository, args: readonly string[]) => {
   try {
-    return execFileSync('git', ['--git-dir', repository.remote, 'show', ref + ':' + path], quiet);
+    return execFileSync('git', ['--git-dir', repository.remote, ...args], quiet).trim();
   } catch {
     return undefined;
   }
 };
 
-// A file at a revision, as the contents API returns it.
-const restContents = (repository: Repository, path: string | undefined, query: string) => {
-  const ref = new URLSearchParams(query).get('ref') ?? repository.defaultBranch;
-  const shown = path === undefined ? undefined : showFile(repository, ref, path);
-  const found = shown ?? refuse(notFound);
+// The bytes of a file at a commit, or nothing when the path is missing or names a folder.
+const blobAt = (repository: Repository, commit: string, path: string) => {
+  const object = commit + ':' + path;
 
-  return {
-    type: 'file',
-    path,
-    encoding: 'base64',
-    content: Buffer.from(found).toString('base64'),
-  };
+  if (remoteGit(repository, ['cat-file', '-t', object]) !== 'blob') {
+    return undefined;
+  }
+
+  const args = ['--git-dir', repository.remote, 'cat-file', 'blob', object];
+
+  return execFileSync('git', args, { stdio: 'pipe' });
+};
+
+const decodePath = (path: string) => {
+  try {
+    return path.split('/').map(decodeURIComponent).join('/');
+  } catch {
+    return refuse('gh api: malformed path ' + path);
+  }
+};
+
+// A file at a revision, as the contents API returns it. Without `ref`, the default branch.
+const restContents = (repository: Repository, encoded: string | undefined, query: string) => {
+  const ref = new URLSearchParams(query).get('ref') ?? 'refs/heads/' + repository.defaultBranch;
+  const path = decodePath(encoded ?? refuse(notFound));
+  const commit = remoteGit(repository, ['rev-parse', '--verify', '--quiet', ref + '^{commit}']);
+  const found = commit === undefined ? undefined : blobAt(repository, commit, path);
+  const bytes = found ?? refuse(notFound);
+
+  served({ resource: 'contents', ref, path, commit: commit ?? '' });
+
+  return { type: 'file', path, encoding: 'base64', content: bytes.toString('base64') };
 };
 
 const api = (github: GitHub, values: Flags, path: string | undefined) => {

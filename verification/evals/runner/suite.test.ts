@@ -36,6 +36,14 @@ it.effect('refuses a skill name that could leave the suites folder', () =>
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 
+it.effect('refuses a hyphen before a digit, which would share a suite file', () =>
+  Effect.gen(function* () {
+    const failure = yield* loadSuite('/repository', 'review-2').pipe(Effect.flip);
+
+    expect(failure.message).toBe('Invalid skill name: review-2');
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
 it.effect('reports a skill without a runnable suite', () =>
   Effect.gen(function* () {
     const failure = yield* loadSuite('/repository', 'missing').pipe(Effect.flip);

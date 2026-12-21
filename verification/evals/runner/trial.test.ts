@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+
 import { NodeServices } from '@effect/platform-node';
 import { it } from '@effect/vitest';
 import { Effect, FileSystem, Layer } from 'effect';
@@ -7,7 +9,7 @@ import { expect } from 'vitest';
 
 import type { Case } from './suite.ts';
 import { prepareSandbox } from './testing.ts';
-import { runTrial } from './trial.ts';
+import { harnessSettings, runTrial } from './trial.ts';
 
 interface Launch {
   args: readonly string[];
@@ -243,5 +245,51 @@ it.live('fails a turn that exits nonzero or loses its session, and stops there',
     );
 
     expect(statuses).toEqual([['error'], ['error']]);
+  }).pipe(Effect.scoped, Effect.provide(services)),
+);
+
+const hookOf = (item: Case) => {
+  const encoded = /"command":("(?:[^"\\]|\\.)*")/u.exec(harnessSettings(item))?.[1] ?? '""';
+  const command = String(JSON.parse(encoded));
+
+  return (skill: string) => {
+    const input = JSON.stringify({ tool_name: 'Skill', tool_input: { skill } });
+
+    return execFileSync('sh', ['-c', command], { input, encoding: 'utf8' });
+  };
+};
+
+const stopping: Case = { ...plain, stopAt: ['investigate'] };
+
+it('ends the session when the agent selects a skill the case stops at', () => {
+  const hook = hookOf(stopping);
+
+  expect(JSON.parse(hook('investigate'))).toMatchObject({ continue: false });
+  expect(JSON.parse(hook('sakto:investigate'))).toMatchObject({ continue: false });
+  expect(hook('catch-up')).toBe('');
+  expect(harnessSettings(plain)).toBe('{"disableBundledSkills":true,"autoMemoryEnabled":false}');
+});
+
+const stoppedEvents = [
+  { type: 'system', subtype: 'init', session_id: 's', skills: ['investigate'], model: 'observed' },
+  {
+    type: 'assistant',
+    message: { content: [{ type: 'tool_use', name: 'Skill', input: { skill: 'investigate' } }] },
+  },
+  { type: 'result', subtype: 'error_during_execution', is_error: true, permission_denials: [] },
+]
+  .map((event) => JSON.stringify(event))
+  .join('\n');
+
+it.live('counts a turn stopped at its skill as complete and runs no later turn', () =>
+  Effect.gen(function* () {
+    const { run, launches } = yield* withAgent(() => reply(stoppedEvents));
+
+    const result = yield* run(stopping);
+
+    const outcomes = result.turns.map((turn) => [turn.status, turn.selected]);
+
+    expect(launches).toHaveLength(1);
+    expect(outcomes).toEqual([['completed', ['investigate']]]);
   }).pipe(Effect.scoped, Effect.provide(services)),
 );

@@ -93,6 +93,36 @@ const redactAll = (
   return Object.fromEntries(entries);
 };
 
+// A hook that ends the session when the agent selects one of these skills, before Claude Code
+// delivers its guidance. Skill names match the suite's pattern, so they need no quoting.
+const stopHook = (skills: readonly string[]) => {
+  const script = [
+    'let input = "";',
+    'process.stdin.on("data", (chunk) => { input += chunk; });',
+    'process.stdin.on("end", () => {',
+    'const skill = String(JSON.parse(input).tool_input?.skill ?? "");',
+    'const stops = ' + JSON.stringify(skills) + ';',
+    'if (stops.some((stop) => skill === stop || skill.endsWith(":" + stop))) {',
+    'process.stdout.write(JSON.stringify({ continue: false, stopReason: "The case ends here." }));',
+    '}',
+    '});',
+  ].join(' ');
+
+  return { type: 'command', command: "node -e '" + script + "'" };
+};
+
+export const harnessSettings = (item: Case): string => {
+  const settings = { disableBundledSkills: true, autoMemoryEnabled: false };
+
+  if (item.stopAt === undefined) {
+    return JSON.stringify(settings);
+  }
+
+  const hooks = { PreToolUse: [{ matcher: 'Skill', hooks: [stopHook(item.stopAt)] }] };
+
+  return JSON.stringify({ ...settings, hooks });
+};
+
 const harnessArgs = (item: Case) => {
   const args = ['--disallowedTools', 'WebFetch', 'WebSearch', ...(item.disallowedTools ?? [])];
 
@@ -116,7 +146,7 @@ const claudeArgs = (settings: Settings, prompt: string, item: Case, session?: st
     '--effort',
     settings.effort,
     '--settings',
-    '{"disableBundledSkills":true,"autoMemoryEnabled":false}',
+    harnessSettings(item),
     '--strict-mcp-config',
     '--permission-mode',
     'bypassPermissions',
@@ -135,10 +165,25 @@ const claudeArgs = (settings: Settings, prompt: string, item: Case, session?: st
   return args;
 };
 
-// A turn that completes in a session other than the one it resumed did not continue the case.
-const turnStatus = (exit: number, traced: 'completed' | 'error', continued: boolean) => {
+const stoppedAt = (item: Case, selected: readonly string[]) =>
+  selected.some((name) =>
+    (item.stopAt ?? []).some((stop) => name === stop || name.endsWith(':' + stop)),
+  );
+
+// A turn that completes in a session other than the one it resumed did not continue the case. A
+// turn the case ends at a selected skill is complete, whatever Claude Code reports for the stop.
+const turnStatus = (
+  exit: number,
+  traced: 'completed' | 'error',
+  continued: boolean,
+  stopped: boolean,
+) => {
   if (exit === timedOut) {
     return 'timeout';
+  }
+
+  if (stopped) {
+    return 'completed';
   }
 
   return exit === 0 && continued ? traced : 'error';
@@ -171,7 +216,7 @@ const runTurn = Effect.fn('runTurn')(function* (
   const turn: Turn = {
     prompt,
     exit: result.exit,
-    status: turnStatus(result.exit, trace.status, continued),
+    status: turnStatus(result.exit, trace.status, continued, stoppedAt(item, trace.selected)),
     reply: trace.reply,
     catalog: trace.catalog ?? null,
     selected: trace.selected,
@@ -230,7 +275,9 @@ export const runTrial = Effect.fn('runTrial')(function* (
 
     turns.push(result.turn);
     session = result.session;
-    prompt = result.turn.status === 'completed' ? nextPrompt(item, turns, prompts) : undefined;
+    const going = result.turn.status === 'completed' && !stoppedAt(item, result.turn.selected);
+
+    prompt = going ? nextPrompt(item, turns, prompts) : undefined;
   }
 
   const inspected = yield* inspect(tools, mounts, tree);
