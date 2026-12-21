@@ -1,4 +1,4 @@
-# ADR 0077: Repair a PR forward without weakening checks
+# ADR 0077: Repair a PR without weakening checks
 
 **Date**: 2026-12-20\
 **Status**: Accepted
@@ -10,16 +10,18 @@ it check less.
 
 ## Decision
 
-Add repairs to a PR as new commits. Never force-push or rewrite its history. Never skip a test,
-raise a timeout, edit CI configuration or loosen a check to make it pass. Fix the cause or return
-`blocked`.
+Rebasing and force-pushing are allowed. Push with `--force-with-lease`, and never drop or rewrite
+another author's commits. Never skip a test, raise a timeout, edit CI configuration or loosen a
+check to make it pass. Fix the cause or return `blocked`.
 
 ## Consequences
 
-A PR that cannot be repaired without a rewrite or a weaker check returns `blocked` with the
+Stacks and PR branches can be rebased onto their base and kept current. A PR that cannot be repaired
+without a weaker check or another author's commits being changed returns `blocked` with the
 evidence.
 
 ## Alternatives considered
 
-Rebasing and force-pushing gives a cleaner history but can drop another author's work. Loosening a
-check would report a ready PR whose proof no longer covers the behavior.
+Banning force-pushes protects other authors' work but rules out rebasing a stack after its lower PR
+changes. The lease and the rule against touching other authors' commits protect that work instead.
+Loosening a check would report a ready PR whose proof no longer covers the behavior.

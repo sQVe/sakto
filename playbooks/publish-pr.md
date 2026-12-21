@@ -50,7 +50,7 @@ write a "Not verified" section. Add no attribution line for agents or tools.
 
 ## Publish and confirm
 
-Never force-push. Read the PR back and confirm its base, head, status, title and body. If
-publication fails or a value differs, report what reached the host and what remains uncertain.
-Otherwise report the link, the status, every gap and how you handled it. Stop without monitoring or
-merging.
+Force-push only with `--force-with-lease`. Read the PR back and confirm its base, head, status,
+title and body. If publication fails or a value differs, report what reached the host and what
+remains uncertain. Otherwise report the link, the status, every gap and how you handled it. Stop
+without monitoring or merging.
