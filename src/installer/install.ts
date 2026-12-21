@@ -139,6 +139,39 @@ const apply = Effect.fn('apply')(function* ({ target, previous, text }: Write) {
   return yield* files.rename(temporary, target);
 });
 
+// Planning saw no folder for a new skill. Creating each one exclusively keeps another tool's folder,
+// made since then, from receiving this bundle.
+export const reserve = Effect.fn('reserve')(function* (
+  destination: string,
+  directories: readonly string[],
+) {
+  const files = yield* FileSystem.FileSystem;
+  const reserved: string[] = [];
+
+  if (directories.length > 0) {
+    yield* files.makeDirectory(destination, { recursive: true });
+  }
+
+  for (const directory of directories) {
+    const taken = yield* files.makeDirectory(directory).pipe(
+      Effect.as(false),
+      Effect.catchReason('PlatformError', 'AlreadyExists', () => Effect.succeed(true)),
+    );
+
+    if (taken) {
+      for (const empty of reserved) {
+        yield* files.remove(empty);
+      }
+
+      return yield* fail('Changed during installation: ' + directory);
+    }
+
+    reserved.push(directory);
+  }
+
+  return reserved;
+});
+
 const observe = Effect.fn('observe')(function* (
   directory: string,
   previous: Record<string, string> | undefined,
@@ -260,6 +293,7 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
   const writes: Write[] = [];
   const conflicts: string[] = [];
   const report: string[] = [];
+  const reservations: string[] = [];
 
   const { selection, all, added } = yield* select(
     root,
@@ -308,6 +342,10 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
 
     ownership.set(name, plan.desired);
 
+    if (plan.action === 'add') {
+      reservations.push(directory);
+    }
+
     for (const write of plan.writes) {
       writes.push({
         target: path.join(directory, write.file),
@@ -327,12 +365,31 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     );
   }
 
-  return { writes, manifest, original, ownership, report, all, changedAll: all !== followedAll };
+  return {
+    writes,
+    manifest,
+    original,
+    ownership,
+    report,
+    all,
+    changedAll: all !== followedAll,
+    destination,
+    reservations,
+  };
 });
 
 export const install = Effect.fn('install')(function* (options: Options) {
-  const { writes, manifest, original, ownership, report, all, changedAll } =
-    yield* prepare(options);
+  const {
+    writes,
+    manifest,
+    original,
+    ownership,
+    report,
+    all,
+    changedAll,
+    destination,
+    reservations,
+  } = yield* prepare(options);
 
   if (changedAll && original !== undefined) {
     report.push('follow every skill');
@@ -349,6 +406,8 @@ export const install = Effect.fn('install')(function* (options: Options) {
       ) + '\n';
 
     const previous = original === undefined ? undefined : checksum(original);
+
+    yield* reserve(destination, reservations);
 
     for (const write of writes) {
       yield* apply(write);
