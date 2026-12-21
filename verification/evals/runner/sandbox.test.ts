@@ -19,6 +19,7 @@ const script = [
   'printf "env:%s\\n" "$(env | grep -c TOKEN)"',
   'printf "dns:%s\\n" "$(cat /etc/resolv.conf)"',
   'printf "lab:%s\\n" "$(ls /lab | tr "\\n" " ")"',
+  'printf "uid:%s\\n" "$(id -u)"',
 ].join('; ');
 
 // Tries the host's loopback directly and through the gateway, which pasta maps to it by default.
@@ -70,6 +71,7 @@ it.live('hides the host and exposes only the project, profile, login and tools',
       'env:0',
       'dns:' + resolverConfig.trim(),
       'lab:bin node_modules src state ',
+      'uid:1000',
       '',
     ]);
 

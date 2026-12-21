@@ -118,6 +118,10 @@ const projectBinds = (project: string, writable: readonly string[] | undefined) 
   return ['--ro-bind', project, '/project', ...open];
 };
 
+// pasta's namespace makes the trial root, and Claude Code refuses to skip permission prompts as root,
+// so the trial runs as an ordinary user in a nested namespace.
+const user = ['--unshare-user', '--uid', '1000', '--gid', '1000'];
+
 // The login file is bound read-write so that a token Claude Code refreshes during a trial reaches
 // the user's real login.
 export const sandboxArgs = (
@@ -130,6 +134,7 @@ export const sandboxArgs = (
   ...network,
   '--',
   tools.bwrap,
+  ...user,
   ...isolation,
   '--ro-bind',
   mounts.resolver,
