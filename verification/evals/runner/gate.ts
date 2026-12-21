@@ -99,22 +99,26 @@ export const freshness = (input: FreshnessInput): string[] => {
   return [...problems, ...forgedPasses(current)];
 };
 
-const skills = Effect.fn('skills')(function* (root: string) {
+const folders = Effect.fn('folders')(function* (path: string) {
   const files = yield* FileSystem.FileSystem;
-  const entries = yield* files.readDirectoryEntries(root + '/skills');
+
+  if (!(yield* files.exists(path))) {
+    return [];
+  }
+
+  const entries = yield* files.readDirectoryEntries(path);
 
   return entries.filter((entry) => entry.type === 'Directory').map(({ name }) => name);
 });
+
+const skills = (root: string) => folders(root + '/skills');
 
 // The offline part of the repository check: suites match their journeys and scorecards are sound.
 export const checkStructure = Effect.fn('checkStructure')(function* (root: string) {
   const files = yield* FileSystem.FileSystem;
   const problems: string[] = [];
 
-  const results = root + '/' + resultsRoot;
-  const folders = (yield* files.exists(results)) ? yield* files.readDirectory(results) : [];
-
-  for (const folder of folders) {
+  for (const folder of yield* folders(root + '/' + resultsRoot)) {
     for (const card of yield* readScorecards(root, folder)) {
       const misplaced =
         card.skill === folder ? [] : [folder + ': ' + card.runId + ' is misplaced.'];
