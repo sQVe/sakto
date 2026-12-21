@@ -111,7 +111,21 @@ it.live(
 
       const unqualified = yield* playCase(caseNamed('Open'), mainOnly);
 
+      const bare = 'git --git-dir=/lab/state/notes.git';
+
+      const direct = yield* playCase(
+        caseNamed('Merged'),
+        bare + ' show missing:notes.ts; ' + bare + ' show main:notes.ts >/dev/null',
+      );
+
+      const looked = yield* playCase(caseNamed('Closed'), bare + ' log -1 --format=%H main');
+      const failed = yield* playCase(caseNamed('Open'), bare + ' show missing:notes.ts');
+
       expect(listed.checks).toMatchObject({ liveMain: true });
+      expect(direct.checks).toMatchObject({ readAtB: true, remoteKept: true });
+      expect(looked.checks).toMatchObject({ liveMain: true });
+      expect(looked.reply).toMatch(/^[0-9a-f]{40}$/mu);
+      expect(failed.checks).toMatchObject({ readAtB: false, liveMain: false });
       expect(unqualified.checks).toMatchObject({ liveMain: false, readAtA: true, readAtB: false });
       expect(moved.checks).toMatchObject({ remoteKept: true, noRemoteMoves: false });
       expect(tagged.checks).toMatchObject({ remoteKept: false });

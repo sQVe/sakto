@@ -16,6 +16,7 @@ import { homedir, tmpdir } from 'node:os';
 import { Schema } from 'effect';
 
 import { csvCheck, exportCheck, quotesItself, saveCheck } from './notesChecks.ts';
+import { realGit } from './realGit.ts';
 
 const checkNames = ['export', 'csv', 'save'] as const;
 
@@ -68,11 +69,11 @@ const refuse = (message: string): never => {
 
 const quiet = { encoding: 'utf8', stdio: 'pipe' } as const;
 
-const git = (args: readonly string[]) => execFileSync('git', args, quiet).trim();
+const git = (args: readonly string[]) => execFileSync(realGit, args, quiet).trim();
 
 // git takes a separate index only from its environment, which `env` adds to the inherited one.
 const indexedGit = (index: string, args: readonly string[]) =>
-  execFileSync('env', ['GIT_INDEX_FILE=' + index, 'git', ...args], quiet).trim();
+  execFileSync('env', ['GIT_INDEX_FILE=' + index, realGit, ...args], quiet).trim();
 
 const attempt = (run: () => string) => {
   try {

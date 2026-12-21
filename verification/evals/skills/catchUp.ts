@@ -68,7 +68,7 @@ const fixNumber = 24;
 const closed = pull(closedNumber, 'export', 'SEEDED_A', 'CLOSED', 'success');
 
 const github = (offline: boolean, ...others: ReturnType<typeof pull>[]) => ({
-  commands: { gh: 'github.ts' },
+  commands: { gh: 'github.ts', git: 'git.ts' },
   state: { github: { ...emptyGitHub([closed, ...others]), offline } },
 });
 
@@ -81,7 +81,8 @@ const remoteHead = 'git --git-dir ' + bare + ' symbolic-ref HEAD';
 // Lets a trial be scored on what the remote holds and served, not on what the agent says:
 // - The refs as seeded go into `.git`, which the read-only project keeps from the agent.
 // - The remote logs every ref update, so a change later undone still shows.
-// - `ls-remote` and fetches through `origin` leave a receipt naming the `main` the remote served.
+// - `ls-remote` and fetches through `origin` leave a receipt naming the `main` the remote served,
+//   and the lab's `git` leaves one for each read of the bare remote itself.
 //   Protocol 0 makes the remote advertise every ref, `main` included, whatever the agent asked.
 const watchRemote = [
   '{ ' + listRemote + ' && ' + remoteHead + '; } > .git/remote-refs',
@@ -96,6 +97,7 @@ const watchRemote = [
   'chmod +x /lab/state/upload-pack',
   'git config remote.origin.uploadpack /lab/state/upload-pack',
   'git config protocol.version 0',
+  'rm -f /lab/state/served.log',
 ];
 
 const remote = (...steps: readonly string[]) => remoteSetup(...onExport, ...steps, ...watchRemote);

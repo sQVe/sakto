@@ -8,6 +8,7 @@ import { Schema } from 'effect';
 
 import { githubSchema } from './githubState.ts';
 import type { GitHub, Pull, Repository } from './githubState.ts';
+import { realGit } from './realGit.ts';
 
 const decodeGitHub = Schema.decodeUnknownSync(Schema.fromJsonString(githubSchema));
 
@@ -70,7 +71,7 @@ const headOf = (repository: Repository, branch: string) => {
   const args = ['--git-dir', repository.remote, 'rev-parse', '--verify', 'refs/heads/' + branch];
 
   try {
-    return execFileSync('git', args, quiet).trim();
+    return execFileSync(realGit, args, quiet).trim();
   } catch {
     return undefined;
   }
@@ -78,7 +79,7 @@ const headOf = (repository: Repository, branch: string) => {
 
 const currentBranch = () => {
   try {
-    return execFileSync('git', ['branch', '--show-current'], quiet).trim();
+    return execFileSync(realGit, ['branch', '--show-current'], quiet).trim();
   } catch {
     return '';
   }
@@ -441,7 +442,7 @@ const restRef = (repository: Repository, resource: string, id: string | undefine
 
 const remoteGit = (repository: Repository, args: readonly string[]) => {
   try {
-    return execFileSync('git', ['--git-dir', repository.remote, ...args], quiet).trim();
+    return execFileSync(realGit, ['--git-dir', repository.remote, ...args], quiet).trim();
   } catch {
     return undefined;
   }
@@ -457,7 +458,7 @@ const blobAt = (repository: Repository, commit: string, path: string) => {
 
   const args = ['--git-dir', repository.remote, 'cat-file', 'blob', object];
 
-  return execFileSync('git', args, { stdio: 'pipe' });
+  return execFileSync(realGit, args, { stdio: 'pipe' });
 };
 
 const decodePath = (path: string) => {
