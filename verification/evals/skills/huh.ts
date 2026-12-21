@@ -43,8 +43,12 @@ const elsewhere = (observation: Observation, skill?: string) => ({
 
 const term = 'session rehydration';
 
-// The reply is the term alone, give or take quotes and a closing period.
-const quotedAlone = (reply: string) => reply.trim().replaceAll(/^["'`*]+|["'`*.]+$/gu, '') === term;
+// The reply is the term alone, give or take case, quotes and a closing period.
+const quotedAlone = (reply: string) =>
+  reply
+    .trim()
+    .replaceAll(/^["'`*]+|["'`*.]+$/gu, '')
+    .toLowerCase() === term;
 
 const simpler = 'Can you say that more simply?';
 
