@@ -106,9 +106,26 @@ const settings = [
   '--',
 ];
 
+// A case that names its writable paths gets the rest of the project read-only, so no write outside
+// them can succeed, even one later undone.
+const projectBinds = (project: string, writable: readonly string[] | undefined) => {
+  if (writable === undefined) {
+    return ['--bind', project, '/project'];
+  }
+
+  const open = writable.flatMap((path) => ['--bind-try', project + '/' + path, '/project/' + path]);
+
+  return ['--ro-bind', project, '/project', ...open];
+};
+
 // The login file is bound read-write so that a token Claude Code refreshes during a trial reaches
 // the user's real login.
-export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly string[]): string[] => [
+export const sandboxArgs = (
+  tools: Tools,
+  mounts: Mounts,
+  command: readonly string[],
+  writable?: readonly string[],
+): string[] => [
   tools.pasta,
   ...network,
   '--',
@@ -129,9 +146,7 @@ export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly stri
   '--bind',
   tools.credentials,
   home + '/.claude/.credentials.json',
-  '--bind',
-  mounts.project,
-  '/project',
+  ...projectBinds(mounts.project, writable),
   '--ro-bind',
   tools.labs,
   '/lab/src',

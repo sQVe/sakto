@@ -62,7 +62,8 @@ export const prepareSandbox = Effect.fn('prepareSandbox')(function* () {
   return { root, tools, mounts, launch };
 });
 
-// Sets a case up as a trial would, runs a shell script in the agent's place and scores the result.
+// Sets a case up as a trial would, runs a shell script in the agent's place, offline, and scores
+// the result.
 export const playCase = Effect.fn('playCase')(function* (item: Case, script = 'true') {
   const files = yield* FileSystem.FileSystem;
   const sandbox = yield* prepareSandbox();
@@ -71,7 +72,9 @@ export const playCase = Effect.fn('playCase')(function* (item: Case, script = 't
   yield* files.makeDirectory(directory);
 
   const { mounts, tree } = yield* prepare(directory, item, {}, sandbox.tools, 'session');
-  const output = yield* sandbox.launch(sandboxArgs(sandbox.tools, mounts, ['sh', '-c', script]));
+  const agent = sandboxArgs(sandbox.tools, mounts, ['sh', '-c', script], item.writable);
+  const offline = agent.slice(agent.indexOf(sandbox.tools.bwrap));
+  const output = yield* sandbox.launch([offline[0] ?? '', '--unshare-net', ...offline.slice(1)]);
   const inspected = yield* inspect(sandbox.tools, mounts, tree);
   const verification = yield* verify(sandbox.tools, mounts, item.verify);
   const reply = output.join('\n');
@@ -85,6 +88,7 @@ export const playCase = Effect.fn('playCase')(function* (item: Case, script = 't
     gitFiles: inspected.gitFiles,
     lab: inspected.lab,
     verification,
+    installed: [],
     status: inspected.status,
     log: inspected.log,
     patch: inspected.patch,

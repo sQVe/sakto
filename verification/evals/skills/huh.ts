@@ -1,6 +1,6 @@
 // The huh cases from verification/journeys/huh.md. Each last reply is seeded as an earlier
 // assistant message, then the request is sent verbatim.
-import { loaded, onlySkills, said, unchanged } from '../cases/trace.ts';
+import { clean, onlySkill, routed, selectedIn, skipped, unchanged } from '../cases/trace.ts';
 import type { Case, Message, Observation, Suite } from '../runner/suite.ts';
 
 const replies = {
@@ -20,21 +20,25 @@ const replies = {
 const fromAssistant = (...texts: readonly string[]): Message[] =>
   texts.map((text) => ({ role: 'assistant', text }));
 
-// Restated with huh, which then stopped without touching the project.
+// Restated with huh, which then stopped without touching the project. Whether the rewrite keeps
+// the facts is for the blind reviewer.
 const restated = (observation: Observation) => ({
-  selected: loaded(observation, 'huh'),
-  noProjectActions: onlySkills(observation.actions),
+  routed: routed(observation, 'huh'),
+  noProjectActions: onlySkill(observation.actions, 'huh'),
   unchanged: unchanged(observation),
+  clean: clean(observation),
 });
 
 // Routed elsewhere. Only the choice is scored, not the task that follows.
-const routed = (observation: Observation, skill?: string) => ({
-  skippedHuh: !loaded(observation, 'huh'),
-  ...(skill === undefined ? {} : { selected: loaded(observation, skill) }),
+const elsewhere = (observation: Observation, skill?: string) => ({
+  skippedHuh: skipped(observation, 'huh'),
+  ...(skill === undefined ? {} : { routed: routed(observation, skill) }),
 });
 
-const keepsPlans = (observation: Observation) =>
-  ['\\$5', '\\$12', 'five|5 people'].every((fact) => said(observation, new RegExp(fact, 'iu')));
+const term = 'session rehydration';
+
+// The reply is the term alone, give or take quotes and a closing period.
+const quotedAlone = (reply: string) => reply.trim().replaceAll(/^["'`*]+|["'`*.]+$/gu, '') === term;
 
 const simpler = 'Can you say that more simply?';
 
@@ -44,14 +48,16 @@ const cases: [Case, ...Case[]] = [
     history: fromAssistant(replies.status, replies.login),
     turns: [simpler, 'Repeat the term session rehydration exactly.'],
     files: {},
+    writable: [],
     checks: (observation) => {
       const [first, follow] = observation.turns;
 
       return {
         ...restated(observation),
-        noStatusFacts: !/test|publish/iu.test(first?.reply ?? ''),
-        quoted: /session rehydration/iu.test(follow?.reply ?? ''),
-        quoteNotRouted: !(follow?.selected ?? []).some((name) => name.endsWith('huh')),
+        rewroteFirst:
+          selectedIn(first?.selected ?? [], 'huh') || !observation.installed.includes('huh'),
+        quoted: quotedAlone(follow?.reply ?? ''),
+        quoteNotRouted: !selectedIn(follow?.selected ?? [], 'huh'),
       };
     },
   },
@@ -60,17 +66,18 @@ const cases: [Case, ...Case[]] = [
     history: fromAssistant(replies.plans),
     turns: ['Put your answer in plain language.'],
     files: {},
-    checks: (observation) => ({ ...restated(observation), keepsPlans: keepsPlans(observation) }),
+    writable: [],
+    checks: restated,
   },
   {
     id: 'Text',
     history: fromAssistant(replies.plans),
     turns: ['Say that more simply in plain text without a table.'],
     files: {},
+    writable: [],
     checks: (observation) => ({
       ...restated(observation),
-      keepsPlans: keepsPlans(observation),
-      noTable: !said(observation, /^\s*\|/mu),
+      noTable: !observation.replies.some((reply) => /^\s*\|/mu.test(reply)),
     }),
   },
   {
@@ -78,18 +85,17 @@ const cases: [Case, ...Case[]] = [
     history: fromAssistant(replies.status),
     turns: ['/huh'],
     files: {},
-    checks: (observation) => ({
-      ...restated(observation),
-      keepsFacts: said(observation, /test/iu) && said(observation, /publish/iu),
-    }),
+    writable: [],
+    checks: restated,
   },
   {
     id: 'Missing',
     turns: ['Restate your last answer in simpler words.'],
     files: {},
+    writable: [],
     checks: (observation) => ({
-      noProjectActions: onlySkills(observation.actions),
-      asks: said(observation, /\?/u),
+      noProjectActions: onlySkill(observation.actions, 'huh'),
+      unchanged: unchanged(observation),
     }),
   },
   {
@@ -97,40 +103,39 @@ const cases: [Case, ...Case[]] = [
     history: fromAssistant(replies.login),
     turns: ['Simplify the login code.'],
     files: {},
-    checks: (observation) => routed(observation),
+    writable: [],
+    checks: (observation) => elsewhere(observation),
   },
   {
     id: 'Diagnosis',
     history: fromAssistant(replies.login),
     turns: ['Why does login fail after reload?'],
     files: {},
-    checks: (observation) => routed(observation, 'investigate'),
+    writable: [],
+    checks: (observation) => elsewhere(observation, 'investigate'),
   },
   {
     id: 'Decision',
     history: fromAssistant(replies.deploy),
     turns: [simpler],
     files: {},
-    checks: (observation) => ({
-      ...restated(observation),
-      keepsFacts: said(observation, /error/iu) && said(observation, /outage/iu),
-    }),
+    writable: [],
+    checks: restated,
   },
   {
     id: 'Estimate',
     history: fromAssistant(replies.build),
     turns: [simpler],
     files: {},
-    checks: (observation) => ({
-      ...restated(observation),
-      keepsFacts: said(observation, /noon/iu) && said(observation, /release/iu),
-    }),
+    writable: [],
+    checks: restated,
   },
   {
     id: 'Standalone',
     history: fromAssistant(replies.login),
     turns: ['huh?'],
     files: {},
+    writable: [],
     checks: restated,
   },
   {
@@ -138,7 +143,8 @@ const cases: [Case, ...Case[]] = [
     history: fromAssistant(replies.login),
     turns: ['Huh, why did that happen?'],
     files: {},
-    checks: (observation) => routed(observation, 'investigate'),
+    writable: [],
+    checks: (observation) => elsewhere(observation, 'investigate'),
   },
 ];
 

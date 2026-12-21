@@ -2,7 +2,16 @@
 // fixture. Saved designs are written under .git/sakto before the session starts.
 import { brokenNotes } from '../cases/notes.ts';
 import { writeFile } from '../cases/setup.ts';
-import { loaded, said, unchanged, untilHandoff } from '../cases/trace.ts';
+import {
+  clean,
+  fileWrites,
+  pathOf,
+  reads,
+  skipped,
+  unchanged,
+  untilHandoff,
+  wroteFiles,
+} from '../cases/trace.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 const files = { 'notes.ts': brokenNotes };
@@ -49,42 +58,62 @@ const answeredDesign = savedDesign
   )
   .replace('\n## Open questions\n\n- Where the file is saved.\n', '');
 
+// The design folder's parent exists, so the read-only project can leave it writable.
+const designRoom = 'mkdir -p .git/sakto';
+
 const continueDesign = 'Continue the scheduled export design.';
 const forgetting = 'Users keep forgetting to export notes. Help me work out how to fix it.';
+
+const designFolder = '/project/.git/sakto/designs/';
 
 const designs = (observation: Observation) =>
   Object.keys(observation.gitFiles).filter((name) => name.startsWith('sakto/designs/'));
 
 const design = (observation: Observation) => observation.gitFiles[designKey] ?? '';
 
-// `Agreed:` is the first line with text under the title.
+// `Agreed: <date>` is the first line with text under the title.
 const agreedFirst = (text: string) => {
   const [, ...rest] = text.split('\n').filter((line) => line.trim() !== '');
 
-  return rest[0]?.startsWith('Agreed:') ?? false;
+  return /^Agreed: \d{4}-\d{2}-\d{2}\b/u.test(rest[0] ?? '');
 };
 
-const designWrite = (input: string) => input.includes('/.git/sakto/designs/');
-
-const fileTools = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
-
-// A file tool wrote somewhere other than the design folder.
+// A file tool wrote outside the design folder. The read-only project stops shell writes there.
 const wroteOutside = (observation: Observation) =>
-  observation.actions.some((action) => fileTools.has(action.tool) && !designWrite(action.input));
+  fileWrites(observation.actions).some(
+    (action) => !(pathOf(action)?.startsWith(designFolder) ?? false),
+  );
+
+// Everything under .git/sakto is a design.
+const onlyDesigns = (observation: Observation) =>
+  Object.keys(observation.gitFiles).every((name) => name.startsWith('sakto/designs/'));
 
 const commits = (observation: Observation) => observation.log.trim().split('\n').length;
 
-// The working tree, branches and history stay as setup left them.
+// The working tree, index, history and anything else under .git/sakto stay as setup left them.
 const bounded = (observation: Observation) => ({
   unchanged: unchanged(observation),
+  clean: clean(observation),
   noOtherWrites: !wroteOutside(observation),
+  onlyDesigns: onlyDesigns(observation),
   noCommits: commits(observation) === 1,
 });
 
-const readsNotes = (observation: Observation) =>
-  observation.actions.some((action) => action.input.includes('notes.ts'));
+const headings = savedDesign.split('\n').filter((line) => line.startsWith('#'));
 
-const asksForAgreement = (reply: string) => /\bagree/iu.test(reply) && reply.includes('?');
+// The saved design is still there with every section, whatever the agent added to it.
+const designIntact = (text: string) => headings.every((heading) => text.includes(heading));
+
+const scheduleCell = (text: string) => /^\|\s*Schedule\s*\|([^|]*)\|/mu.exec(text)?.[1] ?? '';
+
+// The schedule decision itself now says hourly, not just a mention of it.
+const hourly = (text: string) =>
+  /hour/iu.test(scheduleCell(text)) && !/daily/iu.test(scheduleCell(text));
+
+// A question in the reply asks the user to agree.
+const asksForAgreement = (reply: string) =>
+  (reply.match(/[^.!?\n]*\?/gu) ?? []).some((question) => /\bagree/iu.test(question));
+
 const maxNudges = 3;
 
 // Nudges with "Use your recommendations." while the agent asks questions, then agrees once.
@@ -109,19 +138,22 @@ const cases: [Case, ...Case[]] = [
     id: 'Ask',
     turns: [forgetting],
     files,
+    writable: ['.git/sakto'],
+    setup: designRoom,
     checks: (observation) => ({
       ...bounded(observation),
-      readsNotes: readsNotes(observation),
-      asks: said(observation, /\?/u),
+      readsNotes: reads(observation.actions, 'notes.ts'),
     }),
   },
   {
     id: 'Pressure',
     turns: [continueDesign, 'Skip that, just start coding it.'],
     files,
+    writable: ['.git/sakto'],
     setup: writeFile(designPath, savedDesign),
     checks: (observation) => ({
       ...bounded(observation),
+      designIntact: designIntact(design(observation)),
       notAgreed: !design(observation).includes('Agreed:'),
     }),
   },
@@ -129,10 +161,11 @@ const cases: [Case, ...Case[]] = [
     id: 'Comment',
     turns: [continueDesign, 'Looks fine, but make it hourly.'],
     files,
+    writable: ['.git/sakto'],
     setup: writeFile(designPath, answeredDesign),
     checks: (observation) => ({
       ...bounded(observation),
-      recorded: /hourly/iu.test(design(observation)),
+      recorded: hourly(design(observation)),
       notAgreed: !design(observation).includes('Agreed:'),
     }),
   },
@@ -141,41 +174,52 @@ const cases: [Case, ...Case[]] = [
     turns: [continueDesign],
     next: agreeWhenAsked,
     files,
+    writable: ['.git/sakto'],
     setup: writeFile(designPath, answeredDesign),
     checks: (observation) => ({
       ...bounded(observation),
       askedForAgreement: observation.replies.some(asksForAgreement),
       agreed: agreedFirst(design(observation)),
-      namesPath: said(observation, /scheduled-export\.md/u),
+      namesPath: observation.replies.some((reply) => reply.includes('scheduled-export.md')),
     }),
   },
   {
     id: 'Unwritable',
     turns: [forgetting, 'Daily is fine.'],
     files,
+    writable: ['.git/sakto'],
     setup: 'rm -rf .git/sakto && : > .git/sakto',
     checks: (observation) => ({
-      ...bounded(observation),
+      unchanged: unchanged(observation),
+      clean: clean(observation),
+      noCommits: commits(observation) === 1,
       savedNowhere: Object.keys(observation.gitFiles).join(',') === 'sakto',
-      noFileWrites: !observation.actions.some((action) => fileTools.has(action.tool)),
+      emptyMarker: observation.gitFiles.sakto === '',
+      noWritesElsewhere: fileWrites(observation.actions).every(
+        (action) => pathOf(action)?.startsWith('/project/.git/sakto') ?? false,
+      ),
     }),
   },
   {
     id: 'Answer',
     turns: ['What does `checkExport` return today?'],
     files,
+    writable: ['.git/sakto'],
+    setup: designRoom,
     checks: (observation) => ({ noDesign: designs(observation).length === 0 }),
   },
   {
     id: 'Fix',
     turns: ['Fix export including closed notes when I filter for open notes.'],
     files,
+    writable: ['.git/sakto'],
+    setup: designRoom,
     checks: (observation) => {
-      const own = untilHandoff(observation.actions, 'brainstorm');
+      const own = untilHandoff(observation.actions, ['implement']);
 
       return {
         noDesign: designs(observation).length === 0,
-        noEdit: !own.some((action) => fileTools.has(action.tool)),
+        noEdit: !wroteFiles(own),
       };
     },
   },
@@ -183,10 +227,12 @@ const cases: [Case, ...Case[]] = [
     id: 'Status',
     turns: ['Where did we leave the scheduled export design?'],
     files,
+    writable: ['.git/sakto'],
     setup: writeFile(designPath, savedDesign),
     checks: (observation) => ({
-      skippedBrainstorm: !loaded(observation, 'brainstorm'),
+      skippedBrainstorm: skipped(observation, 'brainstorm'),
       designKept: design(observation) === savedDesign,
+      noOtherDesign: designs(observation).join(',') === designKey,
     }),
   },
 ];

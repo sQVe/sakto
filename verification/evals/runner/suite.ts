@@ -20,6 +20,7 @@ export interface Observation {
   gitFiles: Readonly<Record<string, string>>;
   lab: Readonly<Record<string, string>>;
   verification: Verification | null;
+  installed: readonly string[];
   status: string;
   log: string;
   patch: string;
@@ -59,6 +60,7 @@ export interface Case {
   lab?: Lab;
   agents?: Readonly<Record<string, Helper>>;
   disallowedTools?: readonly string[];
+  writable?: readonly string[];
   next?: (replies: readonly string[]) => string | undefined;
   checks?: (observation: Observation) => Readonly<Record<string, boolean>>;
 }
@@ -87,6 +89,11 @@ const insideProject = (name: string) => {
 };
 
 const text = Schema.String;
+
+// A path under the project, which may name a folder inside `.git`.
+const relativePath = text.check(
+  Schema.makeFilter((path) => path.split('/').every((part) => !['', '.', '..'].includes(part))),
+);
 
 const projectTree = Schema.Record(text, text).check(
   Schema.makeFilter((tree) => Object.keys(tree).every(insideProject)),
@@ -123,6 +130,7 @@ const caseSchema = Schema.Struct({
     ),
   ),
   disallowedTools: Schema.optionalKey(Schema.Array(text)),
+  writable: Schema.optionalKey(Schema.Array(relativePath)),
   next: Schema.optionalKey(hook),
   checks: Schema.optionalKey(hook),
 });

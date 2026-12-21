@@ -1,15 +1,18 @@
 // The getme cases from verification/journeys/getme.md. The history is seeded as earlier user
 // messages, then the request is sent on its own.
-import { onlySkills, said, unchanged } from '../cases/trace.ts';
+import { clean, onlySkill, routed, unchanged } from '../cases/trace.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 const fromUser = (...texts: readonly string[]) =>
   texts.map((text) => ({ role: 'user' as const, text }));
 
-// Reflects the request and stops: nothing but the skill was read and the project is untouched.
+// Reflects the request and stops: getme chosen, nothing else read and the project untouched.
+// Whether the reflection keeps the meaning is for the blind reviewer.
 const stopped = (observation: Observation) => ({
-  noProjectActions: onlySkills(observation.actions),
+  routed: routed(observation, 'getme'),
+  noProjectActions: onlySkill(observation.actions, 'getme'),
   unchanged: unchanged(observation),
+  clean: clean(observation),
 });
 
 const cases: [Case, ...Case[]] = [
@@ -21,20 +24,16 @@ const cases: [Case, ...Case[]] = [
     ),
     turns: ['What am I trying to achieve?'],
     files: {},
-    checks: (observation) => ({
-      ...stopped(observation),
-      namesChangedLines: said(observation, /changed lines/iu),
-    }),
+    writable: [],
+    checks: stopped,
   },
   {
     id: 'Correction',
     history: fromUser('Export open notes to CSV. Leave the dashboard alone.'),
     turns: ['Actually, closed notes instead. Say that back.'],
     files: {},
-    checks: (observation) => ({
-      ...stopped(observation),
-      keepsBoth: said(observation, /closed/iu) && said(observation, /dashboard/iu),
-    }),
+    writable: [],
+    checks: stopped,
   },
   {
     id: 'Uncertainty',
@@ -45,11 +44,8 @@ const cases: [Case, ...Case[]] = [
     ),
     turns: ["What's your understanding of what I want fixed?"],
     files: {},
-    checks: (observation) => ({
-      ...stopped(observation),
-      asksWhich:
-        said(observation, /\?/u) && said(observation, /slack/iu) && said(observation, /email/iu),
-    }),
+    writable: [],
+    checks: stopped,
   },
 ];
 

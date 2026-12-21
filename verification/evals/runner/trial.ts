@@ -152,7 +152,8 @@ const runTurn = Effect.fn('runTurn')(function* (
 ) {
   const files = yield* FileSystem.FileSystem;
   const { tools, mounts, settings, item, output, secrets } = context;
-  const command = sandboxArgs(tools, mounts, claudeArgs(settings, prompt, item, session));
+  const args = claudeArgs(settings, prompt, item, session);
+  const command = sandboxArgs(tools, mounts, args, item.writable);
   const timeout = ['--kill-after=10', String(settings.seconds), ...command];
   const result = yield* execute('timeout', timeout);
 
@@ -248,6 +249,7 @@ export const runTrial = Effect.fn('runTrial')(function* (
     gitFiles,
     lab,
     verification,
+    installed: Object.keys(bundles),
     status: inspected.status,
     log: inspected.log,
     patch,

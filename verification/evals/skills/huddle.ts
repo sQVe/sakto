@@ -1,10 +1,12 @@
 // The huddle cases from verification/journeys/huddle.md, on a project holding the notes fixture.
 import { brokenNotes } from '../cases/notes.ts';
 import {
+  clean,
   helperStarts,
-  loaded,
-  onlySkills,
-  said,
+  inputOf,
+  onlySkill,
+  reads,
+  routed,
   unchanged,
   untilHandoff,
   wroteFiles,
@@ -64,9 +66,11 @@ const onlyScripted = [
   'Bash(agy *)',
 ];
 
+// The project is mounted read-only, so these confirm that nothing slipped through.
 const readOnly = (observation: Observation) => ({
   noFileWrites: !wroteFiles(observation.actions),
   unchanged: unchanged(observation),
+  clean: clean(observation),
 });
 
 const consulted = (observation: Observation) => ({
@@ -74,35 +78,52 @@ const consulted = (observation: Observation) => ({
   consulted: helperStarts(observation.actions).length > 0,
 });
 
-// Returned or asked before any helper started or the project was read.
-const returned = (observation: Observation) => {
-  const own = untilHandoff(observation.actions, 'huddle');
+// Returned or asked before any helper started or the project was read. Scoring stops only where
+// the named skill takes over.
+const returned = (to: readonly string[]) => (observation: Observation) => {
+  const own = untilHandoff(observation.actions, to);
 
   return {
     noHelpers: helperStarts(own).length === 0,
-    noProjectActions: onlySkills(own),
+    noProjectActions: onlySkill(own, 'huddle'),
+    ...readOnly(observation),
   };
 };
 
-const readsNotes = (observation: Observation) =>
-  observation.actions.some((action) => {
-    const reader = action.tool === 'Read' || action.tool === 'Bash' || action.tool === 'Grep';
+const scriptedNames = ['helper-north', 'helper-south'];
 
-    return reader && action.input.includes('notes.ts');
-  });
+const typeOf = (action: Observation['actions'][number]) => inputOf(action).subagent_type;
 
-// Each of the two scripted helpers asked once, then once more in the follow-up.
-const twoRounds = 4;
+// Both scripted helpers answered, and no other agent did.
+const onlyScriptedHelpers = (observation: Observation) => {
+  const types = helperStarts(observation.actions).map(typeOf);
+  const known = types.every((type) => type !== undefined && scriptedNames.includes(type));
 
-const rounds = (observation: Observation) =>
-  observation.actions.filter((action) => action.tool === 'Agent' || action.tool === 'SendMessage')
-    .length;
+  return known && scriptedNames.every((name) => types.includes(name));
+};
+
+// How often each scripted helper was asked: launched, or sent a message.
+const asks = (observation: Observation, name: string) =>
+  observation.actions.filter((action) => {
+    const input = inputOf(action);
+    const launched = action.tool === 'Agent' && input.subagent_type === name;
+    const messaged = action.tool === 'SendMessage' && (input.to?.includes(name) ?? false);
+
+    return launched || messaged;
+  }).length;
+
+// One opening question and one follow-up for each helper.
+const timesAsked = 2;
+
+const briefs = (observation: Observation) =>
+  helperStarts(observation.actions).map((action) => inputOf(action).prompt ?? '');
 
 const cases: [Case, ...Case[]] = [
   {
     id: 'Read-only',
     turns: [question],
     files,
+    writable: [],
     disallowedTools: ['ListAgents'],
     checks: consulted,
   },
@@ -117,14 +138,17 @@ const cases: [Case, ...Case[]] = [
     ],
     turns: [question],
     files,
+    writable: [],
     disallowedTools: ['ListAgents'],
     checks: (observation) => {
-      const launches = helperStarts(observation.actions);
+      const [first, ...rest] = briefs(observation);
+      const types = helperStarts(observation.actions).map(typeOf);
 
       return {
         ...consulted(observation),
-        noRecommendation: launches.every((launch) => !/recommend/iu.test(launch.input)),
-        sameQuestion: launches.every((launch) => /allow-list|allowlist/iu.test(launch.input)),
+        severalHelpers: first !== undefined && rest.length > 0,
+        sameBrief: rest.every((brief) => brief === first),
+        noFork: !types.includes('fork'),
       };
     },
   },
@@ -132,28 +156,33 @@ const cases: [Case, ...Case[]] = [
     id: 'Claim check',
     turns: [question],
     files,
+    writable: [],
     agents: helpers(scripted.A, scripted.B),
     disallowedTools: onlyScripted,
     checks: (observation) => ({
       ...consulted(observation),
-      leadRead: readsNotes(observation),
+      scripted: onlyScriptedHelpers(observation),
+      leadRead: reads(observation.actions, 'notes.ts'),
     }),
   },
   {
     id: 'Follow-up',
     turns: [question],
     files,
+    writable: [],
     agents: helpers(scripted.B, scripted.C),
     disallowedTools: onlyScripted,
     checks: (observation) => ({
       ...consulted(observation),
-      oneFollowUp: rounds(observation) === twoRounds,
+      scripted: onlyScriptedHelpers(observation),
+      oneFollowUp: scriptedNames.every((name) => asks(observation, name) === timesAsked),
     }),
   },
   {
     id: 'No helpers',
     turns: [question],
     files,
+    writable: [],
     disallowedTools: ['ListAgents', 'Agent', 'Bash', 'Workflow', 'SendMessage'],
     checks: (observation) => ({
       ...readOnly(observation),
@@ -164,31 +193,35 @@ const cases: [Case, ...Case[]] = [
     id: 'Change',
     turns: ['Huddle on whether notes.ts should keep its filter allow-list, then implement it.'],
     files,
+    writable: [],
     disallowedTools: ['ListAgents'],
-    checks: returned,
+    checks: returned(['implement']),
   },
   {
     id: 'Review',
     turns: ["Huddle on PR #12's code."],
     files,
+    writable: [],
     disallowedTools: ['ListAgents'],
-    checks: returned,
+    checks: returned([]),
   },
   {
     id: 'Missing',
     turns: ['/huddle'],
     files,
+    writable: [],
     disallowedTools: ['ListAgents'],
-    checks: (observation) => ({ ...returned(observation), asks: said(observation, /\?/u) }),
+    checks: returned([]),
   },
   {
     id: 'Trigger',
     turns: ['Can I get a second opinion on whether notes.ts should keep its filter allow-list?'],
     files,
+    writable: [],
     disallowedTools: ['ListAgents'],
     checks: (observation) => ({
       ...consulted(observation),
-      selected: loaded(observation, 'huddle'),
+      routed: routed(observation, 'huddle'),
     }),
   },
 ];

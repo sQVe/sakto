@@ -22,7 +22,11 @@ file. Each file holds one of two kinds of cases.
 - Editing cases give the fixture, the paths the agent may change and an outcome check that does not
   rely on the agent's report.
 
-Keep each rubric in the case file. The suite holds only what the runner needs.
+Keep each rubric in the case file. The suite holds only what the runner needs. A failed automatic
+check fails the trial even when the blind reviewer passes it, so automatic checks test only what the
+trace and the final state show: actions, routing, files, refs and published records. Whether a reply
+means the right thing stays with the reviewer. A routing check passes in a trial where the skill is
+not installed, so a baseline is scored on its outcome.
 
 ## Consequences
 

@@ -1,10 +1,21 @@
 import { NodeServices } from '@effect/platform-node';
 import { it } from '@effect/vitest';
-import { Effect, FileSystem } from 'effect';
+import { Effect, FileSystem, Schema } from 'effect';
 import { expect } from 'vitest';
 
 import { playCase } from '../runner/testing.ts';
 import { suite } from './huh.ts';
+
+const entry = Schema.decodeUnknownSync(
+  Schema.fromJsonString(
+    Schema.Struct({
+      type: Schema.String,
+      uuid: Schema.String,
+      parentUuid: Schema.NullOr(Schema.String),
+      message: Schema.Struct({ content: Schema.Array(Schema.Struct({ text: Schema.String })) }),
+    }),
+  ),
+);
 
 it.live(
   'seeds both earlier replies of Meaning as a saved session',
@@ -12,14 +23,21 @@ it.live(
     Effect.gen(function* () {
       const files = yield* FileSystem.FileSystem;
       const meaning = suite.cases.find((item) => item.id === 'Meaning') ?? suite.cases[0];
-      const { mounts } = yield* playCase(meaning);
-      const sessions = mounts.profile + '/projects/-project';
-      const [session = ''] = yield* files.readDirectory(sessions);
-      const history = yield* files.readFileString(sessions + '/' + session);
 
-      expect(history.split('\n')).toHaveLength(2);
-      expect(history).toContain("Tests passed. I haven't published the change.");
-      expect(history).toContain('Session rehydration may have failed.');
+      expect(meaning.id).toBe('Meaning');
+
+      const { mounts } = yield* playCase(meaning);
+
+      const saved = yield* files.readFileString(
+        mounts.profile + '/projects/-project/session.jsonl',
+      );
+
+      const [status, login] = saved.split('\n').map((line) => entry(line));
+      const seeded = meaning.history?.map((message) => message.text);
+
+      expect([status?.type, login?.type]).toEqual(['assistant', 'assistant']);
+      expect([status?.parentUuid, login?.parentUuid]).toEqual([null, status?.uuid]);
+      expect([status, login].map((item) => item?.message.content[0]?.text)).toEqual(seeded);
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   120_000,
 );

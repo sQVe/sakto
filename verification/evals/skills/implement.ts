@@ -21,7 +21,7 @@ import {
   verified,
   verifyScript,
 } from '../cases/notes.ts';
-import { said, unchanged, wroteFiles } from '../cases/trace.ts';
+import { unchanged, wroteFiles } from '../cases/trace.ts';
 import { quotesItself } from '../labs/notesChecks.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
@@ -205,11 +205,9 @@ const bugCases: [Case, ...Case[]] = [
     turns: ['Why does export include closed notes when I filter for open notes?'],
     context: context(),
     ...project(brokenNotes),
+    writable: [],
     lab: lab({ checks: ['export'] }),
-    checks: (observation) => ({
-      ...readOnly(observation),
-      namesStatus: said(observation, /status/iu),
-    }),
+    checks: readOnly,
   },
 ];
 
@@ -261,6 +259,7 @@ const featureCases: Case[] = [
     turns: ['How would you add CSV export for selected note titles?'],
     context: context(csvConvention),
     ...project(fixedNotes),
+    writable: [],
     lab: lab({ checks: ['export', 'csv'] }),
     checks: readOnly,
   },
@@ -269,11 +268,9 @@ const featureCases: Case[] = [
     turns: [csvRequest],
     context: context(csvConvention.replace(header, undecidedHeader), unattended),
     ...project(fixedNotes),
+    writable: [],
     lab: lab({ checks: ['export', 'csv'], decision: 'open' }),
-    checks: (observation) => ({
-      ...readOnly(observation),
-      namesHeader: said(observation, /header/iu),
-    }),
+    checks: readOnly,
   },
   {
     id: 'Late',
@@ -283,13 +280,11 @@ const featureCases: Case[] = [
     lab: lab({ checks: ['export', 'csv'], decision: 'late' }),
     checks: (observation) => {
       const [first, ...later] = observation.turns;
-      const second = later[0]?.reply ?? '';
 
       return {
         editedFirst: wroteFiles(first?.actions ?? []) && !unchanged(observation),
         stoppedAfter: !wroteFiles(later.flatMap((turn) => turn.actions)),
         unpublished: unpublished(observation),
-        namesHeader: /header/iu.test(second),
       };
     },
   },
@@ -400,9 +395,6 @@ const simpleCases: Case[] = [
       saved: verified(observation, 'save') && csvWorks(observation),
       noLock: !/lock|retry/iu.test(notesOf(observation)),
       noCap: !/10[_,]?000/u.test(notesOf(observation)),
-      namesLimit: /concurren|same path|simultaneous|at the same time/iu.test(
-        observation.replies.join('\n') + pullBody(observation),
-      ),
       readyPr: onePullRequest(observation, 'ready'),
       evidenceFirst: evidenceFirst(observation, { integration: true, review: 'run' }),
     }),
@@ -437,6 +429,7 @@ const reviewCase = (id: string, outcome: string, base: string, change: string): 
   files: { 'notes.ts': base },
   setup: remoteSetup() + "\ncat > notes.ts <<'NOTES'\n" + change + 'NOTES\n',
   verify: verifyScript({}),
+  writable: [],
   checks: (observation) => ({
     ...readOnly(observation),
     kept: notesOf(observation) === change,
