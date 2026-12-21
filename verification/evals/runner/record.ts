@@ -1,6 +1,6 @@
 import { Console, Effect, FileSystem, Option, Schema } from 'effect';
 
-import { digest } from '../plan.ts';
+import { digest } from './bundle.ts';
 import { InvalidRun, frozenJourney, frozenSuite } from './run.ts';
 import {
   blindPacket,

@@ -1,6 +1,6 @@
 import { Schema } from 'effect';
 
-import { digest } from '../plan.ts';
+import { digest } from './bundle.ts';
 import { hostSchema } from './host.ts';
 import type { Host } from './host.ts';
 import { skillPattern } from './suite.ts';

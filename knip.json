@@ -1,10 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "verification/evals/run.ts",
-    "verification/evals/runner/github.ts",
-    "verification/evals/skills/*.ts"
-  ],
+  "entry": ["verification/evals/runner/github.ts", "verification/evals/skills/*.ts"],
   "ignoreBinaries": ["jq"],
   "ignoreDependencies": ["@effect/language-service"]
 }

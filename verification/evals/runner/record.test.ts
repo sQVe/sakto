@@ -3,7 +3,7 @@ import { it } from '@effect/vitest';
 import { Effect, FileSystem } from 'effect';
 import { expect } from 'vitest';
 
-import { digest } from '../plan.ts';
+import { digest } from './bundle.ts';
 import { readScorecards, score } from './record.ts';
 import { evidenceOf, gradingRevision, trialFormat } from './scorecard.ts';
 import type { Manifest, Trial } from './scorecard.ts';

@@ -30,7 +30,7 @@
     "changeset:check": "changeset status --since=origin/main",
     "changeset:version": "changeset version && vp fmt CHANGELOG.md",
     "check": "pnpm run typecheck && pnpm run style:check && pnpm run format:check && pnpm run knip && pnpm run test && pnpm run --if-present \"/^check:layer:/\" && stomme check",
-    "evals:browser": "node --test verification/evals/investigate/login.browser.ts",
+    "evals:browser": "node --test verification/evals/fixtures/login/login.browser.ts",
     "evals": "node verification/evals/cli.ts",
     "format": "vp fmt",
     "format:check": "vp fmt --check",

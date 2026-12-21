@@ -4,8 +4,7 @@ import { Clock, Config, Console, Effect, FileSystem, Option, Schema } from 'effe
 import { SecureRandom } from 'effect/crypto';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
-import { digest } from '../plan.ts';
-import { load } from '../prepare.ts';
+import { digest, load } from './bundle.ts';
 import { resolveTools } from './sandbox.ts';
 import { dayOf, gradingRevision, trialFormat } from './scorecard.ts';
 import type { Cell, Config as TrialConfig, Manifest, Trial } from './scorecard.ts';
@@ -103,7 +102,7 @@ const command = Effect.fn('command')(function* (name: string, args: readonly str
   return (yield* spawner.string(ChildProcess.make(name, args, { env: { PATH: path } }))).trim();
 });
 
-const configurations = Effect.fn('configurations')(function* (
+export const configurations = Effect.fn('configurations')(function* (
   root: string,
   skill: string,
   candidate: Readonly<Record<string, string>>,
@@ -131,6 +130,13 @@ const configurations = Effect.fn('configurations')(function* (
   }
 
   const older = yield* load(root, options.base, skill);
+
+  if (older.hash === digest(candidate)) {
+    return yield* new InvalidRun({
+      message:
+        skill + ' is the same at ' + options.base + ' as in the worktree. Pick another base.',
+    });
+  }
 
   sets.push({ config: 'base', bundles: { ...bundles, [skill]: older.bundle } });
 
