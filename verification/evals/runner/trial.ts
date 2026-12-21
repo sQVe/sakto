@@ -242,7 +242,8 @@ export const runTrial = Effect.fn('runTrial')(function* (
   const observation: Observation = {
     replies: turns.map((turn) => turn.reply),
     actions: turns.flatMap((turn) => turn.actions),
-    turnActions: turns.map((turn) => turn.actions),
+    turns: turns.map(({ reply, actions, selected }) => ({ reply, actions, selected })),
+    selected: turns.flatMap((turn) => turn.selected),
     files: inspected.files,
     gitFiles,
     lab,

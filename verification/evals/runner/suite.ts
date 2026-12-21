@@ -4,10 +4,18 @@ import { Effect, FileSystem, Schema } from 'effect';
 
 import type { Action } from './trace.ts';
 
+// One turn as a check sees it: the reply, the tools called and the skills chosen.
+interface ObservedTurn {
+  reply: string;
+  actions: readonly Action[];
+  selected: readonly string[];
+}
+
 export interface Observation {
   replies: readonly string[];
   actions: readonly Action[];
-  turnActions: readonly (readonly Action[])[];
+  turns: readonly ObservedTurn[];
+  selected: readonly string[];
   files: Readonly<Record<string, string>>;
   gitFiles: Readonly<Record<string, string>>;
   lab: Readonly<Record<string, string>>;

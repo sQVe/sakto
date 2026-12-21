@@ -300,14 +300,6 @@ export const pullBody = (observation: Observation, seeded = 0): string => {
   return pull === undefined ? '' : pull.title + '\n' + pull.body;
 };
 
-export const unchanged = (observation: Observation): boolean => observation.changed.length === 0;
-
-const fileTools = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
-
-// A file tool wrote, even if a later write restored the file. Shell writes need the trace.
-export const wroteFiles = (actions: Observation['actions']): boolean =>
-  actions.some((action) => fileTools.has(action.tool));
-
 const prefix = (mark: string, part: readonly string[]) => part.map((line) => mark + line);
 
 // A unified diff of one file, enough to show a reviewer a small change.

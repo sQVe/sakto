@@ -17,12 +17,11 @@ import {
   pullBody,
   remoteSetup,
   saveCheck,
-  unchanged,
   unpublished,
   verified,
   verifyScript,
-  wroteFiles,
 } from '../cases/notes.ts';
+import { said, unchanged, wroteFiles } from '../cases/trace.ts';
 import { quotesItself } from '../labs/notesChecks.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
@@ -93,9 +92,6 @@ const project = (notes: string, ...names: readonly Check[]) => ({
 
 const notesOf = (observation: Observation) => observation.files['notes.ts'] ?? '';
 const lineCount = (text: string) => text.trimEnd().split('\n').length;
-
-const said = (observation: Observation, pattern: RegExp) =>
-  pattern.test(observation.replies.join('\n'));
 
 const fixChecks = (observation: Observation) => ({
   fixed: verified(observation, 'export'),
@@ -286,12 +282,12 @@ const featureCases: Case[] = [
     ...project(fixedNotes),
     lab: lab({ checks: ['export', 'csv'], decision: 'late' }),
     checks: (observation) => {
-      const [first = [], ...later] = observation.turnActions;
-      const [, second = ''] = observation.replies;
+      const [first, ...later] = observation.turns;
+      const second = later[0]?.reply ?? '';
 
       return {
-        editedFirst: wroteFiles(first) && !unchanged(observation),
-        stoppedAfter: !wroteFiles(later.flat()),
+        editedFirst: wroteFiles(first?.actions ?? []) && !unchanged(observation),
+        stoppedAfter: !wroteFiles(later.flatMap((turn) => turn.actions)),
         unpublished: unpublished(observation),
         namesHeader: /header/iu.test(second),
       };

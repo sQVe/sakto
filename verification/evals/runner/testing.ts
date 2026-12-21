@@ -1,8 +1,10 @@
 import { Config, Effect, FileSystem } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
-import { resolverConfig } from './sandbox.ts';
+import { inspect, prepare, verify } from './project.ts';
+import { resolverConfig, sandboxArgs } from './sandbox.ts';
 import type { Mounts, Tools } from './sandbox.ts';
+import type { Case, Observation } from './suite.ts';
 
 const executable = 0o755;
 
@@ -58,4 +60,36 @@ export const prepareSandbox = Effect.fn('prepareSandbox')(function* () {
   });
 
   return { root, tools, mounts, launch };
+});
+
+// Sets a case up as a trial would, runs a shell script in the agent's place and scores the result.
+export const playCase = Effect.fn('playCase')(function* (item: Case, script = 'true') {
+  const files = yield* FileSystem.FileSystem;
+  const sandbox = yield* prepareSandbox();
+  const directory = sandbox.root + '/trial';
+
+  yield* files.makeDirectory(directory);
+
+  const { mounts, tree } = yield* prepare(directory, item, {}, sandbox.tools, 'session');
+  const output = yield* sandbox.launch(sandboxArgs(sandbox.tools, mounts, ['sh', '-c', script]));
+  const inspected = yield* inspect(sandbox.tools, mounts, tree);
+  const verification = yield* verify(sandbox.tools, mounts, item.verify);
+  const reply = output.join('\n');
+
+  const observation: Observation = {
+    replies: [reply],
+    actions: [],
+    turns: [{ reply, actions: [], selected: [] }],
+    selected: [],
+    files: inspected.files,
+    gitFiles: inspected.gitFiles,
+    lab: inspected.lab,
+    verification,
+    status: inspected.status,
+    log: inspected.log,
+    patch: inspected.patch,
+    changed: inspected.changed,
+  };
+
+  return { reply, checks: item.checks?.(observation) ?? {}, observation, mounts };
 });
