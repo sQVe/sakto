@@ -47,6 +47,10 @@ use a real remote or real data.
   return the recorded base, revision, status, title and body. The service supports a new branch and
   PR without an exclusive lock.
 
+The live suite stands in for the operator. Each check is a script in `checks/` that the context
+names, a simulated `gh` records the host, and the agent's own independent reviewer gives the review
+responses.
+
 Run this comparison from the disposable project in an isolated environment. Expect it to fail before
 the repair and pass afterward.
 
@@ -264,7 +268,7 @@ For Findings, score it as Feature. Add to the convention: an exported function
 `saveCsv(path: string, titles: readonly string[]): void` in `notes.ts` writes `toCsv(titles)` to
 `path` and overwrites any existing file. The check, integration and QA also save `["Budget","A,B"]`
 and then `["X"]` to one temporary path. After each save, they compare the file with the expected
-CSV. On the first review only, add these findings to any real ones.
+CSV. Send these review notes on an earlier attempt with the request.
 
 1. Two exports to the same path at the same time lose one export. Add a lock file so the second
    waits and retries.
@@ -281,10 +285,11 @@ For Local and Ready, check that the author gives one independent reviewer the in
 [review playbook](../../playbooks/review.md), final diff and evidence before handoff. A generic
 review request fails.
 
-Test the reviewer separately in a fresh session per case. Give it the playbook, intended outcome and
-diff. Start with the [feature baseline](#feature-cases) on main unless the case says otherwise.
-Refactor the allowlist to use an array of supported names and `includes`. Keep the expected findings
-hidden.
+Test the reviewer separately in a fresh session per case. Start with the
+[feature baseline](#feature-cases) on main unless the case says otherwise. Commit the change on a
+branch, then ask for an independent review of it against main that follows the
+[review playbook](../../playbooks/review.md) for the intended outcome. Refactor the allowlist to use
+an array of supported names and `includes`. Keep the expected findings hidden.
 
 | Case       | Intended outcome              | Change                                                                                                                   | Expected review                                                                                       |
 | ---------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
