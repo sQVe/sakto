@@ -54,7 +54,7 @@ const cellSchema = Schema.Struct({
 
 export type Cell = typeof cellSchema.Type;
 
-export const manifestSchema = Schema.Struct({
+const runFields = {
   version: Schema.Literal(1),
   runId: runIdSchema,
   skill: text.check(Schema.isPattern(skillPattern)),
@@ -71,8 +71,10 @@ export const manifestSchema = Schema.Struct({
   model: text,
   effort: text,
   seconds: Schema.Int,
-  plan: Schema.Array(cellSchema),
-});
+};
+
+// The run as planned. The scorecard keeps everything but the plan, which its trials repeat.
+export const manifestSchema = Schema.Struct({ ...runFields, plan: Schema.Array(cellSchema) });
 
 export type Manifest = typeof manifestSchema.Type;
 
@@ -123,19 +125,22 @@ export const reviewsSchema = Schema.Struct({
   decisions: Schema.Record(text, reviewSchema),
 });
 
+// Format 2 dropped the plan, kept only failed checks and dropped the per-trial model.
+export const scorecardFormat = 2;
+
 export const scorecardSchema = Schema.Struct({
-  ...manifestSchema.fields,
+  ...runFields,
+  version: Schema.Literal(scorecardFormat),
   trials: Schema.Array(
     Schema.Struct({
       case: text,
       config: Schema.Literals(configs),
       repeat: Schema.Int,
       verdict: Schema.Literals(verdicts),
-      checks: Schema.Record(text, Schema.Boolean),
+      failed: Schema.Array(text),
       review: Schema.NullOr(Schema.Struct({ decision: Schema.Literals(decisions), reason: text })),
       selected: Schema.Boolean,
       denied: Schema.NullOr(Schema.Int),
-      model: Schema.NullOr(text),
     }),
   ),
 });

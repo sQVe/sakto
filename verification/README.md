@@ -28,9 +28,12 @@ The run prints its evidence directory under `~/.local/share/sakto/evidence/`. Ru
 `pnpm run evals score <directory>` to write `blind.json`, give that file to a reviewer and save
 their decisions as `reviews.json` beside it. Each decision copies the trial's `evidence` value.
 Score again to write the [scorecard](../docs/adr/0079-gate-skills-on-committed-scorecards.md) to
-`evals/results/<name>/` and commit it with the change. The full check fails until the current skill
-and cases have a passing scorecard. Compare the two newest scorecards with
-`pnpm run evals compare <name>`.
+`evals/results/<name>/` and commit it with the change.
+
+Before marking a skill PR ready, run `pnpm run evals check`. It fails until every skill with a suite
+has a passing scorecard for its current version and cases, and it lists the skills to judge by hand.
+Compare the newest scorecard with the previous one using `pnpm run evals compare <name>`, or with an
+older run using `--baseline <run-id>`.
 
 ## Cases by skill
 

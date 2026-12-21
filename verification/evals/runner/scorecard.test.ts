@@ -1,6 +1,13 @@
 import { expect, it } from 'vitest';
 
-import { blindPacket, compareScorecards, evidenceOf, trialFormat, verdictOf } from './scorecard.ts';
+import {
+  blindPacket,
+  compareScorecards,
+  evidenceOf,
+  scorecardFormat,
+  trialFormat,
+  verdictOf,
+} from './scorecard.ts';
 import type { Review, Scorecard, Trial } from './scorecard.ts';
 
 const turn = {
@@ -82,27 +89,28 @@ it('hides the configuration and selection from the reviewer', () => {
   expect(packet.trials[0]?.turns[0]?.actions).toEqual(turn.actions);
 });
 
-const card = (changes: Partial<Scorecard>, verdict: Scorecard['trials'][number]['verdict']) => {
+const card = (
+  changes: Partial<Scorecard>,
+  verdict: Scorecard['trials'][number]['verdict'],
+): Scorecard => {
   const entry = {
     case: 'Ready',
     config: 'skill' as const,
     repeat: 1,
     verdict,
-    checks: {},
+    failed: [],
     review: null,
     selected: true,
     denied: 0,
-    model: null,
   };
 
   return {
-    version: 1 as const,
+    version: scorecardFormat,
     runId: 'run',
     skill: 'implement',
     date: '2026-12-20T10:00:00.000Z',
     grading: 1,
     catalogHash: 'catalog',
-    plan: [],
     skillCommit: 'abc',
     dirty: false,
     bundleHash: 'bundle',

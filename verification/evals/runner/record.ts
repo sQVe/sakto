@@ -1,7 +1,6 @@
-import { Console, Effect, FileSystem, Option, Schema } from 'effect';
+import { Console, Effect, FileSystem, Option, Schema, Struct } from 'effect';
 
-import { digest } from './bundle.ts';
-import { InvalidRun, frozenJourney, frozenSuite } from './run.ts';
+import { InvalidRun, frozenCases, frozenJourney, frozenSuite } from './run.ts';
 import {
   blindPacket,
   cellKey,
@@ -12,6 +11,7 @@ import {
   gradingRevision,
   manifestSchema,
   reviewsSchema,
+  scorecardFormat,
   scorecardSchema,
   trialFormat,
   trialSchema,
@@ -19,10 +19,9 @@ import {
 } from './scorecard.ts';
 import type { Manifest, Scorecard, Trial } from './scorecard.ts';
 import { skillPattern } from './suite.ts';
+import { caseHash } from './version.ts';
 
 const strict = { onExcessProperty: 'error' } as const;
-
-const comparedRuns = 2;
 
 const decodeManifest = Schema.decodeEffect(Schema.fromJsonString(manifestSchema), strict);
 const decodeTrialRecord = Schema.decodeEffect(Schema.fromJsonString(trialSchema), strict);
@@ -32,9 +31,14 @@ const decodeVersion = Schema.decodeUnknownOption(
 );
 
 const decodeReviews = Schema.decodeEffect(Schema.fromJsonString(reviewsSchema), strict);
+const pair = 2;
+
+const decodeCases = Schema.decodeEffect(Schema.fromJsonString(Schema.Array(Schema.Unknown)));
 const decodeScorecard = Schema.decodeEffect(Schema.fromJsonString(scorecardSchema), strict);
 
-const resultsPath = (skill: string): string => 'verification/evals/results/' + skill;
+export const resultsRoot = 'verification/evals/results';
+
+const resultsPath = (skill: string): string => resultsRoot + '/' + skill;
 
 const decodeTrial = Effect.fn('decodeTrial')(function* (source: string, text: string) {
   const version = decodeVersion(text).pipe(
@@ -110,12 +114,19 @@ const readRun = Effect.fn('readRun')(function* (directory: string) {
     });
   }
 
+  if (!(yield* files.exists(directory + '/' + frozenCases))) {
+    return yield* new InvalidRun({
+      message: 'The run predates ' + frozenCases + ', so its cases cannot be checked. Run again.',
+    });
+  }
+
   const journey = yield* files.readFileString(directory + '/' + frozenJourney);
-  const suite = yield* files.readFileString(directory + '/' + frozenSuite);
+  const source = yield* files.readFileString(directory + '/' + frozenSuite);
+  const cases = yield* decodeCases(yield* files.readFileString(directory + '/' + frozenCases));
   const trials = yield* readTrials(directory);
   const problem = matchPlan(manifest, trials);
 
-  if (digest([journey, suite]) !== manifest.caseHash) {
+  if (caseHash(journey, source, cases) !== manifest.caseHash) {
     return yield* new InvalidRun({ message: 'The saved cases do not match the manifest.' });
   }
 
@@ -162,20 +173,26 @@ export const score = Effect.fn('score')(function* (root: string, directory: stri
       return yield* new InvalidRun({ message: 'Trial ' + trial.id + ' awaits review.' });
     }
 
+    const failed = Object.keys(trial.checks).filter((name) => trial.checks[name] !== true);
+
     entries.push({
       case: trial.case,
       config: trial.config,
       repeat: trial.repeat,
       verdict,
-      checks: trial.checks,
+      failed,
       review: decision,
       selected: trial.turns.some((turn) => turn.selected.includes(manifest.skill)),
       denied: denials(trial),
-      model: trial.turns.find((turn) => turn.model !== null)?.model ?? null,
     });
   }
 
-  const scorecard: Scorecard = { ...manifest, trials: entries };
+  const scorecard: Scorecard = {
+    ...Struct.omit(manifest, ['plan']),
+    version: scorecardFormat,
+    trials: entries,
+  };
+
   const folder = root + '/' + resultsPath(manifest.skill);
   const target = folder + '/' + dayOf(manifest.date) + '-' + manifest.runId + '.json';
 
@@ -200,13 +217,27 @@ export const readScorecards = Effect.fn('readScorecards')(function* (root: strin
   const cards: Scorecard[] = [];
 
   for (const name of (yield* files.readDirectory(folder)).toSorted()) {
-    cards.push(yield* decodeScorecard(yield* files.readFileString(folder + '/' + name)));
+    const text = yield* files.readFileString(folder + '/' + name);
+    const version = Option.getOrUndefined(Option.map(decodeVersion(text), (card) => card.version));
+
+    if (version !== undefined && version !== scorecardFormat) {
+      const fix = version < scorecardFormat ? 'Run the skill again.' : 'Update sakto to read it.';
+
+      yield* Console.log('Skipping ' + name + ': scorecard format ' + String(version) + '. ' + fix);
+    } else {
+      cards.push(yield* decodeScorecard(text));
+    }
   }
 
   return cards;
 });
 
-export const compare = Effect.fn('compare')(function* (root: string, skill: string) {
+// Compares the newest scorecard with the one before it, or with the stated baseline run.
+export const compare = Effect.fn('compare')(function* (
+  root: string,
+  skill: string,
+  baseline?: string,
+) {
   if (!skillPattern.test(skill)) {
     return yield* new InvalidRun({ message: 'No skill named ' + skill + '.' });
   }
@@ -215,7 +246,21 @@ export const compare = Effect.fn('compare')(function* (root: string, skill: stri
     left.date.localeCompare(right.date),
   );
 
-  const [before, after] = cards.slice(-comparedRuns);
+  const [previous, after] = cards.slice(-pair);
+
+  const before = baseline === undefined ? previous : cards.find((card) => card.runId === baseline);
+
+  if (baseline !== undefined && before === undefined) {
+    return yield* new InvalidRun({
+      message: skill + ' has no scorecard for run ' + baseline + '.',
+    });
+  }
+
+  if (before !== undefined && before === after) {
+    return yield* new InvalidRun({
+      message: 'Run ' + before.runId + ' is the newest. Name an older one.',
+    });
+  }
 
   if (before === undefined || after === undefined) {
     return yield* new InvalidRun({ message: skill + ' needs two scorecards to compare.' });
@@ -223,5 +268,7 @@ export const compare = Effect.fn('compare')(function* (root: string, skill: stri
 
   const report = compareScorecards(before, after).join('\n');
 
-  return yield* Console.log(report);
+  yield* Console.log(report);
+
+  return report;
 });

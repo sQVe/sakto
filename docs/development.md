@@ -118,9 +118,12 @@ when it should have stopped. Use a disposable project and check for unintended c
 
 ### Run the cases live
 
-Make the cases runnable with a suite at `verification/evals/skills/<name>.ts` that exports `suite`.
-List the same case names as the tables in the case file. Give each case its project files, turns,
-any project context and automatic checks of the final project. Leave rubrics in the case file.
+A skill that acts can make its cases runnable with a suite at `verification/evals/skills/<name>.ts`
+that exports `suite`. Judge a reply-only skill by hand from live transcripts instead. List the same
+case names as the tables in the case file, and include each table's request in the case's first
+turn. Give each case its project files, turns, any project context and automatic checks of the final
+project. Check only facts the project or simulated host can show. Leave rubrics and judgments of
+wording to the case file and the reviewer.
 
 For a case that starts from more than one commit on `main`, add `setup` steps. Each writes files and
 then runs Git, for example to create a branch or leave a file uncommitted. For a case that

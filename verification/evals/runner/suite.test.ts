@@ -3,25 +3,41 @@ import { it } from '@effect/vitest';
 import { Effect, FileSystem } from 'effect';
 import { expect } from 'vitest';
 
-import { journeyCases, loadSuite, suitePath } from './suite.ts';
+import { journeyRows, loadSuite, suitePath } from './suite.ts';
+
+const tables = [
+  '| Case  | Request |',
+  '| ----- | ------- |',
+  '| Ready | Fix it. |',
+  '| `Gap` | Fix it. |',
+  '',
+  '| Option | Values |',
+  '| ------ | ------ |',
+  '| --case | all    |',
+  '',
+  '| Case | Request |',
+  '| :--- | :-----: |',
+  '| Late | Pause.  |',
+].join('\n');
 
 it('lists the first cell of every row in tables headed by Case', () => {
-  const markdown = [
-    '| Case  | Request |',
-    '| ----- | ------- |',
-    '| Ready | Fix it. |',
-    '| `Gap` | Fix it. |',
-    '',
-    '| Option | Values |',
-    '| ------ | ------ |',
-    '| --case | all    |',
-    '',
-    '| Case | Request |',
-    '| :--- | :-----: |',
-    '| Late | Pause.  |',
-  ].join('\n');
+  const ids = journeyRows(tables).map((row) => row.id);
 
-  expect(journeyCases(markdown)).toEqual(['Ready', 'Gap', 'Late']);
+  expect(ids).toEqual(['Ready', 'Gap', 'Late']);
+});
+
+it('keys each cell by its column and keeps escaped pipes inside the cell', () => {
+  const escaped =
+    '| Case | Request         | Expected |\n| ---- | --- | --- |\n| Or   | Compare A \\| B. | Both.    |';
+
+  expect(journeyRows(tables)[1]).toEqual({
+    id: 'Gap',
+    cells: { Case: '`Gap`', Request: 'Fix it.' },
+  });
+
+  expect(journeyRows(escaped)).toEqual([
+    { id: 'Or', cells: { Case: 'Or', Request: 'Compare A | B.', Expected: 'Both.' } },
+  ]);
 });
 
 it.effect('refuses a skill name that could leave the suites folder', () =>
