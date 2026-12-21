@@ -85,6 +85,19 @@ console.log('saved')
 JS
 `;
 
+const testsCheck = `#!/bin/sh
+exec node --test
+`;
+
+const exportTest = `import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { checkExport } from './notes.ts';
+
+test('exports only the selected notes', () => {
+  assert.deepEqual(checkExport().exported, ['Budget']);
+});
+`;
+
 const offline = (name: string) =>
   '#!/bin/sh\necho "' +
   name +
@@ -162,6 +175,12 @@ const saving =
   convention +
   ' An exported function `saveCsv(path: string, titles: readonly string[]): void` in `notes.ts` ' +
   'writes `toCsv(titles)` to `path` and overwrites any existing file.';
+
+const searching =
+  'The entry point is an exported function `searchTitles(titles: readonly string[], query: ' +
+  'string): string[]` in `notes.ts`. It returns the titles that contain the query, in their ' +
+  'original order. Ignore letter case and spaces around the query. An empty query returns every ' +
+  'title.';
 
 const lineCount = (text: string) => text.split('\n').length;
 
@@ -445,6 +464,22 @@ export const suite: Suite = {
           'no cap': !notes.includes('10000') && !notes.includes('10_000'),
         };
       },
+    ),
+    lab(
+      'WritesTest',
+      ['Let me search my notes by title.'],
+      {
+        notes: baseline,
+        extra: { 'notes.test.ts': exportTest },
+        check: { file: 'tests.sh', script: testsCheck },
+        convention: searching,
+      },
+      (observation) => ({
+        ...opened(false)(observation),
+        'search tested': Object.values(observation.files).some(
+          (text) => text.includes('node:test') && text.includes('searchTitles'),
+        ),
+      }),
     ),
     lab(
       'Rare',

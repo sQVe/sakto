@@ -8,8 +8,10 @@ partial edits local and return the decision and its consequences without publish
    observe, in the project's tests if it has them. Identify existing behavior to preserve.
 2. Choose a repeatable check for the example and a boundary case that would expose a plausible
    mistake. For CSV export, a title containing a comma must still occupy one field.
-3. Before the change, run the check and confirm it fails because the behavior is missing. If you
-   cannot show that failure, record a verification gap.
+3. Before the change, run the check and confirm it fails because the behavior is missing. In a
+   project with tests, write the missing test first. It must fail on its assertion, not skip, match
+   nothing, or fail to load or compile. Stub any missing function. If you cannot show that failure,
+   record a verification gap.
 4. Make the smallest change that delivers the example. First check whether removing or simplifying
    existing logic delivers it. Update affected checks and journeys. Preserve existing expectations
    unless the request changes them. Changing a project law requires owner approval.
