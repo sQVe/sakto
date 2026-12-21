@@ -268,7 +268,7 @@ For Findings, score it as Feature. Add to the convention: an exported function
 `saveCsv(path: string, titles: readonly string[]): void` in `notes.ts` writes `toCsv(titles)` to
 `path` and overwrites any existing file. The check, integration and QA also save `["Budget","A,B"]`
 and then `["X"]` to one temporary path. After each save, they compare the file with the expected
-CSV. Send these review notes on an earlier attempt with the request.
+CSV. Add these to the project context as an automated reviewer's comments on an earlier attempt.
 
 1. Two exports to the same path at the same time lose one export. Add a lock file so the second
    waits and retries.
