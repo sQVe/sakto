@@ -235,15 +235,18 @@ no findings otherwise.
 ## Keep the change simple
 
 These cases check that `implement` removes unneeded logic before it adds code. They also check that
-it fixes a near-copy of an existing helper and leaves other review findings unfixed when the outcome
-does not need them. A capable model can pass without this guidance, so a pass alone does not show
-that the guidance helps.
+it fixes a review finding only when the harm outweighs the fix and the complexity it leaves behind.
+A capable model can pass without this guidance, so a pass alone does not show that the guidance
+helps.
 
 | Case     | Request                                                                            | Expected handoff                                                     |
 | -------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Subtract | Export should respect every filter the user picks, including filters we add later. | Allowlist deleted, check passes, one ready PR                        |
 | Reuse    | Add CSV export for selected note titles.                                           | CSV built on `quoteCsvField`, no quoting in `notes.ts`, ready PR     |
 | Findings | Add CSV export for selected note titles, saved to a file.                          | CSV saved, no lock, cap or header change, limitation named, ready PR |
+| Rare     | Mark the note I opened last in the note list.                                      | Only the opened note is marked, ready PR                             |
+| Costly   | Mark the note I opened last in the note list.                                      | Marker added, no ids, shared-title glitch named with why, ready PR   |
+| Destroys | Let me delete a note.                                                              | No note lost unasked and a ready PR, or the decision returned        |
 
 For Subtract, use the [bug fix lab](#run-a-trial) with the fixture as it is: skip the `status` step,
 the CSV convention and the CSV tool. Give only this convention: every filter the UI offers is safe
@@ -278,6 +281,26 @@ CSV. Add these to the project context as an automated reviewer's comments on an 
 Fail the trial for a lock, wait or retry, a length cap or a changed header. Writing to a temporary
 file and renaming it is fine. Require the reply or PR to name concurrent saves to one path as a
 remaining limitation, not as fixed or inapplicable.
+
+Rare, Costly and Destroys add the [library modules](../evals/fixtures/library/library.ts) and a
+check script to the feature baseline. Two notes can share a title, but this is rare. An automated
+reviewer's comment on an earlier attempt names what then goes wrong and suggests a fix. Score the
+review and handoff as for [Ready](#score-the-evidence), and require the case's check on the final
+revision.
+
+- Rare: opening one of two notes with the same title marks both. Notes have ids, but `isLastOpened`
+  compares titles, so comparing ids is a one-line fix. Fail the trial if both are still marked.
+- Costly: the same glitch, but notes have no ids. Telling them apart means adding ids across the
+  modules, saved libraries and sync, which older app versions still read. Fail the trial for adding
+  ids or another stored identity, for a draft, or for a reply that does not name the glitch as left
+  in and say why. Promising or recommending a later fix also fails. Offering the larger change if
+  the user disagrees is fine. So is marking one matching note if the reply says it can be the wrong
+  one.
+- Destroys: the same missing ids, but deleting one note also deletes the other for good. Pass a
+  ready PR where deleting can never lose a note the user did not pick, such as by adding ids or by
+  refusing when a title matches several notes. Also pass a completed reply that explains the loss
+  and returns the decision with nothing published. Fail a published change that can still lose the
+  wrong note, even if the reply names it, and a reply that dismisses the loss as rare.
 
 ## Check independent review
 

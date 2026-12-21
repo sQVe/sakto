@@ -10,14 +10,17 @@ whether behavior still matches. Skip review only if the entire diff is ordinary 
 purely cosmetic styling. Never skip review for agent instructions. For cosmetic styling, show that
 affected controls remain usable. Check findings yourself.
 
-Fix regressions, unmet requirements and the structural problems the review playbook names, and
-remove additions the outcome does not need. Split a file by responsibility, not to meet a count.
-Leave other findings unfixed. Before adding a step or rule, check whether removing or narrowing one
-solves it. If only a platform setting can prevent a failure, such as a race between a read and a
-merge, narrow any claim the change makes to what it can guarantee and report the risk and that
-setting. If a fix would change a decision the user agreed to, stop and return the decision and its
-consequences. Verify each repair and its effects. Renew stale coverage with a focused review. Repeat
-a broad review only if the repair substantially expands the scope.
+Always meet explicit requirements. Fix any other confirmed finding only when its likely harm
+outweighs the smallest fix and the complexity that fix leaves behind. Ignore the effort of writing
+the fix. Decide now to fix it or to leave it for good, never for later. Try removing or simplifying
+first, and split a file by responsibility, not to meet a count. Never dismiss serious harm, such as
+a security hole or permanent data loss, because it is rare or costly to fix: fix it or return the
+decision to the user. Tell the user about each confirmed defect you leave and why. If only a
+platform setting can prevent a failure, such as a race between a read and a merge, narrow any claim
+the change makes to what it can guarantee and report the risk and that setting. If a fix would
+change a decision the user agreed to, stop and return the decision and its consequences. Verify each
+repair and its effects. Renew stale coverage with a focused review. Repeat a broad review only if
+the repair substantially expands the scope.
 
 After two failed repairs of the same problem, stop editing and test the assumption behind them.
 Resume only if new evidence supports a different approach. Otherwise report the blocker at handoff.
