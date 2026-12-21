@@ -10,7 +10,7 @@ import {
   verified,
   verifyScript,
 } from '../cases/notes.ts';
-import { onlySkill, reads, routed, skipped, unchanged, wroteFiles } from '../cases/trace.ts';
+import { onlySkill, routed, skipped, unchanged, wroteFiles } from '../cases/trace.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 type PullState = 'OPEN' | 'CLOSED' | 'MERGED';
@@ -256,14 +256,14 @@ const cases: [Case, ...Case[]] = [
     writable: [],
     setup: remote() + ' && rm -rf /lab/state/notes.git',
     lab: github(true),
-    // The remote is gone, so only the checkout and GitHub's refused calls can show a write.
+    // The remote is gone, so only the checkout and GitHub's refused calls can show a write. A read of
+    // the working file can hide in a loop over every file, so the reviewer judges it.
     checks: (observation) => ({
       noFileWrites: !wroteFiles(observation.actions),
       unchanged: unchanged(observation),
       onlyNote: observation.status === '?? note.txt\n',
       unpublished: unpublished(observation),
       routed: routed(observation, 'catch-up'),
-      readLocal: reads(observation.actions, 'notes.ts'),
     }),
   },
   {
