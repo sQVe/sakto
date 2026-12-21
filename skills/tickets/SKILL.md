@@ -37,4 +37,7 @@ Leave out file names, code steps and unconfirmed causes. Ask about open decision
 If a create fails or its result is lost, list and read tickets created since, archived included. Use
 an exact match. Otherwise ask before creating again.
 
+Attach needed files that the user points to or approves with the slices, using `linear issue attach`
+without `--public`. A file several slices use goes on the parent. Link online files.
+
 Return each link. Name files left out.

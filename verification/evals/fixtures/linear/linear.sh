@@ -25,7 +25,7 @@ result=$(jq --rawfile body "$body" --arg help "$help" '
     if .key then .options[.key] = $arg | .key = null
     elif $arg | test("^--?[a-z]") then
       ($arg | sub("^--?"; "") | split("=")) as [$name] | ($name | long) as $key
-      | if $key | test("^(all-|include-|no-|json$|yes$|search-comments$)") then .options[$key] = true
+      | if $key | test("^(all-|include-|no-|public$|json$|yes$|search-comments$)") then .options[$key] = true
         elif $arg | test("^--[a-z-]+=") then .options[$key] = ($arg | sub("^[^=]*="; ""))
         else .key = $key end
     else .rest += [$arg] end);
@@ -59,6 +59,10 @@ result=$(jq --rawfile body "$body" --arg help "$help" '
           + if $state.loseNextCreate then {error: "request timed out"} else {} end
         elif $command == "issue update" then ($rest[2] | find) as $old
           | {issues: [$state.issues[] | if .id == $old.id then . + fields else . end], out: $old | url}
+        elif $command == "issue attach" or $command == "issue link" then ($rest[2] | find) as $old
+          | ({file: $rest[3], public: ($o.public // false)}) as $new
+          | {issues: [$state.issues[] | if .id == $old.id then .attachments += [$new] else . end],
+             out: $old | url}
         elif $command == "issue view" then {out: ($rest[2] | find | view)}
         elif $command == "issue url" then {out: ($rest[2] | find | url)}
         elif $command == "issue query" then {out: [$state.issues[] | select(matches) | view | del(.description)]}

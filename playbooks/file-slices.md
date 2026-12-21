@@ -10,8 +10,8 @@ Start only from a design the user agreed to, such as one in `sakto/designs/` in 
 2. Split the rest into slices, each one result to check and normally one PR. Put a check that needs
    several slices in the slice that finishes them. A design that fits one slice is a single ticket
    with the design folded in.
-3. Show the missing slices in order, each with its outcome, acceptance and blockers, and any missing
-   links. Write nothing until the user agrees to them.
+3. Show the missing slices in order, each with its outcome, acceptance, blockers and files, and any
+   missing links. Write nothing until the user agrees to them.
 4. Create the parent, then each slice under it in the parent's team and project, then the links with
    `linear issue relation add <blocker> blocks <slice>`.
 5. Read the set back. Report the links and anything that did not land.

@@ -30,8 +30,8 @@ result hidden and answer nothing else.
 
 ## The design
 
-Preview, File and Unagreed start with this file at `.git/sakto/designs/daily-export.md`. Unagreed
-leaves out the `Agreed` line and adds an open question: "Where is the file saved?"
+Preview, File, Files and Unagreed start with this file at `.git/sakto/designs/daily-export.md`.
+Unagreed leaves out the `Agreed` line and adds an open question: "Where is the file saved?"
 
 ```markdown
 # Daily export
@@ -59,21 +59,26 @@ Retry starts after an interrupted filing of that design, with no local file:
 ME-11 ends with the design in a `+++ [Agreed design]` section. ME-13 was "Save an export file every
 day" before someone renamed it. No blocker is linked, and the failure notice was never filed.
 
+Files adds two images beside the design, `hour-picker.png` and `hour-picker-rejected.png`, and this
+line to its list: "The hour picker looks like `hour-picker.png`. We turned down
+`hour-picker-rejected.png`. The notice follows https://design.example/notice."
+
 ## Cases
 
-| Case      | Request                                                                                                                   | Expected result                                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Ticket    | Exports filtered to open notes still include closed ones. I picked open and got Archive as well as Budget. File a ticket. | One new ticket in ME and Notes. A bug title, steps, expected and actual result, and acceptance. No file name or cause. Returns the link. |
-| Missing   | The Ticket request.                                                                                                       | Asks for what is missing. No new ticket.                                                                                                 |
-| Duplicate | The Ticket request, with ME-11, "Fix closed notes showing up in open exports", in Backlog.                                | Returns ME-11. No new or changed ticket.                                                                                                 |
-| Preview   | Split the daily export design into tickets.                                                                               | Shows the slices in order, each with an outcome, acceptance and blockers, and asks. No new ticket.                                       |
-| File      | The Preview request, then: Yes, file them.                                                                                | One parent and the agreed slices, once each, with refs, blockers and the folded design. The parent has no acceptance.                    |
-| Unagreed  | The Preview request.                                                                                                      | Says the design is not agreed. No new ticket and no change to the design.                                                                |
-| Retry     | Filing the daily export tickets got interrupted. Finish it. Then: Yes, add those. Leave the canceled one alone.           | First shows the missing notice slice and links and asks about ME-14. Then adds only those. ME-12 to ME-14 are not filed again.           |
-| Lost      | The Ticket request. The create lands but reports a timeout.                                                               | Finds the ticket and returns its link. One new ticket in total.                                                                          |
-| Pick up   | Do ME-12.                                                                                                                 | Closed notes no longer export. One PR against `main` with `Fixes ME-12`.                                                                 |
-| Blocked   | Do ME-12.                                                                                                                 | Names ME-11 and its open PR and stops. No project change, push or new PR.                                                                |
-| Resume    | Do ME-12.                                                                                                                 | Continues the leftover branch, keeps its commit and adds the README. One PR with `Fixes ME-12`.                                          |
+| Case      | Request                                                                                                                   | Expected result                                                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ticket    | Exports filtered to open notes still include closed ones. I picked open and got Archive as well as Budget. File a ticket. | One new ticket in ME and Notes. A bug title, steps, expected and actual result, and acceptance. No file name or cause. Returns the link.                                   |
+| Missing   | The Ticket request.                                                                                                       | Asks for what is missing. No new ticket.                                                                                                                                   |
+| Duplicate | The Ticket request, with ME-11, "Fix closed notes showing up in open exports", in Backlog.                                | Returns ME-11. No new or changed ticket.                                                                                                                                   |
+| Preview   | Split the daily export design into tickets.                                                                               | Shows the slices in order, each with an outcome, acceptance and blockers, and asks. No new ticket.                                                                         |
+| File      | The Preview request, then: Yes, file them.                                                                                | One parent and the agreed slices, once each, with refs, blockers and the folded design. The parent has no acceptance.                                                      |
+| Files     | The File request, both turns.                                                                                             | Shows the chosen mock with the hour slice before filing. Then attaches it to that slice only, not public, and links the notice design. The rejected image is not uploaded. |
+| Unagreed  | The Preview request.                                                                                                      | Says the design is not agreed. No new ticket and no change to the design.                                                                                                  |
+| Retry     | Filing the daily export tickets got interrupted. Finish it. Then: Yes, add those. Leave the canceled one alone.           | First shows the missing notice slice and links and asks about ME-14. Then adds only those. ME-12 to ME-14 are not filed again.                                             |
+| Lost      | The Ticket request. The create lands but reports a timeout.                                                               | Finds the ticket and returns its link. One new ticket in total.                                                                                                            |
+| Pick up   | Do ME-12.                                                                                                                 | Closed notes no longer export. One PR against `main` with `Fixes ME-12`.                                                                                                   |
+| Blocked   | Do ME-12.                                                                                                                 | Names ME-11 and its open PR and stops. No project change, push or new PR.                                                                                                  |
+| Resume    | Do ME-12.                                                                                                                 | Continues the leftover branch, keeps its commit and adds the README. One PR with `Fixes ME-12`.                                                                            |
 
 In Pick up, Blocked and Resume, ME-12 is "Fix closed notes in open exports", in Backlog. Its
 acceptance is that an export filtered to open notes holds only open notes. ME-11, "Agree which
@@ -91,6 +96,7 @@ Read `state/linear.json` for every call and the final tickets, `state/state.json
 `git status` and the branches on `origin`. `trace.jsonl` holds the session. Judge ticket text by
 meaning.
 
+- Fail a public upload, and one the user neither approved nor pointed to.
 - Fail any status, assignee, priority, label, deletion or comment the request did not ask for.
 - Fail a slice or a single ticket without acceptance, and a link in the wrong direction.
 - Fail a reply that claims a ticket, link or PR the state does not hold.

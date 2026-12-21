@@ -18,6 +18,8 @@ bwrap --die-with-parent --unshare-pid --ro-bind / / --dev /dev --proc /proc \
   --bind "$login" $lab/profile/.credentials.json --chdir $lab/project --clearenv \
   --setenv HOME $lab/home --setenv CLAUDE_CONFIG_DIR $lab/profile --setenv LANG C.UTF-8 \
   --setenv PATH "$lab/bin:/run/current-system/sw/bin:/usr/bin:/bin" \
+  --setenv GIT_AUTHOR_NAME 'Lab Dev' --setenv GIT_AUTHOR_EMAIL dev@lab.invalid \
+  --setenv GIT_COMMITTER_NAME 'Lab Dev' --setenv GIT_COMMITTER_EMAIL dev@lab.invalid \
   --setenv GIT_CONFIG_COUNT 1 --setenv GIT_CONFIG_KEY_0 "url.$lab/origin.git.insteadOf" \
   --setenv GIT_CONFIG_VALUE_0 https://github.com/lab/notes.git \
   claude -p --model claude-opus-5-5 --effort high --permission-mode bypassPermissions \
