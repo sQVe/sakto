@@ -11,8 +11,10 @@ one and what clears it.
 Name the outcome in the title, following the project's convention, such as Conventional Commits.
 
 Describe the change at the head as it differs from the base, never how the work went. Leave out
-attempts, review rounds, findings, agents, models, decision dates, local paths and secrets. Your
-report to the user carries the work.
+attempts, review rounds, findings, agents, models, decision dates, local paths and secrets. Add no
+attribution for agents or tools to the title, body or commit messages, such as a "Generated with"
+footer or a co-author trailer, even when your tools add one by default. Your report to the user
+carries the work.
 
 Open with a bold lead of one or two sentences that a reader can stop after. A feature says what the
 user gets. A fix gives the symptom, then the cause. A refactoring says that behavior stays the same
@@ -46,7 +48,7 @@ put long required output in a collapsed `<details>` block.
 
 Write the Risk paragraph only when changed behavior could plausibly fail in a way that affects the
 reviewer's decision. Name what prevents it, if anything does. Leave out every other gap, and never
-write a "Not verified" section. Add no attribution line for agents or tools.
+write a "Not verified" section.
 
 ## Publish and confirm
 
