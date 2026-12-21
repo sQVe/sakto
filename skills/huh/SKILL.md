@@ -8,7 +8,7 @@ description: >-
 
 Rewrite only your last reply in everyday words. If it's missing, ask the user to paste it. Keep
 facts, conditions, open questions and the degree of certainty of every claim. Keep words like
-"probably" and "might" intact.
+"probably" and "might" intact. Add no fact, place or inference the reply doesn't state.
 
 When the last reply includes a symptom, a possible cause and a decision, use these three headings.
 Give each point its own sentence.
