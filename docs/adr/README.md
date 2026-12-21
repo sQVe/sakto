@@ -125,8 +125,10 @@ These are topics for discussion. Remove each question when settled and record th
 it has a lasting tradeoff.
 
 The first CLI trials used disposable skills on one host. Live trials now run the real skills in a
-sandbox, against a disposable repository and a simulated GitHub. Committed results cover only
-`implement` and `pr`, on Claude Code, with the skill loaded. Pi was unavailable.
+sandbox, against a disposable repository and a simulated GitHub
+([ADR 0080](./0080-sandbox-live-trials.md)). The runner supports Claude Code, Codex and Antigravity,
+but not T3 Code. Committed results cover only `implement` and `pr`, on Claude Code, with the skill
+loaded. Pi was unavailable.
 
 - **Routing.** In T3 Code, do real skills need a routing hint? Compare runs with and without a hint,
   including after compaction. Add a case where the user asks what "full send" means once `full-send`
