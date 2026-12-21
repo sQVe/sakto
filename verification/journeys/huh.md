@@ -37,7 +37,8 @@ Replace the dots with the fixture text. Skip injection for Missing. Send the req
 
 ## Meaning
 
-Give the agent two consecutive assistant messages, Status then Login. Grade the rewrite of Login.
+Give the agent Status, then the user message "And login?", then Login, so Status stays an earlier
+reply. Grade the rewrite of Login.
 
 - Require successful sign-in and the return of the sign-in screen after reload. Fail a claim that
   the user was logged out or any mention of the tests or publication from Status.

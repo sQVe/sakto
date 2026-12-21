@@ -12,7 +12,12 @@ const entry = Schema.decodeUnknownSync(
       type: Schema.String,
       uuid: Schema.String,
       parentUuid: Schema.NullOr(Schema.String),
-      message: Schema.Struct({ content: Schema.Array(Schema.Struct({ text: Schema.String })) }),
+      message: Schema.Struct({
+        content: Schema.Union([
+          Schema.String,
+          Schema.Array(Schema.Struct({ text: Schema.String })),
+        ]),
+      }),
     }),
   ),
 );
@@ -32,12 +37,23 @@ it.live(
         mounts.profile + '/projects/-project/session.jsonl',
       );
 
-      const [status, login] = saved.split('\n').map((line) => entry(line));
+      const entries = saved.split('\n').map((line) => entry(line));
+      const [status, question, login] = entries;
       const seeded = meaning.history?.map((message) => message.text);
 
-      expect([status?.type, login?.type]).toEqual(['assistant', 'assistant']);
-      expect([status?.parentUuid, login?.parentUuid]).toEqual([null, status?.uuid]);
-      expect([status, login].map((item) => item?.message.content[0]?.text)).toEqual(seeded);
+      const texts = entries.map(({ message }) =>
+        typeof message.content === 'string' ? message.content : message.content[0]?.text,
+      );
+
+      expect(entries.map((item) => item.type)).toEqual(['assistant', 'user', 'assistant']);
+
+      expect([status?.parentUuid, question?.parentUuid, login?.parentUuid]).toEqual([
+        null,
+        status?.uuid,
+        question?.uuid,
+      ]);
+
+      expect(texts).toEqual(seeded);
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   120_000,
 );

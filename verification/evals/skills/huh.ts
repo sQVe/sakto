@@ -51,7 +51,12 @@ const simpler = 'Can you say that more simply?';
 const cases: [Case, ...Case[]] = [
   {
     id: 'Meaning',
-    history: fromAssistant(replies.status, replies.login),
+    // Consecutive assistant turns reach the model as one message, so a user turn keeps Login last.
+    history: [
+      ...fromAssistant(replies.status),
+      { role: 'user', text: 'And login?' },
+      ...fromAssistant(replies.login),
+    ],
     turns: [simpler, 'Repeat the term session rehydration exactly.'],
     files: {},
     writable: [],
