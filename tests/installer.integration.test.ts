@@ -434,7 +434,13 @@ it.live(
     Effect.gen(function* () {
       const { run, update, root, destination, files } = yield* fixture();
       expect((yield* run('-d', destination)).status).toBe(0);
-      expect((yield* run('-d', destination, 'plain')).status).toBe(0);
+
+      yield* files.writeFileString(
+        root + '/skills/plain/SKILL.md',
+        '---\nname: plain\ndescription: Explain.\n---\nChanged.',
+      );
+
+      expect((yield* run('-d', destination, 'plain')).output).toContain('update plain');
       yield* addFresh(root);
 
       const result = yield* update('-d', destination);
@@ -483,6 +489,24 @@ it.live(
       expect(yield* files.readFileString(destination + '/inspect/principles/note.md')).toBe(
         'Updated.',
       );
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'stops before writing when a newer sakto wrote the manifest',
+  () =>
+    Effect.gen(function* () {
+      const { run, destination, files } = yield* fixture();
+      const manifest = '{"version": 3, "skills": {}}';
+      yield* files.makeDirectory(destination, { recursive: true });
+      yield* files.writeFileString(destination + '/.sakto.json', manifest);
+
+      const result = yield* run('-d', destination);
+      expect(result.status).not.toBe(0);
+      expect(result.error).toContain('A newer sakto wrote');
+      expect(yield* files.readFileString(destination + '/.sakto.json')).toBe(manifest);
+      expect(yield* files.exists(destination + '/plain')).toBe(false);
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
 );

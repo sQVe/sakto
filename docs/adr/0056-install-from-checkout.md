@@ -15,11 +15,12 @@ Run `sakto install` from the local checkout on each machine. Run it again to upd
 installation. Repeating it with unchanged inputs has no effect.
 
 `sakto install` without skill names records in `.sakto.json` that the folder takes every skill.
-Naming skills keeps that record as it is. `sakto update` updates the skills a folder already has and
-skips any the checkout no longer holds. For a folder that takes every skill, it also adds skills new
-to the checkout. After a merge or fast-forward into `main`, a `post-merge` hook runs it for each
-skill folder in the agents' usual home locations that holds a `.sakto.json`. The hook skips the
-update when the checkout has uncommitted changes. Other branches never update installed skills.
+Version 2 of `.sakto.json` holds that record. A version 1 manifest reads as chosen skills. Naming
+skills keeps that record as it is. `sakto update` updates the skills a folder already has and skips
+any the checkout no longer holds. For a folder that takes every skill, it also adds skills new to
+the checkout. After a merge or fast-forward into `main`, a `post-merge` hook runs it for each skill
+folder in the agents' usual home locations that holds a `.sakto.json`. The hook skips the update
+when the checkout has uncommitted changes. Other branches never update installed skills.
 
 ## Consequences
 
@@ -28,8 +29,8 @@ took every skill gets new skills on the next pull, except one whose name another
 already uses, which the update skips and reports. A folder with chosen skills needs an explicit
 install for a new skill. A folder installed before the record existed counts as chosen until
 `sakto install` runs on it without skill names. A skill removed from `main` stays installed until
-the user removes it. Each machine updates when its checkout pulls `main`. A rebase pull does not run
-the hook.
+the user removes it. A checkout older than the manifest it finds stops before writing. Each machine
+updates when its checkout pulls `main`. A rebase pull does not run the hook.
 
 ## Alternatives considered
 

@@ -2,7 +2,7 @@ import { Console, Effect, FileSystem, Path, Schema } from 'effect';
 
 import { checkKeys } from '../checkKeys.ts';
 import { bundleSkill, readSource } from '../guidance.ts';
-import { decodeManifest, skillName } from './manifest.ts';
+import { decodeManifest, isNewerManifest, manifestVersion, skillName } from './manifest.ts';
 import { checksum, planSkill } from './plan.ts';
 
 interface Write {
@@ -82,6 +82,12 @@ const readManifest = Effect.fn('readManifest')(function* (target: string) {
     catch: () => fail('Repeated ownership key in ' + target),
   });
 
+  if (isNewerManifest(input)) {
+    return yield* fail(
+      'A newer sakto wrote ' + target + '. Update this checkout, then run it again.',
+    );
+  }
+
   const manifest = yield* decodeManifest(input).pipe(
     Effect.mapError((error) => fail('Invalid ownership manifest: ' + target + ' ' + error.message)),
   );
@@ -90,7 +96,7 @@ const readManifest = Effect.fn('readManifest')(function* (target: string) {
     ownership.set(name, entries);
   }
 
-  return { ownership, original, all: manifest.all === true };
+  return { ownership, original, all: manifest.all };
 });
 
 const fingerprint = Effect.fn('fingerprint')(function* (target: string) {
@@ -321,7 +327,7 @@ export const install = Effect.fn('install')(function* (options: Options) {
   } else if (writes.length > 0 || changedAll) {
     const text =
       JSON.stringify(
-        { version: 1, ...(all ? { all: true } : {}), skills: Object.fromEntries(ownership) },
+        { version: manifestVersion, all, skills: Object.fromEntries(ownership) },
         null,
         2,
       ) + '\n';

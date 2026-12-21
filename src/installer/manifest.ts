@@ -1,4 +1,4 @@
-import { Schema } from 'effect';
+import { Effect, Option, Schema } from 'effect';
 
 import { guidancePath } from '../guidance.ts';
 import { collision } from './plan.ts';
@@ -30,13 +30,43 @@ const record = Schema.Record(Schema.String, hash).check(
   }),
 );
 
-const manifestSchema = Schema.Struct({
+const versionOne = Schema.Struct({
   version: Schema.Literal(1),
-  // Present when the folder took every skill, so updates add skills new to the checkout.
-  all: Schema.optional(Schema.Literal(true)),
   skills: Schema.Record(skillName, record),
 });
 
-export const decodeManifest = Schema.decodeEffect(Schema.fromJsonString(manifestSchema), {
-  onExcessProperty: 'error',
+const versionTwo = Schema.Struct({
+  version: Schema.Literal(2),
+  // True when the folder took every skill, so updates add skills new to the checkout.
+  all: Schema.Boolean,
+  skills: Schema.Record(skillName, record),
 });
+
+export const manifestVersion = 2;
+
+const decodeVersion = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Struct({ version: Schema.Finite })),
+);
+
+const decodeAny = Schema.decodeEffect(
+  Schema.fromJsonString(Schema.Union([versionOne, versionTwo])),
+  {
+    onExcessProperty: 'error',
+  },
+);
+
+interface Manifest {
+  all: boolean;
+  skills: typeof versionTwo.Type.skills;
+}
+
+export const isNewerManifest = (text: string): boolean =>
+  decodeVersion(text).pipe(Option.exists(({ version }) => version > manifestVersion));
+
+export const decodeManifest = (text: string): Effect.Effect<Manifest, Schema.SchemaError> =>
+  decodeAny(text).pipe(
+    Effect.map((manifest) => ({
+      all: manifest.version === 2 && manifest.all,
+      skills: manifest.skills,
+    })),
+  );
