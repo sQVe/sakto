@@ -4,7 +4,7 @@ import { Effect, FileSystem, Struct } from 'effect';
 import { expect } from 'vitest';
 
 import { compare, readScorecards, score } from './record.ts';
-import { evidenceOf, gradingRevision, trialFormat } from './scorecard.ts';
+import { evidenceOf, gradingRevision, scorecardFormat, trialFormat } from './scorecard.ts';
 import type { Manifest, Trial } from './scorecard.ts';
 import { caseHash } from './version.ts';
 
@@ -248,7 +248,8 @@ it.live('compares the newest scorecard with the previous one or a stated baselin
 
     for (const [index, model] of ['first', 'second', 'third'].entries()) {
       const id = String(index + 1).repeat(8) + '-2a4d-4c6b-9e1f-3d5a7b9c1e2f';
-      const card = { ...run, runId: id, date: '2026-12-2' + String(index) + 'T10:00:00.000Z' };
+      const date = '2026-12-2' + String(index) + 'T10:00:00.000Z';
+      const card = { ...run, version: scorecardFormat, runId: id, date };
 
       yield* files.writeFileString(
         folder + '/' + model + '.json',
@@ -256,6 +257,10 @@ it.live('compares the newest scorecard with the previous one or a stated baselin
       );
     }
 
+    yield* files.writeFileString(folder + '/retired.json', JSON.stringify({ version: 1 }));
+    yield* files.writeFileString(folder + '/newer.json', JSON.stringify({ version: 99 }));
+
+    expect(yield* readScorecards(root, 'implement')).toHaveLength(3);
     expect(yield* compare(root, 'implement')).toContain('"second" -> "third"');
     const baseline = '11111111-2a4d-4c6b-9e1f-3d5a7b9c1e2f';
 

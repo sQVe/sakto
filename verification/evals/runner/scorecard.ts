@@ -125,8 +125,12 @@ export const reviewsSchema = Schema.Struct({
   decisions: Schema.Record(text, reviewSchema),
 });
 
+// Format 2 dropped the plan, kept only failed checks and dropped the per-trial model.
+export const scorecardFormat = 2;
+
 export const scorecardSchema = Schema.Struct({
   ...runFields,
+  version: Schema.Literal(scorecardFormat),
   trials: Schema.Array(
     Schema.Struct({
       case: text,

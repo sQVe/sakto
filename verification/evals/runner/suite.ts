@@ -150,11 +150,12 @@ export const loadSuite = Effect.fn('loadSuite')(function* (root: string, skill: 
   return suite;
 });
 
+// Splits on unescaped pipes, so `\|` stays inside its cell as `|`.
 const cells = (line: string) =>
   line
-    .split('|')
+    .split(/(?<!\\)\|/u)
     .slice(1, -1)
-    .map((cell) => cell.trim());
+    .map((cell) => cell.trim().replaceAll('\\|', '|'));
 
 // Every row of the tables headed by Case, keyed by column header, with backticks kept in the cells.
 export const journeyRows = (markdown: string): JourneyRow[] => {

@@ -5,7 +5,7 @@ import { expect } from 'vitest';
 
 import { checkStructure, forgedPasses, freshness, structure } from './gate.ts';
 import type { FreshnessInput } from './gate.ts';
-import { gradingRevision } from './scorecard.ts';
+import { gradingRevision, scorecardFormat } from './scorecard.ts';
 import type { Scorecard } from './scorecard.ts';
 import type { Case, Suite } from './suite.ts';
 
@@ -24,7 +24,7 @@ const entry = (
 });
 
 const card = (trials: Scorecard['trials'], changes: Partial<Scorecard> = {}): Scorecard => ({
-  version: 1,
+  version: scorecardFormat,
   runId: 'run',
   skill: 'implement',
   date: '2026-12-20T10:00:00.000Z',
@@ -89,6 +89,10 @@ it('rejects a failing or missing case and ignores baseline trials', () => {
   ]);
 });
 
+it('ignores a scorecard filed under another skill even when its hashes match', () => {
+  expect(freshness(input([card([entry('pass')], { skill: 'pr' })]))).toEqual(stale);
+});
+
 it('judges only the newest scorecard for the current version', () => {
   const older = card([entry('pass')], { date: '2026-12-20T09:00:00.000Z' });
   const newer = card([entry('fail')], { date: '2026-12-20T11:00:00.000Z' });
@@ -130,7 +134,13 @@ it('rejects a suite prompt that drops its journey request', () => {
     'implement: case Ready asks something other than its journey request.',
   ]);
 
+  const outcome = { id: 'Ready', cells: { Case: 'Ready', 'Intended outcome': 'Fix open exports' } };
+
   expect(structure('implement', [review], suite(drifted))).toEqual([]);
+
+  expect(structure('implement', [outcome], suite(drifted))).toEqual([
+    'implement: case Ready asks something other than its journey request.',
+  ]);
 });
 
 it.effect('keeps every suite in step with its journey and every scorecard sound', () =>

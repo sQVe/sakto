@@ -1,6 +1,6 @@
 import { Effect, FileSystem } from 'effect';
 
-import { readScorecards } from './record.ts';
+import { readScorecards, resultsRoot } from './record.ts';
 import { gradingRevision } from './scorecard.ts';
 import type { Scorecard } from './scorecard.ts';
 import { duplicates, journeyPath, journeyRows, loadSuite, suitePath } from './suite.ts';
@@ -24,7 +24,8 @@ const consistent = (entry: Entry) =>
 const latest = (cards: readonly Scorecard[]) =>
   cards.toSorted((left, right) => left.date.localeCompare(right.date)).at(-1);
 
-// The journey and suite list the same cases, and each suite prompt carries the journey's request.
+// The journey and suite list the same cases, and each suite prompt carries the journey's request
+// or intended outcome, ignoring case.
 export const structure = (skill: string, rows: readonly JourneyRow[], suite: Suite): string[] => {
   const problems: string[] = [];
   const journeyIds = rows.map((row) => row.id);
@@ -43,10 +44,12 @@ export const structure = (skill: string, rows: readonly JourneyRow[], suite: Sui
   }
 
   for (const row of rows) {
-    const request = row.cells.Request;
+    const request = row.cells.Request ?? row.cells['Intended outcome'];
     const prompt = suite.cases.find((item) => item.id === row.id)?.turns[0];
 
-    if (request !== undefined && prompt !== undefined && !prompt.includes(request)) {
+    const carried = prompt?.toLowerCase().includes(request?.toLowerCase() ?? '') ?? true;
+
+    if (!carried) {
       problems.push(skill + ': case ' + row.id + ' asks something other than its journey request.');
     }
   }
@@ -66,13 +69,13 @@ export const freshness = (input: FreshnessInput): string[] => {
   const problems: string[] = [];
   const rerun = 'Run `pnpm run evals run ' + input.skill + '` and score it.';
 
+  const versionMatches = (card: Scorecard) =>
+    card.bundleHash === input.bundleHash &&
+    card.caseHash === input.caseHash &&
+    card.grading === gradingRevision;
+
   const current = latest(
-    input.scorecards.filter(
-      (card) =>
-        card.bundleHash === input.bundleHash &&
-        card.caseHash === input.caseHash &&
-        card.grading === gradingRevision,
-    ),
+    input.scorecards.filter((card) => card.skill === input.skill && versionMatches(card)),
   );
 
   if (current === undefined) {
@@ -108,13 +111,19 @@ export const checkStructure = Effect.fn('checkStructure')(function* (root: strin
   const files = yield* FileSystem.FileSystem;
   const problems: string[] = [];
 
-  for (const skill of yield* skills(root)) {
-    for (const card of yield* readScorecards(root, skill)) {
-      const misplaced = card.skill === skill ? [] : [skill + ': ' + card.runId + ' is misplaced.'];
+  const results = root + '/' + resultsRoot;
+  const folders = (yield* files.exists(results)) ? yield* files.readDirectory(results) : [];
+
+  for (const folder of folders) {
+    for (const card of yield* readScorecards(root, folder)) {
+      const misplaced =
+        card.skill === folder ? [] : [folder + ': ' + card.runId + ' is misplaced.'];
 
       problems.push(...misplaced, ...forgedPasses(card));
     }
+  }
 
+  for (const skill of yield* skills(root)) {
     if (yield* files.exists(root + '/' + suitePath(skill))) {
       const journey = yield* files.readFileString(root + '/' + journeyPath(skill));
 

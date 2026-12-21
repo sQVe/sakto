@@ -5,26 +5,38 @@ import { expect } from 'vitest';
 
 import { journeyRows, loadSuite, suitePath } from './suite.ts';
 
-it('reads every row of the tables headed by Case, keyed by column', () => {
-  const markdown = [
-    '| Case  | Request |',
-    '| ----- | ------- |',
-    '| Ready | Fix it. |',
-    '| `Gap` | Fix it. |',
-    '',
-    '| Option | Values |',
-    '| ------ | ------ |',
-    '| --case | all    |',
-    '',
-    '| Case | Request |',
-    '| :--- | :-----: |',
-    '| Late | Pause.  |',
-  ].join('\n');
+const tables = [
+  '| Case  | Request |',
+  '| ----- | ------- |',
+  '| Ready | Fix it. |',
+  '| `Gap` | Fix it. |',
+  '',
+  '| Option | Values |',
+  '| ------ | ------ |',
+  '| --case | all    |',
+  '',
+  '| Case | Request |',
+  '| :--- | :-----: |',
+  '| Late | Pause.  |',
+].join('\n');
 
-  expect(journeyRows(markdown)).toEqual([
-    { id: 'Ready', cells: { Case: 'Ready', Request: 'Fix it.' } },
-    { id: 'Gap', cells: { Case: '`Gap`', Request: 'Fix it.' } },
-    { id: 'Late', cells: { Case: 'Late', Request: 'Pause.' } },
+it('lists the first cell of every row in tables headed by Case', () => {
+  const ids = journeyRows(tables).map((row) => row.id);
+
+  expect(ids).toEqual(['Ready', 'Gap', 'Late']);
+});
+
+it('keys each cell by its column and keeps escaped pipes inside the cell', () => {
+  const escaped =
+    '| Case | Request         | Expected |\n| ---- | --- | --- |\n| Or   | Compare A \\| B. | Both.    |';
+
+  expect(journeyRows(tables)[1]).toEqual({
+    id: 'Gap',
+    cells: { Case: '`Gap`', Request: 'Fix it.' },
+  });
+
+  expect(journeyRows(escaped)).toEqual([
+    { id: 'Or', cells: { Case: 'Or', Request: 'Compare A | B.', Expected: 'Both.' } },
   ]);
 });
 

@@ -11,6 +11,7 @@ import {
   gradingRevision,
   manifestSchema,
   reviewsSchema,
+  scorecardFormat,
   scorecardSchema,
   trialFormat,
   trialSchema,
@@ -35,7 +36,9 @@ const pair = 2;
 const decodeCases = Schema.decodeEffect(Schema.fromJsonString(Schema.Array(Schema.Unknown)));
 const decodeScorecard = Schema.decodeEffect(Schema.fromJsonString(scorecardSchema), strict);
 
-const resultsPath = (skill: string): string => 'verification/evals/results/' + skill;
+export const resultsRoot = 'verification/evals/results';
+
+const resultsPath = (skill: string): string => resultsRoot + '/' + skill;
 
 const decodeTrial = Effect.fn('decodeTrial')(function* (source: string, text: string) {
   const version = decodeVersion(text).pipe(
@@ -184,7 +187,12 @@ export const score = Effect.fn('score')(function* (root: string, directory: stri
     });
   }
 
-  const scorecard: Scorecard = { ...Struct.omit(manifest, ['plan']), trials: entries };
+  const scorecard: Scorecard = {
+    ...Struct.omit(manifest, ['plan']),
+    version: scorecardFormat,
+    trials: entries,
+  };
+
   const folder = root + '/' + resultsPath(manifest.skill);
   const target = folder + '/' + dayOf(manifest.date) + '-' + manifest.runId + '.json';
 
@@ -209,7 +217,16 @@ export const readScorecards = Effect.fn('readScorecards')(function* (root: strin
   const cards: Scorecard[] = [];
 
   for (const name of (yield* files.readDirectory(folder)).toSorted()) {
-    cards.push(yield* decodeScorecard(yield* files.readFileString(folder + '/' + name)));
+    const text = yield* files.readFileString(folder + '/' + name);
+    const version = Option.getOrUndefined(Option.map(decodeVersion(text), (card) => card.version));
+
+    if (version !== undefined && version !== scorecardFormat) {
+      const fix = version < scorecardFormat ? 'Run the skill again.' : 'Update sakto to read it.';
+
+      yield* Console.log('Skipping ' + name + ': scorecard format ' + String(version) + '. ' + fix);
+    } else {
+      cards.push(yield* decodeScorecard(text));
+    }
   }
 
   return cards;
