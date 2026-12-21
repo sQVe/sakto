@@ -14,8 +14,9 @@ and returns control before work starts. `brainstorm` stops at a saved design the
 without changing the project. `investigate` reports findings without changing the repository or real
 user data. It can use [isolated test data](./0049-isolate-verification-data.md). `implement` hands
 off [a PR with its verification status](./0022-publish-verified-changes.md). `pr` stops once it
-opens a PR for work that already exists. `full-stop` hands off a PR ready for the user to merge, and
-`full-send` stops at a confirmed merge ([ADR 0027](./0027-separate-delivery-permissions.md)).
+opens a PR for work that already exists. `review` stops once it reports the defects in a change,
+without fixing them or posting to the PR. `full-stop` hands off a PR ready for the user to merge,
+and `full-send` stops at a confirmed merge ([ADR 0027](./0027-separate-delivery-permissions.md)).
 
 ## Consequences
 
