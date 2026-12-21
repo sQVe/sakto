@@ -82,14 +82,12 @@ const readManifest = Effect.fn('readManifest')(function* (target: string) {
     catch: () => fail('Repeated ownership key in ' + target),
   });
 
-  if (isNewerManifest(input)) {
-    return yield* fail(
-      'A newer sakto wrote ' + target + '. Update this checkout, then run it again.',
-    );
-  }
-
   const manifest = yield* decodeManifest(input).pipe(
-    Effect.mapError((error) => fail('Invalid ownership manifest: ' + target + ' ' + error.message)),
+    Effect.mapError((error) =>
+      isNewerManifest(input)
+        ? fail('A newer sakto wrote ' + target + '. Update this checkout, then run it again.')
+        : fail('Invalid ownership manifest: ' + target + ' ' + error.message),
+    ),
   );
 
   for (const [name, entries] of Object.entries(manifest.skills)) {
