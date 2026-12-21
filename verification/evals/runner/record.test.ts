@@ -3,15 +3,15 @@ import { it } from '@effect/vitest';
 import { Effect, FileSystem, Struct } from 'effect';
 import { expect } from 'vitest';
 
-import { digest } from './bundle.ts';
 import { compare, readScorecards, score } from './record.ts';
 import { evidenceOf, gradingRevision, trialFormat } from './scorecard.ts';
 import type { Manifest, Trial } from './scorecard.ts';
-import { journeyRows } from './suite.ts';
+import { caseHash } from './version.ts';
 
 const runId = '0b8f5c3e-2a4d-4c6b-9e1f-3d5a7b9c1e2f';
 const journey = '# Journey\n\n| Case  | Request |\n| ----- | ------- |\n| Ready | Fix it. |\n';
-const cases = [{ id: 'Ready', turns: ['Fix it.'], files: {}, checks: null }];
+const suite = 'export const suite = {};\n';
+const cases = [{ id: 'Ready', turns: ['Fix it.'], files: {} }];
 
 const manifest: Manifest = {
   version: 1,
@@ -22,7 +22,7 @@ const manifest: Manifest = {
   skillCommit: 'abc',
   dirty: false,
   bundleHash: 'bundle',
-  caseHash: digest({ rows: journeyRows(journey), cases }),
+  caseHash: caseHash(journey, suite, cases),
   catalogHash: 'catalog',
   base: { kind: 'without' },
   harness: 'claude-code',
@@ -78,6 +78,7 @@ const evidence = Effect.fn('evidence')(function* (
   yield* files.makeDirectory(directory + '/trials', { recursive: true });
   yield* files.writeFileString(directory + '/manifest.json', JSON.stringify(frozen));
   yield* files.writeFileString(directory + '/journey.md', journey);
+  yield* files.writeFileString(directory + '/suite.ts', suite);
   yield* files.writeFileString(directory + '/cases.json', JSON.stringify(cases));
 
   for (const [index, item] of saved.entries()) {
@@ -156,7 +157,11 @@ it.live('refuses an unfinished run, a foreign trial and changed cases', () =>
 
     yield* files.writeFileString(changed.directory + '/journey.md', '# Edited\n');
 
-    const failures = yield* Effect.forEach([unfinished, foreign, changed], (run) =>
+    const older = yield* evidence();
+
+    yield* files.remove(older.directory + '/cases.json');
+
+    const failures = yield* Effect.forEach([unfinished, foreign, changed, older], (run) =>
       score(run.root, run.directory).pipe(Effect.flip),
     );
 
@@ -164,6 +169,7 @@ it.live('refuses an unfinished run, a foreign trial and changed cases', () =>
       'The run is unfinished. Missing trials: Ready [without] 1.',
       'Trials from another run: b.',
       'The saved cases do not match the manifest.',
+      'The run predates cases.json, so its cases cannot be checked. Run again.',
     ]);
   }).pipe(Effect.provide(NodeServices.layer)),
 );
@@ -258,5 +264,10 @@ it.live('compares the newest scorecard with the previous one or a stated baselin
     const missing = yield* compare(root, 'implement', 'gone').pipe(Effect.flip);
 
     expect(missing.message).toBe('implement has no scorecard for run gone.');
+
+    const newest = '33333333-2a4d-4c6b-9e1f-3d5a7b9c1e2f';
+    const itself = yield* compare(root, 'implement', newest).pipe(Effect.flip);
+
+    expect(itself.message).toBe('Run ' + newest + ' is the newest. Name an older one.');
   }).pipe(Effect.provide(NodeServices.layer)),
 );

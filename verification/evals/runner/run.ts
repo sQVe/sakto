@@ -29,6 +29,7 @@ export class InvalidRun extends Schema.TaggedError<InvalidRun, { readonly brand:
 const maxRepeats = 10;
 
 export const frozenJourney = 'journey.md';
+export const frozenSuite = 'suite.ts';
 export const frozenCases = 'cases.json';
 
 const flags = {
@@ -204,9 +205,10 @@ export const run = Effect.fn('run')(function* (root: string, suite: Suite, optio
   };
 
   yield* files.makeDirectory(directory + '/trials', { recursive: true });
-  const frozen = JSON.stringify(version.identity.cases);
+  const frozen = JSON.stringify(version.cases);
 
   yield* files.writeFileString(directory + '/' + frozenJourney, version.journey);
+  yield* files.writeFileString(directory + '/' + frozenSuite, version.source);
   yield* files.writeFileString(directory + '/' + frozenCases, frozen);
   yield* files.writeFileString(directory + '/manifest.json', JSON.stringify(manifest, null, 2));
   yield* Console.log('Evidence: ' + directory);

@@ -142,7 +142,7 @@ export const checkFreshness = Effect.fn('checkFreshness')(function* (root: strin
     const version = yield* skillVersion(root, suite);
 
     problems.push(
-      ...structure(skill, version.identity.rows, suite),
+      ...structure(skill, journeyRows(version.journey), suite),
       ...freshness({
         skill,
         bundleHash: version.bundleHash,

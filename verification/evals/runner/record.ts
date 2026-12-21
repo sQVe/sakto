@@ -1,7 +1,6 @@
 import { Console, Effect, FileSystem, Option, Schema, Struct } from 'effect';
 
-import { digest } from './bundle.ts';
-import { InvalidRun, frozenCases, frozenJourney } from './run.ts';
+import { InvalidRun, frozenCases, frozenJourney, frozenSuite } from './run.ts';
 import {
   blindPacket,
   cellKey,
@@ -18,7 +17,8 @@ import {
   verdictOf,
 } from './scorecard.ts';
 import type { Manifest, Scorecard, Trial } from './scorecard.ts';
-import { journeyRows, skillPattern } from './suite.ts';
+import { skillPattern } from './suite.ts';
+import { caseHash } from './version.ts';
 
 const strict = { onExcessProperty: 'error' } as const;
 
@@ -111,12 +111,19 @@ const readRun = Effect.fn('readRun')(function* (directory: string) {
     });
   }
 
+  if (!(yield* files.exists(directory + '/' + frozenCases))) {
+    return yield* new InvalidRun({
+      message: 'The run predates ' + frozenCases + ', so its cases cannot be checked. Run again.',
+    });
+  }
+
   const journey = yield* files.readFileString(directory + '/' + frozenJourney);
+  const source = yield* files.readFileString(directory + '/' + frozenSuite);
   const cases = yield* decodeCases(yield* files.readFileString(directory + '/' + frozenCases));
   const trials = yield* readTrials(directory);
   const problem = matchPlan(manifest, trials);
 
-  if (digest({ rows: journeyRows(journey), cases }) !== manifest.caseHash) {
+  if (caseHash(journey, source, cases) !== manifest.caseHash) {
     return yield* new InvalidRun({ message: 'The saved cases do not match the manifest.' });
   }
 
@@ -232,7 +239,13 @@ export const compare = Effect.fn('compare')(function* (
     });
   }
 
-  if (before === undefined || after === undefined || before === after) {
+  if (before !== undefined && before === after) {
+    return yield* new InvalidRun({
+      message: 'Run ' + before.runId + ' is the newest. Name an older one.',
+    });
+  }
+
+  if (before === undefined || after === undefined) {
     return yield* new InvalidRun({ message: skill + ' needs two scorecards to compare.' });
   }
 

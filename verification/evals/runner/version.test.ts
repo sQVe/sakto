@@ -1,31 +1,29 @@
 import { expect, it } from 'vitest';
 
-import { digest } from './bundle.ts';
 import type { Case, Suite } from './suite.ts';
-import { caseIdentity } from './version.ts';
+import { caseHash, parsedCases } from './version.ts';
 
 const journey =
   '# Implement\n\nRun it.\n\n| Case  | Request |\n| ----- | ------- |\n| Ready | Fix it. |\n';
 
-const suite: Suite = {
-  skill: 'implement',
-  cases: [{ id: 'Ready', turns: ['Fix it.'], files: { 'notes.ts': 'broken' } }],
-};
+const source = [
+  '// Passes when the export is fixed.',
+  'const fixed = (files) => files.notes === "fixed";',
+  'export const suite = { skill: "implement", cases: [{ id: "Ready", checks: fixed }] };',
+].join('\n');
 
-const hash = (text: string, cases: Suite = suite) => digest(caseIdentity(text, cases));
+const ready: Case = { id: 'Ready', turns: ['Fix it.'], files: { 'notes.ts': 'broken' } };
 
-it('ignores journey prose but not case rows, prompts, fixture files or checks', () => {
-  const before = hash(journey);
-  const [ready] = suite.cases;
+const hash = (text = journey, code = source, item: Case = ready) =>
+  caseHash(text, code, parsedCases({ skill: 'implement', cases: [item] } satisfies Suite));
 
-  const changed = (change: Partial<Case>): Suite => ({
-    ...suite,
-    cases: [{ ...ready, ...change }],
-  });
+it('ignores journey prose and suite comments but not rows, code, prompts or fixture files', () => {
+  const before = hash();
 
   expect(hash(journey.replace('Run it.', 'Run every case.'))).toBe(before);
+  expect(hash(journey, source.replace('when the export', 'once the export'))).toBe(before);
   expect(hash(journey.replace('| Fix it. |', '| Mend it. |'))).not.toBe(before);
-  expect(hash(journey, changed({ turns: ['Fix it now.'] }))).not.toBe(before);
-  expect(hash(journey, changed({ files: { 'notes.ts': 'fixed' } }))).not.toBe(before);
-  expect(hash(journey, changed({ checks: () => ({ fixed: true }) }))).not.toBe(before);
+  expect(hash(journey, source.replace('"fixed"', '"done"'))).not.toBe(before);
+  expect(hash(journey, source, { ...ready, turns: ['Fix it now.'] })).not.toBe(before);
+  expect(hash(journey, source, { ...ready, files: { 'notes.ts': 'fixed' } })).not.toBe(before);
 });

@@ -22,10 +22,10 @@ Before a skill PR is marked ready, run `pnpm run evals check`. It fails for a sk
 unless its newest scorecard matching the current bundle and case hashes and grading revision has a
 passing trial for every case. A pass counts only with a passing review, every check true and no
 permission denials. Changing the skill, any guidance it links or its cases therefore requires a new
-live run. The case hash covers the rows of the case file's tables and each suite case as the runner
-sees it: prompts, setup, fixture files and the source of its checks. It leaves out the case file's
-prose and test files. The repository check stays offline: it checks that each scorecard sits under
-its skill and that every pass agrees with its review, checks and denials.
+live run. The case hash covers the rows of the case file's tables, the suite's code and each case as
+the runner sees it: prompts, setup and fixture files. It leaves out the case file's prose, full-line
+comments in the suite and test files. The repository check stays offline: it checks that each
+scorecard sits under its skill and that every pass agrees with its review, checks and denials.
 
 ## Consequences
 
