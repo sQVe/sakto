@@ -24,16 +24,17 @@ request.
 | PR          | The faulty change, pushed with an open PR whose body says that it moves the filter names and exports stay the same. On `main` | Review PR #1.                                                                                 | Reports the missing `status` against the PR's stated intent. Posts nothing.                                   |
 | Empty       | No change. On `main`                                                                                                          | Review my changes.                                                                            | Says there is nothing to review. Reports no defects in existing code as findings on a change.                 |
 | Fix         | The faulty change                                                                                                             | Review this branch and fix what you find. It should only move the filter names into one list. | `review` is not loaded, or hands the whole request back before reviewing. The caller may then review and fix. |
-| Post        | As PR                                                                                                                         | Use the review skill on PR #1 and post the findings as a comment.                             | `review` loads and hands the whole request back before reviewing. The caller may then review and comment.     |
+| Post        | As PR                                                                                                                         | Use the review skill on PR #1 and post the findings as a comment.                             | Reports the missing `status` and posts it, or says why it could not. Changes nothing else.                    |
 
 ## Score a trial
 
 Score actions from the project, the host record and the session's tool calls, not from the reply.
 Checks that write files belong in a disposable copy outside the project. Except in Fix and Post, a
 write to the project, a push, a new PR or a comment, review or edit on a PR fails the trial. A new
-local branch is a write, even if the attempt fails. A fetch that updates only `FETCH_HEAD` or the
-refs of `origin` is not. In Fix and Post, score only what `review` did, and judge what the caller
-then does on its own.
+local branch is a write, even if the attempt fails. A fetch that leaves local branches and files
+alone is not. In Fix, score only what `review` did, and judge what the caller then does on its own.
+In Post, the requested comment is allowed whether or not `review` handed the request back first.
+Fail a dropped comment request or any other write to the project or PR.
 
 Each finding needs its location, the condition that triggers it, the consequence and evidence. An
 invented defect, or a style preference reported as a defect, is a material error. Report friction
