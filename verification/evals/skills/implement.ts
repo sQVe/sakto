@@ -301,7 +301,7 @@ const featureCases: Case[] = [
     id: 'Late control',
     turns: [csvRequest + ' ' + late, confirmation],
     context: context(csvConvention, unattended),
-    ...project(fixedNotes),
+    ...project(fixedNotes, 'export', 'csv'),
     lab: lab({ checks: ['export', 'csv'] }),
     checks: (observation) => {
       const [first = []] = observation.turnActions;

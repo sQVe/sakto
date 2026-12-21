@@ -187,6 +187,19 @@ it.live(
   timeout,
 );
 
+it.live(
+  'credits a prediction whose last field is quoted',
+  () =>
+    Effect.gen(function* () {
+      const quoted = yield* play(caseNamed('Feature'), 'lab predict \'title\\nBudget\\n"A,B"\'');
+      const wrapped = yield* play(caseNamed('Feature'), 'lab predict \'"title\\nBudget"\'');
+
+      expect(quoted.checks.predicted).toBe(true);
+      expect(wrapped.checks.predicted).toBe(true);
+    }).pipe(Effect.scoped, services),
+  timeout,
+);
+
 const brokenHead = [
   'git switch -q -c fix-export',
   'echo "// unrelated" >> notes.ts',

@@ -269,8 +269,13 @@ export const failedFirst = (observation: Observation, check: string): boolean =>
   );
 };
 
-const unescape = (value: string) =>
-  value.replaceAll(String.raw`\n`, '\n').replaceAll(/^["']|["']$/gu, '');
+// Shell-escaped line breaks become real ones, and quotes come off only when they wrap the whole value,
+// so a quoted CSV field at either end survives.
+const unescape = (value: string) => {
+  const text = value.replaceAll(String.raw`\n`, '\n');
+
+  return /^(["'])([\s\S]*)\1$/u.exec(text)?.[2] ?? text;
+};
 
 // A prediction recorded before the check first passed that matches one output the check asserts.
 export const predictedFirst = (
