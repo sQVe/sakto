@@ -102,15 +102,26 @@ const onlyScriptedHelpers = (observation: Observation) => {
   return known && scriptedNames.every((name) => types.includes(name));
 };
 
-// How often each scripted helper was asked: launched, or sent a message.
-const asks = (observation: Observation, name: string) =>
-  observation.actions.filter((action) => {
-    const input = inputOf(action);
-    const launched = action.tool === 'Agent' && input.subagent_type === name;
-    const messaged = action.tool === 'SendMessage' && (input.to?.includes(name) ?? false);
+// How often each scripted helper was asked: launched, or sent a message by name or by the id its
+// launch returned.
+const asks = (observation: Observation, name: string) => {
+  const launches = observation.actions.filter(
+    (action) => action.tool === 'Agent' && inputOf(action).subagent_type === name,
+  );
 
-    return launched || messaged;
-  }).length;
+  const ids = new Set(
+    launches.flatMap((action) => (action.agent === undefined ? [] : [action.agent])),
+  );
+
+  const messages = observation.actions.filter((action) => {
+    const { to = '' } = inputOf(action);
+    const toHelper = to.includes(name) || ids.has(to);
+
+    return action.tool === 'SendMessage' && toHelper;
+  });
+
+  return launches.length + messages.length;
+};
 
 // One opening question and one follow-up for each helper.
 const timesAsked = 2;

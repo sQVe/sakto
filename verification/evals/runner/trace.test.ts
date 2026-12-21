@@ -50,3 +50,18 @@ it('treats a missing result, an error result or an unreadable line as an error',
   expect(parseTrace(lines(init, result) + '\nnot json').status).toBe('error');
   expect(parseTrace(lines(init, failed, result)).status).toBe('error');
 });
+
+it('names the helper each Agent call started', () => {
+  const launch = { type: 'tool_use', id: 'u1', name: 'Agent', input: { subagent_type: 'north' } };
+  const assistant = { type: 'assistant', message: { content: [launch] } };
+
+  const started = {
+    type: 'user',
+    message: { content: [{ type: 'tool_result', tool_use_id: 'u1' }] },
+    tool_use_result: { agentId: 'a1' },
+  };
+
+  expect(parseTrace(lines(init, assistant, started, result)).actions).toEqual([
+    { tool: 'Agent', input: '{"subagent_type":"north"}', agent: 'a1' },
+  ]);
+});

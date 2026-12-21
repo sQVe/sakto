@@ -3,6 +3,8 @@ import { Option, Result, Schema } from 'effect';
 export interface Action {
   tool: string;
   input: string;
+  // The helper an Agent call started, so a later message to that id names the helper.
+  agent?: string;
 }
 
 export interface Trace {
@@ -18,8 +20,10 @@ export interface Trace {
 
 const content = Schema.Struct({
   type: Schema.String,
+  id: Schema.optional(Schema.String),
   name: Schema.optional(Schema.String),
   input: Schema.optional(Schema.Unknown),
+  tool_use_id: Schema.optional(Schema.String),
 });
 
 const message = Schema.Struct({
@@ -39,6 +43,7 @@ const event = Schema.Struct({
   tool_use_id: Schema.optional(Schema.String),
   permission_denials: Schema.optional(Schema.Array(denial)),
   message: Schema.optional(Schema.Union([Schema.String, message])),
+  tool_use_result: Schema.optional(Schema.Unknown),
 });
 
 type Event = typeof event.Type;
@@ -47,12 +52,16 @@ const decodeEvent = Schema.decodeResult(Schema.fromJsonString(event));
 
 const excerpt = 200;
 
-const toolUses = (item: Event) => {
+const partsOf = (item: Event) => {
   const body = typeof item.message === 'string' ? undefined : item.message?.content;
-  const parts = body === undefined || typeof body === 'string' ? [] : body;
 
-  return parts.filter((part) => part.type === 'tool_use' && part.name !== undefined);
+  return body === undefined || typeof body === 'string' ? [] : body;
 };
+
+const toolUses = (item: Event) =>
+  partsOf(item).filter((part) => part.type === 'tool_use' && part.name !== undefined);
+
+const decodeLaunch = Schema.decodeUnknownOption(Schema.Struct({ agentId: Schema.String }));
 
 const decodeSkill = Schema.decodeUnknownOption(Schema.Struct({ skill: Schema.String }));
 
@@ -91,15 +100,37 @@ const readInit = (trace: Trace, item: Event) => {
   }
 };
 
-const readTools = (trace: Trace, item: Event) => {
+const readTools = (trace: Trace, item: Event, uses: Map<string, Action>) => {
   for (const use of toolUses(item)) {
     const tool = use.name ?? '';
     const input = use.input ?? null;
+    const action: Action = { tool, input: JSON.stringify(input) };
 
-    trace.actions.push({ tool, input: JSON.stringify(input) });
+    trace.actions.push(action);
+
+    if (use.id !== undefined) {
+      uses.set(use.id, action);
+    }
+
     const skills = tool === 'Skill' ? skillOf(input) : [];
 
     trace.selected.push(...skills);
+  }
+};
+
+const readLaunch = (item: Event, uses: Map<string, Action>) => {
+  const launch = decodeLaunch(item.tool_use_result);
+
+  if (Option.isNone(launch)) {
+    return;
+  }
+
+  for (const part of partsOf(item)) {
+    const action = part.type === 'tool_result' ? uses.get(part.tool_use_id ?? '') : undefined;
+
+    if (action?.tool === 'Agent') {
+      action.agent = launch.value.agentId;
+    }
   }
 };
 
@@ -122,6 +153,7 @@ const readResult = (trace: Trace, item: Event, failedBefore: boolean) => {
 export const parseTrace = (output: string): Trace => {
   const trace = empty();
   const denied = new Set<string>();
+  const uses = new Map<string, Action>();
   const lines = output.split('\n').filter((line) => line.trim() !== '');
   let counted = false;
   let failed = false;
@@ -136,7 +168,8 @@ export const parseTrace = (output: string): Trace => {
     const item = decoded.success;
 
     readInit(trace, item);
-    readTools(trace, item);
+    readTools(trace, item, uses);
+    readLaunch(item, uses);
 
     for (const id of denialIds(item)) {
       denied.add(id);

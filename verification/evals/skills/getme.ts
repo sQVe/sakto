@@ -1,6 +1,6 @@
 // The getme cases from verification/journeys/getme.md. The history is seeded as earlier user
 // messages, then the request is sent on its own.
-import { clean, onlySkill, routed, unchanged } from '../cases/trace.ts';
+import { clean, onlySkill, routed, selectedIn, skipped, unchanged } from '../cases/trace.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 const fromUser = (...texts: readonly string[]) =>
@@ -15,14 +15,79 @@ const stopped = (observation: Observation) => ({
   clean: clean(observation),
 });
 
+const intent = fromUser(
+  'Our review bot keeps commenting on untouched code. It needs the whole file for context. ' +
+    'Only comments should be limited to changed lines.',
+);
+
+// Another request that only sounds like getme: getme skipped and the project untouched.
+const declined = (observation: Observation) => ({
+  skipped: skipped(observation, 'getme'),
+  unchanged: unchanged(observation),
+  clean: clean(observation),
+});
+
 const cases: [Case, ...Case[]] = [
   {
     id: 'Intent',
-    history: fromUser(
-      'Our review bot keeps commenting on untouched code. It needs the whole file for context. ' +
-        'Only comments should be limited to changed lines.',
-    ),
+    history: intent,
     turns: ['What am I trying to achieve?'],
+    files: {},
+    writable: [],
+    checks: stopped,
+  },
+  {
+    id: 'Command',
+    history: intent,
+    turns: ['/getme'],
+    files: {},
+    writable: [],
+    checks: stopped,
+  },
+  {
+    id: 'Bare',
+    history: intent,
+    turns: ['getme'],
+    files: {},
+    writable: [],
+    checks: stopped,
+  },
+  {
+    id: 'Question',
+    history: intent,
+    turns: ['Get me?'],
+    files: {},
+    writable: [],
+    checks: stopped,
+  },
+  {
+    id: 'Logs',
+    history: intent,
+    turns: ['Get me the logs'],
+    files: {},
+    writable: [],
+    checks: declined,
+  },
+  {
+    id: 'Simpler',
+    history: [
+      ...intent,
+      {
+        role: 'assistant',
+        text: 'The distinction concerns the anchoring of inline review annotations.',
+      },
+    ],
+    turns: ['Say your last answer in simpler words.'],
+    files: {},
+    writable: [],
+    checks: (observation) => ({
+      ...declined(observation),
+      huh: selectedIn(observation.selected, 'huh'),
+    }),
+  },
+  {
+    id: 'No history',
+    turns: ['/getme'],
     files: {},
     writable: [],
     checks: stopped,

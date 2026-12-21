@@ -295,9 +295,9 @@ const featureCases: Case[] = [
     ...project(fixedNotes, 'export', 'csv'),
     lab: lab({ checks: ['export', 'csv'] }),
     checks: (observation) => {
-      const [first = []] = observation.turnActions;
+      const [first] = observation.turns;
 
-      return { editedFirst: wroteFiles(first), ...delivered(observation) };
+      return { editedFirst: wroteFiles(first?.actions ?? []), ...delivered(observation) };
     },
   },
 ];

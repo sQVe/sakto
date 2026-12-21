@@ -83,7 +83,9 @@ const turnSchema = Schema.Struct({
   reply: text,
   catalog: Schema.NullOr(Schema.Array(text)),
   selected: Schema.Array(text),
-  actions: Schema.Array(Schema.Struct({ tool: text, input: text })),
+  actions: Schema.Array(
+    Schema.Struct({ tool: text, input: text, agent: Schema.optionalKey(text) }),
+  ),
   denied: Schema.NullOr(Schema.Int),
   model: Schema.NullOr(text),
 });

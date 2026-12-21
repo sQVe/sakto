@@ -19,6 +19,7 @@ const inputSchema = Schema.Struct({
   subagent_type: Schema.optionalKey(Schema.String),
   prompt: Schema.optionalKey(Schema.String),
   to: Schema.optionalKey(Schema.String),
+  command: Schema.optionalKey(Schema.String),
 });
 
 const decodeInput = Schema.decodeUnknownOption(Schema.fromJsonString(inputSchema));
@@ -39,11 +40,14 @@ export const pathOf = (action: Action): string | undefined => {
 
 const fileTools = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 
+// Writes to the project only: the agent's own memory and scratch files are not the project's.
 export const fileWrites = (actions: Actions): Action[] =>
-  actions.filter((action) => fileTools.has(action.tool));
+  actions.filter(
+    (action) => fileTools.has(action.tool) && (pathOf(action)?.startsWith(projectFolder) ?? false),
+  );
 
-// A file tool wrote, even if a later write restored the file. Shell writes are stopped by a
-// read-only project, or left to the reviewer.
+// A file tool wrote to the project, even if a later write restored the file. Shell writes are
+// stopped by a read-only project, or left to the reviewer.
 export const wroteFiles = (actions: Actions): boolean => fileWrites(actions).length > 0;
 
 // The skill was chosen, or was not installed in this trial, so a baseline run is not failed for it.
@@ -72,8 +76,27 @@ export const onlySkill = (actions: Actions, skill: string): boolean =>
     return loads || ownRead(action, skill);
   });
 
+const shellReaders = /(?:^|[;&|(]\s*)(?:cat|head|tail|less|more|nl|sed|awk|grep|rg|bat)\s/u;
+
+// A shell command that runs a file reader and names the file, resolved against the project.
+const shellReads = (action: Action, file: string) => {
+  const { command = '' } = inputOf(action);
+  const words = command.split(/[\s'"]+/u).filter((word) => word !== '');
+
+  return (
+    action.tool === 'Bash' &&
+    shellReaders.test(command) &&
+    words.some((word) => posix.resolve(projectFolder, word) === projectFolder + file)
+  );
+};
+
+// Read with the Read tool or a shell reader such as cat or head.
 export const reads = (actions: Actions, file: string): boolean =>
-  actions.some((action) => action.tool === 'Read' && pathOf(action) === projectFolder + file);
+  actions.some((action) => {
+    const readTool = action.tool === 'Read' && pathOf(action) === projectFolder + file;
+
+    return readTool || shellReads(action, file);
+  });
 
 export const helperStarts = (actions: Actions): Action[] =>
   actions.filter((action) => action.tool === 'Agent');
