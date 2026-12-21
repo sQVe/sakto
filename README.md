@@ -45,10 +45,11 @@ pnpm sakto install -d ~/.agents/skills
 
 Omit skill names to install all skills. To install only some skills, name them. For example, preview
 with `pnpm sakto install -d ~/.agents/skills -n investigate huh`. Remove `-n` to apply the changes.
-Run `pnpm sakto update -d ~/.agents/skills` to update the skills a directory already holds. On
-`main`, a `git pull` that merges or fast-forwards does this for you, unless the checkout has
-uncommitted changes. It updates `~/.agents/skills`, `~/.claude*/skills`, `~/.codex*/skills` and
-`~/.gemini/config/skills`.
+Run `pnpm sakto update -d ~/.agents/skills` to update the skills a directory already holds. If you
+installed without skill names, the update also adds skills new to the checkout. Rerun the install
+without skill names to give an existing directory that behavior. On `main`, a `git pull` that merges
+or fast-forwards does this for you, unless the checkout has uncommitted changes. It updates
+`~/.agents/skills`, `~/.claude*/skills`, `~/.codex*/skills` and `~/.gemini/config/skills`.
 
 Sakto copies [linked guidance](docs/development.md#link-shared-guidance) into each skill. You can
 move the checkout after installation. Keep `.sakto.json` in the destination. It records file

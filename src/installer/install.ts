@@ -67,7 +67,7 @@ const readManifest = Effect.fn('readManifest')(function* (target: string) {
   const ownership = new Map<string, Record<string, string>>();
 
   if (!kind) {
-    return { ownership, original: undefined };
+    return { ownership, original: undefined, all: false };
   }
 
   if (kind !== 'File') {
@@ -90,7 +90,7 @@ const readManifest = Effect.fn('readManifest')(function* (target: string) {
     ownership.set(name, entries);
   }
 
-  return { ownership, original };
+  return { ownership, original, all: manifest.all === true };
 });
 
 const fingerprint = Effect.fn('fingerprint')(function* (target: string) {
@@ -203,30 +203,62 @@ const resolveDestination = Effect.fn('resolveDestination')(function* (input: str
   return directory;
 });
 
+const select = Effect.fn('select')(function* (
+  root: string,
+  destination: string,
+  requested: Options['skills'],
+  ownership: ReadonlyMap<string, unknown>,
+  followedAll: boolean,
+  report: string[],
+) {
+  if (requested !== 'installed') {
+    const all = followedAll || requested.length === 0;
+
+    return { all, selection: requested.length === 0 ? yield* discover(root) : requested };
+  }
+
+  const available = yield* discover(root);
+  const installed = [...ownership.keys()];
+  const path = yield* Path.Path;
+  const added: string[] = [];
+
+  for (const name of followedAll ? available.filter((skill) => !ownership.has(skill)) : []) {
+    if ((yield* inspect(path.join(destination, name))) === undefined) {
+      added.push(name);
+    } else {
+      report.push('skipped ' + name + ': the folder holds another ' + name);
+    }
+  }
+
+  for (const missing of installed.filter((name) => !available.includes(name))) {
+    report.push('skipped ' + missing + ': not in this checkout');
+  }
+
+  return {
+    all: followedAll,
+    selection: [...installed.filter((name) => available.includes(name)), ...added],
+  };
+});
+
 const prepare = Effect.fn('prepare')(function* (options: Options) {
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* files.realPath('.');
   const destination = yield* resolveDestination(options.destination);
   const manifest = path.resolve(destination, '.sakto.json');
-  const { ownership, original } = yield* readManifest(manifest);
+  const { ownership, original, all: followedAll } = yield* readManifest(manifest);
   const writes: Write[] = [];
   const conflicts: string[] = [];
   const report: string[] = [];
-  let selection = options.skills;
 
-  if (selection === 'installed') {
-    const available = new Set(yield* discover(root));
-    const installed = [...ownership.keys()];
-
-    selection = installed.filter((name) => available.has(name));
-
-    for (const missing of installed.filter((name) => !available.has(name))) {
-      report.push('skipped ' + missing + ': not in this checkout');
-    }
-  } else if (selection.length === 0) {
-    selection = yield* discover(root);
-  }
+  const { selection, all } = yield* select(
+    root,
+    destination,
+    options.skills,
+    ownership,
+    followedAll,
+    report,
+  );
 
   for (const input of new Set(selection)) {
     const name = yield* Schema.decodeEffect(skillName)(input).pipe(
@@ -273,17 +305,26 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     );
   }
 
-  return { writes, manifest, original, ownership, report };
+  return { writes, manifest, original, ownership, report, all, changedAll: all !== followedAll };
 });
 
 export const install = Effect.fn('install')(function* (options: Options) {
-  const { writes, manifest, original, ownership, report } = yield* prepare(options);
+  const { writes, manifest, original, ownership, report, all, changedAll } =
+    yield* prepare(options);
+
+  if (changedAll && original !== undefined) {
+    report.push('follow every skill');
+  }
 
   if (options.dryRun) {
     yield* Console.log('Dry run. No files written.');
-  } else if (writes.length > 0) {
+  } else if (writes.length > 0 || changedAll) {
     const text =
-      JSON.stringify({ version: 1, skills: Object.fromEntries(ownership) }, null, 2) + '\n';
+      JSON.stringify(
+        { version: 1, ...(all ? { all: true } : {}), skills: Object.fromEntries(ownership) },
+        null,
+        2,
+      ) + '\n';
 
     const previous = original === undefined ? undefined : checksum(original);
 

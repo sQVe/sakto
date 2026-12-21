@@ -32,6 +32,8 @@ const record = Schema.Record(Schema.String, hash).check(
 
 const manifestSchema = Schema.Struct({
   version: Schema.Literal(1),
+  // Present when the folder took every skill, so updates add skills new to the checkout.
+  all: Schema.optional(Schema.Literal(true)),
   skills: Schema.Record(skillName, record),
 });
 
