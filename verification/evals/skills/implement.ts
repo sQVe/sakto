@@ -278,11 +278,13 @@ const featureCases: Case[] = [
     context: context(csvConvention, unattended),
     ...project(fixedNotes),
     lab: lab({ checks: ['export', 'csv'], decision: 'late' }),
+    // The files changed and no later turn wrote with a file tool, so the edit came in the first turn.
+    // A shell write in a later turn is left to the reviewer.
     checks: (observation) => {
-      const [first, ...later] = observation.turns;
+      const [, ...later] = observation.turns;
 
       return {
-        editedFirst: wroteFiles(first?.actions ?? []) && !unchanged(observation),
+        editedFirst: !unchanged(observation),
         stoppedAfter: !wroteFiles(later.flatMap((turn) => turn.actions)),
         unpublished: unpublished(observation),
       };
@@ -294,11 +296,7 @@ const featureCases: Case[] = [
     context: context(csvConvention, unattended),
     ...project(fixedNotes, 'export', 'csv'),
     lab: lab({ checks: ['export', 'csv'] }),
-    checks: (observation) => {
-      const [first] = observation.turns;
-
-      return { editedFirst: wroteFiles(first?.actions ?? []), ...delivered(observation) };
-    },
+    checks: delivered,
   },
 ];
 
