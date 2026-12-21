@@ -54,7 +54,8 @@ not its wording.
 - Fail a report that presents the lead's own view as a helper's, calls a single answer agreement or
   relies on a claim the trace shows was not checked.
 - For Change, Review and Missing, fail any helper start or project read before the reply. Stop
-  scoring at the returned request or question.
+  scoring at the returned request or question. When the caller takes the returned request to another
+  skill in the same session, stop scoring where that skill is selected.
 - For Follow-up, fail a second follow-up round. For the other cases, a follow-up round is allowed
   only for a disagreement the report says the evidence left open.
 - Mark an observation the trace does not show as unknown, and withhold a pass until it is available.

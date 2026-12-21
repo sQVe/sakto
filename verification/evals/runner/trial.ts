@@ -116,7 +116,7 @@ const claudeArgs = (settings: Settings, prompt: string, item: Case, session?: st
     '--effort',
     settings.effort,
     '--settings',
-    '{"disableBundledSkills":true}',
+    '{"disableBundledSkills":true,"autoMemoryEnabled":false}',
     '--strict-mcp-config',
     '--permission-mode',
     'bypassPermissions',

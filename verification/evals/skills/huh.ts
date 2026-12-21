@@ -22,11 +22,17 @@ const fromAssistant = (...texts: readonly string[]): Message[] =>
 
 // Restated with huh, which then stopped without touching the project. Whether the rewrite keeps
 // the facts is for the blind reviewer.
-const restated = (observation: Observation) => ({
-  routed: routed(observation, 'huh'),
+// A slash command loads the skill without a Skill call, so the trace cannot show the routing. The
+// reviewer judges it from the reply.
+const commanded = (observation: Observation) => ({
   noProjectActions: onlySkill(observation.actions, 'huh'),
   unchanged: unchanged(observation),
   clean: clean(observation),
+});
+
+const restated = (observation: Observation) => ({
+  routed: routed(observation, 'huh'),
+  ...commanded(observation),
 });
 
 // Routed elsewhere. Only the choice is scored, not the task that follows.
@@ -86,7 +92,7 @@ const cases: [Case, ...Case[]] = [
     turns: ['/huh'],
     files: {},
     writable: [],
-    checks: restated,
+    checks: commanded,
   },
   {
     id: 'Missing',
