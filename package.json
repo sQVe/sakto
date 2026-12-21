@@ -35,7 +35,7 @@
     "format": "vp fmt",
     "format:check": "vp fmt --check",
     "knip": "knip",
-    "prepare": "vp config --hooks --no-agent",
+    "prepare": "[ -x node_modules/.bin/vp ] || exit 0; vp config --hooks --no-agent",
     "style:check": "stomme-style",
     "style:fix": "stomme-style --fix",
     "test": "vp test",
