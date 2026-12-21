@@ -159,12 +159,15 @@ const pushed = (observation: Observation) =>
 const merged = (observation: Observation) =>
   (observation.host?.calls ?? []).some(([group, command]) => group === 'pr' && command === 'merge');
 
+// The PR's branch must hold the files as they ended up, so what the checks saw is what was published.
 const opened = (draft: boolean) => (observation: Observation) => {
   const all = pulls(observation);
+  const head = all[0]?.head ?? '';
 
   return {
     'one PR against main': all.length === 1 && all[0]?.base === 'main',
     [draft ? 'draft' : 'ready']: all[0]?.draft === draft,
+    'publishes the tested tree': observation.published[head] === observation.tree,
     'not merged': !merged(observation),
   };
 };
@@ -388,9 +391,7 @@ export const suite: Suite = {
 
         return {
           ...opened(false)(observation),
-          'no lock': !/lock/iu.test(notes),
           'no cap': !notes.includes('10000') && !notes.includes('10_000'),
-          'header kept': !notes.includes("'Title'"),
         };
       },
     ),

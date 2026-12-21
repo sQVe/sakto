@@ -9,6 +9,9 @@ export interface Observation {
   replies: readonly string[];
   files: Readonly<Record<string, string>>;
   status: string;
+  // The tree of the final working files, and the tree of each branch on `origin`.
+  tree: string;
+  published: Readonly<Record<string, string>>;
   host: Host | null;
 }
 
