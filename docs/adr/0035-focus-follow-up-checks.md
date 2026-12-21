@@ -5,9 +5,9 @@
 
 ## Context
 
-Starting a fresh review after every fix can keep a change open indefinitely. Each repair to written
-guidance can also open new cases, so findings never run out. A fix can also leave more complexity
-than its bug is worth: an obscure bug can be better than a large refactor.
+Starting a fresh review after every fix can keep a change open indefinitely, and each repair to
+written guidance can open new cases, so findings never run out. A fix can also add more complexity
+than the bug is worth: leaving an obscure bug can be better than a large refactor.
 
 ## Decision
 
@@ -17,9 +17,10 @@ leaves behind. The effort of writing the fix does not count, because code is che
 yes now or no for good, with no backlog.
 
 Explicit requirements are always met. Serious harm, such as a security hole or permanent data loss,
-is fixed or returned to the user, however rare or costly to fix. A reviewer reports a finding even
-when its fix looks costly, because the author or user makes that choice. A PR may be ready with a
-known bug left in on purpose, as long as the agent tells the user about it.
+is fixed or returned to the user, however rare or costly. A reviewer notes when a trigger is rare
+and reports a finding even when its fix looks costly, because the author or user makes that choice.
+A PR may be ready with a known bug left in on purpose, as long as the agent tells the user about it
+and why.
 
 Check each repair and the behavior it affects. Consider another broad review only if the repair
 substantially expands the scope. When only a platform setting can prevent a failure, such as a race,

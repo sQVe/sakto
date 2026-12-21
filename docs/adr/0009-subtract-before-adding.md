@@ -39,7 +39,7 @@ following [Stomme ADR 0042](../stomme/shared/adr/0042-review-signals.md).
 
 A deletion quota rewards smaller diffs even when the new behavior needs more code.
 
-Fixing every structural problem can cost more complexity than it removes. Only reporting them leaves
+Fixing every structural problem can add more complexity than it removes. Only reporting them leaves
 harm worth fixing in the merged code. A separate structure pass, like Fyr's `structure` skill,
 repeats the review ([ADR 0051](./0051-proportional-review.md)) and adds a skill to install and
 route.
