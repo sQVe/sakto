@@ -3,7 +3,7 @@ import { Console, Effect, FileSystem, Path, Schema } from 'effect';
 import { checkKeys } from '../checkKeys.ts';
 import { bundleSkill, readSource } from '../guidance.ts';
 import { decodeManifest, isNewerManifest, manifestVersion, skillName } from './manifest.ts';
-import { checksum, planSkill } from './plan.ts';
+import { checksum, planRemoval, planSkill } from './plan.ts';
 
 interface Write {
   target: string;
@@ -147,6 +147,13 @@ export const release = Effect.fn('release')(function* (directory: string) {
   }
 });
 
+// A parent swapped for a link since planning fails the check instead of being followed.
+const releaseChecked = Effect.fn('releaseChecked')(function* (directory: string) {
+  if ((yield* inspect(directory)) === 'Directory') {
+    yield* release(directory);
+  }
+});
+
 // Planning saw no folder for a new skill. Creating each one exclusively keeps another tool's folder,
 // made since then, from receiving this bundle.
 export const reserve = Effect.fn('reserve')(function* (
@@ -263,9 +270,16 @@ const select = Effect.fn('select')(function* (
   ownership: ReadonlyMap<string, unknown>,
   report: string[],
 ) {
-  const available = yield* discover(root);
-  const installed = [...ownership.keys()];
   const path = yield* Path.Path;
+  const available = yield* discover(root);
+
+  if (available.length === 0) {
+    return yield* fail(
+      'No skills in ' + path.join(root, 'skills') + '. Run sakto from its checkout.',
+    );
+  }
+
+  const installed = [...ownership.keys()];
   const added: string[] = [];
 
   for (const name of available.filter((skill) => !ownership.has(skill))) {
@@ -297,29 +311,39 @@ const folders = (directory: string, files: Iterable<string>) => {
   return [...found].toSorted((left, right) => right.length - left.length);
 };
 
-const planRemoval = Effect.fn('planRemoval')(function* (
+const removeSkill = Effect.fn('removeSkill')(function* (
+  root: string,
   directory: string,
   previous: Record<string, string>,
 ) {
   const path = yield* Path.Path;
-  const kind = yield* inspect(directory);
-  const plan = kind === undefined ? undefined : yield* observe(directory, previous, {});
+  const name = path.basename(directory);
 
-  if (plan?.action === 'conflict') {
-    return {
-      conflicts: plan.paths.map((file) => path.join(directory, file)),
-      writes: [],
-      emptied: [],
-    };
+  // A skill folder without its entry may be an incomplete checkout, not a dropped skill.
+  if ((yield* inspect(path.join(root, 'skills', name))) !== undefined) {
+    return yield* fail('skills/' + name + ' in this checkout has no SKILL.md');
   }
 
-  const writes = (plan?.writes ?? []).map((write) => ({
-    target: path.join(directory, write.file),
-    previous: write.previous,
-    text: undefined,
-  }));
+  const kind = yield* inspect(directory);
+  const observed = new Map<string, string | null | undefined>();
 
-  return { conflicts: [], writes, emptied: folders(directory, Object.keys(previous)) };
+  if (kind === 'Directory') {
+    for (const file of Object.keys(previous)) {
+      observed.set(file, yield* fingerprint(path.join(directory, file)));
+    }
+  }
+
+  const { conflicts, removals } = planRemoval(kind, previous, observed);
+
+  return {
+    conflicts: conflicts.map((file) => path.join(directory, file)),
+    writes: removals.map(({ file, previous: hash }) => ({
+      target: path.join(directory, file),
+      previous: hash,
+      text: undefined,
+    })),
+    emptied: conflicts.length > 0 ? [] : folders(directory, Object.keys(previous)),
+  };
 });
 
 const prepare = Effect.fn('prepare')(function* (options: Options) {
@@ -330,6 +354,7 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
   const manifest = path.resolve(destination, '.sakto.json');
   const { ownership, original } = yield* readManifest(manifest);
   const writes: Write[] = [];
+  const removals: Write[] = [];
   const conflicts: string[] = [];
   const report: string[] = [];
   const reservations: string[] = [];
@@ -337,12 +362,16 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
   const { selection, removed } = yield* select(root, destination, ownership, report);
 
   for (const name of removed) {
-    const removal = yield* planRemoval(path.resolve(destination, name), ownership.get(name) ?? {});
+    const removal = yield* removeSkill(
+      root,
+      path.resolve(destination, name),
+      ownership.get(name) ?? {},
+    );
 
     conflicts.push(...removal.conflicts);
 
     if (removal.conflicts.length === 0) {
-      writes.push(...removal.writes);
+      removals.push(...removal.writes);
       emptied.push(...removal.emptied);
       ownership.delete(name);
       report.push('remove ' + name);
@@ -403,6 +432,7 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     ownership,
     report,
     changed: writes.length > 0 || removed.length > 0,
+    removals,
     destination,
     reservations,
     emptied,
@@ -420,6 +450,7 @@ export const install = Effect.fn('install')(function* (options: Options) {
     destination,
     reservations,
     emptied,
+    removals,
   } = yield* prepare(options);
 
   if (options.dryRun) {
@@ -431,15 +462,22 @@ export const install = Effect.fn('install')(function* (options: Options) {
 
     const previous = original === undefined ? undefined : checksum(original);
 
-    yield* reserve(destination, reservations);
-
-    for (const write of writes) {
+    // Removals finish first, so a failure leaves only removals for a retry to resume.
+    for (const write of removals) {
       yield* apply(write);
     }
 
     for (const directory of emptied) {
-      yield* Effect.ignore(release(directory));
+      yield* releaseChecked(directory);
     }
+
+    const reserved = yield* reserve(destination, reservations);
+
+    yield* Effect.forEach(writes, (write) => apply(write), { discard: true }).pipe(
+      Effect.onError(() =>
+        Effect.forEach(reserved, (directory) => Effect.ignore(releaseChecked(directory))),
+      ),
+    );
 
     yield* apply({ target: manifest, text, previous });
   }

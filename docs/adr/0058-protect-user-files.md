@@ -10,9 +10,9 @@ A skill name may already belong to another tool. Users may also edit installed f
 ## Decision
 
 Track which files `sakto` installed and whether they changed. Before writing, stop and report local
-edits and missing files in installed skills. Skip and report a new skill whose folder name an
-unrelated folder or another tool's link already uses. Removing a skill deletes only unchanged files
-owned by `sakto`.
+edits and missing files in installed skills the checkout still has. Skip and report a new skill
+whose folder name an unrelated folder or another tool's link already uses. Removing a skill deletes
+only unchanged files owned by `sakto`, and counts its missing files as removed.
 
 ## Consequences
 

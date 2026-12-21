@@ -424,7 +424,7 @@ it.live(
       expect(yield* files.exists(inspect + '/SKILL.md')).toBe(true);
       expect(yield* files.readFileString(manifest)).toBe(before);
 
-      yield* files.writeFileString(note, 'Read only.');
+      yield* files.remove(note);
       yield* files.writeFileString(inspect + '/playbooks/mine.md', 'mine');
       const removed = yield* run('-d', destination);
       expect(removed).toMatchObject({ status: 0, error: '' });
@@ -456,6 +456,33 @@ it.live(
       expect(result).toMatchObject({ status: 0, error: '' });
       expect(result.output).toContain('remove inspect');
       expect(yield* files.readFileString(manifest)).not.toContain('inspect');
+    }).pipe(Effect.provide(NodeServices.layer)),
+  20000,
+);
+
+it.live(
+  'removes nothing when the checkout looks incomplete',
+  () =>
+    Effect.gen(function* () {
+      const { run, root, destination, files } = yield* fixture();
+      expect((yield* run('-d', destination)).status).toBe(0);
+      const manifest = destination + '/.sakto.json';
+      const before = yield* files.readFileString(manifest);
+      yield* files.remove(root + '/skills/inspect/SKILL.md');
+
+      const partial = yield* run('-d', destination);
+      expect(partial.status).toBe(1);
+      expect(partial.error).toContain('skills/inspect');
+
+      yield* files.remove(root + '/skills', { recursive: true });
+      yield* files.makeDirectory(root + '/skills');
+      const empty = yield* run('-d', destination);
+      expect(empty.status).toBe(1);
+      expect(empty.error).toContain('No skills');
+
+      expect(yield* files.readFileString(manifest)).toBe(before);
+      expect(yield* files.exists(destination + '/inspect/SKILL.md')).toBe(true);
+      expect(yield* files.exists(destination + '/plain/SKILL.md')).toBe(true);
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
 );

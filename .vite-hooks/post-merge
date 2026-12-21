@@ -8,6 +8,9 @@ skip() {
 # Other branches and uncommitted edits can hold unfinished skills, which must not go live.
 [ "$(git symbolic-ref --quiet HEAD)" = refs/heads/main ] || exit 0
 
+# A sparse checkout lacks skills that are still on main, and the sync would remove them.
+[ "$(git config --bool core.sparseCheckout)" != true ] || skip "the checkout is sparse" 0
+
 changes=$(git status --porcelain --untracked-files=normal) || skip "git status failed" 1
 [ -z "$changes" ] || skip "the checkout has uncommitted changes" 0
 

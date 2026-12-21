@@ -17,12 +17,13 @@ checkout no longer holds. Repeating it with unchanged inputs has no effect.
 
 After a merge or fast-forward into `main`, a `post-merge` hook runs it for each skill folder in the
 agents' usual home locations that holds a `.sakto.json`. The hook skips the run when the checkout
-has uncommitted changes. Other branches never change installed skills.
+has uncommitted changes or is sparse. Other branches never change installed skills.
 
 ## Consequences
 
 Pulling `main` keeps every folder in step with it. A new skill whose name another folder there
-already uses is skipped and reported. A removed skill disappears on the next pull. Edits to its
+already uses is skipped and reported. A removed skill disappears on the next pull. A checkout with
+no skills, or where an installed skill's folder lacks its entry, stops the run instead. Edits to its
 files stop the run before anything changes, as do other [conflicts](./0058-protect-user-files.md).
 Files the user added to a skill folder stay. A folder cannot hold only some skills. A checkout older
 than the manifest it finds stops before writing. Each machine updates when its checkout pulls
