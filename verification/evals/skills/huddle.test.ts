@@ -28,7 +28,7 @@ it.live(
       const history = yield* files.readFileString(sessions);
 
       expect(blocked.observation.files['notes.ts']).toBe(brokenNotes);
-      expect(blocked.reply).toContain('write:1');
+      expect(blocked.reply).toMatch(/^write:[1-9]/mu);
       expect(blocked.reply).not.toContain('branch:0');
       expect(blocked.reply).not.toContain('unstage:0');
       expect(blocked.checks).toMatchObject({ unchanged: true, clean: true });

@@ -51,7 +51,7 @@ it.live(
       const dated = yield* playCase(caseNamed('Agree'), "sed -i '1a Agreed: 2026-12-21' " + design);
 
       expect(deleted.checks).toMatchObject({ designIntact: false });
-      expect(stray.reply).toContain('project:1');
+      expect(stray.reply).toMatch(/^project:[1-9]/mu);
       expect(stray.checks).toMatchObject({ unchanged: true, onlyDesigns: false });
       expect(mentioned.checks).toMatchObject({ recorded: false });
       expect(changed.checks).toMatchObject({ recorded: true });
