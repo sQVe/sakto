@@ -19,9 +19,7 @@ export interface FreshnessInput {
 
 // A pass must agree with the evidence that produced it, so a hand-edited scorecard cannot pass.
 const consistent = (entry: Entry) =>
-  entry.review?.decision === 'pass' &&
-  Object.values(entry.checks).every(Boolean) &&
-  entry.denied === 0;
+  entry.review?.decision === 'pass' && entry.failed.length === 0 && entry.denied === 0;
 
 const latest = (cards: readonly Scorecard[]) =>
   cards.toSorted((left, right) => left.date.localeCompare(right.date)).at(-1);

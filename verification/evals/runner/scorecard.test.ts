@@ -88,11 +88,10 @@ const card = (changes: Partial<Scorecard>, verdict: Scorecard['trials'][number][
     config: 'skill' as const,
     repeat: 1,
     verdict,
-    checks: {},
+    failed: [],
     review: null,
     selected: true,
     denied: 0,
-    model: null,
   };
 
   return {

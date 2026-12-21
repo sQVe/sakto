@@ -12,8 +12,8 @@ skill from changing without a rerun. A model upgrade left no earlier result to c
 
 After a live run is reviewed, commit a small scorecard to `verification/evals/results/<skill>/`. It
 records the skill commit, hashes of the skill bundle and of its cases, the harness, CLI version,
-model, effort, grading revision, a hash of every installed skill and each trial's verdict and
-review. Keep the run's plan, traces, patches and reviews outside Git in
+model, effort, grading revision, a hash of every installed skill and each trial's verdict, failed
+checks and review. Keep the run's plan, traces, patches and reviews outside Git in
 `~/.local/share/sakto/evidence/`, with a copy of the cases as they ran. Redact the login's secrets
 from saved output, and never save a profile or login file there. Scoring refuses a run with missing,
 extra or foreign trials, or whose saved cases no longer match its manifest.

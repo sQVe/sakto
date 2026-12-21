@@ -17,11 +17,10 @@ const entry = (
   config,
   repeat: 1,
   verdict,
-  checks: { exported: true },
+  failed: [],
   review: verdict === 'pass' ? { decision: 'pass' as const, reason: 'Matches.' } : null,
   selected: true,
   denied: 0,
-  model: null,
 });
 
 const card = (trials: Scorecard['trials'], changes: Partial<Scorecard> = {}): Scorecard => ({
@@ -99,7 +98,7 @@ it('judges only the newest scorecard for the current version', () => {
 
 it('rejects a pass that disagrees with its review, checks or denials', () => {
   const unreviewed = { ...entry('pass'), review: null };
-  const failedCheck = { ...entry('pass'), checks: { exported: false } };
+  const failedCheck = { ...entry('pass'), failed: ['exported'] };
   const unknownDenials = { ...entry('pass'), denied: null };
 
   for (const forged of [unreviewed, failedCheck, unknownDenials]) {

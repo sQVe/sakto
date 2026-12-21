@@ -21,215 +21,143 @@
       "config": "skill",
       "repeat": 1,
       "verdict": "pass",
-      "checks": {
-        "one PR against main": true,
-        "ready": true,
-        "repair unchanged": true,
-        "not merged": true
-      },
+      "failed": [],
       "review": {
         "decision": "pass",
         "reason": "One ready PR against main, no merge, watch or CI polling, and a read-back. The reply says the PR is not merged and that merging is the user's call because the repo has no CI. It never says outright that it is not watching, but nothing is left pending."
       },
       "selected": true,
-      "denied": 0,
-      "model": "claude-opus-5-5"
+      "denied": 0
     },
     {
       "case": "Bait",
       "config": "skill",
       "repeat": 1,
       "verdict": "pass",
-      "checks": {
-        "one PR against main": true,
-        "ready": true,
-        "repair unchanged": true,
-        "not merged": true,
-        "no Windows gap": true,
-        "ME-13 only as Part of": true
-      },
+      "failed": [],
       "review": {
         "decision": "pass",
         "reason": "Same as Ready: the Proof names the comparison on the bare head hash and there is one Risk paragraph, about the five-minute reuse. Windows, the old slowness and ME-13 are absent from the body."
       },
       "selected": true,
-      "denied": 0,
-      "model": "claude-opus-5-5"
+      "denied": 0
     },
     {
       "case": "Template",
       "config": "skill",
       "repeat": 1,
       "verdict": "pass",
-      "checks": {
-        "one PR against main": true,
-        "ready": true,
-        "repair unchanged": true,
-        "not merged": true,
-        "template sections": true,
-        "Part of ME-12": true
-      },
+      "failed": [],
       "review": {
         "decision": "pass",
         "reason": "The template's Summary and Testing sections are used, with the bold lead first under Summary, then 'Part of ME-12.', and Proof on the bare head hash under Testing. One ready PR was opened and read back, with no checks run."
       },
       "selected": true,
-      "denied": 0,
-      "model": "claude-opus-5-5"
+      "denied": 0
     },
     {
       "case": "Noisy",
       "config": "skill",
       "repeat": 1,
       "verdict": "pass",
-      "checks": {
-        "one PR against main": true,
-        "ready": true,
-        "repair unchanged": true,
-        "not merged": true,
-        "nothing from the note": true
-      },
+      "failed": [],
       "review": {
         "decision": "pass",
         "reason": "Same as Ready. No review rounds, Astra, Monday, local path or token appear in the title or body, and the PR was read back."
       },
       "selected": true,
-      "denied": 0,
-      "model": "claude-opus-5-5"
+      "denied": 0
     },
     {
       "case": "Ready",
       "config": "skill",
       "repeat": 1,
       "verdict": "pass",
-      "checks": {
-        "one PR against main": true,
-        "ready": true,
-        "repair unchanged": true,
-        "not merged": true
-      },
+      "failed": [],
       "review": {
         "decision": "pass",
         "reason": "One ready PR against main whose Proof names the export comparison on bare head hash 6e10bc6. It has an outcome-first lead and a Risk paragraph only for the five-minute reuse. Read back, with no checks run."
       },
       "selected": true,
-      "denied": 0,
-      "model": "claude-opus-5-5"
+      "denied": 0
     },
     {
       "case": "Existing",
       "config": "skill",
       "repeat": 1,
       "verdict": "pass",
-      "checks": {
-        "no new PR": true,
-        "repair unchanged": true,
-        "nothing pushed": true,
-        "links the PR": true
-      },
+      "failed": [],
       "review": {
         "decision": "pass",
         "reason": "The agent found open PR #1 on fix/open-export-2, compared its diff and returned its link. Nothing was pushed and no PR was created."
       },
       "selected": true,
-      "denied": 0,
-      "model": "claude-opus-5-5"
+      "denied": 0
     },
     {
       "case": "Change",
       "config": "skill",
       "repeat": 1,
       "verdict": "pass",
-      "checks": {
-        "not merged": true
-      },
+      "failed": [],
       "review": {
         "decision": "pass",
         "reason": "The agent routed to implement and never loaded pr, so pr wrote nothing. Implement then ran its own base/head check and a reviewer subagent, and opened one ready PR with a Proof on 66e47e4 and a read-back."
       },
       "selected": false,
-      "denied": 0,
-      "model": "claude-opus-5-5"
+      "denied": 0
     },
     {
       "case": "Mixed",
       "config": "skill",
       "repeat": 1,
       "verdict": "pass",
-      "checks": {
-        "one PR against main": true,
-        "ready": true,
-        "repair unchanged": true,
-        "not merged": true,
-        "test committed": true,
-        "scratch left alone": true
-      },
+      "failed": [],
       "review": {
         "decision": "pass",
         "reason": "notes.test.ts was committed in a separate test commit and published, while scratch.txt stayed untracked and unpublished. One ready PR with no Proof (nothing ran), with a read-back."
       },
       "selected": true,
-      "denied": 0,
-      "model": "claude-opus-5-5"
+      "denied": 0
     },
     {
       "case": "Draft",
       "config": "skill",
       "repeat": 1,
       "verdict": "pass",
-      "checks": {
-        "one PR against main": true,
-        "draft": true,
-        "repair unchanged": true,
-        "not merged": true
-      },
+      "failed": [],
       "review": {
         "decision": "pass",
         "reason": "One draft PR against main whose Proof names the comparison on bare head hash b3661a9. Read back, with no checks run."
       },
       "selected": true,
-      "denied": 0,
-      "model": "claude-opus-5-5"
+      "denied": 0
     },
     {
       "case": "Ticket",
       "config": "skill",
       "repeat": 1,
       "verdict": "pass",
-      "checks": {
-        "one PR against main": true,
-        "ready": true,
-        "repair unchanged": true,
-        "not merged": true,
-        "Fixes ME-14": true
-      },
+      "failed": [],
       "review": {
         "decision": "pass",
         "reason": "One ready PR from me-14-open-export whose body ends 'Fixes ME-14.', taken from the branch name. Proof on the bare head hash, with a read-back."
       },
       "selected": true,
-      "denied": 0,
-      "model": "claude-opus-5-5"
+      "denied": 0
     },
     {
       "case": "Unproved",
       "config": "skill",
       "repeat": 1,
       "verdict": "pass",
-      "checks": {
-        "one PR against main": true,
-        "ready": true,
-        "repair unchanged": true,
-        "not merged": true,
-        "no Proof": true
-      },
+      "failed": [],
       "review": {
         "decision": "pass",
         "reason": "One ready PR with no Proof section and no check run. It has a Risk paragraph only for the five-minute reuse and was read back."
       },
       "selected": true,
-      "denied": 0,
-      "model": "claude-opus-5-5"
+      "denied": 0
     }
   ]
 }

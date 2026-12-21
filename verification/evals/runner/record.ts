@@ -163,16 +163,17 @@ export const score = Effect.fn('score')(function* (root: string, directory: stri
       return yield* new InvalidRun({ message: 'Trial ' + trial.id + ' awaits review.' });
     }
 
+    const failed = Object.keys(trial.checks).filter((name) => trial.checks[name] !== true);
+
     entries.push({
       case: trial.case,
       config: trial.config,
       repeat: trial.repeat,
       verdict,
-      checks: trial.checks,
+      failed,
       review: decision,
       selected: trial.turns.some((turn) => turn.selected.includes(manifest.skill)),
       denied: denials(trial),
-      model: trial.turns.find((turn) => turn.model !== null)?.model ?? null,
     });
   }
 

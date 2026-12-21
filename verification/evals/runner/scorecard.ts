@@ -133,11 +133,10 @@ export const scorecardSchema = Schema.Struct({
       config: Schema.Literals(configs),
       repeat: Schema.Int,
       verdict: Schema.Literals(verdicts),
-      checks: Schema.Record(text, Schema.Boolean),
+      failed: Schema.Array(text),
       review: Schema.NullOr(Schema.Struct({ decision: Schema.Literals(decisions), reason: text })),
       selected: Schema.Boolean,
       denied: Schema.NullOr(Schema.Int),
-      model: Schema.NullOr(text),
     }),
   ),
 });

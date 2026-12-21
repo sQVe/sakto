@@ -65,6 +65,7 @@ const trial = (id: string, config: Trial['config']): Trial => ({
 });
 
 const trials = [trial('a', 'skill'), trial('b', 'without')];
+const failing = [trial('a', 'skill'), { ...trial('b', 'without'), checks: { exported: false } }];
 
 const evidence = Effect.fn('evidence')(function* (
   saved: readonly object[] = trials,
@@ -89,10 +90,10 @@ const evidence = Effect.fn('evidence')(function* (
   return { root, directory };
 });
 
-const reviews = (evidenceFor: (item: Trial) => string) => ({
+const reviews = (evidenceFor: (item: Trial) => string, reviewed: readonly Trial[] = trials) => ({
   version: 1,
   decisions: Object.fromEntries(
-    trials.map((item) => [
+    reviewed.map((item) => [
       item.id,
       { evidence: evidenceFor(item), decision: 'pass', reason: 'Matches the case.' },
     ]),
@@ -102,7 +103,7 @@ const reviews = (evidenceFor: (item: Trial) => string) => ({
 it.live('writes a blind packet first and a scorecard once every trial has a review', () =>
   Effect.gen(function* () {
     const files = yield* FileSystem.FileSystem;
-    const { root, directory } = yield* evidence();
+    const { root, directory } = yield* evidence(failing);
 
     yield* score(root, directory);
 
@@ -112,14 +113,23 @@ it.live('writes a blind packet first and a scorecard once every trial has a revi
     expect(blind).not.toContain('without');
     expect(yield* readScorecards(root, 'implement')).toEqual([]);
 
-    yield* files.writeFileString(directory + '/reviews.json', JSON.stringify(reviews(evidenceOf)));
+    const passed = JSON.stringify(reviews(evidenceOf, failing));
+
+    yield* files.writeFileString(directory + '/reviews.json', passed);
     yield* score(root, directory);
 
     const [card] = yield* readScorecards(root, 'implement');
 
-    expect(card?.trials.map((item) => [item.config, item.verdict, item.selected])).toEqual([
-      ['skill', 'pass', true],
-      ['without', 'pass', false],
+    const summary = card?.trials.map(({ config, verdict, selected, failed }) => [
+      config,
+      verdict,
+      selected,
+      failed,
+    ]);
+
+    expect(summary).toEqual([
+      ['skill', 'pass', true, []],
+      ['without', 'fail', false, ['exported']],
     ]);
 
     expect(card?.base).toEqual({ kind: 'without' });
