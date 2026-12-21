@@ -73,6 +73,7 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 - [0077: Repair a PR without weakening checks](./0077-repair-forward.md)
 - [0081: Describe the change, not the work, in a PR](./0081-describe-the-change-in-the-pr.md)
 - [0082: Stack dependent PRs with gh stack](./0082-stack-dependent-prs.md)
+- [0083: Keep the state of a filing in Linear](./0083-keep-filing-state-in-linear.md)
 
 ### Evidence and review
 
