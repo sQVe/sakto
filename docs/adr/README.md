@@ -143,6 +143,9 @@ cover only `implement` and `pr`, on Claude Code, with the skill loaded. Pi was u
   unnecessary additions while preserving the required behavior? The
   [simplicity cases](../../verification/journeys/implement.md#keep-the-change-simple) pass with the
   guidance loaded, but no recorded run compares them without it.
+- **Hand-backs.** How should agents learn that a hand-back ends the skill's work, not the turn
+  ([ADR 0020](./0020-return-control-to-the-calling-skill.md)), when ADRs aren't installed with the
+  skills?
 
 ## Maintaining the records
 

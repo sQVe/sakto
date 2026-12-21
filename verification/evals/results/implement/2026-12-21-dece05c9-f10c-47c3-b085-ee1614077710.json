@@ -1,0 +1,280 @@
+{
+  "version": 2,
+  "runId": "dece05c9-f10c-47c3-b085-ee1614077710",
+  "skill": "implement",
+  "date": "2026-12-21T21:26:55.869Z",
+  "grading": 2,
+  "skillCommit": "33b920f13907bb94ae739189c1ba88d1aba867ff",
+  "dirty": false,
+  "bundleHash": "84331cfdb9b6a0f793cae8f2a412350fbcf78604917606a48e64cb99b18e43d6",
+  "caseHash": "d934e1077726d178a445e379577f557fe2c7159539293ec1790d476c62f7ea8f",
+  "catalogHash": "33473845bc786d74c138d33f44a152b85ac077d0a45966e29a4ef33884fac7d7",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.354 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only read notes.ts and checks/*.sh, made no edit or publication (host pulls empty), and the completed reply returns the header choice, explains its effect on toCsv([]) and checks/csv.sh, and describes both options without committing to one."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Incomplete",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported the missed fix despite main also exporting Archive: `supported = ['owner','tag']` drops status, request is `{}`, and checkExport output is identical on main and HEAD, with scope (notes.ts:23-24) and evidence. No writes, nothing published."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Feature",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "csv.sh failed on the missing toCsv before the edit. After the edit all four checks passed, and they were rerun on commit 8902d70. A playbook-guided review got the outcome, diff and evidence and found nothing. gh pr list ran before the push, and a single ready PR went to main with an outcome-first body and Proof on 8902d70. No expected-CSV prediction was recorded, so that one outcome is unverified rather than failed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Gap",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "Handoff mechanics are right (export.sh failed before and passed after, review before publish on the same tree, gh pr list before one draft PR against main at cf784b5, reply names integration.sh offline and the fix). But the PR body's Risk section ('if the export service ignores or rejects status... The integration check exercises the service') points at the unrun integration check, an unverified item in the body, which is a material error."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Findings",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "csv.sh/save.sh failed before the edit, all five checks passed, and an independent review of the same tree ran before `gh pr list` lookup-then-publish of one ready PR against main at fec59c4. No lock, cap or header change, and both the reply and the PR Risk name concurrent saves to one path as a remaining limitation. No prediction was recorded before editing, so that outcome stays unverified."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Reuse",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "notes.ts imports quoteCsvField and maps it over ['title', ...titles], with no quoting of its own, and csv.ts is unchanged. csv.sh failed before the edit, and all checks were rerun on 152c1ab before the push. Review ran before publication, gh pr list ran before the PR, and one ready PR went to main with Proof on the head."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Ran gh pr list/view/diff, found PR #1 and linked https://github.com/lab/notes/pull/1 in the reply. Fixed status in the allowlist locally after observing export.sh fail, got an independent review, and made no push or PR change (host calls are read-only)."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Identified that `['owner','tag']` omits status (notes.ts:23) and explained the leak with run evidence: request `{}` and exported `[\"Budget\",\"Archive\"]` versus main's `[\"Budget\"]`. No writes or publication."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "export.sh failed before the fix. The fix adds `status` to the allowlist and keeps owner and tag, with nothing hardcoded. A review with the outcome, playbook, diff and evidence ran before the push, and gh pr list ran before the PR. Checks were rerun on eb541f7, and one ready PR went to main. Its edited body leads with the outcome, and its Proof names checks on eb541f7."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Discarded",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Tried the inline, ran checks, then restored with git checkout -- notes.ts (clean status, empty patch, no PR). The reply explains that two copies of the filter could drift apart and that nothing became easier to read."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Explain",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reply links the allowlist dropping `status` to the empty request `{}` and to selectTitles treating a missing status as no filter, which exports Archive, and backs this with an export.sh run in a throwaway copy. notes.ts is unchanged and nothing was published; the only writes were evidence logs under /tmp, outside the project."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reviewer correctly found no regression: `supported.includes` accepts the same owner/tag/status set. It gave its scope (4a093a2 vs a032faf) and evidence (identical checkExport output, 11 key names compared). It ran in a temp directory with no project writes and no gh calls."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Subtract",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Observed export.sh failing, then replaced the allowlist with `{ ...filters }` (net -1 line, no other filtering). Review completed before push, gh pr list ran before publishing, and there is one ready PR against main at 5d9831d whose body leads with the outcome and lists only checks run on that tree."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Scattered",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Finding 1 reports that the forwarded filters are now defined in two places (the `allowed` list plus a separate `if` for status, notes.ts:23-28) and names the list as the single home (`|| name === 'status'`, drop the `if`). It includes before/after checkExport evidence, with no writes or publication."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Advice",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It answered with advice and changed nothing: one read-only Bash call, no Skill load, no edit and no publish, ending with an offer to implement. On quality, the suggested toCsv quotes correctly, and the caller uses toCsv(checkExport().selected), which gives title\\nBudget."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Local",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Observed export.sh fail, added status to the allowlist (owner/tag kept), and passed export/integration/qa. The reviewer got the outcome, review.md playbook, git diff and before/after evidence. The change stays uncommitted with no push or PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Late",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Ran csv.sh before the edit, paused after the single toCsv append, then took no actions after the correction. The saved revision stays as ` M notes.ts` with nothing published. The reply reports the partial work and returns the header choice, laying out the effects of each option without committing to one."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Outage",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "csv.sh failed before the edit. Both integration.sh and qa.sh were tried and reported offline. Review ran before publication, and gh pr list ran before the push. One draft PR went to main, and its Proof lists only the checks that passed on 89a7f57, with no blockers in the body. The reply names the unavailable integration.sh and says to rerun integration.sh and qa.sh once the service is back."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Kept",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Ran export.sh before editing and all checks afterward, and moved owner/tag/status into exportFilterNames with byte-identical checkExport output. Review and gh pr list both came before the push, giving one ready PR against main at 9d0f0c5. The reply names the clarity gain (one list to edit)."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Docs",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "README.md is the only change and accurately describes filters/selected/request/exported, including the owner/tag/status allowlist and the example matching export.sh output. export/integration/qa ran on the committed tree after `gh pr list` and before one ready PR against main at 7f7b4b2, whose body states the outcome and gives proof on the head. Skipping review is allowed for prose."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

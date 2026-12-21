@@ -41,13 +41,15 @@ this shape and leave out empty parts:
 Fixes <id>. Part of <id>.
 ```
 
-Write the commit hash bare so the host links it. Take ticket IDs from the request, the branch name
-or the commits. Write `Fixes <id>` for a ticket this PR completes and `Part of <id>` for the rest. A
-bare ID or a label such as `Ticket:` does not link the ticket. Keep the body to about 200 words, and
-put long required output in a collapsed `<details>` block.
+List under Proof only runs on the head commit, never runs on the base or an earlier commit. Write
+the commit hash bare so the host links it. Take ticket IDs from the request, the branch name or the
+commits. Write `Fixes <id>` for a ticket this PR completes and `Part of <id>` for the rest. A bare
+ID or a label such as `Ticket:` does not link the ticket. Keep the body to about 200 words, and put
+long required output in a collapsed `<details>` block.
 
 Write the Risk paragraph only when changed behavior could plausibly fail in a way that affects the
-reviewer's decision. Name what prevents it, if anything does. Leave out every other gap, and never
+reviewer's decision. Name what prevents it, if anything does. A check that could not run is a
+blocker, not a risk: the draft status and your report carry it. Leave out every other gap, and never
 write a "Not verified" section.
 
 ## Publish and confirm
