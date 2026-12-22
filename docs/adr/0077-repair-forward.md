@@ -16,9 +16,10 @@ check to make it pass. Fix the cause or return `blocked`.
 
 ## Consequences
 
-Stacks and PR branches can be rebased onto their base and kept current. A PR that cannot be repaired
-without a weaker check or another author's commits being changed returns `blocked` with the
-evidence.
+Stacks and PR branches can be rebased onto their base and kept current. `full-stop` is the
+exception: it never brings in the base branch, and a merge conflict returns `blocked`, since the
+user chose the PR to merge as it stands. A PR that cannot be repaired without a weaker check or
+another author's commits being changed returns `blocked` with the evidence.
 
 ## Alternatives considered
 

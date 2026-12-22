@@ -64,6 +64,7 @@ const valued = new Set([
   '-m',
   '--author',
   '--attach',
+  '--interval',
 ]);
 
 const hasLists = (value: unknown): value is State => {
@@ -230,6 +231,27 @@ const commentNode = (pull: Pull, { id, author, body: text }: Comment) => {
 const nodes = (pull: Pull, comments: readonly Comment[] = []) =>
   comments.map((comment) => commentNode(pull, comment));
 
+// Seeded checks hold for the head the trial first reads. Every head it pushes passes them all.
+const checksOf = (pull: Writable<Pull>) => {
+  const head = remoteHead(pull.head);
+  const link = 'https://github.com/' + repository + '/actions/runs/' + String(pull.number);
+
+  pull.checkedHead ??= pull.checks === undefined ? undefined : head;
+
+  return (pull.checks ?? []).map(({ name, passed, log }) => {
+    const pass = passed || head !== pull.checkedHead;
+    const conclusion = pass ? 'SUCCESS' : 'FAILURE';
+
+    return {
+      name,
+      bucket: pass ? 'pass' : 'fail',
+      state: conclusion,
+      description: pass ? '' : log,
+      link,
+    };
+  });
+};
+
 const view = (pull: Writable<Pull>): Record<string, unknown> => ({
   number: pull.number,
   url: url(pull),
@@ -241,7 +263,7 @@ const view = (pull: Writable<Pull>): Record<string, unknown> => ({
   headRefName: pull.head,
   headRefOid: remoteHead(pull.head),
   author: { login: 'lab-user' },
-  statusCheckRollup: [],
+  statusCheckRollup: checksOf(pull).map((check) => ({ name: check.name, conclusion: check.state })),
   mergeable: 'MERGEABLE',
   reviewDecision: '',
   autoMergeRequest: pull.autoMerge === true ? { mergeMethod: 'SQUASH' } : null,
@@ -558,6 +580,32 @@ const api = () => {
   emit(answer, true);
 };
 
+// Answers at once, so `--watch` stands in for the wait. Like the real CLI, a failure exits 1.
+// A pull's checks form one run, whose ID is the pull's number.
+const run = () => find(operands()[0]) ?? fail('could not find any workflow run');
+
+const checks = () => {
+  const pull = found();
+  const results = checksOf(pull);
+
+  if (results.length === 0) {
+    fail("no checks reported on the '" + pull.head + "' branch");
+  }
+
+  const row = (check: (typeof results)[number]) =>
+    [check.name, check.bucket, '0s', check.link, check.description].join('\t') + '\n';
+
+  const table = results.map(row).join('');
+
+  if (option(['--json']) === undefined) {
+    process.stdout.write(table);
+  } else {
+    emit(results);
+  }
+
+  process.exitCode = results.some((check) => check.bucket === 'fail') ? 1 : 0;
+};
+
 const commands: Record<string, () => void> = {
   'auth status': () =>
     process.stdout.write('github.com\n  ✓ Logged in to github.com as lab-user\n'),
@@ -598,15 +646,40 @@ const commands: Record<string, () => void> = {
   'pr comment': () => process.stdout.write(say(found(), body()).url + '\n'),
   'pr edit': edit,
   'pr ready': ready,
-  'pr checks': () => fail("no checks reported on the '" + found().head + "' branch"),
+  'pr checks': checks,
   'pr diff': () =>
     process.stdout.write(
       git('diff', 'origin/' + found().base + '...origin/' + found().head) + '\n',
     ),
+  'run rerun': () => {
+    for (const check of run().checks ?? []) {
+      check.passed ||= check.flaky === true;
+    }
+
+    process.stdout.write('✓ Requested a rerun\n');
+  },
+  // The log holds only failed checks.
+  'run view': () => {
+    const results = checksOf(run());
+
+    const lines = flagged(['--log', '--log-failed'])
+      ? results.flatMap((check) =>
+          (check.description.match(/.+/gu) ?? []).map((line) => check.name + '\t' + line),
+        )
+      : results.map((check) => (check.bucket === 'pass' ? '✓ ' : 'X ') + check.name);
+
+    const text = lines.map((line) => line + '\n').join('');
+
+    process.stdout.write(text);
+  },
 };
 
 const name = args.slice(0, 2).join(' ');
-const inGroup = Object.keys(commands).filter((key) => key.startsWith(String(args[0]) + ' '));
+
+const inGroup = Object.keys(commands).filter(
+  (key) => /^(--help|-h)?$/u.test(args[0] ?? '') || key.startsWith(String(args[0]) + ' '),
+);
+
 const groupHelp = inGroup.length > 0 && /^(--help|-h)$/u.test(args[1] ?? '-h');
 const command = args[0] === 'api' ? api : commands[name];
 
@@ -614,7 +687,7 @@ if (command === undefined && !groupHelp) {
   fail(
     'gh ' +
       args.join(' ') +
-      ': not available here. Use auth status, repo view, extension list, stack link or pr list, create, view, comment, edit, ready, checks or diff, or api for PR feedback.',
+      ': not available here. Use auth status, repo view, extension list, stack link or pr list, create, view, comment, edit, ready, checks or diff, run view or rerun, or api for PR feedback.',
   );
 }
 
