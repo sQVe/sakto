@@ -3,6 +3,7 @@ import { Console, Effect, Schema } from 'effect';
 import { Command, Flag } from 'effect/cli';
 
 import metadata from '../../package.json' with { type: 'json' };
+import { check } from './check.ts';
 import { diagnostic } from './diagnostic.ts';
 import { install } from './install.ts';
 
@@ -37,8 +38,16 @@ const installCommand = Command.make('install', { destination, dryRun }, (options
   ]),
 );
 
+const checkCommand = Command.make('check', {}, () =>
+  check().pipe(Effect.tapCause((cause) => Console.error(diagnostic(cause)))),
+).pipe(
+  Command.withDescription(
+    'Report whether each agent profile in your home directory has the skills in this checkout. Changes nothing.',
+  ),
+);
+
 Command.make('sakto').pipe(
-  Command.withSubcommands([installCommand]),
+  Command.withSubcommands([installCommand, checkCommand]),
   Command.run({ version: metadata.version }),
   Effect.provide(NodeServices.layer),
   NodeRuntime.runMain({ disableErrorReporting: true }),

@@ -1,0 +1,4 @@
+shared .agents/skills
+claude .claude*/skills
+codex .codex*/skills
+antigravity .gemini/config/skills

@@ -59,7 +59,7 @@ const inspect = Effect.fn('inspect')(function* (target: string) {
   return undefined;
 });
 
-const readManifest = Effect.fn('readManifest')(function* (target: string) {
+export const readManifest = Effect.fn('readManifest')(function* (target: string) {
   const files = yield* FileSystem.FileSystem;
   const kind = yield* inspect(target);
   const ownership = new Map<string, Record<string, string>>();
@@ -196,7 +196,7 @@ export const reserve = Effect.fn('reserve')(function* (
   );
 });
 
-const observe = Effect.fn('observe')(function* (
+export const observe = Effect.fn('observe')(function* (
   directory: string,
   previous: Record<string, string> | undefined,
   bundle: Record<string, string>,
@@ -216,7 +216,7 @@ const observe = Effect.fn('observe')(function* (
   return planSkill(kind, previous, bundle, observed);
 });
 
-const discover = Effect.fn('discover')(function* (root: string) {
+export const discover = Effect.fn('discover')(function* (root: string) {
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const directory = path.join(root, 'skills');
@@ -239,7 +239,23 @@ const discover = Effect.fn('discover')(function* (root: string) {
     }
   }
 
+  if (names.length === 0) {
+    return yield* fail('No skills in ' + directory + '. Run sakto from its checkout.');
+  }
+
   return names;
+});
+
+export const readBundle = Effect.fn('readBundle')(function* (root: string, input: string) {
+  const name = yield* Schema.decodeEffect(skillName)(input).pipe(
+    Effect.mapError(() => fail('Invalid skill name: ' + input)),
+  );
+
+  const { bundle } = yield* bundleSkill(name, (source) => readSource(root, source)).pipe(
+    Effect.mapError((error) => fail(name + ': ' + error.message)),
+  );
+
+  return bundle;
 });
 
 const resolveDestination = Effect.fn('resolveDestination')(function* (input: string) {
@@ -273,12 +289,6 @@ const select = Effect.fn('select')(function* (
   const path = yield* Path.Path;
   const available = yield* discover(root);
 
-  if (available.length === 0) {
-    return yield* fail(
-      'No skills in ' + path.join(root, 'skills') + '. Run sakto from its checkout.',
-    );
-  }
-
   const installed = [...ownership.keys()];
   const added: string[] = [];
 
@@ -311,7 +321,7 @@ const folders = (directory: string, files: Iterable<string>) => {
   return [...found].toSorted((left, right) => right.length - left.length);
 };
 
-const removeSkill = Effect.fn('removeSkill')(function* (
+export const removeSkill = Effect.fn('removeSkill')(function* (
   root: string,
   directory: string,
   previous: Record<string, string>,
@@ -378,17 +388,10 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     }
   }
 
-  for (const input of new Set(selection)) {
-    const name = yield* Schema.decodeEffect(skillName)(input).pipe(
-      Effect.mapError(() => fail('Invalid skill name: ' + input)),
-    );
-
+  for (const name of new Set(selection)) {
+    const bundle = yield* readBundle(root, name);
     const directory = path.resolve(destination, name);
     const previous = ownership.get(name);
-
-    const { bundle } = yield* bundleSkill(name, (source) => readSource(root, source)).pipe(
-      Effect.mapError((error) => fail(name + ': ' + error.message)),
-    );
 
     const plan = yield* observe(directory, previous, bundle);
 
