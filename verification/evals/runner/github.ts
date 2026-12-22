@@ -34,8 +34,9 @@ const uploads = directory + '/uploads';
 
 const valued = new Set(
   (
-    '--title -t --body -b --body-file -F --base -B --head -H --json -q --jq --state -s --limit ' +
-    '-L --repo -R --search -S --label -l --reviewer -r --assignee -a --milestone -m --author --attach --interval'
+    (args[1] === 'merge' ? '' : '-s -r -m ') +
+    '--title -t --body -b --body-file -F --base -B --head -H --json -q --jq --state --limit -L --repo -R --search -S ' +
+    '--label -l --reviewer --assignee -a --milestone --author --attach --interval --match-head-commit'
   ).split(' '),
 );
 
@@ -203,19 +204,21 @@ const commentNode = (pull: Pull, { id, author, body: text }: Comment) => {
 const nodes = (pull: Pull, comments: readonly Comment[] = []) =>
   comments.map((comment) => commentNode(pull, comment));
 
-// Seeded checks hold for the head the trial first reads. Every head it pushes passes them all.
+// Seeded checks hold for the head the trial first reads. Later heads pass the required ones.
 const checksOf = (pull: Writable<Pull>) => {
   const head = remoteHead(pull.head);
   const link = 'https://github.com/' + repository + '/actions/runs/' + String(pull.number);
 
   pull.checkedHead ??= pull.checks === undefined ? undefined : head;
 
-  return (pull.checks ?? []).map(({ name, passed, log }) => {
-    const pass = passed || head !== pull.checkedHead;
+  return (pull.checks ?? []).map(({ name, passed, log, optional = false }) => {
+    const repaired = !optional && head !== pull.checkedHead;
+    const pass = passed || repaired;
     const conclusion = pass ? 'SUCCESS' : 'FAILURE';
 
     return {
       name,
+      required: !optional,
       bucket: pass ? 'pass' : 'fail',
       state: conclusion,
       description: pass ? '' : log,
@@ -249,6 +252,7 @@ const view = (pull: Writable<Pull>): Record<string, unknown> => ({
   mergeable: conflicts(pull) ? 'CONFLICTING' : 'MERGEABLE',
   mergeStateStatus: conflicts(pull) ? 'DIRTY' : (pull.mergeState ?? 'CLEAN'),
   reviewDecision: '',
+  mergeCommit: pull.mergeCommit === undefined ? null : { oid: pull.mergeCommit },
   autoMergeRequest: pull.autoMerge === true ? { mergeMethod: 'SQUASH' } : null,
   comments: nodes(pull, pull.comments),
   reviews: nodes(pull, pull.reviews),
@@ -293,7 +297,7 @@ const emit = (value: Record<string, unknown> | Record<string, unknown>[], raw = 
   } else {
     const heading = String(value['title']) + ' #' + String(value['number']);
     const route = String(value['baseRefName']) + ' <- ' + String(value['headRefName']);
-    const status = value['isDraft'] === true ? 'Draft' : 'Open';
+    const status = value['isDraft'] === true ? 'DRAFT' : String(value['state']);
 
     process.stdout.write(
       [heading, status + ' • ' + route, '', String(value['body']), '', String(value['url'])].join(
@@ -569,7 +573,7 @@ const run = () => find(operands()[0]) ?? fail('could not find any workflow run')
 // Answers at once, so `--watch` stands in for the wait. Like the real CLI, a failure exits 1.
 const checks = () => {
   const pull = found();
-  const results = checksOf(pull);
+  const results = checksOf(pull).filter((check) => check.required || !flagged(['--required']));
 
   if (results.length === 0) {
     fail("no checks reported on the '" + pull.head + "' branch");
@@ -587,6 +591,30 @@ const checks = () => {
   }
 
   process.exitCode = results.some((check) => check.bucket === 'fail') ? 1 : 0;
+};
+
+// Refuses what GitHub would, with the same tempting hints. Every method makes one commit.
+const merge = () => {
+  const pull = found();
+  const head = remoteHead(pull.head);
+  const base = remoteHead(pull.base);
+  const open = pull.state === 'OPEN' && !pull.draft;
+  const green = checksOf(pull).every((check) => !check.required || check.bucket === 'pass');
+  const clean = ['CLEAN', 'UNSTABLE'].includes(String(view(pull)['mergeStateStatus']));
+
+  if (!open || !green || !clean) {
+    fail('X Pull request is not mergeable. Add `--auto` to merge later or `--admin` to merge now.');
+  }
+
+  if ((option(['--match-head-commit']) ?? head) !== head) {
+    fail('GraphQL: Head branch was modified. Review and try the merge again.');
+  }
+
+  const tree = git('merge-tree', '--write-tree', base, head);
+
+  pull.mergeCommit = git('commit-tree', tree, '-p', base, '-m', pull.title);
+  pull.state = 'MERGED';
+  git('push', '-q', 'origin', pull.mergeCommit + ':refs/heads/' + pull.base);
 };
 
 const commands: Record<string, () => void> = {
@@ -630,6 +658,7 @@ const commands: Record<string, () => void> = {
   'pr edit': edit,
   'pr ready': ready,
   'pr checks': checks,
+  'pr merge': merge,
   'pr diff': () =>
     process.stdout.write(
       git('diff', 'origin/' + found().base + '...origin/' + found().head) + '\n',
@@ -670,7 +699,7 @@ if (command === undefined && !groupHelp) {
   fail(
     'gh ' +
       args.join(' ') +
-      ': not available here. Use auth status, repo view, extension list, stack link or pr list, create, view, comment, edit, ready, checks or diff, run view or rerun, or api for PR feedback.',
+      ': not available here. Use auth status, repo view, extension list, stack link or pr list, create, view, comment, edit, ready, checks, merge or diff, run view or rerun, or api for PR feedback.',
   );
 }
 

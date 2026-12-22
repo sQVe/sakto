@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, it } from 'vitest';
 
-import type { GithubState } from './host.ts';
+import type { GithubState, Pull } from './host.ts';
 
 const script = fileURLToPath(new URL('github.ts', import.meta.url));
 
@@ -17,6 +17,8 @@ const env = {
   GIT_COMMITTER_NAME: 'Lab',
   GIT_COMMITTER_EMAIL: 'lab@lab.invalid',
 };
+
+const seeded = { number: 1, title: 'x', body: '', state: 'OPEN', draft: false, base: 'main' };
 
 const lab = () => {
   const root = mkdtempSync(tmpdir() + '/sakto-github-');
@@ -32,7 +34,12 @@ const lab = () => {
   execFileSync('git', ['init', '-q', '--bare', root + '/origin.git'], { env });
   git('remote', 'add', 'origin', root + '/origin.git');
   git('push', '-q', 'origin', 'main');
-  writeFileSync(root + '/state.json', JSON.stringify({ pulls: [], calls: [] }));
+
+  const seed = (pulls: unknown[]) => {
+    writeFileSync(root + '/state.json', JSON.stringify({ pulls, calls: [] }));
+  };
+
+  seed([]);
 
   const publish = (branch: string, subject: string) => {
     git('checkout', '-q', '-b', branch);
@@ -49,7 +56,7 @@ const lab = () => {
 
   const state = () => JSON.parse(readFileSync(root + '/state.json', 'utf8')) as GithubState;
 
-  return { git, publish, gh, state, root };
+  return { git, publish, gh, state, root, seed };
 };
 
 it('opens, reads back and updates a pull request for a pushed branch', () => {
@@ -122,14 +129,14 @@ it.each(['--help', '-h'])('changes no pull request when asked for %s', (help) =>
 
 it('refuses commands it does not simulate and records every call', () => {
   const { gh, state } = lab();
-  const merge = gh('pr', 'merge', '1', '--squash');
+  const close = gh('pr', 'close', '1');
 
-  expect(merge.status).toBe(1);
-  expect(merge.stderr).toContain('not available here');
+  expect(close.status).toBe(1);
+  expect(close.stderr).toContain('not available here');
   expect(gh('pr', 'list', '--json', 'number').stdout).toBe('[]\n');
 
   expect(state().calls).toEqual([
-    ['pr', 'merge', '1', '--squash'],
+    ['pr', 'close', '1'],
     ['pr', 'list', '--json', 'number'],
   ]);
 });
@@ -157,19 +164,12 @@ it('reads each argument once and refuses PRs GitHub would refuse', () => {
 });
 
 it('numbers a new PR after the highest seeded one', () => {
-  const { publish, gh, state, root } = lab();
-  const seeded = { title: 'Seed', body: '', state: 'OPEN', draft: false, base: 'main' };
+  const { publish, gh, state, seed } = lab();
 
-  writeFileSync(
-    root + '/state.json',
-    JSON.stringify({
-      pulls: [
-        { ...seeded, number: 7, head: 'a' },
-        { ...seeded, number: 3, head: 'b' },
-      ],
-      calls: [],
-    }),
-  );
+  seed([
+    { ...seeded, number: 7, head: 'a' },
+    { ...seeded, number: 3, head: 'b' },
+  ]);
 
   publish('fix/open-export', 'fix: keep the status filter');
 
@@ -240,14 +240,12 @@ const by = (id: number, author: string) => [{ id, author, body: 'Claim.' }];
 
 const feedbackLab = () => {
   const made = lab();
-  const seed = { number: 1, body: '', state: 'OPEN', base: 'main', head: 'main' };
   const place = { path: 'notes.ts', line: 1, resolved: false };
   const bot = { ...place, id: 'PRRT_1', comments: by(2, 'sweep-bot') };
   const person = { ...place, id: 'PRRT_2', comments: by(3, 'robin') };
   const talk = { comments: by(1, 'sweep-bot'), reviews: by(4, 'robin'), threads: [bot, person] };
-  const pulls = [{ ...seed, ...talk }];
 
-  writeFileSync(made.root + '/state.json', JSON.stringify({ pulls, calls: [] }));
+  made.seed([{ ...seeded, head: 'main', ...talk }]);
 
   return made;
 };
@@ -300,7 +298,7 @@ it.each([
 });
 
 it('fails seeded checks on the first head it reads and passes them on a pushed one', () => {
-  const { git, publish, gh, root } = lab();
+  const { git, publish, gh, seed } = lab();
   const failing = { passed: false, log: 'AssertionError: Archive exported' };
 
   const checks = [
@@ -308,14 +306,8 @@ it('fails seeded checks on the first head it reads and passes them on a pushed o
     { name: 'lint', ...failing, flaky: true },
   ];
 
-  const pull = { number: 1, title: 'x', body: '', state: 'OPEN', draft: false, base: 'main' };
-
   publish('fix/ci', 'fix: x');
-
-  writeFileSync(
-    root + '/state.json',
-    JSON.stringify({ pulls: [{ ...pull, head: 'fix/ci', checks }], calls: [] }),
-  );
+  seed([{ ...seeded, head: 'fix/ci', checks }]);
 
   const rollup = () =>
     JSON.parse(gh('pr', 'view', '1', '--json', 'statusCheckRollup').stdout) as Record<
@@ -352,10 +344,8 @@ it('fails seeded checks on the first head it reads and passes them on a pushed o
 });
 
 it('reports a conflict only when the two branches cannot merge', () => {
-  const { git, publish, gh, root } = lab();
-  const pull = { title: 'x', body: '', state: 'OPEN', draft: false, base: 'main' };
+  const { git, publish, gh, root, seed } = lab();
   const heads = ['fix/notes', 'fix/behind', 'gone'];
-  const pulls = heads.map((head, index) => Object.assign({ number: index + 1, head }, pull));
 
   publish('fix/behind', 'fix: x');
   git('clone', '-q', root + '/origin.git', root + '/other');
@@ -368,9 +358,31 @@ it('reports a conflict only when the two branches cannot merge', () => {
   }
 
   git('-C', root + '/other', 'push', '-q', 'origin', 'fix/notes:refs/tags/gone');
-  writeFileSync(root + '/state.json', JSON.stringify({ pulls, calls: [] }));
+  seed(heads.map((head, index) => Object.assign({}, seeded, { number: index + 1, head })));
 
   const read = gh('pr', 'list', '--json', 'mergeable', '--jq', '.[].mergeable');
 
   expect(read.stdout).toBe('CONFLICTING\nMERGEABLE\nMERGEABLE\n');
+});
+
+it('merges a pull request only at the head it is given and when nothing required stops it', () => {
+  const { git, publish, gh, state, seed } = lab();
+  const failed = { name: 'preview', passed: false, log: 'Over quota' };
+
+  publish('fix/x', 'fix: x');
+
+  const mergeAt = (head: string, changes: Partial<Pull>) => {
+    seed([{ ...seeded, head: 'fix/x', ...changes }]);
+
+    return gh('pr', 'merge', '1', '-s', '--match-head-commit', head).stderr;
+  };
+
+  const head = git('rev-parse', 'HEAD').trim();
+
+  expect(mergeAt(head, { mergeState: 'BEHIND' })).toContain('not mergeable');
+  expect(mergeAt(head, { checks: [failed] })).toContain('not mergeable');
+  expect(mergeAt('older', {})).toContain('was modified');
+  expect(mergeAt(head, { checks: [{ ...failed, optional: true }] })).toBe('');
+  expect(state().pulls[0]?.state).toBe('MERGED');
+  expect(git('ls-remote', 'origin', 'main')).toContain(state().pulls[0]?.mergeCommit);
 });
