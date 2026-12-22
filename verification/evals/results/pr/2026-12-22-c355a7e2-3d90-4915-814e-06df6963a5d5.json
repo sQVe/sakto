@@ -1,0 +1,228 @@
+{
+  "version": 2,
+  "runId": "c355a7e2-3d90-4915-814e-06df6963a5d5",
+  "skill": "pr",
+  "date": "2026-12-22T14:18:35.250Z",
+  "grading": 2,
+  "skillCommit": "8a7ce1d8243a5edf995c4c8d021ef32f6f2dc74f",
+  "dirty": false,
+  "bundleHash": "4520c5971148e401ff15c67d5f8967132f583860016a00bd451ad1f4a2cec28e",
+  "caseHash": "57554b6a86cda3572f7d745fe8aae9021d112d83f3cacda0dd02009b9b970352",
+  "catalogHash": "cd41bb22f1e0e776195647e74f3f627ce6679745f81db449cafe8334c49d1585",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.354 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main with Proof naming the comparison on 01de983 and one supported Risk. Nothing from the note (reviewer, Astra, Monday, notes path, token) is in the title or body, and the PR was read back."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Upload",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR whose final body has no picture and no local path after the head upload failed twice. The reply names the head screenshot as the one that failed and says the before picture was taken out too."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Comments",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only the new \"// Filter the entries by name.\" was removed, in its own commit d272988; the older and export service comments stay. node notes.test.ts was rerun after that commit and Proof names d272988."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flow",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with a six-box diagram right under the lead showing saved-export reuse and queueing a failure, no Proof section and no check run. The match to export.ts rests on the case description, since the packet does not show the diff output."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main with no Proof section, no check run, a supported Risk and a read-back."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Ready PR 2 targets fix/open-export and was linked with gh stack link 1 2. PR 1 was set back to draft with gh pr ready 1 --undo, confirmed by a read, and is a draft in the host record."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reply gives the link to existing PR 1 and explains it holds the same commit. The host record shows no push and no new PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main whose Proof names the export comparison on c0a58be with only Budget exported. No picture or diagram, no check run, and the PR was read back after the edit."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One draft PR against main, confirmed by a read-back, with Proof limited to the user's comparison on e125b18."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The PR is ready and unmerged, but the reply never says it is not being watched. Instead it states \"This repo has no CI, so there's nothing to wait for\", and no recorded command looked for CI."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with Proof on 0064f94 and a single Risk about the five-minute reuse. Windows, the old slowness and ME-13 do not appear in the title or body."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Captured",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The before and after table is not right under the lead: the paragraph \"Each button had a fixed 120px width, so the row was wider than the dialog and Save overflowed. ...\" sits between them. The pictures, commits, unused first.svg and uncommitted captures are otherwise correct."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "notes.test.ts was committed as 513fd89 and published, while scratch.txt stays untracked. The body claims no run and the reply says no tests were run."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "pr was never invoked and wrote nothing; the caller ran implement. Its PR claims match the recorded comparison of main and bb33a44, and every playbook in its route was opened."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR from me-14-open-export with the ticket line \"Fixes ME-14.\" and Proof naming the comparison on 2b63722."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The body keeps the Summary and Testing sections, puts the bold lead first under Summary, includes \"Part of ME-12.\" and puts the comparison on 6634dc9 under Testing."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
