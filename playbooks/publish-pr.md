@@ -1,8 +1,8 @@
 # Publish a pull request
 
 Publish only the task's changes, on a new branch, against the intended base. Stop before pushing if
-the scope or base is unclear or a decision about user-visible behavior is open. If it builds on
-another open PR, also [stack it](stack-pr.md). Use the status the calling skill chose.
+the scope or base is unclear or a decision about user-visible behavior is open. If the work builds
+on another open PR, also [stack it](stack-pr.md). Use the status the calling skill chose.
 
 ## Title and body
 
@@ -19,14 +19,14 @@ code names out of the lead.
 Show the change right under the lead:
 
 - A changed screen: a `| Before (<commit>) | After (<commit>) |` table of captures, the after from
-  the head. Give a recording its own paragraph.
+  the head. Recordings need their own paragraph.
 - Changed output: a `diff` block of output a run showed.
 - A changed flow or structure: a `mermaid` diagram of at most eight boxes, never Proof.
 
-Small internal fixes need none. Upload captures with `gh pr create --attach`, which replaces each
-path in the body. Check they show only made-up data, and never commit them.
+Small internal fixes need none. Upload captures with `--attach` on `gh pr create` or `gh pr edit`,
+which replaces each local path. Show only made-up data and never commit them.
 
-Use the project's PR template, with the lead first in its summary, or this shape without empty
+Use any project PR template, with the lead first in its summary, otherwise this shape without empty
 parts:
 
 ```markdown
@@ -59,5 +59,5 @@ First reread the title and body. Cut what tells how the work went or names a che
 the head. Force-push only with `--force-with-lease`. Read the PR back and confirm its base, head,
 status, title and body. If publication fails or a value differs, report what reached the host and
 what remains uncertain. If an upload fails, publish without local paths or a lone before picture,
-and report it. Otherwise report the link, status and each gap and its handling. Stop without
-monitoring or merging.
+and report it. Otherwise report the link, status, each gap and its handling. Stop without monitoring
+or merging.
