@@ -37,6 +37,9 @@ less, and edits nothing.
 once. It fixes what is worth fixing, replies to the rest and resolves the threads. Comments that
 need your decision stay open.
 
+[PR update](skills/pr-update/SKILL.md) rebases an open pull request, resolves its conflicts and
+corrects outdated text. It asks when both sides of a conflict can't hold.
+
 [Full stop](skills/full-stop/SKILL.md) takes a task's PR, or one you name, to ready for you to
 merge. It waits for CI, fixes failing checks, answers review comments and stops when only you are
 needed. It never merges. "Watch CI on #42" only reports.
