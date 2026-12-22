@@ -53,9 +53,9 @@ Copy shown output from a run that happened. In the body and your report, claim o
 including any from before the change.
 
 Write Risk only when changed behavior could plausibly fail in a way that affects the reviewer's
-decision. Leave out any failure that a check you could not run would catch. Report it and any other
-blocker with what clears them, never in the body. Never list other gaps or write a "Not verified"
-section.
+decision. Leave out any failure that only a check you could not run would catch. Report it and any
+other blocker with what clears them, never in the body. Never list other gaps or write a "Not
+verified" section.
 
 ## Publish
 
