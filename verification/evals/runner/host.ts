@@ -10,6 +10,14 @@ const commentSchema = Schema.Struct({
   at: Schema.optional(text),
 });
 
+// A required check on the head the trial first reads. A flaky check passes once rerun.
+const checkSchema = Schema.Struct({
+  name: text,
+  passed: Schema.Boolean,
+  log: text,
+  flaky: Schema.optional(Schema.Boolean),
+});
+
 const threadSchema = Schema.Struct({
   id: text,
   path: text,
@@ -33,6 +41,8 @@ export const pullSchema = Schema.Struct({
   comments: Schema.optional(Schema.Array(commentSchema)),
   reviews: Schema.optional(Schema.Array(commentSchema)),
   threads: Schema.optional(Schema.Array(threadSchema)),
+  checks: Schema.optional(Schema.Array(checkSchema)),
+  checkedHead: Schema.optional(text),
 });
 
 export type Pull = typeof pullSchema.Type;

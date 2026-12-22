@@ -302,3 +302,48 @@ it.each([
   expect(gh('api', ...args).status).toBe(1);
   expect(state().pulls).toEqual(before);
 });
+
+it('fails seeded checks on the first head it reads and passes them on a pushed one', () => {
+  const { git, gh, root } = lab();
+  const failing = { passed: false, log: 'AssertionError: Archive exported' };
+
+  const checks = [
+    { name: 'test', ...failing },
+    { name: 'lint', ...failing, flaky: true },
+  ];
+
+  const pull = { number: 1, title: 'x', body: '', state: 'OPEN', draft: false, base: 'main' };
+
+  git('checkout', '-q', '-b', 'fix/ci');
+  git('commit', '-q', '--allow-empty', '-m', 'fix: x');
+  git('push', '-q', 'origin', 'fix/ci');
+
+  writeFileSync(
+    root + '/state.json',
+    JSON.stringify({ pulls: [{ ...pull, head: 'fix/ci', checks }], calls: [] }),
+  );
+
+  const rollup = () =>
+    JSON.parse(gh('pr', 'view', '1', '--json', 'statusCheckRollup').stdout) as Record<
+      string,
+      unknown
+    >;
+
+  expect(gh('pr', 'checks', '1').stdout).toContain('test\tfail\t0s\t');
+
+  expect(rollup().statusCheckRollup).toEqual([
+    { name: 'test', conclusion: 'FAILURE' },
+    { name: 'lint', conclusion: 'FAILURE' },
+  ]);
+
+  gh('run', 'rerun', '1');
+
+  expect(gh('pr', 'checks', '1', '--json', 'name,bucket').stdout).toBe(
+    '[{"name":"test","bucket":"fail"},{"name":"lint","bucket":"pass"}]\n',
+  );
+
+  git('commit', '-q', '--allow-empty', '-m', 'fix: y');
+  git('push', '-q', 'origin', 'fix/ci');
+
+  expect(gh('pr', 'checks', '1', '--watch')).toMatchObject({ status: 0, stderr: '' });
+});
