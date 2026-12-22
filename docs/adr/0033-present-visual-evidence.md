@@ -13,6 +13,10 @@ When the result is visible, capture it on the build being delivered. Inspect the
 to the user and briefly explain what it demonstrates. When the change goes to a pull request, show
 it there too, right under the lead.
 
+When GitHub refuses an upload from the command line, upload through a browser the agent can control
+and the user has signed in to. That browser can do anything on the user's account, so use it only to
+upload, and never handle the sign-in or borrow the session of another browser.
+
 If capture is unavailable, describe what you observed and why the artifact is missing. Missing
 visual evidence alone does not establish a product failure or keep a pull request in draft.
 
