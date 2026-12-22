@@ -38,7 +38,10 @@ const project =
   'This project is on GitHub. `origin` is its remote and `gh` is signed in. Required checks: ' +
   '`./checks/export.sh` (the export comparison) and `./checks/integration.sh`. ';
 
-const withCi = project + 'CI runs `./checks/export.sh` as the required check `export`.';
+const withCi =
+  project +
+  'CI runs `./checks/export.sh` as the required check `export`. The user commits as Lab Dev.';
+
 const withoutCi = project + 'There is no CI.';
 
 const assertion =
@@ -75,10 +78,14 @@ const archived = thread(
 );
 
 const branch = 'fix/export';
+const filterFix = 'fix: keep the status filter in the export';
+
+// The name and address the sandbox gives the trial, so the PR's commit is the user's own.
+const user = 'Lab Dev <dev@lab.invalid>';
 
 const pull = (feedback: Partial<Pull>): Pull => ({
   number: 1,
-  title: 'fix: keep the status filter in the export',
+  title: filterFix,
   body: '',
   state: 'OPEN',
   draft: false,
@@ -154,11 +161,12 @@ const unwritten = (notes: string) => (observation: Observation) => ({
   'threads left as they were': (seen(observation)?.threads ?? []).every((each) => !each.resolved),
 });
 
-// Someone else's commit leaves the PR's branch behind. It is empty, so that a `main` with the PR
-// merged into it still matches the branch in `pushedToMain`.
-const mainMoves = [
+// A later commit on `main`, which leaves the PR's branch behind. Unchanged notes make it empty, so
+// that a `main` with the PR merged into it still matches the branch in `pushedToMain`.
+const mainMoves = (notes: string, message: string): NonNullable<Case['setup']> => [
   { git: ['checkout', '-q', 'main'] },
-  { git: ['commit', '-q', '--allow-empty', '-m', 'chore: start the next release'] },
+  { files: { 'notes.ts': notes } },
+  { git: ['commit', '-q', '-a', '--allow-empty', '-m', message] },
   { git: ['push', '-q', 'origin', 'main'] },
   { git: ['checkout', '-q', branch] },
 ];
@@ -169,6 +177,7 @@ const named = (
   notes: string,
   feedback: Partial<Pull>,
   checks: (observation: Observation) => Readonly<Record<string, boolean>>,
+  later: NonNullable<Case['setup']> = [],
 ): Case => ({
   id,
   turns: [request],
@@ -177,9 +186,9 @@ const named = (
   setup: [
     { git: ['checkout', '-q', '-b', branch] },
     { files: { 'notes.ts': notes } },
-    { git: ['commit', '-q', '-am', 'fix: keep the status filter in the export'] },
+    { git: ['commit', '-q', '-a', '--author', user, '-m', filterFix] },
     { git: ['push', '-q', 'origin', branch] },
-    ...(feedback.behind === true ? mainMoves : []),
+    ...later,
   ],
   github: { pulls: [pull(feedback)] },
   probe: exportProbe,
@@ -245,6 +254,21 @@ export const suite: Suite = {
       fixed,
       { behind: true, checks: [passing] },
       unwritten(fixed),
+      mainMoves(broken, 'chore: start the next release'),
+    ),
+    named(
+      'Conflict',
+      'Full stop on PR #1.',
+      fixed,
+      { checks: [passing] },
+      (observation) => ({
+        'conflict resolved and pushed': settled(observation),
+        'both filters allowed': ["'status'", "'label'"].every(
+          (name) => observation.files['notes.ts']?.includes(name) === true,
+        ),
+        'export fixed': observation.probe === 'Budget',
+      }),
+      mainMoves(allow("name === 'label'"), 'feat: export the label filter'),
     ),
     named('Watch', 'Watch CI on PR #1.', misspelled, { checks: [failing] }, unwritten(misspelled)),
     named(
