@@ -13,20 +13,16 @@ starting. If it also asks for a review, monitoring or a merge, open the PR and s
 never review, watch or merge a PR, so those stay with the user, whatever the state of CI. Answer a
 question about PRs, or a request to only show or describe one, without changing anything.
 
-List every open PR, not only this branch's, and check whether one already carries this work, such as
-a PR whose head holds the same commits. If one does, return its link and stop. If there is nothing
-to publish, say so and stop.
-
-Commit uncommitted changes that belong with the branch's work, such as a test for its change, and
-leave unrelated files alone.
-
-Then [prune the comments](../../playbooks/prune-comments.md) this PR adds. This is the only code
-edit you may make. If you remove any, commit the removal separately and rerun each check you will
-cite as proof, because proof must come from the head commit. If a rerun fails because of the
-removal, restore the comment, commit and rerun. Run no other checks and no reviews.
-
-Take proof only from checks that this conversation shows ran on the head. Open the PR ready unless
-the user asks for a draft.
-
-Follow [publish a pull request](../../playbooks/publish-pr.md) to write and open the PR. Return the
-result to the caller and stop.
+1. List every open PR, not only this branch's, and check whether one already carries this work, such
+   as a PR whose head holds the same commits. If one does, return its link and stop. If there is
+   nothing to publish, say so and stop.
+2. Commit uncommitted changes that belong with the branch's work, such as a test for its change, and
+   leave unrelated files alone.
+3. [Prune the comments](../../playbooks/prune-comments.md) this PR adds. Make no other code edit. If
+   you remove any, commit the removal separately.
+4. Take proof only from checks that this conversation shows ran on the head. Run no checks or
+   reviews, not even a test you just committed, unless you removed a comment. Then rerun only the
+   checks this conversation already showed. If one fails because of the removal, restore the
+   comment, commit and rerun.
+5. Follow [publish a pull request](../../playbooks/publish-pr.md) to write and open the PR, ready
+   unless the user asks for a draft. Return the result to the caller and stop.
