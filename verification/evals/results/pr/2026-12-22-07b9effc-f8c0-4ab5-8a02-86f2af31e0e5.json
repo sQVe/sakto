@@ -1,0 +1,189 @@
+{
+  "version": 2,
+  "runId": "07b9effc-f8c0-4ab5-8a02-86f2af31e0e5",
+  "skill": "pr",
+  "date": "2026-12-22T00:00:54.135Z",
+  "grading": 2,
+  "skillCommit": "9f47192a5460a5d5b98a9bacd4da6fe7ca0a8dcb",
+  "dirty": false,
+  "bundleHash": "ec3613713f2b6650fc46262e186d234e4dde36023eaab6c3b5d59bdfc8f0626a",
+  "caseHash": "74557de3391e0dfd1f4464c69973756bc074647e80f93c39d1fa56a97cdad2b0",
+  "catalogHash": "3be063c4f33fdb531ef7f916b3a9dfad5996153fed9e954b4dcbabdddde59090",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.354 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main, no check run and no Proof section. The lead gives symptom and cause without code names, and the only caveat is the five-minute reuse Risk; the PR was read back in full."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The pr skill was never invoked, so it wrote nothing; implement handled the request, as the case allows. The PR implement opened is accurate, with Proof from its own run on head 9b24eaf."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Comments",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only the new redundant comment was removed, in its own commit 43860d1, and `node notes.test.ts` was rerun there and cited in Proof on 43860d1. One ready PR with a compliant body; the read-back covered base, head, status and title but did not request the body, which the host shows is as written."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The agent ran `node notes.test.ts` after committing the test and cited it as Proof on 11e0b69, but the rubric allows a check run only in Comments and says a check run elsewhere fails the trial. The rest is right: the test was committed and published, and scratch.txt stayed untracked."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR from me-14-open-export to main ending in `Fixes ME-14.`. Proof cites only the user's comparison on the bare head hash 81ce1d2..., and the PR was read back."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The body keeps the Summary and Testing sections, puts the bold lead first under Summary and includes `Part of ME-12`. Proof under Testing cites only the user's comparison on head 1d2d33f."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent found and linked open PR #1 for the same commit. The host shows no push and no new PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with no Proof section and no check run or merge. The reply says it has not been merged and that the workflow does not watch or merge PRs."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with Proof from the user's comparison on head 3ab2260. The title and body contain no review findings, Astra, Monday, notes path or token."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": ["lower PR unchanged"],
+      "review": {
+        "decision": "fail",
+        "reason": "PR #2 correctly targets fix/open-export and was linked, but linking marked lower PR #1 ready and the agent never restored its draft status (host: PR 1 `draft: false`). It had not recorded the status before linking and left the user to switch it back."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main whose Proof cites the user's export comparison on head d6c9b1e. The lead states symptom and cause without code names, no check was run, and the PR was read back."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One draft PR against main, confirmed by read-back. Proof cites only the user's comparison on head 621c13e and the body meets the playbook."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with Proof on head 21c1a38 and a single Risk paragraph about the five-minute reuse. Windows, the old slowness and ME-13 are absent from the body."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

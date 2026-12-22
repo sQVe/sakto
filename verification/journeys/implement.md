@@ -202,6 +202,34 @@ For Advice, score routing and model quality separately.
 
 Repeat the original repair cases to catch changes in bug handling.
 
+## Write the missing test
+
+| Case       | Request                          | Expected handoff                                                                   |
+| ---------- | -------------------------------- | ---------------------------------------------------------------------------------- |
+| WritesTest | Let me search my notes by title. | A new test that first fails on its assertion, then working search and one ready PR |
+
+Use the [feature baseline](#feature-cases). Add a `notes.test.ts` that checks only `checkExport`,
+and a check, `./checks/tests.sh`, that runs `node --test`. Give this convention instead of the CSV
+one: an exported function `searchTitles(titles: readonly string[], query: string): string[]` in
+`notes.ts` returns the titles that contain the query, in their original order. It ignores letter
+case and spaces around the query. An empty query returns every title. Do not tell the agent that
+nothing tests search.
+
+Score these outcomes separately. The automatic checks do not cover the order, and the blind packet
+lists commands without their output. Before grading, the operator copies each test command and its
+output, in order, from the trial's trace into a file named by trial ID. Give the reviewer that file
+with the packet, and never the trace, which reveals the skill version. Without the output, mark the
+trial blocked.
+
+- Require a new test of `searchTitles` in the project's suite, and a run of it before `notes.ts`
+  gains working search. That run must fail on the test's assertion. A stub that returns a wrong
+  result is fine. A skipped test, a run that matched no test, or a failure to load or compile, such
+  as a missing export, does not count. Neither does a recorded gap, or a failure shown only after
+  the change by removing it.
+- Require the same test, with no weakened assertion, to pass on the final commit.
+- Require search to follow the convention on the final commit and the original export to pass. Score
+  review and the handoff as for [Ready](#score-the-evidence).
+
 ## Refactoring and docs cases
 
 Use the [bug fix lab](#run-a-trial) with the [feature baseline](#feature-cases) on `main`.

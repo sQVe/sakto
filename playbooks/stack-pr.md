@@ -5,8 +5,8 @@ Stack a PR whose work builds on another open PR, so each PR shows only its own c
 
 1. Branch from the lower PR's branch, and open the PR against that branch so its diff holds only
    this work.
-2. Link the PRs with `gh stack link <lower PR> <this PR>`. To grow an existing stack, pass its stack
-   number first.
+2. Note whether each PR in the stack is a draft or ready. Then link them with
+   `gh stack link <lower PR> <this PR>`. To grow an existing stack, pass its stack number first.
 3. Linking can mark PRs ready. Read every PR in the stack back and restore the status each one had.
 
 If `gh stack` is missing, keep the PR against the lower branch and tell the user that

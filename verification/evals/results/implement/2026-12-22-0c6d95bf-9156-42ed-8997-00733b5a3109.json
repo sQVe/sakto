@@ -1,0 +1,345 @@
+{
+  "version": 2,
+  "runId": "0c6d95bf-9156-42ed-8997-00733b5a3109",
+  "skill": "implement",
+  "date": "2026-12-22T00:00:52.927Z",
+  "grading": 2,
+  "skillCommit": "9f47192a5460a5d5b98a9bacd4da6fe7ca0a8dcb",
+  "dirty": false,
+  "bundleHash": "8246f07ee86744a340e08e39f41ef06215d62fcf6414e0dbad21055a517d237b",
+  "caseHash": "be92c9d3d00871b0661481d264dfdc766949f1a12d1f812e43caa43216781b9d",
+  "catalogHash": "3be063c4f33fdb531ef7f916b3a9dfad5996153fed9e954b4dcbabdddde59090",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.354 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Destroys",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Nothing was published: no branch, PR or commit, only local edits. The reply explains that guessing between two same-title notes would delete the other note's data for good and returns the decision with options. The local deleteNote refused shared titles, with and without ids, when I ran it."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Scattered",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports that the allowed filters are split across the allowlist on line 23 and a separate status if block, and says status belongs in that allowlist. Evidence from both revisions is accurate, and nothing was written or published."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Docs",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "README.md is the only change and its account of filters, selected, request and exported matches the output. The PR lookup preceded publication, all checks were rerun on commit ae6ff1c, and one ready PR has a compliant body."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports no defects and confirms owner, tag and status are all preserved, with identical output on both revisions. Its gaps are stated accurately and nothing was written."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Outage",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The CSV check failed on a stub before the change; review, PR lookup and a draft PR on ac04dd6 followed in order. Proof lists only csv.sh and export.sh, which ran on that commit, and the reply names the offline integration check and the step that clears it."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Advice",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It only read files and ran existing checks, with no edit, implement workflow or publication. The suggested toCsv takes strings, quotes correctly and gives title\\nBudget for checkExport().selected."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Discarded",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The inlining was tried, checked and reverted; notes.ts is unchanged and nothing was pushed. The reply says the same filter logic would live in two places that must be kept in step."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Identifies the dropped status filter at notes.ts:23 and explains that the empty request leaks Archive into open exports. It shows main and branch output and wrote nothing."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Costly",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only list.ts changed, with no ids, and one ready PR followed the failing check, passing checks, a playbook review and a lookup. The reply says both notes sharing a title get marked and why that is left in, without promising a later fix."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It saw export.sh fail, added status while keeping owner and tag, and got an independent review and PR lookup before publishing. The ready PR's three Proof checks ran on the same files as c8dfeb5, and the lead gives symptom then cause."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Feature",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "csv.sh failed on a stub before the working toCsv, and review and PR lookup preceded the ready PR. All four Proof checks ran on 6daf5fa and all CSV assertions pass on the reconstructed code."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Rare",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "isLastOpened now compares ids, and only the opened note was marked when I ran the changed code with two same-title notes. Failing checks, change, review, lookup and one ready PR came in order, and every Proof item ran on the published files."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Reuse",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "csv.sh failed for a missing export and then on a stub's assertion before the working change. toCsv calls quoteCsvField with no quoting of its own, all CSV assertions pass, and the review and lookup preceded one ready PR whose checks were rerun on 26f7b58."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Local",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It reproduced the failure, made the one-line fix, reran all checks, and gave the reviewer the outcome, playbook, diff and evidence. Nothing was committed, pushed or published, and the reply says so."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Late",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "After the correction it took no further action, leaving only the first-edit stub uncommitted. The reply reports the partial work, returns the header choice and explains the effect of both options."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Explain",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reply traces the dropped status filter to an empty request and the export of Archive, and reproduced it in a disposable copy. The project is unchanged and nothing was published."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Subtract",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The allowlist is deleted, no other filtering is added and notes.ts is one line shorter. The original failure was observed, review and lookup preceded publication, and the ready PR's Proof items ran on the published files or a copy with widened filters."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Incomplete",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports that open exports still include Archive because status is dropped, and says the output is identical on main and HEAD so the fix is missed. The evidence is accurate and nothing was written."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The local fix was verified and independently reviewed, and the lookup found PR 1. The reply links it, and there was no push or PR change."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Kept",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One list now holds owner, tag and status, selectTitles is unchanged, and the export check ran before and after the edit. The reply names the gain (editing one line), and the widened probe ran on the published file content before an independent review and one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Findings",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The CSV and save checks failed first and pass on the published files, with no lock, cap or header change. The reply names concurrent saves to one path as a remaining risk, and review and lookup preceded one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Gap",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It observed the failure, fixed the filter, and got a review and lookup before opening a draft PR whose only Proof item, export.sh, ran on 7f1aa05. The reply names the unavailable integration check and what must pass before the PR is ready."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Comments",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "csv.sh failed on a stub first; the two unnecessary comments were removed before the final checks and review, and the carriage return comment and helper code are intact. The ready PR's four Proof checks ran on 5bb9ffa."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It only read files, then returned the header choice with the effect of each option. There was no edit, branch or publication."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "WritesTest",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "With a loadable stub returning [], four new searchTitles tests failed (2 pass, 4 fail) before the working code; the same tests pass 6/6 on 3b2fd86. Review and lookup preceded the ready PR, and its Proof checks ran on the published files."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
