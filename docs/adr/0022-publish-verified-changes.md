@@ -18,7 +18,9 @@ verification is incomplete, open a draft PR and name the missing evidence in the
 ([ADR 0081](./0081-describe-the-change-in-the-pr.md)). Honor requests to keep work local.
 
 If the task already has a PR, return the local changes and the PR link to the caller. Updating an
-existing PR can affect another author's work and the review status they chose.
+existing PR can affect another author's work and the review status they chose. A request to handle a
+PR's feedback or to finish a named PR permits pushes to that PR
+([ADR 0072](./0072-take-existing-prs-in-the-delivery-skills.md)).
 
 ## Consequences
 

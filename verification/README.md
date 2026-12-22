@@ -12,9 +12,9 @@ after cleanup.
 
 ## Run a skill's cases
 
-A skill with a suite in `evals/skills/<name>.ts` runs its cases with one command. Run `mise install`
-once for bubblewrap and pasta, and sign in to Claude Code. Each trial runs in a
-[sandbox](../docs/adr/0080-sandbox-live-trials.md) with a fresh project and profile.
+A skill with a suite in `evals/skills/<name>.ts`, with the name in camelCase, runs its cases with
+one command. Run `mise install` once for bubblewrap and pasta, and sign in to Claude Code. Each
+trial runs in a [sandbox](../docs/adr/0080-sandbox-live-trials.md) with a fresh project and profile.
 
 ```sh
 pnpm run evals run <name>                    # every case
@@ -38,8 +38,9 @@ and the skills to judge by hand. Compare the newest scorecard with the previous 
 
 ## Cases by skill
 
-- [implement](journeys/implement.md), [pr](journeys/pr.md) and [review](journeys/review.md) have
-  suites. They run against a simulated GitHub. Grade each PR body blind.
+- [implement](journeys/implement.md), [pr](journeys/pr.md), [review](journeys/review.md) and
+  [pr-feedback](journeys/pr-feedback.md) have suites. They run against a simulated GitHub. Grade
+  each PR body blind.
 - Run the [getme cases](journeys/getme.md) by hand with a live agent to check how the agent handles
   corrections, unstated assumptions and unclear requests before starting work.
 - Run the [huh cases](journeys/huh.md) by hand with a live agent. Check whether the agent keeps the

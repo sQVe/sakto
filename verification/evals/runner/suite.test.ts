@@ -50,9 +50,9 @@ it.effect('refuses a skill name that could leave the suites folder', () =>
 
 it.effect('reports a skill without a runnable suite', () =>
   Effect.gen(function* () {
-    const failure = yield* loadSuite('/repository', 'missing').pipe(Effect.flip);
+    const failure = yield* loadSuite('/repository', 'not-there').pipe(Effect.flip);
 
-    expect(failure.message).toBe('No runnable suite at verification/evals/skills/missing.ts');
+    expect(failure.message).toBe('No runnable suite at verification/evals/skills/notThere.ts');
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 

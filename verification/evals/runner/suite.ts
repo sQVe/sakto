@@ -51,7 +51,8 @@ export const skillPattern = /^[a-z][a-z0-9-]*$/u;
 
 export const journeyPath = (skill: string): string => 'verification/journeys/' + skill + '.md';
 
-export const suitePath = (skill: string): string => 'verification/evals/skills/' + skill + '.ts';
+export const suitePath = (skill: string): string =>
+  `verification/evals/skills/${skill.replaceAll(/-./gu, (hit) => hit.slice(1).toUpperCase())}.ts`;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;

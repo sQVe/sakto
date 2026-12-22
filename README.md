@@ -33,6 +33,10 @@ defects it finds and leaves the fixes and the PR to you.
 [Judo](skills/judo/SKILL.md) reports the few changes that would let your code do the same with far
 less, and edits nothing.
 
+[PR feedback](skills/pr-feedback/SKILL.md) goes through the review comments on an open pull request
+once. It fixes what is worth fixing, replies to the rest and resolves the threads. Comments that
+need your decision stay open.
+
 [Brainstorm](skills/brainstorm/SKILL.md) turns an unclear request into a design you agree to before
 any work starts. It saves the design so a later session can resume it.
 
