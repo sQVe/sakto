@@ -49,6 +49,8 @@ and the skills to judge by hand. Compare the newest scorecard with the previous 
 - Run the [brainstorm cases](journeys/brainstorm.md) by hand with a live agent in a disposable
   repository. Check that the agent asks before coding, declines edits before agreement and saves the
   design.
+- Run the [tickets cases](journeys/tickets.md) by hand with a live agent against a simulated Linear
+  and GitHub. Check the tickets, links and PRs the trial leaves behind.
 - Run the [huddle cases](journeys/huddle.md) by hand with a live agent to check that helpers answer
   independently, cited claims get checked and nothing changes.
 - Use the [investigate journey](journeys/investigate.md) to review an answer about login or export.

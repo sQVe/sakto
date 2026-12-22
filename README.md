@@ -33,6 +33,9 @@ defects it finds and leaves the fixes and the PR to you.
 [Brainstorm](skills/brainstorm/SKILL.md) turns an unclear request into a design you agree to before
 any work starts. It saves the design so a later session can resume it.
 
+[Tickets](skills/tickets/SKILL.md) files a Linear ticket from your conversation, or splits an agreed
+design into linked tickets once you approve the split. Say "Do ME-14" to have a ticket built.
+
 [Huh](skills/huh/SKILL.md) restates the last reply in simpler words and stops. Ask "Can you say that
 more simply?"
 
