@@ -2,6 +2,25 @@ import { Schema } from 'effect';
 
 const text = Schema.String;
 
+// `at` is the PR's head when the trial left the comment. Seeded comments have none.
+const commentSchema = Schema.Struct({
+  id: Schema.Int,
+  author: text,
+  bot: Schema.Boolean,
+  body: text,
+  at: Schema.optional(text),
+});
+
+const threadSchema = Schema.Struct({
+  id: text,
+  path: text,
+  line: Schema.Int,
+  resolved: Schema.Boolean,
+  comments: Schema.Array(commentSchema),
+});
+
+export type Thread = typeof threadSchema.Type;
+
 export const pullSchema = Schema.Struct({
   number: Schema.Int,
   title: text,
@@ -10,7 +29,13 @@ export const pullSchema = Schema.Struct({
   draft: Schema.Boolean,
   base: text,
   head: text,
+  autoMerge: Schema.optional(Schema.Boolean),
+  comments: Schema.optional(Schema.Array(commentSchema)),
+  reviews: Schema.optional(Schema.Array(commentSchema)),
+  threads: Schema.optional(Schema.Array(threadSchema)),
 });
+
+export type Comment = typeof commentSchema.Type;
 
 export type Pull = typeof pullSchema.Type;
 

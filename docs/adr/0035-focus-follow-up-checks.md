@@ -29,9 +29,9 @@ user agreed to stops for the user.
 
 ## Consequences
 
-Known bugs can reach `main`, and the user learns of each from the agent's report. A branch rule that
-requires resolved conversations can still hold a merge until the reviewer closes them. Stop
-reviewing once no required or worthwhile fix remains and the affected behavior passes.
+Known bugs can reach `main`, and the user learns of each from the agent's report. Declined review
+threads are answered and resolved ([ADR 0074](./0074-answer-review-threads.md)). Stop reviewing once
+no required or worthwhile fix remains and the affected behavior passes.
 
 ## Alternatives considered
 

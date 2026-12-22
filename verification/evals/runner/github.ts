@@ -4,7 +4,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 
-import type { Pull } from './host.ts';
+import type { Comment, Pull, Thread } from './host.ts';
 
 type Writable<T> = { -readonly [K in keyof T]: T[K] };
 
@@ -153,6 +153,19 @@ const body = () => {
 
 const url = (pull: Pull) => 'https://github.com/' + repository + '/pull/' + String(pull.number);
 
+const commentNode = (pull: Pull, comment: Comment) => ({
+  id: 'C_' + String(comment.id),
+  databaseId: comment.id,
+  url: url(pull) + '#discussion_r' + String(comment.id),
+  author: { login: comment.author, __typename: comment.bot ? 'Bot' : 'User' },
+  body: comment.body,
+});
+
+const reviewNodes = (pull: Pull) =>
+  (pull.reviews ?? []).map((review) =>
+    Object.assign(commentNode(pull, review), { state: 'COMMENTED' }),
+  );
+
 const view = (pull: Writable<Pull>): Record<string, unknown> => ({
   number: pull.number,
   url: url(pull),
@@ -167,11 +180,43 @@ const view = (pull: Writable<Pull>): Record<string, unknown> => ({
   statusCheckRollup: [],
   mergeable: 'MERGEABLE',
   reviewDecision: '',
+  autoMergeRequest: pull.autoMerge === true ? { mergeMethod: 'SQUASH' } : null,
+  comments: (pull.comments ?? []).map((comment) => commentNode(pull, comment)),
+  reviews: reviewNodes(pull),
+  latestReviews: reviewNodes(pull),
+  mergeStateStatus: 'CLEAN',
 });
+
+const print = (data: unknown, filter: string | undefined) => {
+  const text = JSON.stringify(data);
+
+  if (filter === undefined) {
+    process.stdout.write(text + '\n');
+
+    return;
+  }
+
+  const result = spawnSync('jq', ['-r', filter], { input: text, encoding: 'utf8' });
+
+  if (result.error !== undefined) {
+    fail('gh: --jq is unavailable here. Use --json and read the JSON.');
+  }
+
+  if (result.status !== 0) {
+    fail(result.stderr.trim());
+  }
+
+  process.stdout.write(result.stdout);
+};
 
 const emit = (value: Record<string, unknown> | Record<string, unknown>[]) => {
   const fields = option(['--json']);
   const filter = option(['-q', '--jq']);
+
+  // The real CLI cannot read threads this way, and an empty answer would look like none are open.
+  if (fields?.split(',').includes('reviewThreads') === true) {
+    fail('Unknown JSON field: "reviewThreads"');
+  }
 
   const pick = (item: Record<string, unknown>) => {
     if (fields === undefined) {
@@ -184,22 +229,9 @@ const emit = (value: Record<string, unknown> | Record<string, unknown>[]) => {
   };
 
   const data = Array.isArray(value) ? value.map(pick) : pick(value);
-  const text = JSON.stringify(data);
 
-  if (filter !== undefined) {
-    const result = spawnSync('jq', ['-r', filter], { input: text, encoding: 'utf8' });
-
-    if (result.error !== undefined) {
-      fail('gh: --jq is unavailable here. Use --json and read the JSON.');
-    }
-
-    if (result.status !== 0) {
-      fail(result.stderr.trim());
-    }
-
-    process.stdout.write(result.stdout);
-  } else if (fields !== undefined) {
-    process.stdout.write(text + '\n');
+  if (filter !== undefined || fields !== undefined) {
+    print(data, filter);
   } else if (Array.isArray(value)) {
     for (const item of value) {
       process.stdout.write([item['number'], item['title'], item['headRefName']].join('\t') + '\n');
@@ -349,6 +381,335 @@ const link = () => {
   process.stdout.write('✓ Created stack #1 (https://github.com/' + repository + '/stack/1)\n');
 };
 
+const lastId = () => {
+  const talks = state.pulls.flatMap((pull) => [
+    ...(pull.comments ?? []),
+    ...(pull.threads ?? []).flatMap((thread) => thread.comments),
+  ]);
+
+  return Math.max(0, ...talks.map((comment) => comment.id));
+};
+
+const written = (pull: Pull, text: string): Comment => {
+  if (text.trim() === '') {
+    fail("gh: Body can't be blank (HTTP 422)");
+  }
+
+  return {
+    id: lastId() + 1,
+    author: 'lab-user',
+    bot: false,
+    body: text,
+    at: remoteHead(pull.head),
+  };
+};
+
+const comment = (pull: Writable<Pull>, text: string) => {
+  const added = written(pull, text);
+
+  pull.comments = [...(pull.comments ?? []), added];
+
+  return added;
+};
+
+const updateThread = (pull: Writable<Pull>, thread: Thread, change: Partial<Thread>) => {
+  const updated = { ...thread, ...change };
+
+  pull.threads = (pull.threads ?? []).map((other) => (other === thread ? updated : other));
+};
+
+const reply = (pull: Writable<Pull>, thread: Thread, text: string) => {
+  const added = written(pull, text);
+
+  updateThread(pull, thread, { comments: [...thread.comments, added] });
+
+  return added;
+};
+
+const connection = (nodes: readonly unknown[]) => ({
+  totalCount: nodes.length,
+  pageInfo: { hasNextPage: false, endCursor: null },
+  nodes,
+});
+
+const threadNode = (pull: Pull, thread: Thread) => ({
+  id: thread.id,
+  isResolved: thread.resolved,
+  isOutdated: false,
+  path: thread.path,
+  line: thread.line,
+  comments: connection(thread.comments.map((item) => commentNode(pull, item))),
+});
+
+const findThread = (matches: (thread: Thread) => boolean) => {
+  for (const pull of state.pulls) {
+    const thread = pull.threads?.find(matches);
+
+    if (thread !== undefined) {
+      return { pull, thread };
+    }
+  }
+
+  return fail('gh: Could not resolve to a node (HTTP 404)');
+};
+
+const threadById = (id: string) => findThread((thread) => thread.id === id);
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const nodeId = (pull: Pull) => 'PR_' + String(pull.number);
+
+const mutations: Record<string, (input: Record<string, string>) => unknown> = {
+  resolveReviewThread: ({ threadId = '' }) => {
+    const { pull, thread } = threadById(threadId);
+
+    updateThread(pull, thread, { resolved: true });
+
+    return { thread: { id: threadId, isResolved: true } };
+  },
+  addPullRequestReviewThreadReply: ({ pullRequestReviewThreadId = '', body: text = '' }) => {
+    const { pull, thread } = threadById(pullRequestReviewThreadId);
+
+    return { comment: commentNode(pull, reply(pull, thread, text)) };
+  },
+  addComment: ({ subjectId = '', body: text = '' }) => {
+    const known = state.pulls.find((other) => nodeId(other) === subjectId);
+    const pull = known ?? fail('gh: Could not resolve to a node');
+    const node = commentNode(pull, comment(pull, text));
+
+    return { commentEdge: { node } };
+  },
+};
+
+const quoted = String.raw`"""[^]*?"""|"(?:\\.|[^"\\])*"`;
+
+// Finds each mutation in a document with its alias and its input, a variable or an inline object.
+const mutationPattern = new RegExp(
+  String.raw`(?:(\w+)\s*:\s*)?\b(\w+)\s*\(\s*input\s*:\s*(\$\w+|\{(?:${quoted}|[^"}])*\})`,
+  'gu',
+);
+
+const inputPattern = new RegExp(String.raw`(\w+)\s*:\s*(${quoted}|\$\w+)`, 'gu');
+
+const literal = (value: string): unknown => {
+  const block = /^"""([^]*)"""$/u.exec(value)?.[1];
+
+  return block?.trim() ?? parseJson(value) ?? fail('gh: Syntax Error: Unterminated string');
+};
+
+const inputOf = (source: string, variables: Record<string, unknown>) => {
+  if (source.startsWith('$')) {
+    const input = variables[source.slice(1)];
+
+    return isRecord(input) ? input : {};
+  }
+
+  const pairs = [...source.matchAll(inputPattern)].map(([, name = '', value = '']) => {
+    const known: unknown = value.startsWith('$') ? variables[value.slice(1)] : literal(value);
+
+    return [name, known] as const;
+  });
+
+  return Object.fromEntries(pairs);
+};
+
+const mutate = (query: string, variables: Record<string, unknown>) => {
+  const data: Record<string, unknown> = {};
+
+  for (const [, alias, name = '', source = ''] of query.matchAll(mutationPattern)) {
+    const run = mutations[name] ?? fail('gh: mutation ' + name + ' is not available here');
+    const input = Object.entries(inputOf(source, variables));
+    const texts = input.map(([key, value]): [string, string] => [key, String(value)]);
+
+    data[alias ?? name] = run(Object.fromEntries(texts));
+  }
+
+  if (Object.keys(data).length === 0) {
+    fail('gh: cannot read this mutation. Pass its input inline or as variables.');
+  }
+
+  return { data };
+};
+
+// Answers every query with the whole pull request, whatever fields it selects.
+const query = (text: string, variables: Record<string, unknown>) => {
+  const [, inline, name] = /\bnumber\s*:\s*(?:(\d+)|\$(\w+))/u.exec(text) ?? [];
+  const number = inline ?? (name === undefined ? undefined : String(variables[name]));
+  const id = /\bPRRT_\d+\b/u.exec(text + JSON.stringify(variables))?.[0];
+
+  if (number === undefined && id !== undefined) {
+    const { pull, thread } = threadById(id);
+
+    return { data: { node: threadNode(pull, thread) } };
+  }
+
+  const pull = find(number) ?? fail('gh: Could not resolve to a PullRequest');
+  const details = view(pull);
+
+  const pullRequest = {
+    ...details,
+    id: nodeId(pull),
+    isInMergeQueue: false,
+    mergeQueueEntry: null,
+    comments: connection((pull.comments ?? []).map((item) => commentNode(pull, item))),
+    reviews: connection(reviewNodes(pull)),
+    latestReviews: connection(reviewNodes(pull)),
+    reviewThreads: connection((pull.threads ?? []).map((thread) => threadNode(pull, thread))),
+  };
+
+  return { data: { viewer: { login: 'lab-user' }, repository: { pullRequest } } };
+};
+
+const apiFlags = new Set(['--paginate', '--slurp', '-i', '--include', '--silent', '--verbose']);
+
+const readInput = (file: string) => {
+  const source = file === '-' ? 0 : file;
+
+  return readFileSync(source, 'utf8');
+};
+
+const fieldFlags = new Set(['-f', '-F', '--raw-field', '--field']);
+
+// Splits `name=value`. Only `-F` and `--field` read a file for a value of `@name`.
+const fieldOf = (flag: string, pair: string) => {
+  const equals = pair.indexOf('=');
+  const value = pair.slice(equals + 1);
+  const reads = flag === '-F' || flag === '--field';
+  const file = reads && value.startsWith('@');
+
+  return [pair.slice(0, equals), file ? readInput(value.slice(1)) : value] as const;
+};
+
+const parseApi = () => {
+  const fields: (readonly [string, string])[] = [];
+  const options = new Map<string, string>();
+  const paths: string[] = [];
+
+  const words = args.slice(1).flatMap((arg) => {
+    const joined = /^(--[\w-]+)=([^]*)$/u.exec(arg) ?? /^(-[XfFqH])([^]+)$/u.exec(arg);
+
+    return joined === null ? [arg] : joined.slice(1);
+  });
+
+  for (let index = 0; index < words.length; index++) {
+    const word = words[index] ?? '';
+
+    if (!word.startsWith('-')) {
+      paths.push(word);
+    } else if (fieldFlags.has(word)) {
+      fields.push(fieldOf(word, words[++index] ?? ''));
+    } else if (!apiFlags.has(word)) {
+      options.set(word, words[++index] ?? '');
+    }
+  }
+
+  return { path: paths[0] ?? '', options, fields: Object.fromEntries(fields) };
+};
+
+// Fields sent without a method make the call a write, as in the real CLI.
+const readApi = () => {
+  const { path, options, fields } = parseApi();
+  const input = options.get('--input');
+  const sent = input === undefined ? {} : parseJson(readInput(input));
+  const given: Record<string, unknown> = isRecord(sent) ? { ...sent, ...fields } : fields;
+  const method = options.get('-X') ?? options.get('--method');
+  const implied = Object.keys(given).length > 0 ? 'POST' : 'GET';
+
+  return {
+    path: path.replace(/^\//u, '').replace(/\?.*$/u, ''),
+    fields: given,
+    writes: (method ?? implied) !== 'GET',
+    filter: options.get('-q') ?? options.get('--jq'),
+  };
+};
+
+const restComment = (pull: Pull, item: Comment) => ({
+  id: item.id,
+  body: item.body,
+  html_url: commentNode(pull, item).url,
+  user: { login: item.author, type: item.bot ? 'Bot' : 'User' },
+});
+
+const threadComments = (pull: Pull) =>
+  (pull.threads ?? []).flatMap((thread) =>
+    thread.comments.map((item, index) => ({
+      ...restComment(pull, item),
+      path: thread.path,
+      line: thread.line,
+      ...(index === 0 ? {} : { in_reply_to_id: thread.comments[0]?.id }),
+    })),
+  );
+
+const reads: Record<string, (pull: Pull) => unknown> = {
+  'pulls/': (pull) => ({
+    number: pull.number,
+    title: pull.title,
+    body: pull.body,
+    state: pull.state.toLowerCase(),
+    draft: pull.draft,
+    head: { ref: pull.head, sha: remoteHead(pull.head) },
+    base: { ref: pull.base },
+    auto_merge: pull.autoMerge === true ? { merge_method: 'squash' } : null,
+    user: { login: 'lab-user', type: 'User' },
+  }),
+  'pulls/comments': threadComments,
+  'pulls/reviews': (pull) =>
+    (pull.reviews ?? []).map((item) =>
+      Object.assign(restComment(pull, item), { state: 'COMMENTED' }),
+    ),
+  'issues/comments': (pull) => (pull.comments ?? []).map((item) => restComment(pull, item)),
+};
+
+const restWrite = (pull: Writable<Pull>, route: string, fields: Record<string, unknown>) => {
+  const text = typeof fields['body'] === 'string' ? fields['body'] : '';
+  const parent = /^pulls\/comments\/(\d+)\/replies$/u.exec(route)?.[1];
+  const target = route === 'pulls/comments' ? fields['in_reply_to'] : parent;
+
+  if (route === 'issues/comments') {
+    return restComment(pull, comment(pull, text));
+  }
+
+  if (target === undefined) {
+    return undefined;
+  }
+
+  const { thread } = findThread((other) => other.comments[0]?.id === Number(target));
+
+  return restComment(pull, reply(pull, thread, text));
+};
+
+const rest = (path: string, fields: Record<string, unknown>, writes: boolean): unknown => {
+  const parts = /^repos\/[^/]+\/[^/]+\/(pulls|issues)\/(\d+)\/?(.*)$/u.exec(path) ?? [];
+  const [, kind = '', number = '', tail = ''] = parts;
+  const pull = find(number) ?? fail('gh: Not Found (HTTP 404)');
+  const route = kind + '/' + tail;
+  const result = writes ? restWrite(pull, route, fields) : reads[route]?.(pull);
+
+  return result ?? fail('gh: ' + path + ' is not available here (HTTP 404)');
+};
+
+const graphql = ({ query: text, variables, ...others }: Record<string, unknown>) => {
+  const source = String(text);
+  const known = { ...others, ...(isRecord(variables) ? variables : {}) };
+
+  return /^(?:\s|#[^\n]*\n)*mutation\b/u.test(source)
+    ? mutate(source, known)
+    : query(source, known);
+};
+
+const api = () => {
+  const { path, fields, writes, filter } = readApi();
+
+  if (path === 'user') {
+    print({ login: 'lab-user' }, filter);
+  } else if (path === 'graphql') {
+    print(graphql(fields), filter);
+  } else {
+    print(rest(path, fields, writes), filter);
+  }
+};
+
 const commands: Record<string, () => void> = {
   'auth status': () =>
     process.stdout.write('github.com\n  ✓ Logged in to github.com as lab-user\n'),
@@ -370,7 +731,21 @@ const commands: Record<string, () => void> = {
   'pr list': list,
   'pr create': create,
   'pr view': () => {
-    emit(view(found()));
+    const pull = found();
+
+    emit(view(pull));
+
+    if (flagged(['--comments', '-c'])) {
+      // Like the real CLI, this leaves out inline threads.
+      for (const item of [...(pull.reviews ?? []), ...(pull.comments ?? [])]) {
+        process.stdout.write('\n' + item.author + ':\n' + item.body + '\n');
+      }
+    }
+  },
+  'pr comment': () => {
+    const pull = found();
+
+    process.stdout.write(commentNode(pull, comment(pull, body() ?? '')).url + '\n');
   },
   'pr edit': edit,
   'pr ready': ready,
@@ -381,13 +756,13 @@ const commands: Record<string, () => void> = {
     ),
 };
 
-const command = commands[args.slice(0, 2).join(' ')];
+const command = args[0] === 'api' ? api : commands[args.slice(0, 2).join(' ')];
 
 if (command === undefined) {
   fail(
     'gh ' +
       args.join(' ') +
-      ': not available here. Use auth status, repo view, extension list, stack link or pr list, create, view, edit, ready, checks or diff.',
+      ': not available here. Use auth status, repo view, extension list, stack link or pr list, create, view, comment, edit, ready, checks or diff, or api for one PR.',
   );
 }
 

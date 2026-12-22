@@ -16,10 +16,14 @@ Naming a PR and asking to fix it, get it ready or full send it permits pushes to
 watch a PR permits no write. Both skills share one monitoring playbook
 ([ADR 0026](./0026-share-common-procedures.md)).
 
+`feedback` also takes an existing PR, but stops elsewhere: after one pass over the feedback that is
+there, without waiting for CI or new comments.
+
 ## Consequences
 
 "Full stop. Fix login" runs `implement` and then monitors its PR. "Full stop on #42" monitors and
-repairs #42. "Watch CI on #42" reports its state and makes no write.
+repairs #42. "Watch CI on #42" reports its state and makes no write. "Address the comments on #42"
+runs `feedback`.
 
 ## Alternatives considered
 
