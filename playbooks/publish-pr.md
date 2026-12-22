@@ -10,7 +10,8 @@ Name the outcome in the title, following the project's convention.
 
 Describe the change at the head, never how the work went. Leave out attempts, review rounds,
 findings, agents, models, decision dates, local paths and secrets. Never credit agents or tools in
-the PR or commits, such as a co-author trailer, even when a tool adds it.
+the PR or commits, such as a "Generated with" footer or a co-author trailer, even when a tool adds
+it.
 
 Open with a bold lead of one or two sentences. A feature says what the user gets. A fix gives the
 symptom, then the cause. A refactoring says behavior stays the same and what became easier. Keep
@@ -47,6 +48,9 @@ List under Proof only runs of the code at the head commit, such as a comparison 
 a run of older code alone. Write the commit hash bare. Take ticket IDs from the request, branch name
 or commits. Write `Fixes <id>` for a ticket this PR completes and `Part of <id>` for the rest, never
 a bare ID. Keep the body near 200 words, with long output in a `<details>` block.
+
+Copy shown output from a run that happened. In the body and your report, claim only checks that ran,
+including any from before the change.
 
 Write Risk only when changed behavior could plausibly fail in a way that affects the reviewer's
 decision. A blocker, such as a check that could not run, or a failure only it would catch, belongs
