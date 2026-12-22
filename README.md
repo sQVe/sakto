@@ -113,6 +113,13 @@ codex features list | grep omit_skill_descriptions
 The last column should read `false`. This disables omission, so new sessions see descriptions
 alongside skill names and paths.
 
+## Turn off competing skills
+
+`pnpm sakto check` also reads each agent's settings. It reports settings that hide Sakto's skills as
+problems. It warns about skills the agent bundles, such as a PDF skill, because the agent may pick
+one of them instead of Sakto's. The warnings are optional, so keep any skill you use. Each one names
+the setting that turns the skills off. Sakto never changes these settings for you.
+
 ## Contributing
 
 [Write and assess a skill](./docs/development.md#write-and-assess-a-skill)

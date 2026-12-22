@@ -1,18 +1,25 @@
-import { Config, Console, Effect, FileSystem, Path, Schema } from 'effect';
+import { Config, Console, Effect, FileSystem, Path, Result, Schema } from 'effect';
 import type { PlatformError } from 'effect';
 
+import {
+  checkBuiltins,
+  findLinkedFolders,
+  isEntryHiding,
+  isExcluded,
+  readAntigravity,
+} from './antigravitySettings.ts';
+import { checkClaude } from './claudeSettings.ts';
+import { checkCodex } from './codexSettings.ts';
+import { fails, hiddenSkills, quote, unverified } from './finding.ts';
+import type { Finding } from './finding.ts';
 import { discover, observe, readBundle, readManifest, removeSkill } from './install.ts';
 import { assessSkill } from './plan.ts';
 import type { SkillState } from './plan.ts';
-import { findProfiles } from './profiles.ts';
+import { findProfiles, findT3Profiles, t3Root } from './profiles.ts';
 import type { Profile } from './profiles.ts';
+import { resolvePath } from './settingsFile.ts';
 
-interface Finding {
-  level: 'ok' | 'problem' | 'could not verify';
-  message: string;
-  fix?: string;
-}
-
+type Heading = Pick<Profile, 'harness' | 'directory'>;
 type Bundles = ReadonlyMap<string, Record<string, string>>;
 
 class CheckFailed extends Schema.TaggedError<CheckFailed, { readonly brand: unique symbol }>()(
@@ -25,12 +32,8 @@ const harnessNames: Record<Profile['harness'], string> = {
   claude: 'Claude Code',
   codex: 'Codex',
   antigravity: 'Antigravity',
+  t3: 'Antigravity in T3 Code',
 };
-
-const quote = (value: string): string =>
-  /^[\w./@-]+$/u.test(value) ? value : "'" + value.replaceAll("'", "'\\''") + "'";
-
-const unverified = (message: string): Finding => ({ level: 'could not verify', message });
 
 const readCheckout = Effect.fn('readCheckout')(function* () {
   const files = yield* FileSystem.FileSystem;
@@ -187,7 +190,17 @@ const checkSkills = Effect.fn('checkSkills')(function* (
   return findings.length === 0 ? [ok] : findings;
 });
 
-const checkProfile = Effect.fn('checkProfile')(function* (
+const checkFolder = Effect.fn('checkFolder')(function* (
+  root: string,
+  bundles: Bundles,
+  folder: string,
+) {
+  return yield* checkSkills(root, bundles, folder).pipe(
+    Effect.catch((error) => Effect.succeed([unverified(error.message)])),
+  );
+});
+
+const checkInstallation = Effect.fn('checkInstallation')(function* (
   root: string,
   bundles: Bundles,
   profile: Profile,
@@ -204,14 +217,138 @@ const checkProfile = Effect.fn('checkProfile')(function* (
     ? path.resolve(profile.directory, '../.agents/skills')
     : profile.skills;
 
-  return yield* checkSkills(root, bundles, folder).pipe(
-    Effect.catch((error) => Effect.succeed([unverified(error.message)])),
-  );
+  return yield* checkFolder(root, bundles, folder);
 });
 
-const render = (home: string, profile: Profile, findings: readonly Finding[]): string => {
-  const directory = profile.directory.replace(home, '~');
-  const lines = [directory + ' (' + harnessNames[profile.harness] + ')'];
+const settled = (findings: readonly Finding[]): readonly Finding[] =>
+  findings.length === 0 ? [{ level: 'ok', message: 'settings need no change' }] : findings;
+
+const checkT3 = Effect.fn('checkT3')(function* (
+  home: string,
+  root: string,
+  bundles: Bundles,
+  profile: Profile,
+  profiles: readonly Profile[],
+) {
+  const path = yield* Path.Path;
+  const file = path.join(profile.directory, 'skills.json');
+  const { entries = [], exclude = [] } = yield* readAntigravity(file);
+  const linked = yield* findLinkedFolders(home, profile.skills, entries);
+  const builtins = path.join(profile.directory, '../antigravity-acp/builtin/skills');
+  const competing = yield* checkBuiltins(file, builtins, exclude);
+  const [first] = linked;
+
+  if (first === undefined) {
+    const target = path.join(home, '.gemini/config/skills');
+    const exists = profiles.some(({ skills, installed }) => skills === target && installed);
+    const install = exists ? '' : 'run pnpm sakto install -d ' + quote(target) + ', then ';
+    const fix = install + 'add {"path": "' + target + '"} to "entries" in ' + file;
+
+    return [{ level: 'problem', message: 'not installed', fix } satisfies Finding, ...competing];
+  }
+
+  const hidden = [...bundles.keys()].filter((name) =>
+    linked.every(
+      ({ folder, entry }) => isExcluded(exclude, folder, name) || isEntryHiding(entry, name),
+    ),
+  );
+
+  const settings = [
+    ...hiddenSkills(hidden, 'change "exclude" and "include_only" in ' + file),
+    ...competing,
+  ];
+
+  const known = profiles.filter(({ installed }) => installed);
+  const folders = yield* Effect.forEach(known, ({ skills }) => resolvePath(home, skills));
+
+  if (folders.includes(first.folder)) {
+    const message = 'uses the skills in ' + first.folder.replace(home, '~');
+
+    return [{ level: 'ok', message } satisfies Finding, ...settled(settings)];
+  }
+
+  return [...(yield* checkFolder(root, bundles, first.folder)), ...settled(settings)];
+});
+
+const checkSettings = Effect.fn('checkSettings')(function* (
+  home: string,
+  profile: Profile,
+  shared: Profile | undefined,
+  skills: readonly string[],
+) {
+  const path = yield* Path.Path;
+  const { harness, directory } = profile;
+
+  if (harness === 'claude') {
+    return yield* checkClaude(directory, skills);
+  }
+
+  if (harness === 'codex') {
+    const folders = shared === undefined ? [profile.skills] : [profile.skills, shared.skills];
+
+    return yield* checkCodex(home, directory, folders, skills);
+  }
+
+  const file = path.join(directory, 'skills.json');
+  const { exclude = [] } = yield* readAntigravity(file);
+
+  const builtins = path.join(directory, '../antigravity-cli/builtin/skills');
+  const hidden = skills.filter((name) => isExcluded(exclude, profile.skills, name));
+  const removal = 'remove them from "exclude" in ' + file;
+
+  return [...hiddenSkills(hidden, removal), ...(yield* checkBuiltins(file, builtins, exclude))];
+});
+
+const settingsFiles = {
+  claude: 'settings.json',
+  codex: 'config.toml',
+  antigravity: 'skills.json',
+  t3: 'skills.json',
+};
+
+// A parser's message can quote the file, which may hold secrets.
+const describeFailure = (error: Error): string =>
+  error.name === 'PlatformError' ? error.message : 'sakto does not recognize its format';
+
+const checkProfile = Effect.fn('checkProfile')(function* (
+  home: string,
+  root: string,
+  bundles: Bundles,
+  profile: Profile,
+  profiles: readonly Profile[],
+) {
+  const { harness, directory } = profile;
+  const shared = profiles.find((other) => other.harness === 'shared');
+
+  if (harness === 'shared') {
+    return yield* checkInstallation(root, bundles, profile, shared);
+  }
+
+  const failed = (error: Error) =>
+    Effect.succeed([
+      unverified(directory + '/' + settingsFiles[harness] + ': ' + describeFailure(error)),
+    ]);
+
+  if (harness === 't3') {
+    return yield* checkT3(home, root, bundles, profile, profiles).pipe(Effect.catch(failed));
+  }
+
+  const installation = yield* checkInstallation(root, bundles, profile, shared);
+
+  const settings = yield* checkSettings(home, profile, shared, [...bundles.keys()]).pipe(
+    Effect.map(settled),
+    Effect.catch(failed),
+  );
+
+  return [...installation, ...settings];
+});
+
+const render = (
+  home: string,
+  { harness, directory }: Heading,
+  findings: readonly Finding[],
+): string => {
+  const lines = [directory.replace(home, '~') + ' (' + harnessNames[harness] + ')'];
 
   for (const { level, message, fix } of findings) {
     lines.push('  ' + level + ': ' + message);
@@ -238,26 +375,34 @@ export const check = Effect.fn('check')(function* () {
   const files = yield* FileSystem.FileSystem;
   const home = yield* files.realPath(yield* Config.String('HOME'));
   const { root, bundles } = yield* readCheckout();
-  const profiles = yield* findProfiles(home);
+  const path = yield* Path.Path;
+  const listed = yield* findProfiles(home);
+  const t3 = yield* Effect.result(findT3Profiles(home));
+  const profiles = Result.isSuccess(t3) ? [...listed, ...t3.success] : listed;
+  const results: { heading: Heading; found: readonly Finding[] }[] = [];
 
-  if (profiles.length === 0) {
+  for (const profile of profiles) {
+    const found = yield* checkProfile(home, root, bundles, profile, profiles);
+
+    results.push({ heading: profile, found });
+  }
+
+  if (Result.isFailure(t3)) {
+    const heading: Heading = { harness: 't3', directory: path.join(home, t3Root) };
+
+    results.push({ heading, found: [unverified(t3.failure.message)] });
+  }
+
+  if (results.length === 0) {
     return yield* new CheckFailed({ message: 'No agent profiles in ' + home });
   }
 
-  const shared = profiles.find((profile) => profile.harness === 'shared');
-  const findings: Finding[] = [];
-  const sections: string[] = [];
-
-  for (const profile of profiles) {
-    const found: Finding[] = yield* checkProfile(root, bundles, profile, shared);
-
-    findings.push(...found);
-    sections.push(render(home, profile, found));
-  }
+  const sections = results.map(({ heading, found }) => render(home, heading, found));
+  const findings = results.flatMap(({ found }) => found);
 
   yield* Console.log(sections.join('\n\n'));
 
-  if (findings.some((finding) => finding.level !== 'ok')) {
+  if (findings.some(fails)) {
     return yield* new CheckFailed({ message: summarize(findings) });
   }
 

@@ -19,6 +19,8 @@ const snapshot = Effect.fn('snapshot')(function* (directory: string) {
   return contents;
 });
 
+const shownDescriptions = '[features]\nomit_skill_descriptions = false\n';
+
 it.live(
   'passes when every profile matches the checkout, and writes nothing',
   () =>
@@ -28,7 +30,7 @@ it.live(
       yield* files.makeDirectory(home + '/.claude-notes', { recursive: true });
       yield* files.writeFileString(home + '/.claude.json', '{}');
       yield* files.makeDirectory(home + '/.codex_work', { recursive: true });
-      yield* files.writeFileString(home + '/.codex_work/installation_id', 'id');
+      yield* files.writeFileString(home + '/.codex_work/config.toml', shownDescriptions);
       yield* run('-d', home + '/.claude/skills');
       yield* run('-d', home + '/.agents/skills');
       const before = yield* snapshot(home);

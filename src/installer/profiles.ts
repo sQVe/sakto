@@ -1,5 +1,7 @@
 import { Effect, FileSystem, Path, Schema } from 'effect';
 
+import { isDirectory, listSubfolders } from './settingsFile.ts';
+
 export interface Profile {
   harness: Harness;
   directory: string;
@@ -7,12 +9,12 @@ export interface Profile {
   installed: boolean;
 }
 
-const harnessSchema = Schema.Literals(['shared', 'claude', 'codex', 'antigravity']);
+const listedSchema = Schema.Literals(['shared', 'claude', 'codex', 'antigravity']);
 
-type Harness = typeof harnessSchema.Type;
+type Harness = typeof listedSchema.Type | 't3';
 
 // Other tools also use names such as `~/.claude-notes`. The harness creates these files on first use.
-const markers: Record<Harness, readonly string[]> = {
+const markers: Record<typeof listedSchema.Type, readonly string[]> = {
   shared: [],
   claude: ['projects'],
   codex: ['config.toml', 'installation_id'],
@@ -32,10 +34,25 @@ const readPatterns = Effect.fn('readPatterns')(function* () {
   return yield* Effect.forEach(rows, (row) => {
     const [harness, pattern = ''] = row.split(' ');
 
-    return Schema.decodeUnknownEffect(harnessSchema)(harness).pipe(
+    return Schema.decodeUnknownEffect(listedSchema)(harness).pipe(
       Effect.map((known) => ({ harness: known, pattern })),
       Effect.orDie,
     );
+  });
+});
+
+export const t3Root = '.t3/userdata/providers/antigravity';
+
+// T3 Code runs Antigravity from profiles of its own.
+export const findT3Profiles = Effect.fn('findT3Profiles')(function* (home: string) {
+  const path = yield* Path.Path;
+  const root = path.join(home, t3Root);
+  const names = yield* listSubfolders(root);
+
+  return names.map((name): Profile => {
+    const directory = path.join(root, name, 'config');
+
+    return { harness: 't3', directory, skills: path.join(directory, 'skills'), installed: false };
   });
 });
 
@@ -47,12 +64,6 @@ export const findProfiles = Effect.fn('findProfiles')(function* (home: string) {
 
   // An unreadable folder counts as present, so the check reports it instead of leaving it out.
   const present = (target: string) => files.exists(target).pipe(Effect.orElseSucceed(() => true));
-
-  const isDirectory = (target: string) =>
-    files.stat(target).pipe(
-      Effect.map((info) => info.type === 'Directory'),
-      Effect.orElseSucceed(() => false),
-    );
 
   for (const { harness, pattern } of yield* readPatterns()) {
     const [top = '', ...rest] = pattern.split('/');

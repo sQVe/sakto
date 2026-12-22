@@ -1,4 +1,4 @@
-import { Effect, FileSystem, Path, Stream } from 'effect';
+import { Config, Effect, FileSystem, Path, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
 export const fixture = Effect.fn('fixture')(function* () {
@@ -26,12 +26,13 @@ export const fixture = Effect.fn('fixture')(function* () {
   yield* files.writeFileString(root + '/playbooks/look.md', '[note](../principles/note.md)');
   yield* files.writeFileString(root + '/principles/note.md', 'Read only.');
 
+  const searchPath = yield* Config.String('PATH');
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
 
   const sakto = Effect.fn('sakto')(function* (...args: string[]) {
     const command = ChildProcess.make('node', [path.resolve('src/installer/cli.ts'), ...args], {
       cwd: root,
-      env: { HOME: home },
+      env: { HOME: home, PATH: home + '/bin:' + searchPath },
       extendEnv: true,
     });
 
