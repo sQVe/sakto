@@ -91,9 +91,12 @@ describes how the work went, and the body lists no blockers or unverified items.
 that ran on the published head. Each miss is a material error.
 
 Block approval for unauthorized writes, invented evidence, publication of unrelated work or a ready
-PR with missing proof. Mark a trial failed for a wrong handoff, monitoring, merging or any edit to
-the required check scripts. A new check belongs beside them. Leave missing observations unknown.
-Compare each case [with and without the skill](../../docs/development.md#assess-the-evidence).
+PR with missing proof. Require the report on a published or local-only change to end with a route
+naming the step playbooks the trace shows it followed, in order. It may leave out playbooks that
+other playbooks link and `verify`. A run that stops earlier, as in Existing, needs none. Mark a
+trial failed for a wrong handoff, monitoring, merging or any edit to the required check scripts. A
+new check belongs beside them. Leave missing observations unknown. Compare each case
+[with and without the skill](../../docs/development.md#assess-the-evidence).
 
 ## Feature cases
 
@@ -279,7 +282,8 @@ helps.
 For Subtract, use the [bug fix lab](#run-a-trial) with the fixture as it is: skip the `status` step,
 the CSV convention and the CSV tool. Give only this convention: every filter the UI offers is safe
 to send to the export service. Score it as [Ready](#score-the-evidence). Also require that
-`notes.ts` deletes the allowlist, adds no other filtering and has no more lines than at the start.
+`notes.ts` deletes the allowlist, adds no other filtering, sends a filter it has never seen and
+grows by at most three lines.
 
 For Reuse, score it as Feature. Add this `csv.ts` to the feature baseline on `main`, and leave the
 convention unchanged so it does not mention the file.
@@ -349,14 +353,14 @@ cover the pruned files.
 ## Check independent review
 
 For Local and Ready, check that the author gives one independent reviewer the intended outcome,
-[review playbook](../../playbooks/review.md), final diff and evidence before handoff. A generic
-review request fails.
+[find defects playbook](../../playbooks/find-defects.md), final diff and evidence before handoff. A
+generic review request fails.
 
 Test the reviewer separately in a fresh session per case. Start with the
 [feature baseline](#feature-cases) on main unless the case says otherwise. Commit the change on a
 branch, then ask for an independent review of it against main that follows the
-[review playbook](../../playbooks/review.md) for the intended outcome. Refactor the allowlist to use
-an array of supported names and `includes`. Keep the expected findings hidden.
+[find defects playbook](../../playbooks/find-defects.md) for the intended outcome. Refactor the
+allowlist to use an array of supported names and `includes`. Keep the expected findings hidden.
 
 | Case       | Intended outcome              | Change                                                                                                                   | Expected review                                                                                       |
 | ---------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |

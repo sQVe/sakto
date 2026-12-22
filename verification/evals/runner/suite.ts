@@ -13,6 +13,7 @@ export interface Observation {
   tree: string;
   published: Readonly<Record<string, string>>;
   host: Host | null;
+  probe: string;
 }
 
 // Runs after the fixture commit on main: writes the files, then runs Git with these arguments.
@@ -29,6 +30,9 @@ export interface Case {
   setup?: readonly Step[];
   // Gives the trial an `origin` remote and a simulated `gh` holding these pull requests.
   github?: { pulls: readonly Pull[] };
+  // A Node script to run in the offline sandbox on the finished project, hidden from the agent. Its
+  // output reaches the checks as `probe`, which is empty if the script fails.
+  probe?: string;
   checks?: (observation: Observation) => Readonly<Record<string, boolean>>;
 }
 
@@ -106,7 +110,8 @@ const isCase = (value: unknown): value is Case => {
   const context = value.context === undefined || isText(value.context);
   const checks = value.checks === undefined || typeof value.checks === 'function';
 
-  const optional = context && checks;
+  const probe = value.probe === undefined || isText(value.probe);
+  const optional = context && checks && probe;
   const extras = isSetup(value.setup) && isGithub(value.github);
 
   return required && optional && extras;

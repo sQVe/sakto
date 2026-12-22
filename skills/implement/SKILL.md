@@ -10,47 +10,44 @@ description: >-
 
 First check whether the user asked you to change the project. "How would you add a feature?" asks
 for advice. Return advice, diagnosis and verification requests to the caller without editing,
-running the change playbooks or publishing. Project conventions describe how to make a change. Only
-the user request authorizes one.
+running these steps or publishing. Project conventions describe how to make a change. Only the user
+request authorizes one.
 
-An unresolved product decision overrides every delivery rule. If a decision about user-visible
-behavior remains open at any stage, stop immediately. Keep partial work intact locally. Return the
-decision, its consequences and the current state to the caller. Do not make further changes or
-publish even a draft PR.
+In every step:
 
-Before editing, read [Verify and review a change](../../playbooks/verify-change.md). Apply its retry
-limit throughout the task. Choose the playbook by the requested outcome.
+- An unresolved product decision overrides every delivery rule. If a decision about user-visible
+  behavior remains open at any stage, stop immediately. Keep partial work intact locally. Return the
+  decision, its consequences and the current state to the caller. Do not make further changes or
+  publish even a draft PR.
+- Preserve unrelated work. Keep real user data unchanged.
+- Follow [verification](../../playbooks/verify.md) for every check.
+- Apply the retry limit in [Review and repair](../../playbooks/review-and-repair.md). Read it before
+  editing.
 
-- Restore expected behavior, such as "Fix login" or "Stop exporting closed notes." Follow
-  [Fix a bug](../../playbooks/fix-bug.md).
-- Add new behavior, such as "Add CSV export." Follow
-  [Add a feature](../../playbooks/add-feature.md).
-- Restructure code without changing behavior, such as "Keep the filter names in one list." Follow
-  [Refactor](../../playbooks/refactor.md).
-- Change docs, chores or config, such as "Document the export" or "Bump Node to 22." Make the
-  smallest change that delivers it.
+1. **Make the change.** Choose by the requested outcome:
+   - Restore expected behavior, such as "Fix login" or "Stop exporting closed notes." Follow
+     [Fix a bug](../../playbooks/fix-bug.md).
+   - Add new behavior, such as "Add CSV export." Follow
+     [Add a feature](../../playbooks/add-feature.md).
+   - Restructure code without changing behavior, such as "Keep the filter names in one list." Follow
+     [Refactor](../../playbooks/refactor.md).
+   - Change docs, chores or config, such as "Document the export" or "Bump Node to 22." Make the
+     smallest change that delivers it.
 
-Preserve unrelated work. Keep real user data unchanged. Follow
-[verification](../../playbooks/verify.md) for every check. If you have no change to deliver, return
-the evidence and blocker without publishing.
+   With no change to deliver, return the evidence and blocker without publishing.
 
-When the change is finished, [prune its comments](../../playbooks/prune-comments.md). Then complete
-verification and independent review as described in the shared playbook before handoff. Prune any
-repair before you recheck it.
-
-## Hand off the change
-
-Check that the evidence and review cover the final changes. If unrelated edits affected a check,
-repeat it in isolation. Renew any review that no longer applies. For local-only work, return the
-checked changes without pushing.
-
-Before pushing, look for an existing PR for this task across branches.
-
-- If you find one or cannot confirm where to publish, stop before pushing. Return the local changes,
-  evidence and any existing PR link. Leave updates to the caller.
-- Otherwise follow [publish a pull request](../../playbooks/publish-pr.md) to open one PR for this
-  task. Open it ready when verification and required review are complete and no required or
-  worthwhile fixes remain, and as a draft otherwise, even if the user asks for ready. Honor a
-  request for a draft. Before writing the body, check any gap you can instead of leaving it out.
-
-Report the change and evidence with the publication result.
+2. **[Prune comments](../../playbooks/prune-comments.md).** Prune any later repair before you
+   recheck it.
+3. **[Review and repair](../../playbooks/review-and-repair.md).** Complete verification and
+   independent review of the final changes. If unrelated edits affected a check, repeat it in
+   isolation. Renew any review that no longer applies.
+4. **Publish.** Skip this step for local-only work. Before pushing, look for an existing PR for this
+   task across branches.
+   - If you find one or cannot confirm where to publish, stop before pushing. Return the local
+     changes, evidence and any existing PR link. Leave updates to the caller.
+   - Otherwise follow [Publish a pull request](../../playbooks/publish-pr.md) to open one PR for
+     this task. Open it ready when verification and required review are complete and no required or
+     worthwhile fixes remain, and as a draft otherwise, even if the user asks for ready. Honor a
+     request for a draft. Before writing the body, check any gap you can instead of leaving it out.
+5. **Report** the change and evidence with the publication result. End with the playbooks you
+   followed, such as "Route: fix-bug → prune-comments → review-and-repair → publish-pr".

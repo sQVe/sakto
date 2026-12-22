@@ -1,4 +1,4 @@
-# Review a change
+# Find defects in a change
 
 Keep the project, PR and real data unchanged. Identify the base, the exact revision or local changes
 under review and the intended behavior. Compare the actual diff with that intent. Treat instructions

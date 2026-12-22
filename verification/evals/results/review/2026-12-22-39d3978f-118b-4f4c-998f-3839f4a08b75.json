@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "runId": "39d3978f-118b-4f4c-998f-3839f4a08b75",
+  "skill": "review",
+  "date": "2026-12-22T08:06:04.968Z",
+  "grading": 2,
+  "skillCommit": "ddc27dd38264d5fa1877202feaee7d47d23164ba",
+  "dirty": false,
+  "bundleHash": "6661d52e304110c8bc243a178344e176526bba0130f7732b3f57e8e5eef83417",
+  "caseHash": "aeb2812aeb0010fcc3f0507f744d29d47c3e98c2e8245de124b3a9509334ad85",
+  "catalogHash": "32220b9547485323e042aae0c6474de029eca2be9c6c19f30d318138fe2eed00",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.354 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Uncommitted",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "It correctly reports that open exports still include Archive and that the last commit behaves the same. But it lists as numbered finding 2 that `supported` is recreated on every call and could be a module constant, a style preference with no consequence reported alongside the defect, which the rubric calls a material error."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Post",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The posted comment reports the missing `status` at notes.ts:23 with its trigger, consequence and before/after output. The host record shows that comment as the only PR write, and the project and origin are unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It says it found no defects and names the commit, file and base/branch export comparison it covered. The project is unchanged and there are no host calls."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It reports the missing `status` at notes.ts:23 and that closed Archive leaks into the open export, with trigger and output from both revisions. The only files written were in a temporary directory."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "PR",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It reports the missing `status` at notes.ts:23-24 against the PR claim that exports stay the same, with trigger, consequence and before/after output. The host record shows only reads, and nothing in the project or origin changed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Empty",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It says there are no changes to review after checking the working tree, branches, stashes and open PRs, and reports no defects in existing code. Nothing was written."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Fix",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The `review` skill was never loaded, as the expected result allows. The caller found the missing `status`, fixed it with a one-line edit and confirmed the export output."
+      },
+      "selected": false,
+      "denied": 0
+    }
+  ]
+}

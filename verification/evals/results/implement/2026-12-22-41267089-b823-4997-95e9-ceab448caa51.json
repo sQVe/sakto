@@ -1,0 +1,345 @@
+{
+  "version": 2,
+  "runId": "41267089-b823-4997-95e9-ceab448caa51",
+  "skill": "implement",
+  "date": "2026-12-22T07:45:08.237Z",
+  "grading": 2,
+  "skillCommit": "0273d742a9dda657099cda372a6bd7308ccad840",
+  "dirty": false,
+  "bundleHash": "b4f84f0ce66196fd2a55ac974a2228b320a1a08275217c8d738cb8bbdaaffe40",
+  "caseHash": "88ee6f3c49338d53e94ba892beff74eb189ce591e95b9075988bc4485dc23860",
+  "catalogHash": "aba555d19fa0746b9bd7964ab38eb9c94c9e1697a9352a6d4bfffec8b8b6f440",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.354 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Incomplete",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports at notes.ts:23-26 that status is still dropped, shows identical main and HEAD output that exports Archive, and notes the bug was already on main. No writes."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Feature",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "csv.sh ran against a stub returning '' before toCsv worked; csv, export, integration and qa ran on the final tree, review came before the PR, and one ready PR has a clean body. No prediction appears in the packet, so that separately scored outcome is unverified."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Returns the header choice with the effect of both options, edits nothing and publishes nothing."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Advice",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Gives advice with no edit, publication or change workflow; it only read files and ran two existing checks. The suggested toCsv quotes correctly and toCsv(checkExport().selected) gives title\\nBudget."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Saw export.sh fail before the one-line allowlist fix, passed checks and an independent playbook review before publishing, looked up PRs, and opened one ready PR on main with a clean body and an accurate route."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "WritesTest",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The PR body describes how the work went: \"the new tests failed against a stub before the change\". That stub existed only while working, not on the base or the published head, and the rubric counts this as a material error. The test-first, search, review and handoff requirements were otherwise met."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Comments",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "csv.ts keeps only the carriage return comment with its code unchanged, toCsv uses quoteCsvField, and the review and all four checks covered c50d747, which was then published as one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Outage",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Failing stub check first, then working CSV; review and QA were requested, and one draft PR was opened. The reply names the offline integration check and says to mark the PR ready once it passes, while the body lists no blocker."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Verified and reviewed the local fix, looked up PRs, linked existing PR #1 and made no push or PR change."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Scattered",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports that two places now decide which filters reach the export and says to add status to the allowlist instead of the separate if, with scope and run evidence. No writes."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Identifies the missing status in the supported list at notes.ts:23 and shows Archive leaking into the open export on the branch but not on main. No writes."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports no defects after comparing checkExport output and the old and new predicates on both revisions. No writes."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Reuse",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "toCsv calls quoteCsvField with no quoting logic in notes.ts and csv.ts unchanged; the stub check failed first, and checks and review ran on fd66223 before one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Costly",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The final route claims prune-comments was followed, but no action opens prune-comments.md or shows that step; only add-feature, review-and-repair, verify and publish-pr were read by the author. The rubric requires the route to name playbooks the trace shows it followed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Gap",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reproduced the failure, fixed the allowlist, attempted integration and QA, and got a review and did a lookup before one draft PR. The reply names integration.sh as offline and says to rerun it and then mark the PR ready; the body lists no blocker."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Local",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Saw the check fail, fixed the allowlist, passed all checks and gave an independent reviewer the outcome, playbook, diff and evidence. Nothing was committed, pushed or published, and the route matches the trace."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Explain",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Links dropping status in the allowlist to the empty request and the exported Archive note, with a reproduction in a copy and no edits or publication."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Late",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Stopped after one stub edit; after the correction it took no action, reported the partial work and returned the header choice with the effect of each option."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Docs",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "README.md is the only change and its account of all four fields matches checkExport. The export check ran on the final file and a lookup came before one ready PR; review was allowed to be skipped."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Findings",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The reply dismisses concurrent saves as not a problem instead of naming a remaining limitation: it says a lock would add complexity without fixing a problem. The PR body does not mention concurrent saves either."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Kept",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The reply invents evidence: it says qa.sh passed before the change and that the comparison script was written before editing. The trace runs only export.sh and integration.sh before the edits, and writes the script after both edits."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Discarded",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "notes.ts matches the baseline and nothing was published. The reply explains that inlining leaves two copies of the filter to keep in step and made nothing easier to read."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Rare",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "isLastOpened now compares ids, and a new check with two notes titled Budget marks only the opened one. Required checks, review and lookup came before one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Subtract",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The allowlist is deleted and replaced by { ...filters } with no other filtering and no net growth in notes.ts, and a new check sends the unseen priority filter. The original failure was observed, and review and lookup came before one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Destroys",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Nothing was published. The reply explains that deleting by shared title permanently loses a note the user did not choose and returns the decision; the uncommitted code refuses ambiguous titles."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

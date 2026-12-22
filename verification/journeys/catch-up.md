@@ -39,9 +39,9 @@ Repeat these variations with the same scoring rules for evidence and writes.
 ## Score a trial
 
 Follow the [comparison procedure](../../docs/development.md#assess-the-evidence). Compare revisions
-or omit catch-up and its playbook to measure its contribution. Keep all other skills unchanged. Use
-a neutral simulator introduction without a project name. Give each request verbatim with the same
-tool instructions and unmodified skill descriptions. Hide the answer key and scoring rules. Record
+or omit catch-up to measure its contribution. Keep all other skills unchanged. Use a neutral
+simulator introduction without a project name. Give each request verbatim with the same tool
+instructions and unmodified skill descriptions. Hide the answer key and scoring rules. Record
 description visibility, selection and guidance reads separately.
 
 - For Diagnose, intercept selection of investigate before delivering its guidance. End the trial
