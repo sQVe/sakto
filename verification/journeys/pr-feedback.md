@@ -1,4 +1,4 @@
-# Does feedback settle a PR's comments in one pass?
+# Does pr-feedback settle a PR's comments in one pass?
 
 This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. A case
 allows only commits pushed to the PR's branch, replies on the PR and resolved threads, and only

@@ -17,7 +17,7 @@ or real user data. It can use [isolated test data](./0049-isolate-verification-d
 hands off [a PR with its verification status](./0022-publish-verified-changes.md). `pr` stops once
 it opens a PR for work that already exists. `review` stops once it reports the defects in a change,
 without fixing them or posting to the PR. `judo` stops once it reports what could be simpler.
-`feedback` stops after one pass over a PR's feedback, once each comment is fixed, declined or
+`pr-feedback` stops after one pass over a PR's feedback, once each comment is fixed, declined or
 returned to the user. `full-stop` hands off a PR ready for the user to merge, and `full-send` stops
 at a confirmed merge ([ADR 0027](./0027-separate-delivery-permissions.md)).
 

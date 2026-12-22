@@ -12,7 +12,7 @@ from shipping without cases.
 ## Decision
 
 Give each skill one case file at `verification/journeys/<skill>.md`. A skill may make its cases
-runnable with a suite at `verification/evals/skills/<skill>.ts`, run by
+runnable with a suite at `verification/evals/skills/<skill>.ts`, with the name in camelCase, run by
 `pnpm run evals run <skill>`. The suite lists the same cases as the tables in the case file, carries
 each table's request in its prompt and adds setup, turns and automatic checks. A skill without a
 suite, such as a reply-only skill, is judged by hand from live transcripts, as

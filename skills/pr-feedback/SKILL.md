@@ -1,12 +1,12 @@
 ---
-name: feedback
+name: pr-feedback
 description: >-
   Use when the user asks to address, handle or reply to the review feedback on an open pull request.
   Fix or decline each comment, push once, reply, resolve and stop, without waiting for CI or
   merging.
 ---
 
-# Feedback
+# PR feedback
 
 Answer a question, such as "What feedback is on #42?", without changing anything.
 
