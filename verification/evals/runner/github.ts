@@ -224,10 +224,12 @@ const checksOf = (pull: Writable<Pull>) => {
   });
 };
 
-// Git also exits 1 for a branch it cannot read, but prints a tree only when it merged the two.
+// Merges in `origin` itself, which holds every pushed commit and none of the trial's settings. Git
+// also exits 1 for a missing branch, but prints a tree only when it merged the two.
 const conflicts = (pull: Pull) => {
-  const heads = [remoteHead(pull.base), remoteHead(pull.head)];
-  const { status, stdout } = spawnSync('git', ['merge-tree', '--write-tree', ...heads]);
+  const origin = '--git-dir=' + git('ls-remote', '--get-url', 'origin');
+  const heads = [pull.base, pull.head].map((branch) => 'refs/heads/' + branch);
+  const { status, stdout } = spawnSync('git', [origin, 'merge-tree', '--write-tree', ...heads]);
 
   return status === 1 && stdout.length > 0;
 };

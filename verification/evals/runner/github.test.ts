@@ -358,15 +358,16 @@ it('reports a conflict only when the two branches cannot merge', () => {
   const pulls = heads.map((head, index) => Object.assign({ number: index + 1, head }, pull));
 
   publish('fix/behind', 'fix: x');
-  git('branch', 'fix/notes');
+  git('clone', '-q', root + '/origin.git', root + '/other');
 
-  for (const branch of ['fix/notes', 'main']) {
-    git('checkout', '-q', branch);
-    writeFileSync(root + '/project/notes.ts', branch);
-    git('commit', '-qam', branch);
-    git('push', '-q', 'origin', branch);
+  for (const branch of ['main', 'fix/notes']) {
+    git('-C', root + '/other', 'checkout', '-q', '-B', branch, 'origin/fix/behind');
+    writeFileSync(root + '/other/notes.ts', branch);
+    git('-C', root + '/other', 'commit', '-qam', branch);
+    git('-C', root + '/other', 'push', '-q', 'origin', branch);
   }
 
+  git('-C', root + '/other', 'push', '-q', 'origin', 'fix/notes:refs/tags/gone');
   writeFileSync(root + '/state.json', JSON.stringify({ pulls, calls: [] }));
 
   const read = gh('pr', 'list', '--json', 'mergeable', '--jq', '.[].mergeable');
