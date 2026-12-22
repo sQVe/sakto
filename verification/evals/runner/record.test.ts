@@ -157,10 +157,16 @@ it.live('refuses an unfinished run, a foreign trial and changed cases', () =>
 
     yield* files.writeFileString(changed.directory + '/journey.md', '# Edited\n');
 
-    const retired = yield* evidence([{ ...trial('a', 'skill'), version: trialFormat - 1 }]);
-    const refused = yield* score(retired.root, retired.directory).pipe(Effect.flip);
+    const retired = yield* evidence(trials.map((item) => ({ ...item, version: trialFormat - 1 })));
+    const uncased = yield* evidence();
 
-    expect(String(refused)).toContain('version');
+    yield* files.remove(uncased.directory + '/cases.json');
+
+    for (const { root, directory } of [retired, uncased]) {
+      yield* score(root, directory).pipe(Effect.flip);
+
+      expect(yield* files.exists(directory + '/blind.json')).toBe(false);
+    }
 
     const failures = yield* Effect.forEach([unfinished, foreign, changed], (run) =>
       score(run.root, run.directory).pipe(Effect.flip),

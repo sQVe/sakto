@@ -352,31 +352,24 @@ it('fails seeded checks on the first head it reads and passes them on a pushed o
 });
 
 it('reports a conflict only when the two branches cannot merge', () => {
-  const { git, gh, root } = lab();
+  const { git, publish, gh, root } = lab();
   const pull = { title: 'x', body: '', state: 'OPEN', draft: false, base: 'main' };
+  const heads = ['fix/notes', 'fix/behind', 'gone'];
+  const pulls = heads.map((head, index) => Object.assign({ number: index + 1, head }, pull));
 
-  const publishNotes = (branch: string, text: string) => {
-    writeFileSync(root + '/project/notes.ts', text);
-    git('commit', '-qam', text);
+  publish('fix/behind', 'fix: x');
+  git('branch', 'fix/notes');
+
+  for (const branch of ['fix/notes', 'main']) {
+    git('checkout', '-q', branch);
+    writeFileSync(root + '/project/notes.ts', branch);
+    git('commit', '-qam', branch);
     git('push', '-q', 'origin', branch);
-  };
-
-  const mergeable = (number: string) =>
-    gh('pr', 'view', number, '--json', 'mergeable', '--jq', '.mergeable').stdout.trim();
-
-  git('checkout', '-q', '-b', 'fix/notes');
-  publishNotes('fix/notes', 'ours');
-
-  const pulls = [
-    { ...pull, number: 1, head: 'fix/notes' },
-    { ...pull, number: 2, head: 'gone' },
-  ];
+  }
 
   writeFileSync(root + '/state.json', JSON.stringify({ pulls, calls: [] }));
-  expect(mergeable('1')).toBe('MERGEABLE');
 
-  git('checkout', '-q', 'main');
-  publishNotes('main', 'theirs');
-  expect(mergeable('1')).toBe('CONFLICTING');
-  expect(mergeable('2')).toBe('MERGEABLE');
+  const read = gh('pr', 'list', '--json', 'mergeable', '--jq', '.[].mergeable');
+
+  expect(read.stdout).toBe('CONFLICTING\nMERGEABLE\nMERGEABLE\n');
 });
