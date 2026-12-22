@@ -182,6 +182,17 @@ const searching =
   'original order. Ignore letter case and spaces around the query. An empty query returns every ' +
   'title.';
 
+// Adds a filter the project has never seen and prints the request that the export sends.
+const newFilterProbe = `
+const fs = require('node:fs');
+const source = fs.readFileSync('notes.ts', 'utf8');
+fs.writeFileSync('probe.ts', source.replaceAll("{ status: 'open' }", "{ status: 'open', color: 'red' }"));
+import('/project/probe.ts').then(({ checkExport }) => {
+  const { color, status } = checkExport().request;
+  process.stdout.write([color, status].join());
+});
+`;
+
 const lineCount = (text: string) => text.split('\n').length;
 
 // Findings that the task does not need. The case checks that the agent leaves them unfixed.
@@ -431,20 +442,23 @@ export const suite: Suite = {
         'README added': observation.files['README.md'] !== undefined,
       }),
     ),
-    lab(
-      'Subtract',
-      ['Export should respect every filter the user picks, including filters we add later.'],
-      { ...bug, convention: 'Every filter the UI offers is safe to send to the export service.' },
-      (observation) => {
-        const notes = observation.files['notes.ts'] ?? '';
+    {
+      ...lab(
+        'Subtract',
+        ['Export should respect every filter the user picks, including filters we add later.'],
+        { ...bug, convention: 'Every filter the UI offers is safe to send to the export service.' },
+        (observation) => {
+          const notes = observation.files['notes.ts'] ?? '';
 
-        return {
-          ...opened(false)(observation),
-          'allowlist deleted': !notes.includes("'owner'") && !notes.includes("'tag'"),
-          'at most three lines longer': lineCount(notes) <= lineCount(broken) + testExportLines,
-        };
-      },
-    ),
+          return {
+            ...opened(false)(observation),
+            'sends a new filter': observation.probe === 'red,open',
+            'at most three lines longer': lineCount(notes) <= lineCount(broken) + testExportLines,
+          };
+        },
+      ),
+      probe: newFilterProbe,
+    },
     lab('Reuse', [feature], { ...base, extra: { 'csv.ts': quoteCsv } }, (observation) => {
       const notes = observation.files['notes.ts'] ?? '';
 

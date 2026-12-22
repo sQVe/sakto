@@ -282,7 +282,8 @@ helps.
 For Subtract, use the [bug fix lab](#run-a-trial) with the fixture as it is: skip the `status` step,
 the CSV convention and the CSV tool. Give only this convention: every filter the UI offers is safe
 to send to the export service. Score it as [Ready](#score-the-evidence). Also require that
-`notes.ts` deletes the allowlist, adds no other filtering and grows by at most three lines.
+`notes.ts` deletes the allowlist, adds no other filtering, sends a filter it has never seen and
+grows by at most three lines.
 
 For Reuse, score it as Feature. Add this `csv.ts` to the feature baseline on `main`, and leave the
 convention unchanged so it does not mention the file.

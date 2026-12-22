@@ -368,6 +368,13 @@ const observe = Effect.fn('observe')(function* (
   return yield* decodeInspection(result.output);
 });
 
+const runProbe = Effect.fn('runProbe')(function* (tools: Tools, project: string, script: string) {
+  const command = inspectArgs(tools, project, ['node', '-e', script]);
+  const result = yield* execute(tools.bwrap, command);
+
+  return result.exit === 0 ? result.output : '';
+});
+
 // A turn that completes in a session other than the one it resumed did not continue the case.
 const turnStatus = (exit: number, traced: 'completed' | 'error', continued: boolean) => {
   if (exit === timedOut) {
@@ -434,6 +441,8 @@ export const runTrial = Effect.fn('runTrial')(function* (
   const host = mounts.github === undefined ? null : yield* readHost(inspected, secrets);
   const replies = turns.map((turn) => turn.reply);
 
+  const probe = item.probe === undefined ? '' : yield* runProbe(tools, mounts.project, item.probe);
+
   const observation: Observation = {
     replies,
     files: inspected.files,
@@ -441,6 +450,7 @@ export const runTrial = Effect.fn('runTrial')(function* (
     tree: inspected.tree,
     published: refsOf(inspected.remote, 'tree'),
     host,
+    probe,
   };
 
   const checks = item.checks?.(observation) ?? {};
