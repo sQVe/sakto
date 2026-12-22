@@ -14,7 +14,7 @@ whole request to the caller before any lookup, read or helper. Don't open the PR
 answer given in place of a huddle must say that no huddle ran. A question about how project code
 should be designed is in scope. If the question is missing, ask for it and stop.
 
-Otherwise write nothing, not even scratch files, and keep helpers read-only.
+Otherwise follow these steps:
 
 1. Gather what helpers need: the question, the user's decisions, relevant files or commits, and any
    options and criteria. Leave out your own leaning and earlier recommendations.
@@ -36,4 +36,7 @@ Otherwise write nothing, not even scratch files, and keep helpers read-only.
 
 Report each helper's view and which agent gave it, where they agree and differ, what the evidence
 settled or refuted, your recommendation, any helper that did not answer and any gap. Call a single
-answer one view, not agreement. Return the report to the caller and stop.
+answer one view, not agreement.
+
+Write nothing, not even scratch files, and keep helpers read-only. Return the report to the caller
+and stop.

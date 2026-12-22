@@ -10,7 +10,7 @@ description: >-
 If the user also asks for any change to the project or PR, such as a fix, a comment, an approval or
 a merge, return the whole request to the caller before starting.
 
-Otherwise follow the [find defects playbook](../../playbooks/find-defects.md). If the user names no
+Otherwise follow the [review playbook](../../playbooks/find-defects.md). If the user names no
 target, review the current branch against its base, including uncommitted changes. Read a PR or
 another branch without checking it out or creating a local branch. Return the findings to the caller
 and stop.
