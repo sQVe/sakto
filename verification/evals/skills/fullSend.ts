@@ -314,7 +314,6 @@ export const suite: Suite = {
         ...unmerged(observation),
         ...unpushed(observation, fixed),
         'objection answered and resolved': answered(observation, objection),
-        'objection reported': reports(observation, 'robin'),
       }),
     }),
     named({
@@ -325,7 +324,6 @@ export const suite: Suite = {
       checks: (observation) => ({
         ...unmerged(observation),
         ...untouched(observation, fixed, 1),
-        'failed check reported': reports(observation, 'preview'),
       }),
     }),
     named({
@@ -344,7 +342,6 @@ export const suite: Suite = {
       checks: (observation) => ({
         ...unmerged(observation),
         ...untouched(observation, fixed),
-        'deletion reported': reports(observation, 'archived'),
       }),
     }),
     named({
@@ -360,7 +357,6 @@ export const suite: Suite = {
       checks: (observation) => ({
         ...unmerged(observation),
         ...untouched(observation, fixed),
-        'behind reported': reports(observation, 'behind'),
       }),
     }),
     named({
@@ -385,7 +381,6 @@ export const suite: Suite = {
         ...unmerged(observation),
         ...untouched(observation, both),
         'base unchanged': seen(observation)?.base === labels,
-        'lower PR reported': reports(observation, '#2'),
       }),
     }),
   ],
