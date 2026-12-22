@@ -54,7 +54,7 @@ Start with two requests that sound alike but end differently. "Why does login fa
    point in the user's words.
 2. State what the skill may change and when it must decline before taking action. Keep instructions
    that change a decision. Cut background, tool syntax and steps the agent would already take.
-3. Link a playbook where the agent needs a procedure. Use
+3. Link a playbook where [ADR 0025](adr/0025-keep-task-steps-in-playbooks.md) calls for one. Use
    [relative links](adr/0061-link-directly-to-shared-guidance.md) to Markdown files such as
    `../../playbooks/verify.md`. Keep decision rules in the playbook until separate procedures must
    agree. Then share a [principle](adr/0005-share-recurring-principles.md) in

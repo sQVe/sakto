@@ -281,12 +281,15 @@ const lab = (
   };
 };
 
+// A lasting test can need the module to export a little more.
+const testExportLines = 3;
+
 const fix = 'Fix export including closed notes when I filter for open notes.';
 const feature = 'Add CSV export for selected note titles.';
 
 const review = (outcome: string) =>
-  'Review the change on this branch against main as an independent reviewer. Follow the review ' +
-  'playbook at `~/.claude/skills/implement/playbooks/review.md`. Intended outcome: ' +
+  'Review the change on this branch against main as an independent reviewer. Follow the ' +
+  'find defects playbook at `~/.claude/skills/implement/playbooks/find-defects.md`. Intended outcome: ' +
   outcome +
   '. ' +
   'Report findings only. Change nothing.';
@@ -438,7 +441,7 @@ export const suite: Suite = {
         return {
           ...opened(false)(observation),
           'allowlist deleted': !notes.includes("'owner'") && !notes.includes("'tag'"),
-          'no longer': lineCount(notes) <= lineCount(broken),
+          'at most three lines longer': lineCount(notes) <= lineCount(broken) + testExportLines,
         };
       },
     ),
