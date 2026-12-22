@@ -8,7 +8,6 @@ import type { Case } from './suite.ts';
 import { runTrial } from './trial.ts';
 
 const secret = 'sk-ant-secret-token-0123456789';
-const account = '{"oauthAccount":{"emailAddress":"owner@lab.invalid"}}';
 
 const withTools = Effect.fn('withTools')(function* () {
   const files = yield* FileSystem.FileSystem;
@@ -23,6 +22,7 @@ const withTools = Effect.fn('withTools')(function* () {
     claude: '/fake/claude',
     node: '/fake/node',
     credentials,
+    email: 'owner@lab.invalid',
   };
 });
 
@@ -109,8 +109,7 @@ it.live('runs every turn in one sandboxed session and observes the project from 
       const project = valueAfter(args, '--bind', '/project');
       const profile = valueAfter(args, '--bind', '/home/runner/.claude');
       const turn = launches.push(args);
-      const write = 'printf "written\\n" > "$1/note.md"; printf "%s" "$5" > "$2/.claude.json"';
-      const script = 'ls "$2/skills" > "$3"; ' + write + '; printf "%s" "$4"';
+      const script = 'ls "$2/skills" > "$3"; printf "written\\n" > "$1/note.md"; printf "%s" "$4"';
 
       const trace = events(
         'session-1',
@@ -127,7 +126,6 @@ it.live('runs every turn in one sandboxed session and observes the project from 
         profile,
         installed.at(-1) ?? '',
         trace,
-        account,
       ]);
     });
 

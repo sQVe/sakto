@@ -66,6 +66,7 @@ const prepareSandbox = Effect.fn('prepareSandbox')(function* () {
     claude: root + '/claude',
     node: yield* files.realPath((yield* locate('node')).trim()),
     credentials: root + '/credentials.json',
+    email: 'owner@lab.invalid',
   };
 
   const mounts: Mounts = {
@@ -107,8 +108,10 @@ it.live('resolves mise shims to the tools they start when mise is not on PATH', 
     const files = yield* FileSystem.FileSystem;
     const root = yield* files.realPath(yield* files.makeTempDirectoryScoped());
     const names = ['pasta', 'bwrap', 'claude', 'node'] as const;
+    const account = '{"oauthAccount":{"emailAddress":"owner@lab.invalid"}}';
 
     yield* files.writeFileString(root + '/.credentials.json', 'login');
+    yield* files.writeFileString(root + '/.claude.json', account);
     yield* files.makeDirectory(root + '/real');
     yield* files.writeFileString(root + '/real/mise', '#!/bin/sh\necho "' + root + '/real/$2"\n');
     yield* files.chmod(root + '/real/mise', 0o755);
@@ -122,6 +125,7 @@ it.live('resolves mise shims to the tools they start when mise is not on PATH', 
     const provider = ConfigProvider.fromEnv({ env });
     const tools = yield* resolveTools.pipe(Effect.provide(ConfigProvider.layer(provider)));
 
+    expect(tools.email).toBe('owner@lab.invalid');
     expect(names.map((name) => tools[name])).toEqual(names.map((name) => root + '/real/' + name));
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
