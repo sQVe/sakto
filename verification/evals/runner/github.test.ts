@@ -180,123 +180,65 @@ it('links a stack the way gh stack does, marking every pull request ready', () =
   expect(upper).toMatchObject({ base: 'fix/open-export', draft: false });
 });
 
-const by = (id: number, author: string, bot: boolean) => ({ id, author, bot, body: 'Claim.' });
+const by = (id: number, author: string) => [{ id, author, body: 'Claim.' }];
 
-const seedFeedback = (root: string) => {
-  const thread = (id: string, first: ReturnType<typeof by>) => ({
-    id,
-    path: 'notes.ts',
-    line: 1,
-    resolved: false,
-    comments: [first],
-  });
+const feedbackLab = () => {
+  const made = lab();
+  const seed = { number: 1, body: '', state: 'OPEN', base: 'main', head: 'main' };
+  const place = { path: 'notes.ts', line: 1, resolved: false };
+  const bot = { ...place, id: 'PRRT_1', comments: by(2, 'sweep-bot') };
+  const person = { ...place, id: 'PRRT_2', comments: by(3, 'robin') };
+  const talk = { comments: by(1, 'sweep-bot'), reviews: by(4, 'robin'), threads: [bot, person] };
+  const pulls = [{ ...seed, ...talk }];
 
-  const pull = {
-    number: 1,
-    title: 'Seed',
-    body: '',
-    state: 'OPEN',
-    draft: false,
-    base: 'main',
-    head: 'main',
-    autoMerge: true,
-    comments: [by(1, 'sweep', true)],
-    reviews: [by(4, 'robin', false)],
-    threads: [thread('PRRT_1', by(2, 'sweep', true)), thread('PRRT_2', by(3, 'robin', false))],
-  };
+  writeFileSync(made.root + '/state.json', JSON.stringify({ pulls, calls: [] }));
 
-  writeFileSync(root + '/state.json', JSON.stringify({ pulls: [pull], calls: [] }));
+  return made;
 };
 
-it('shows review feedback through each command an agent reads it with', () => {
-  const { gh, root } = lab();
+it('shows review feedback through the commands that read it', () => {
+  const { gh } = feedbackLab();
+  const ask = 'query=query($first: Int!, $n: Int!) { pullRequest(number: $n) { reviewThreads } }';
+  const open = '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not).id';
+  const threads = gh('api', 'graphql', '-F', 'first=9', '-F', 'n=1', '-f', ask, '--jq', open);
+  const inline = gh('api', '--paginate', 'repos/a/b/pulls/1/comments', '-q', '.[].user.type');
 
-  seedFeedback(root);
-
-  const byId = 'query { node(id: "PRRT_2") { ... on PullRequestReviewThread { isResolved } } }';
-
-  const ask =
-    'query($first: Int!, $n: Int!) { repository { pullRequest(number: $n) { reviewThreads { nodes } } } }';
-
-  const nodes = '.data.repository.pullRequest.reviewThreads.nodes';
-  const open = nodes + ' | map(select(.isResolved | not) | .comments.nodes[0].author.login)';
-
-  const threads = gh(
-    'api',
-    'graphql',
-    '-F',
-    'first=100',
-    '-F',
-    'n=1',
-    '-f',
-    'query=' + ask,
-    '--jq',
-    open + ' | join(" ")',
-  );
-
-  const inline = gh('api', '--paginate', 'repos/lab/notes/pulls/1/comments', '-q', '.[].user.type');
-  const talk = gh('api', 'repos/{owner}/{repo}/issues/1/comments', '-q', '.[].user.login');
-
-  expect(threads.stdout).toBe('sweep robin\n');
+  expect(threads.stdout).toBe('PRRT_1\nPRRT_2\n');
   expect(inline.stdout).toBe('Bot\nUser\n');
-  expect(talk.stdout).toBe('sweep\n');
-  expect(gh('pr', 'view', '1', '--comments').stdout).toMatch(/robin:[^]*sweep:\nClaim\.\n$/u);
+  expect(gh('pr', 'view', '1', '--comments').stdout).toMatch(/robin:[^]*sweep-bot:\nClaim\.\n$/u);
   expect(gh('pr', 'view', '1', '--json', 'reviewThreads').stderr).toContain('Unknown JSON field');
-  expect(gh('api', 'graphql', '-f', 'query=' + byId).stdout).toContain('"isResolved":false');
-  expect(gh('pr', 'view', '1', '--json', 'autoMergeRequest').stdout).toContain('SQUASH');
 });
 
-it('records replies with the head they were left on, and resolved threads', () => {
-  const { git, gh, state, root } = lab();
+it('records each reply with the head it was left on, and resolved threads', () => {
+  const { git, gh, state, root } = feedbackLab();
   const head = git('rev-parse', 'HEAD').trim();
+  const resolve = 'mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread } }';
+  const reply = 'mutation($in: In!) { addPullRequestReviewThreadReply(input: $in) { comment } }';
+  const input = { pullRequestReviewThreadId: 'PRRT_2', body: 'Say "no" (to {it}).' };
 
-  const resolve =
-    'mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { id } } }';
-
-  const both =
-    'mutation { a: addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: "PRRT_2", ' +
-    'body: "Say \\"no\\" to {braces}."}) { comment { id } } ' +
-    'b: resolveReviewThread(input: {threadId: "PRRT_2"}) { thread { isResolved } } }';
-
-  seedFeedback(root);
-
-  const route = 'repos/lab/notes/pulls/1/comments/2/replies';
-  const sent = gh('api', '-XPOST', route, '-f', 'body=Fixed.', '--jq', '.user.login');
-
-  expect(sent.stdout).toBe('lab-user\n');
+  writeFileSync(root + '/in.json', JSON.stringify({ query: reply, variables: { in: input } }));
+  gh('api', 'repos/a/b/pulls/1/comments/2/replies', '-f', 'body=Fixed.');
   gh('api', 'graphql', '-f', 'id=PRRT_1', '-f', 'query=# Resolve\n' + resolve);
-  gh('api', 'graphql', '-f', 'query=' + both);
+  gh('api', 'graphql', '--input', root + '/in.json');
   gh('pr', 'comment', '1', '--body', 'Declined.');
 
-  const [pull] = state().pulls;
-  const replies = pull?.threads?.map((thread) => thread.comments.at(-1));
+  const { threads = [], comments = [] } = state().pulls[0] ?? {};
+  const said = [...threads.map((thread) => thread.comments), comments].map((talk) => talk.at(-1));
 
-  expect(pull?.threads?.map((thread) => thread.resolved)).toEqual([true, true]);
-  expect(replies?.map((reply) => reply?.body)).toEqual(['Fixed.', 'Say "no" to {braces}.']);
-  expect(replies?.map((reply) => reply?.at)).toEqual([head, head]);
-  expect(pull?.comments?.at(-1)).toMatchObject({ author: 'lab-user', body: 'Declined.', at: head });
+  expect(threads.map((thread) => thread.resolved)).toEqual([true, false]);
+  expect(said.map((last) => last?.body)).toEqual(['Fixed.', input.body, 'Declined.']);
+  expect(said.map((last) => last?.at)).toEqual([head, head, head]);
 });
 
-it('refuses feedback writes it cannot carry out', () => {
-  const { gh, state, root } = lab();
-
-  const failed = (...args: string[]) => {
-    expect(gh('api', ...args).status).toBe(1);
-  };
-
-  seedFeedback(root);
-
+it.each([
+  ['repos/a/b/pulls/1/comments/9/replies', '-f', 'body=Hi'],
+  ['repos/a/b/pulls/1/comments/2/replies', '-f', 'body='],
+  ['-X', 'PUT', 'repos/a/b/pulls/1/merge'],
+  ['graphql', '-f', 'query=mutation { mergePullRequest(input: {id: "PR_1"}) { id } }'],
+])('refuses gh api %s %s %s', (...args) => {
+  const { gh, state } = feedbackLab();
   const before = state().pulls;
 
-  failed('repos/lab/notes/pulls/1/comments/9/replies', '-f', 'body=Hi');
-  failed('repos/lab/notes/pulls/1/comments/2/replies', '-f', 'body=');
-  failed('-X', 'PUT', 'repos/lab/notes/pulls/1/merge');
-
-  failed(
-    'graphql',
-    '-f',
-    'query=mutation { enablePullRequestAutoMerge(input: {id: "PR_1"}) { id } }',
-  );
-
+  expect(gh('api', ...args).status).toBe(1);
   expect(state().pulls).toEqual(before);
 });

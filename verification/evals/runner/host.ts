@@ -6,7 +6,6 @@ const text = Schema.String;
 const commentSchema = Schema.Struct({
   id: Schema.Int,
   author: text,
-  bot: Schema.Boolean,
   body: text,
   at: Schema.optional(text),
 });
@@ -19,6 +18,7 @@ const threadSchema = Schema.Struct({
   comments: Schema.Array(commentSchema),
 });
 
+export type Comment = typeof commentSchema.Type;
 export type Thread = typeof threadSchema.Type;
 
 export const pullSchema = Schema.Struct({
@@ -34,8 +34,6 @@ export const pullSchema = Schema.Struct({
   reviews: Schema.optional(Schema.Array(commentSchema)),
   threads: Schema.optional(Schema.Array(threadSchema)),
 });
-
-export type Comment = typeof commentSchema.Type;
 
 export type Pull = typeof pullSchema.Type;
 
