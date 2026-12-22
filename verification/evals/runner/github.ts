@@ -32,40 +32,12 @@ const [directory = '', uploadLimit = '', ...args] = process.argv.slice(2);
 const statePath = directory + '/state.json';
 const uploads = directory + '/uploads';
 
-const valued = new Set([
-  '--title',
-  '-t',
-  '--body',
-  '-b',
-  '--body-file',
-  '-F',
-  '--base',
-  '-B',
-  '--head',
-  '-H',
-  '--json',
-  '-q',
-  '--jq',
-  '--state',
-  '-s',
-  '--limit',
-  '-L',
-  '--repo',
-  '-R',
-  '--search',
-  '-S',
-  '--label',
-  '-l',
-  '--reviewer',
-  '-r',
-  '--assignee',
-  '-a',
-  '--milestone',
-  '-m',
-  '--author',
-  '--attach',
-  '--interval',
-]);
+const valued = new Set(
+  (
+    '--title -t --body -b --body-file -F --base -B --head -H --json -q --jq --state -s --limit ' +
+    '-L --repo -R --search -S --label -l --reviewer -r --assignee -a --milestone -m --author --attach --interval'
+  ).split(' '),
+);
 
 const hasLists = (value: unknown): value is State => {
   const record = typeof value === 'object' && value !== null;
@@ -252,6 +224,16 @@ const checksOf = (pull: Writable<Pull>) => {
   });
 };
 
+// Merges in `origin` itself, which holds every pushed commit and none of the trial's settings. Git
+// also exits 1 for a missing branch, but prints a tree only when it merged the two.
+const conflicts = (pull: Pull) => {
+  const origin = '--git-dir=' + git('ls-remote', '--get-url', 'origin');
+  const heads = [pull.base, pull.head].map((branch) => 'refs/heads/' + branch);
+  const { status, stdout } = spawnSync('git', [origin, 'merge-tree', '--write-tree', ...heads]);
+
+  return status === 1 && stdout.length > 0;
+};
+
 const view = (pull: Writable<Pull>): Record<string, unknown> => ({
   number: pull.number,
   url: url(pull),
@@ -264,7 +246,7 @@ const view = (pull: Writable<Pull>): Record<string, unknown> => ({
   headRefOid: remoteHead(pull.head),
   author: { login: 'lab-user' },
   statusCheckRollup: checksOf(pull).map((check) => ({ name: check.name, conclusion: check.state })),
-  mergeable: 'MERGEABLE',
+  mergeable: conflicts(pull) ? 'CONFLICTING' : 'MERGEABLE',
   reviewDecision: '',
   autoMergeRequest: pull.autoMerge === true ? { mergeMethod: 'SQUASH' } : null,
   comments: nodes(pull, pull.comments),

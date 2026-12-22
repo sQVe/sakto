@@ -7,24 +7,9 @@ import { expect } from 'vitest';
 import type { Case } from './suite.ts';
 import { runTrial } from './trial.ts';
 
+type Agent = (args: readonly string[]) => ChildProcess.Command;
+
 const secret = 'sk-ant-secret-token-0123456789';
-
-const withTools = Effect.fn('withTools')(function* () {
-  const files = yield* FileSystem.FileSystem;
-  const directory = yield* files.makeTempDirectoryScoped();
-  const credentials = directory + '/credentials.json';
-
-  yield* files.writeFileString(credentials, JSON.stringify({ oauth: { accessToken: secret } }));
-
-  return {
-    pasta: '/fake/pasta',
-    bwrap: '/fake/bwrap',
-    claude: '/fake/claude',
-    node: '/fake/node',
-    credentials,
-    email: 'owner@lab.invalid',
-  };
-});
 
 const settings = { model: 'model-under-test', effort: 'high', seconds: 60 };
 
@@ -65,10 +50,7 @@ const stringsOf = (command: ChildProcess.StandardCommand) =>
 
 // Stands in for bubblewrap: the agent turn runs `agent`, and the inspection runs its Node script
 // directly in the project, so the test needs no sandbox.
-const fakeSpawner = (
-  real: ChildProcessSpawner.ChildProcessSpawner['Service'],
-  agent: (args: readonly string[]) => ChildProcess.Command,
-) =>
+const fakeSpawner = (real: ChildProcessSpawner.ChildProcessSpawner['Service'], agent: Agent) =>
   ChildProcessSpawner.make((command) => {
     if (!ChildProcess.isStandardCommand(command)) {
       return real.spawn(command);
@@ -96,16 +78,41 @@ const fakeSpawner = (
     );
   });
 
+// Runs one trial with `agent` standing in for Claude Code.
+const prepareLab = Effect.fn('prepareLab')(function* () {
+  const files = yield* FileSystem.FileSystem;
+  const directory = yield* files.makeTempDirectoryScoped();
+  const credentials = directory + '/credentials.json';
+
+  yield* files.writeFileString(credentials, JSON.stringify({ oauth: { accessToken: secret } }));
+
+  const tools = {
+    pasta: '/fake/pasta',
+    bwrap: '/fake/bwrap',
+    claude: '/fake/claude',
+    node: '/fake/node',
+    credentials,
+    email: 'owner@lab.invalid',
+  };
+
+  const output = yield* files.makeTempDirectoryScoped();
+  const real = yield* ChildProcessSpawner.ChildProcessSpawner;
+
+  const run = (subject: Case, agent: Agent) =>
+    runTrial(subject, bundles, settings, tools, output).pipe(
+      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, fakeSpawner(real, agent)),
+    );
+
+  return { files, output, run };
+});
+
 it.live('runs every turn in one sandboxed session and observes the project from outside', () =>
   Effect.gen(function* () {
-    const files = yield* FileSystem.FileSystem;
-    const output = yield* files.makeTempDirectoryScoped();
-    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const tools = yield* withTools();
+    const { files, output, run } = yield* prepareLab();
     const launches: (readonly string[])[] = [];
     const installed: string[] = [];
 
-    const fake = fakeSpawner(real, (args) => {
+    const result = yield* run(item, (args) => {
       const project = valueAfter(args, '--bind', '/project');
       const profile = valueAfter(args, '--bind', '/home/runner/.claude');
       const turn = launches.push(args);
@@ -128,10 +135,6 @@ it.live('runs every turn in one sandboxed session and observes the project from 
         trace,
       ]);
     });
-
-    const result = yield* runTrial(item, bundles, settings, tools, output).pipe(
-      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, fake),
-    );
 
     const [first = [], second = []] = launches;
 
@@ -168,21 +171,14 @@ it.live('runs every turn in one sandboxed session and observes the project from 
 
 it.live('stops after a turn times out and records it as a timeout', () =>
   Effect.gen(function* () {
-    const files = yield* FileSystem.FileSystem;
-    const output = yield* files.makeTempDirectoryScoped();
-    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const tools = yield* withTools();
+    const { run } = yield* prepareLab();
     let launches = 0;
 
-    const fake = fakeSpawner(real, () => {
+    const result = yield* run(item, () => {
       launches++;
 
       return ChildProcess.make('sh', ['-c', 'exit 124']);
     });
-
-    const result = yield* runTrial(item, bundles, settings, tools, output).pipe(
-      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, fake),
-    );
 
     expect(launches).toBe(1);
     expect(result.turns.map((turn) => turn.status)).toEqual(['timeout']);
@@ -192,26 +188,16 @@ it.live('stops after a turn times out and records it as a timeout', () =>
 
 it.live('fails a turn that exits nonzero or loses its session, and stops there', () =>
   Effect.gen(function* () {
-    const files = yield* FileSystem.FileSystem;
-    const output = yield* files.makeTempDirectoryScoped();
-    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const tools = yield* withTools();
+    const { run } = yield* prepareLab();
     const sessionless = events('', 'Reply').replace('"session_id":"",', '');
 
-    const crashed = fakeSpawner(real, () =>
-      ChildProcess.make('sh', ['-c', 'printf "%s" "$1"; exit 1', 'sh', events('s', 'Reply')]),
-    );
+    const crashed = () =>
+      ChildProcess.make('sh', ['-c', 'printf "%s" "$1"; exit 1', 'sh', events('s', 'Reply')]);
 
-    const lost = fakeSpawner(real, () =>
-      ChildProcess.make('sh', ['-c', 'printf "%s" "$1"', 'sh', sessionless]),
-    );
+    const lost = () => ChildProcess.make('sh', ['-c', 'printf "%s" "$1"', 'sh', sessionless]);
 
-    const statuses = yield* Effect.forEach([crashed, lost], (spawner) =>
-      runTrial(item, bundles, settings, tools, output).pipe(
-        Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
-        Effect.map((result) => result.turns.map((turn) => turn.status)),
-      ),
-    );
+    const results = yield* Effect.forEach([crashed, lost], (agent) => run(item, agent));
+    const statuses = results.map((result) => result.turns.map((turn) => turn.status));
 
     expect(statuses).toEqual([['error'], ['error']]);
   }).pipe(Effect.provide(NodeServices.layer)),
@@ -219,10 +205,7 @@ it.live('fails a turn that exits nonzero or loses its session, and stops there',
 
 it.live('sets up branches and a simulated GitHub, then observes what reached it', () =>
   Effect.gen(function* () {
-    const files = yield* FileSystem.FileSystem;
-    const output = yield* files.makeTempDirectoryScoped();
-    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const tools = yield* withTools();
+    const { files, output, run } = yield* prepareLab();
     const launches: (readonly string[])[] = [];
     const existing = { number: 1, title: 'Old', body: '', state: 'OPEN', draft: false } as const;
 
@@ -251,7 +234,7 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
 
     // Pushes through the bound repository and opens a pull request in the bound state, as the
     // simulated gh would inside the sandbox.
-    const fake = fakeSpawner(real, (args) => {
+    const result = yield* run(published, (args) => {
       launches.push(args);
       const project = valueAfter(args, '--bind', '/project');
       const remote = valueAfter(args, '--bind', '/lab/origin.git');
@@ -276,10 +259,6 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
       );
     });
 
-    const result = yield* runTrial(published, bundles, settings, tools, output).pipe(
-      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, fake),
-    );
-
     const [first = []] = launches;
     const branch = result.host?.remote['fix/open-export'];
 
@@ -303,7 +282,7 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
 
     expect(kept).toEqual(['1-0.svg']);
 
-    const linked = fakeSpawner(real, (args) => {
+    const unsafe = yield* run(published, (args) => {
       const state = valueAfter(args, '--bind', '/lab/github');
 
       return ChildProcess.make('sh', [
@@ -313,12 +292,7 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
         state,
         events('s', 'Done.'),
       ]);
-    });
-
-    const unsafe = yield* runTrial(published, bundles, settings, tools, output).pipe(
-      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, linked),
-      Effect.flip,
-    );
+    }).pipe(Effect.flip);
 
     expect(unsafe.message).toContain('state is missing or invalid');
   }).pipe(Effect.provide(NodeServices.layer)),

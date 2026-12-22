@@ -13,7 +13,6 @@ import {
   reviewsSchema,
   scorecardFormat,
   scorecardSchema,
-  trialFormat,
   trialSchema,
   verdictOf,
 } from './scorecard.ts';
@@ -24,7 +23,7 @@ import { caseHash } from './version.ts';
 const strict = { onExcessProperty: 'error' } as const;
 
 const decodeManifest = Schema.decodeEffect(Schema.fromJsonString(manifestSchema), strict);
-const decodeTrialRecord = Schema.decodeEffect(Schema.fromJsonString(trialSchema), strict);
+const decodeTrial = Schema.decodeEffect(Schema.fromJsonString(trialSchema), strict);
 
 const decodeVersion = Schema.decodeUnknownOption(
   Schema.fromJsonString(Schema.Struct({ version: Schema.Int })),
@@ -40,27 +39,6 @@ export const resultsRoot = 'verification/evals/results';
 
 const resultsPath = (skill: string): string => resultsRoot + '/' + skill;
 
-const decodeTrial = Effect.fn('decodeTrial')(function* (source: string, text: string) {
-  const version = decodeVersion(text).pipe(
-    Option.map((record) => record.version),
-    Option.getOrElse(() => trialFormat),
-  );
-
-  if (version < trialFormat) {
-    return yield* new InvalidRun({
-      message: source + ' uses retired trial format ' + String(version) + '. Run the cases again.',
-    });
-  }
-
-  if (version > trialFormat) {
-    return yield* new InvalidRun({
-      message: source + ' uses a newer trial format. Update sakto to score it.',
-    });
-  }
-
-  return yield* decodeTrialRecord(text);
-});
-
 const readTrials = Effect.fn('readTrials')(function* (directory: string) {
   const files = yield* FileSystem.FileSystem;
   const ids = yield* files.readDirectory(directory + '/trials');
@@ -70,7 +48,7 @@ const readTrials = Effect.fn('readTrials')(function* (directory: string) {
     const source = directory + '/trials/' + id + '/trial.json';
 
     if (yield* files.exists(source)) {
-      trials.push(yield* decodeTrial(source, yield* files.readFileString(source)));
+      trials.push(yield* decodeTrial(yield* files.readFileString(source)));
     }
   }
 
@@ -106,12 +84,6 @@ const readRun = Effect.fn('readRun')(function* (directory: string) {
   if (manifest.grading !== gradingRevision) {
     return yield* new InvalidRun({
       message: 'The run used another grading revision. Run the cases again.',
-    });
-  }
-
-  if (!(yield* files.exists(directory + '/' + frozenCases))) {
-    return yield* new InvalidRun({
-      message: 'The run predates ' + frozenCases + ', so its cases cannot be checked. Run again.',
     });
   }
 
