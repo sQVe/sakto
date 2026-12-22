@@ -172,11 +172,21 @@ const secretsIn = (login: string) =>
     .map((match) => match[1] ?? '')
     .filter((value) => value.length >= minimumSecret);
 
-const loginSecrets = Effect.fn('loginSecrets')(function* (tools: Tools, known: Set<string>) {
+// Claude Code gives the agent the account's address and saves it in the trial's profile.
+const addressesIn = (profile: string) =>
+  [...profile.matchAll(/"emailAddress"\s*:\s*"([^"@]+@[^"]+)"/gu)].map((match) => match[1] ?? '');
+
+const loginSecrets = Effect.fn('loginSecrets')(function* (
+  tools: Tools,
+  profile: string,
+  known: Set<string>,
+) {
   const files = yield* FileSystem.FileSystem;
   const login = yield* files.readFileString(tools.credentials);
+  const saved = files.readFileString(profile + '/.claude.json');
+  const account = yield* saved.pipe(Effect.orElseSucceed(() => ''));
 
-  for (const secret of secretsIn(login)) {
+  for (const secret of [...secretsIn(login), ...addressesIn(account)]) {
     known.add(secret);
   }
 });
@@ -428,14 +438,14 @@ export const runTrial = Effect.fn('runTrial')(function* (
   let session: string | undefined;
 
   yield* files.makeDirectory(output, { recursive: true });
-  yield* loginSecrets(tools, secrets);
+  yield* loginSecrets(tools, mounts.profile, secrets);
 
   for (const [index, prompt] of item.turns.entries()) {
     const command = sandboxArgs(tools, mounts, claudeArgs(settings, prompt, item, session));
     const timeout = ['--kill-after=10', String(settings.seconds), ...command];
     const result = yield* execute('timeout', timeout);
 
-    yield* loginSecrets(tools, secrets);
+    yield* loginSecrets(tools, mounts.profile, secrets);
 
     const raw = redact(result.output, secrets);
     const trace = parseTrace(raw);
@@ -494,8 +504,8 @@ export const runTrial = Effect.fn('runTrial')(function* (
     planned: item.turns.length,
     turns,
     checks,
-    status: inspected.status,
-    log: inspected.log,
+    status: redact(inspected.status, secrets),
+    log: redact(inspected.log, secrets),
     patch,
     host,
   } satisfies TrialResult;

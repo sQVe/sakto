@@ -8,6 +8,7 @@ import type { Case } from './suite.ts';
 import { runTrial } from './trial.ts';
 
 const secret = 'sk-ant-secret-token-0123456789';
+const account = '{"oauthAccount":{"emailAddress":"owner@lab.invalid"}}';
 
 const withTools = Effect.fn('withTools')(function* () {
   const files = yield* FileSystem.FileSystem;
@@ -108,8 +109,13 @@ it.live('runs every turn in one sandboxed session and observes the project from 
       const project = valueAfter(args, '--bind', '/project');
       const profile = valueAfter(args, '--bind', '/home/runner/.claude');
       const turn = launches.push(args);
-      const script = 'ls "$2/skills" > "$3"; printf "written\\n" > "$1/note.md"; printf "%s" "$4"';
-      const trace = events('session-1', 'Reply ' + String(turn) + ' ' + secret);
+      const write = 'printf "written\\n" > "$1/note.md"; printf "%s" "$5" > "$2/.claude.json"';
+      const script = 'ls "$2/skills" > "$3"; ' + write + '; printf "%s" "$4"';
+
+      const trace = events(
+        'session-1',
+        'Reply ' + String(turn) + ' ' + secret + ' owner@lab.invalid',
+      );
 
       installed.push(output + '/skills-' + String(turn));
 
@@ -121,6 +127,7 @@ it.live('runs every turn in one sandboxed session and observes the project from 
         profile,
         installed.at(-1) ?? '',
         trace,
+        account,
       ]);
     });
 
@@ -147,8 +154,8 @@ it.live('runs every turn in one sandboxed session and observes the project from 
     expect(yield* files.readFileString(installed[0] ?? '')).toBe('note\n');
 
     expect(result.turns.map((turn) => [turn.status, turn.reply, turn.selected])).toEqual([
-      ['completed', 'Reply 1 [redacted]', ['note']],
-      ['completed', 'Reply 2 [redacted]', ['note']],
+      ['completed', 'Reply 1 [redacted] [redacted]', ['note']],
+      ['completed', 'Reply 2 [redacted] [redacted]', ['note']],
     ]);
 
     expect(result.planned).toBe(2);
@@ -157,7 +164,7 @@ it.live('runs every turn in one sandboxed session and observes the project from 
     expect(result.checks).toEqual({ wrote: true, probed: true });
     expect(result.status).toBe('?? note.md\n');
     expect(result.patch).toContain('+written');
-    expect(yield* files.readFileString(output + '/turn-2.jsonl')).not.toContain(secret);
+    expect(yield* files.readFileString(output + '/turn-2.jsonl')).not.toMatch(/sk-ant|owner@/u);
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 
