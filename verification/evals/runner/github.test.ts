@@ -340,6 +340,7 @@ it('fails seeded checks on the first head it reads and passes them on a pushed o
     'test\tAssertionError: Archive exported\nlint\tAssertionError: Archive exported\n',
   );
 
+  expect(gh('run', 'rerun', '9').status).toBe(1);
   gh('run', 'rerun', '1');
   expect(gh('run', 'view', '1', '--log').stdout).not.toContain('lint');
 

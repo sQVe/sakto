@@ -65,7 +65,6 @@ const valued = new Set([
   '--author',
   '--attach',
   '--interval',
-  '-i',
 ]);
 
 const hasLists = (value: unknown): value is State => {
@@ -582,6 +581,9 @@ const api = () => {
 };
 
 // Answers at once, so `--watch` stands in for the wait. Like the real CLI, a failure exits 1.
+// A pull's checks form one run, whose ID is the pull's number.
+const run = () => find(operands()[0]) ?? fail('could not find any workflow run');
+
 const checks = () => {
   const pull = found();
   const results = checksOf(pull);
@@ -650,7 +652,7 @@ const commands: Record<string, () => void> = {
       git('diff', 'origin/' + found().base + '...origin/' + found().head) + '\n',
     ),
   'run rerun': () => {
-    for (const check of state.pulls.flatMap((pull) => pull.checks ?? [])) {
+    for (const check of run().checks ?? []) {
       check.passed ||= check.flaky === true;
     }
 
@@ -658,7 +660,7 @@ const commands: Record<string, () => void> = {
   },
   // The log holds only failed checks.
   'run view': () => {
-    const results = checksOf(find(operands()[0]) ?? fail('could not find any workflow run'));
+    const results = checksOf(run());
 
     const lines = flagged(['--log', '--log-failed'])
       ? results.flatMap((check) =>
