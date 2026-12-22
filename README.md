@@ -24,8 +24,8 @@ to do next.
 and makes docs, chore and config changes. Ask to keep changes local so the agent does not push or
 open a PR. If the task already has a PR, you get the local changes and a link to that PR.
 
-[PR](skills/pr/SKILL.md) opens a pull request for work you already have. It writes the title and
-description and stops once the PR is open.
+[PR](skills/pr/SKILL.md) opens a pull request for work you already have. It removes unnecessary
+comments the work added, writes the title and description, and stops once the PR is open.
 
 [Review](skills/review/SKILL.md) checks a branch, PR, commit or your local changes. It reports the
 defects it finds and leaves the fixes and the PR to you.

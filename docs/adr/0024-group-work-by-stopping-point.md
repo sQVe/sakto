@@ -19,6 +19,9 @@ it opens a PR for work that already exists. `review` stops once it reports the d
 without fixing them or posting to the PR. `full-stop` hands off a PR ready for the user to merge,
 and `full-send` stops at a confirmed merge ([ADR 0027](./0027-separate-delivery-permissions.md)).
 
+`pr` makes one kind of code edit: it removes unnecessary comments the work added. Tying this to
+opening a PR means the user never has to ask for it, also in projects without a comment rule.
+
 ## Consequences
 
 "Verify login" uses `investigate` and ends with evidence or a gap. "Fix login", "Add CSV export", a
@@ -26,6 +29,11 @@ refactoring and a docs, chore or config change use `implement`, so each reaches 
 Test-first work is a step in its feature and bug playbooks, not a separate skill. Verification setup
 and improvements are planned for later.
 
+`pr` reruns the checks it cites after removing a comment, because its proof must come from the head
+commit.
+
 ## Alternatives considered
+
+A separate skill for pruning comments would depend on someone remembering to run it.
 
 A separate skill for every kind of change would repeat the same delivery decisions.
