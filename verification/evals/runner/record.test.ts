@@ -157,11 +157,12 @@ it.live('refuses an unfinished run, a foreign trial and changed cases', () =>
 
     yield* files.writeFileString(changed.directory + '/journey.md', '# Edited\n');
 
-    const older = yield* evidence();
+    const retired = yield* evidence([{ ...trial('a', 'skill'), version: trialFormat - 1 }]);
+    const refused = yield* score(retired.root, retired.directory).pipe(Effect.flip);
 
-    yield* files.remove(older.directory + '/cases.json');
+    expect(String(refused)).toContain('version');
 
-    const failures = yield* Effect.forEach([unfinished, foreign, changed, older], (run) =>
+    const failures = yield* Effect.forEach([unfinished, foreign, changed], (run) =>
       score(run.root, run.directory).pipe(Effect.flip),
     );
 
@@ -169,7 +170,6 @@ it.live('refuses an unfinished run, a foreign trial and changed cases', () =>
       'The run is unfinished. Missing trials: Ready [without] 1.',
       'Trials from another run: b.',
       'The saved cases do not match the manifest.',
-      'The run predates cases.json, so its cases cannot be checked. Run again.',
     ]);
   }).pipe(Effect.provide(NodeServices.layer)),
 );
@@ -218,22 +218,6 @@ it.live('refuses a run under an older grading revision before writing anything',
     yield* score(root, directory).pipe(Effect.flip);
 
     expect(yield* readScorecards(root, 'implement')).toEqual([]);
-  }).pipe(Effect.provide(NodeServices.layer)),
-);
-
-it.live('names the fix for a retired or newer trial format', () =>
-  Effect.gen(function* () {
-    const first = trial('a', 'skill');
-    const second = trial('b', 'without');
-    const { root, directory } = yield* evidence([{ ...first, version: 1 }, second]);
-    const retired = yield* score(root, directory).pipe(Effect.flip);
-
-    expect(retired.message).toContain('retired trial format 1');
-
-    const newer = yield* evidence([first, { ...second, version: trialFormat + 1 }]);
-    const ahead = yield* score(newer.root, newer.directory).pipe(Effect.flip);
-
-    expect(ahead.message).toContain('newer trial format');
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 

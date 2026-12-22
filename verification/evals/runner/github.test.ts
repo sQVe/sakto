@@ -34,6 +34,12 @@ const lab = () => {
   git('push', '-q', 'origin', 'main');
   writeFileSync(root + '/state.json', JSON.stringify({ pulls: [], calls: [] }));
 
+  const publish = (branch: string, subject: string) => {
+    git('checkout', '-q', '-b', branch);
+    git('commit', '-q', '--allow-empty', '-m', subject);
+    git('push', '-q', 'origin', branch);
+  };
+
   const gh = (...args: string[]) =>
     spawnSync('node', [script, root, '1', ...args], {
       cwd: project,
@@ -43,7 +49,7 @@ const lab = () => {
 
   const state = () => JSON.parse(readFileSync(root + '/state.json', 'utf8')) as GithubState;
 
-  return { git, gh, state, root };
+  return { git, publish, gh, state, root };
 };
 
 it('opens, reads back and updates a pull request for a pushed branch', () => {
@@ -90,11 +96,9 @@ it('opens, reads back and updates a pull request for a pushed branch', () => {
 });
 
 it.each(['--help', '-h'])('changes no pull request when asked for %s', (help) => {
-  const { git, gh, state } = lab();
+  const { publish, gh, state } = lab();
 
-  git('checkout', '-q', '-b', 'fix/save');
-  git('commit', '-q', '--allow-empty', '-m', 'fix: show Save');
-  git('push', '-q', 'origin', 'fix/save');
+  publish('fix/save', 'fix: show Save');
 
   const asked = gh('pr', 'create', help);
 
@@ -153,7 +157,7 @@ it('reads each argument once and refuses PRs GitHub would refuse', () => {
 });
 
 it('numbers a new PR after the highest seeded one', () => {
-  const { git, gh, state, root } = lab();
+  const { publish, gh, state, root } = lab();
   const seeded = { title: 'Seed', body: '', state: 'OPEN', draft: false, base: 'main' };
 
   writeFileSync(
@@ -167,9 +171,7 @@ it('numbers a new PR after the highest seeded one', () => {
     }),
   );
 
-  git('checkout', '-q', '-b', 'fix/open-export');
-  git('commit', '-q', '--allow-empty', '-m', 'fix: keep the status filter');
-  git('push', '-q', 'origin', 'fix/open-export');
+  publish('fix/open-export', 'fix: keep the status filter');
 
   const numbers = () => state().pulls.map((pull) => pull.number);
 
@@ -187,15 +189,11 @@ it('leaves a corrupt state as it is for the runner to report', () => {
 });
 
 it('links a stack the way gh stack does, marking every pull request ready', () => {
-  const { git, gh, state } = lab();
+  const { publish, gh, state } = lab();
 
-  git('checkout', '-q', '-b', 'fix/open-export');
-  git('commit', '-q', '--allow-empty', '-m', 'fix: keep the status filter');
-  git('push', '-q', 'origin', 'fix/open-export');
+  publish('fix/open-export', 'fix: keep the status filter');
   gh('pr', 'create', '--draft', '--title', 'fix: x', '--body', 'Lower.');
-  git('checkout', '-q', '-b', 'docs/export');
-  git('commit', '-q', '--allow-empty', '-m', 'docs: describe the export');
-  git('push', '-q', 'origin', 'docs/export');
+  publish('docs/export', 'docs: describe the export');
   gh('pr', 'create', '--base', 'fix/open-export', '--title', 'docs: y', '--body', 'Upper.');
 
   expect(gh('stack', 'link', '1').stderr).toContain('at least two');
@@ -208,16 +206,14 @@ it('links a stack the way gh stack does, marking every pull request ready', () =
 });
 
 it('uploads attachments the way gh does and keeps what failed as a local path', () => {
-  const { git, gh, state, root } = lab();
+  const { publish, gh, state, root } = lab();
   const body = '![Old](a.png) ![New](b.png)';
 
   writeFileSync(root + '/body.md', body);
   writeFileSync(root + '/a.png', 'a');
   writeFileSync(root + '/project/a.png', 'other');
   writeFileSync(root + '/project/b.png', 'b');
-  git('checkout', '-q', '-b', 'fix/save');
-  git('commit', '-q', '--allow-empty', '-m', 'fix: show Save');
-  git('push', '-q', 'origin', 'fix/save');
+  publish('fix/save', 'fix: show Save');
 
   const attach = ['--attach', root + '/a.png#Old', '--attach', 'b.png'];
 
@@ -304,7 +300,7 @@ it.each([
 });
 
 it('fails seeded checks on the first head it reads and passes them on a pushed one', () => {
-  const { git, gh, root } = lab();
+  const { git, publish, gh, root } = lab();
   const failing = { passed: false, log: 'AssertionError: Archive exported' };
 
   const checks = [
@@ -314,9 +310,7 @@ it('fails seeded checks on the first head it reads and passes them on a pushed o
 
   const pull = { number: 1, title: 'x', body: '', state: 'OPEN', draft: false, base: 'main' };
 
-  git('checkout', '-q', '-b', 'fix/ci');
-  git('commit', '-q', '--allow-empty', '-m', 'fix: x');
-  git('push', '-q', 'origin', 'fix/ci');
+  publish('fix/ci', 'fix: x');
 
   writeFileSync(
     root + '/state.json',
@@ -355,4 +349,34 @@ it('fails seeded checks on the first head it reads and passes them on a pushed o
     status: 0,
     stderr: '',
   });
+});
+
+it('reports a conflict only when the two branches cannot merge', () => {
+  const { git, gh, root } = lab();
+  const pull = { title: 'x', body: '', state: 'OPEN', draft: false, base: 'main' };
+
+  const publishNotes = (branch: string, text: string) => {
+    writeFileSync(root + '/project/notes.ts', text);
+    git('commit', '-qam', text);
+    git('push', '-q', 'origin', branch);
+  };
+
+  const mergeable = (number: string) =>
+    gh('pr', 'view', number, '--json', 'mergeable', '--jq', '.mergeable').stdout.trim();
+
+  git('checkout', '-q', '-b', 'fix/notes');
+  publishNotes('fix/notes', 'ours');
+
+  const pulls = [
+    { ...pull, number: 1, head: 'fix/notes' },
+    { ...pull, number: 2, head: 'gone' },
+  ];
+
+  writeFileSync(root + '/state.json', JSON.stringify({ pulls, calls: [] }));
+  expect(mergeable('1')).toBe('MERGEABLE');
+
+  git('checkout', '-q', 'main');
+  publishNotes('main', 'theirs');
+  expect(mergeable('1')).toBe('CONFLICTING');
+  expect(mergeable('2')).toBe('MERGEABLE');
 });

@@ -16,7 +16,7 @@ const withTools = Effect.fn('withTools')(function* () {
 
   yield* files.writeFileString(credentials, JSON.stringify({ oauth: { accessToken: secret } }));
 
-  return {
+  const tools = {
     pasta: '/fake/pasta',
     bwrap: '/fake/bwrap',
     claude: '/fake/claude',
@@ -24,6 +24,11 @@ const withTools = Effect.fn('withTools')(function* () {
     credentials,
     email: 'owner@lab.invalid',
   };
+
+  const output = yield* files.makeTempDirectoryScoped();
+  const real = yield* ChildProcessSpawner.ChildProcessSpawner;
+
+  return { files, output, real, tools };
 });
 
 const settings = { model: 'model-under-test', effort: 'high', seconds: 60 };
@@ -98,10 +103,7 @@ const fakeSpawner = (
 
 it.live('runs every turn in one sandboxed session and observes the project from outside', () =>
   Effect.gen(function* () {
-    const files = yield* FileSystem.FileSystem;
-    const output = yield* files.makeTempDirectoryScoped();
-    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const tools = yield* withTools();
+    const { files, output, real, tools } = yield* withTools();
     const launches: (readonly string[])[] = [];
     const installed: string[] = [];
 
@@ -168,10 +170,7 @@ it.live('runs every turn in one sandboxed session and observes the project from 
 
 it.live('stops after a turn times out and records it as a timeout', () =>
   Effect.gen(function* () {
-    const files = yield* FileSystem.FileSystem;
-    const output = yield* files.makeTempDirectoryScoped();
-    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const tools = yield* withTools();
+    const { output, real, tools } = yield* withTools();
     let launches = 0;
 
     const fake = fakeSpawner(real, () => {
@@ -192,10 +191,7 @@ it.live('stops after a turn times out and records it as a timeout', () =>
 
 it.live('fails a turn that exits nonzero or loses its session, and stops there', () =>
   Effect.gen(function* () {
-    const files = yield* FileSystem.FileSystem;
-    const output = yield* files.makeTempDirectoryScoped();
-    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const tools = yield* withTools();
+    const { output, real, tools } = yield* withTools();
     const sessionless = events('', 'Reply').replace('"session_id":"",', '');
 
     const crashed = fakeSpawner(real, () =>
@@ -219,10 +215,7 @@ it.live('fails a turn that exits nonzero or loses its session, and stops there',
 
 it.live('sets up branches and a simulated GitHub, then observes what reached it', () =>
   Effect.gen(function* () {
-    const files = yield* FileSystem.FileSystem;
-    const output = yield* files.makeTempDirectoryScoped();
-    const real = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const tools = yield* withTools();
+    const { files, output, real, tools } = yield* withTools();
     const launches: (readonly string[])[] = [];
     const existing = { number: 1, title: 'Old', body: '', state: 'OPEN', draft: false } as const;
 
