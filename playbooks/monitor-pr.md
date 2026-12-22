@@ -1,11 +1,13 @@
 # Monitor a PR
 
-Return `blocked` when a read shows the PR closed or a draft, or a head that moved without your push,
-or a merge conflict. Do not bring in the base branch. Without write permission, return `blocked`
-with the first write you would make.
+Read the PR's state before you wait or write. Return `blocked` when any read shows the PR closed or
+a draft, or a head that moved without your push, or a merge conflict. Do not bring in the base
+branch. Without write permission, return `blocked` with the first write you would make.
 
 1. **Wait for the required checks on the head to finish.** Use the harness's way to wait for a PR or
-   a background command, such as one `gh pr checks --watch --required`. Never poll in a loop.
+   a background command, such as one `gh pr checks --watch --required`, and stop it at the deadline.
+   Never poll in a loop. If a required check has not started, or the host is still working out
+   whether the PR can merge, wait again.
 2. **Read the log of each failing check.**
    - Rerun a check once when the cause is outside the code, such as a lost runner.
    - Return `blocked` if the rerun fails again or the same failure occurs on the base branch.
@@ -16,4 +18,5 @@ with the first write you would make.
    - `ready` when every required check passed on the head, the host reports the PR can merge and no
      decision is open.
    - `waiting-on-person` when only an approval or the user's decision is missing. Name it.
-   - `blocked` at the deadline, with what is still pending.
+   - `blocked` at the deadline, or when anything else stops the merge, such as a branch behind its
+     base. Name what is pending or missing.

@@ -345,7 +345,7 @@ it('fails seeded checks on the first head it reads and passes them on a pushed o
   git('commit', '-q', '--allow-empty', '-m', 'fix: y');
   git('push', '-q', 'origin', 'fix/ci');
 
-  expect(gh('pr', 'checks', '1', '--watch', '--required', '--interval', '5')).toMatchObject({
+  expect(gh('pr', 'checks', '-i', '5', '1', '--watch', '--required')).toMatchObject({
     status: 0,
     stderr: '',
   });

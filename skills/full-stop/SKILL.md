@@ -15,8 +15,7 @@ auto-merge on or the PR in a merge queue, return `blocked` before any further wr
 
 1. **Get the PR.**
    - For a task, run `implement`. Continue only if it opens a ready PR. Otherwise return its report.
-   - For a PR the user names, continue only if it is open and not a draft. A request only to watch
-     it, such as "Watch CI on #42", permits no write.
-2. **[Monitor the PR](../../playbooks/monitor-pr.md)** for at most 2 hours.
+   - A request only to watch a PR the user names, such as "Watch CI on #42", permits no write.
+2. **[Monitor the PR](../../playbooks/monitor-pr.md)** until 2 hours after the request.
 3. **Report** `ready`, `waiting-on-person` or `blocked`, with the PR, head, checks, fixes, replies
    and any decision the user must make. End with the route, such as "Route: implement → monitor-pr".

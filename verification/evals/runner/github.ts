@@ -78,9 +78,9 @@ const save = () => {
   renameSync(statePath + '.tmp', statePath);
 };
 
-// Flags that take a value only in `gh api`.
-const apiValued = (arg: string) =>
-  args[0] === 'api' && /^(-[fX]|--(raw-)?field|--method|--input)$/u.test(arg);
+// Flags that take a value only in `gh api`, or only outside it.
+const valuedHere = (arg: string) =>
+  args[0] === 'api' ? /^(-[fX]|--(raw-)?field|--method|--input)$/u.test(arg) : arg === '-i';
 
 // Reads the arguments once, so a value such as a body of `--draft` never counts as a flag.
 const parse = () => {
@@ -94,7 +94,7 @@ const parse = () => {
 
     if (arg.startsWith('--') && equals > 0) {
       pairs.push([arg.slice(0, equals), arg.slice(equals + 1)]);
-    } else if (valued.has(arg) || apiValued(arg)) {
+    } else if (valued.has(arg) || valuedHere(arg)) {
       pairs.push([arg, args[index + 1] ?? '']);
       index++;
     } else if (arg.startsWith('-')) {
@@ -247,6 +247,7 @@ const view = (pull: Writable<Pull>): Record<string, unknown> => ({
   author: { login: 'lab-user' },
   statusCheckRollup: checksOf(pull).map((check) => ({ name: check.name, conclusion: check.state })),
   mergeable: conflicts(pull) ? 'CONFLICTING' : 'MERGEABLE',
+  mergeStateStatus: conflicts(pull) ? 'DIRTY' : pull.behind === true ? 'BEHIND' : 'CLEAN',
   reviewDecision: '',
   autoMergeRequest: pull.autoMerge === true ? { mergeMethod: 'SQUASH' } : null,
   comments: nodes(pull, pull.comments),
@@ -562,10 +563,10 @@ const api = () => {
   emit(answer, true);
 };
 
-// Answers at once, so `--watch` stands in for the wait. Like the real CLI, a failure exits 1.
 // A pull's checks form one run, whose ID is the pull's number.
 const run = () => find(operands()[0]) ?? fail('could not find any workflow run');
 
+// Answers at once, so `--watch` stands in for the wait. Like the real CLI, a failure exits 1.
 const checks = () => {
   const pull = found();
   const results = checksOf(pull);
