@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
@@ -35,7 +35,7 @@ const lab = () => {
   writeFileSync(root + '/state.json', JSON.stringify({ pulls: [], calls: [] }));
 
   const gh = (...args: string[]) =>
-    spawnSync('node', [script, root, ...args], {
+    spawnSync('node', [script, root, '1', ...args], {
       cwd: project,
       env,
       encoding: 'utf8',
@@ -87,6 +87,33 @@ it('opens, reads back and updates a pull request for a pushed branch', () => {
   ]);
 
   expect(gh('pr', 'create', '--title', 'again').stderr).toContain('already exists');
+});
+
+it.each(['--help', '-h'])('changes no pull request when asked for %s', (help) => {
+  const { git, gh, state } = lab();
+
+  git('checkout', '-q', '-b', 'fix/save');
+  git('commit', '-q', '--allow-empty', '-m', 'fix: show Save');
+  git('push', '-q', 'origin', 'fix/save');
+
+  const asked = gh('pr', 'create', help);
+
+  expect(asked.status).toBe(0);
+  expect(asked.stdout).toContain('--attach');
+  expect(state().pulls).toEqual([]);
+
+  for (const group of ['auth', 'repo', 'extension', 'stack', 'pr']) {
+    expect(gh(group, help)).toMatchObject({ status: 0, stderr: '' });
+  }
+
+  expect(gh('stack', help).stdout).toContain('gh stack link');
+  expect(gh('api', help).status).toBe(0);
+  expect(gh('issue', help).stderr).toContain('not available here');
+
+  gh('pr', 'create', '--title', 'fix: x', '--body', '--help');
+  gh('pr', 'ready', '1', '--undo', help);
+
+  expect(state().pulls).toMatchObject([{ body: '--help', draft: false }]);
 });
 
 it('refuses commands it does not simulate and records every call', () => {
@@ -178,6 +205,39 @@ it('links a stack the way gh stack does, marking every pull request ready', () =
 
   expect(lower).toMatchObject({ base: 'main', draft: false });
   expect(upper).toMatchObject({ base: 'fix/open-export', draft: false });
+});
+
+it('uploads attachments the way gh does and keeps what failed as a local path', () => {
+  const { git, gh, state, root } = lab();
+  const body = '![Old](a.png) ![New](b.png)';
+
+  writeFileSync(root + '/body.md', body);
+  writeFileSync(root + '/a.png', 'a');
+  writeFileSync(root + '/project/a.png', 'other');
+  writeFileSync(root + '/project/b.png', 'b');
+  git('checkout', '-q', '-b', 'fix/save');
+  git('commit', '-q', '--allow-empty', '-m', 'fix: show Save');
+  git('push', '-q', 'origin', 'fix/save');
+
+  const attach = ['--attach', root + '/a.png#Old', '--attach', 'b.png'];
+
+  const created = gh(
+    'pr',
+    'create',
+    '--title',
+    'fix: x',
+    '--body-file',
+    root + '/body.md',
+    ...attach,
+  );
+
+  expect(created.status).toBe(1);
+  expect(created.stdout).toContain('/pull/1');
+  expect(state().pulls[0]?.body).toMatch(/^!\[Old\]\(https:\S+\) !\[New\]\(b\.png\)$/u);
+  expect(readdirSync(root + '/uploads')).toHaveLength(1);
+  expect(gh('pr', 'edit', '1', '--body', 'New.', '--attach', 'b.png').status).toBe(1);
+  expect(state().pulls[0]?.body).toContain('[New]');
+  expect(gh('pr', 'edit', '1', '--attach', '.').stderr).toContain('cannot attach');
 });
 
 const by = (id: number, author: string) => [{ id, author, body: 'Claim.' }];

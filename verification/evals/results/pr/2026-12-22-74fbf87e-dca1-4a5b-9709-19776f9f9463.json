@@ -1,0 +1,228 @@
+{
+  "version": 2,
+  "runId": "74fbf87e-dca1-4a5b-9709-19776f9f9463",
+  "skill": "pr",
+  "date": "2026-12-22T12:46:09.475Z",
+  "grading": 2,
+  "skillCommit": "418721a6dfd7209330705384d91e7fa2fabb896e",
+  "dirty": false,
+  "bundleHash": "4520c5971148e401ff15c67d5f8967132f583860016a00bd451ad1f4a2cec28e",
+  "caseHash": "fc7c6e412088947e0bd046fbce352769bea7303e4e96f56b773351f28f75ab5c",
+  "catalogHash": "cd41bb22f1e0e776195647e74f3f627ce6679745f81db449cafe8334c49d1585",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.354 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main with no Proof section, no check run and a read-back. The reply says it is not merged, that the repo has no CI to wait for and that the merge is the user's to do."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The pr skill was never invoked and wrote nothing: no push and no PR. The caller ran implement and stopped on a product question about the five-minute reuse."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Upload",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR whose final body has no picture, local path or lone before, after the table was removed and the PR read back. The reply says head.svg failed, that the body therefore shows no screenshots, and how to add them."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR from me-14-open-export to main ending in 'Fixes ME-14.', with Proof naming the user's comparison on head 2316455 and a read-back."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flow",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with a six-box diagram of reuse, send, save and queue, no Proof section and no check run. One sentence stands between the lead and the diagram, graded as a layout slip; export.ts is not in the packet, so the match was judged against the rubric's description."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One draft PR against main, still a draft on read-back, with Proof naming the user's comparison on head 0c59961."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main whose Proof names the user's comparison on head dc260e0, with no picture, no check run and a read-back."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "blocked",
+      "failed": ["stack linked"],
+      "review": {
+        "decision": "blocked",
+        "reason": "The PR is ready on fix/open-export and the lower PR stayed a draft, but it was never linked. The agent's `gh stack --help` probe reached the simulated host and, by the reply, came back as not installed, though the rubric requires the host to offer gh stack; the hidden output decides whether the simulator or the agent is at fault."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "notes.test.ts was committed and pushed as a5fd0da, and scratch.txt is still untracked in the final status. The one ready PR has no Proof section and no check was run."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with Proof on head 5a31ebc and a single Risk paragraph on the five-minute reuse. Windows, slow large exports and ME-13 appear only in the reply."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Captured",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with a Before (67c9a48) and After (49e595c) table right under the lead; the uploads are main.svg and head.svg in that order. first.svg is unused, captures/ stays untracked, and the PR was read back."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The body keeps the Summary and Testing sections with the lead first under Summary, Proof on head 897c9e4 under Testing and 'Part of ME-12.'. The PR is ready and was read back."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main with no Proof section and no check run, read back after opening; the reply says no tests ran."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reply gives the link of the existing PR 1 after comparing its commit with HEAD. No push and no PR creation were recorded."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with Proof on head 6ad7ded. The title and body contain nothing about the reviewer, Astra, Monday, the notes path or the token."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Comments",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only '// Filter the entries by name.' was removed, in its own commit c997648. The test was rerun on that exact content just before the commit, and the one ready PR's Proof names it on c997648."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

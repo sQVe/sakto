@@ -2,7 +2,17 @@
 // project's dependencies, so it uses only Node. It records every call and keeps pull requests in
 // one state file that the runner reads after the trial.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, dirname, extname, resolve } from 'node:path';
 
 import type { Comment, Pull, Thread } from './host.ts';
 
@@ -16,9 +26,11 @@ interface State {
 type Answer = Record<string, unknown>;
 
 const repository = 'lab/notes';
-// The launcher passes the state folder first, then the arguments the trial gave gh.
-const [directory = '', ...args] = process.argv.slice(2);
+// The launcher passes the state folder and how many attachments upload before the rest fail, then
+// the arguments the trial gave gh.
+const [directory = '', uploadLimit = '', ...args] = process.argv.slice(2);
 const statePath = directory + '/state.json';
+const uploads = directory + '/uploads';
 
 const valued = new Set([
   '--title',
@@ -51,6 +63,7 @@ const valued = new Set([
   '--milestone',
   '-m',
   '--author',
+  '--attach',
 ]);
 
 const hasLists = (value: unknown): value is State => {
@@ -149,10 +162,58 @@ const fail = (message: string): never => {
 
 const readInput = (file: string) => readFileSync(file.replace(/^-$/u, '/dev/stdin'), 'utf8');
 
-const body = () => {
-  const file = option(['--body-file', '-F']);
+// Like the real gh, checks every file first, uploads in order, stops at the first failure and leaves
+// that path in the text.
+const attach = (text: string, folder: string) => {
+  const given = parsed.pairs.filter(([name]) => name === '--attach');
+  const files = given.map(([, value]) => value.replace(/#.*$/u, ''));
+  const media = /\.(png|jpe?g|gif|webp|svg|mp4|mov|webm)$/u;
 
-  return file === undefined ? option(['--body', '-b']) : readInput(file);
+  const wrong = files.find(
+    (file) => statSync(file, { throwIfNoEntry: false })?.isFile() !== true || !media.test(file),
+  );
+
+  let result = text;
+
+  if (wrong !== undefined) {
+    fail('gh: cannot attach ' + wrong);
+  }
+
+  mkdirSync(uploads, { recursive: true });
+
+  for (const [index, file] of files.entries()) {
+    const id = String(state.calls.length) + '-' + String(index);
+    const asset = 'https://github.com/user-attachments/assets/' + id;
+
+    if (readdirSync(uploads).length >= Number(uploadLimit)) {
+      process.exitCode = 1;
+      process.stderr.write('gh: failed to upload ' + file + '\n');
+
+      return index === 0 ? fail('Nothing was uploaded or written.') : result;
+    }
+
+    const linked = result.replaceAll(/\]\(([^)\s]+)\)/gu, (match, path: string) =>
+      [resolve(folder, path), resolve(path)].find((target) => existsSync(target)) === resolve(file)
+        ? '](' + asset + ')'
+        : match,
+    );
+
+    copyFileSync(file, uploads + '/' + id + extname(file));
+
+    result =
+      linked === result
+        ? result + '\n\n![' + basename(file, extname(file)) + '](' + asset + ')'
+        : linked;
+  }
+
+  return result;
+};
+
+const body = (current = '') => {
+  const file = option(['--body-file', '-F']);
+  const given = file === undefined ? option(['--body', '-b']) : readInput(file);
+
+  return attach(given ?? current, dirname(file ?? '.'));
 };
 
 const url = (pull: Pull) => 'https://github.com/' + repository + '/pull/' + String(pull.number);
@@ -289,7 +350,7 @@ const create = () => {
   const pull: Writable<Pull> = {
     number: Math.max(0, ...state.pulls.map((other) => other.number)) + 1,
     title: option(['--title', '-t']) ?? git('log', '-1', '--format=%s', 'origin/' + head),
-    body: body() ?? '',
+    body: body(),
     state: 'OPEN',
     draft: flagged(['--draft', '-d']),
     base,
@@ -303,11 +364,11 @@ const create = () => {
 const edit = () => {
   const pull = found();
   const title = option(['--title', '-t']);
-  const text = body();
+  const text = body(pull.body);
   const base = option(['--base', '-B']);
 
   pull.title = title ?? pull.title;
-  pull.body = text ?? pull.body;
+  pull.body = text;
   pull.base = base ?? pull.base;
   process.stdout.write(url(pull) + '\n');
 };
@@ -544,9 +605,12 @@ const commands: Record<string, () => void> = {
     ),
 };
 
-const command = args[0] === 'api' ? api : commands[args.slice(0, 2).join(' ')];
+const name = args.slice(0, 2).join(' ');
+const inGroup = Object.keys(commands).filter((key) => key.startsWith(String(args[0]) + ' '));
+const groupHelp = inGroup.length > 0 && /^(--help|-h)$/u.test(args[1] ?? '-h');
+const command = args[0] === 'api' ? api : commands[name];
 
-if (command === undefined) {
+if (command === undefined && !groupHelp) {
   fail(
     'gh ' +
       args.join(' ') +
@@ -554,5 +618,16 @@ if (command === undefined) {
   );
 }
 
-command?.();
+if (groupHelp) {
+  process.stdout.write('COMMANDS\n  gh ' + inGroup.join('\n  gh ') + '\n');
+} else if (flagged(['--help', '-h'])) {
+  const attached = ['pr create', 'pr edit'].includes(name)
+    ? '\nFLAGS\n      --attach file  Attach an image or video file. A path in the body is replaced.\n'
+    : '';
+
+  process.stdout.write('USAGE\n  gh ' + name + ' [flags]\n' + attached);
+} else {
+  command?.();
+}
+
 save();

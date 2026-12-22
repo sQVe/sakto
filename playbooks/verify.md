@@ -14,7 +14,15 @@
 5. Inspect and save the tested revision, observations and relevant logs outside temporary resources
    before cleanup. For visible results, capture and inspect a screenshot or recording, then show it
    to the user. If capture is unavailable, report the observation and the evidence gap. Missing
-   capture alone does not mean the product failed.
+   capture alone does not mean the product failed or keep a pull request in draft.
+
+   For a before and after, keep the view, data and size the same. Record only when motion matters.
+   If the harness has no working browser, use a project tool or an installed browser, and install
+   nothing in the project. A capture meant for a pull request shows only made-up data. Retake one
+   that shows anything private instead of blurring it. Save it as
+   `sakto/captures/<branch>/<short commit>-<view>.png` in the folder that
+   `git rev-parse --git-common-dir` prints, and pass on its path.
+
 6. Keep each temporary resource until the last check that needs it. For example, inspect session
    state before closing the browser. Clean up even if a check fails or the run stops early. Remove
    only temporary resources this run created. Confirm the saved evidence remains readable.

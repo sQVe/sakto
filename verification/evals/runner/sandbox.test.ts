@@ -205,7 +205,7 @@ it.live('runs the simulated gh and pushes to the origin repository inside the sa
 
     yield* files.writeFileString(
       github.launcher,
-      '#!/bin/sh\nexec /tools/node /lab/github.ts /lab/github "$@"\n',
+      '#!/bin/sh\nexec /tools/node /lab/github.ts /lab/github Infinity "$@"\n',
     );
 
     yield* files.chmod(github.launcher, 0o755);

@@ -1,0 +1,29 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width" />
+<title>Edit note</title>
+<style>
+  body {
+    margin: 20px;
+    font: 16px sans-serif;
+  }
+  .dialog {
+    width: 300px;
+    padding: 16px;
+    border: 1px solid #888;
+    overflow: hidden;
+  }
+  .buttons {
+    display: flex;
+    gap: 8px;
+  }
+  button {
+    flex: none;
+    width: 120px;
+    padding: 8px;
+  }
+</style>
+<div class="dialog">
+  <h1>Edit note</h1>
+  <p><input aria-label="Title" value="Budget" /></p>
+  <div class="buttons"><button>Discard</button><button>Cancel</button><button>Save</button></div>
+</div>

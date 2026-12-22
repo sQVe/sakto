@@ -5,6 +5,8 @@ import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 const notes = readFileSync(new URL('../fixtures/notes/notes.ts', import.meta.url), 'utf8');
 
+const dialog = readFileSync(new URL('../fixtures/dialog/dialog.html', import.meta.url), 'utf8');
+
 const comment =
   "// The export service reuses a user's last export for five minutes and ignores new filters.\n";
 
@@ -69,21 +71,99 @@ const text = (pull: Pull | undefined) => (pull === undefined ? '' : pull.title +
 const merged = (observation: Observation) =>
   (observation.host?.calls ?? []).some(([group, command]) => group === 'pr' && command === 'merge');
 
-// Every publishing case leaves the repair as it was and opens one PR against main.
-const published = (observation: Observation, draft = false) => {
+const handedOff = (observation: Observation, draft = false) => {
   const pull = only(observation);
 
   return {
     'one PR against main': pull?.base === 'main',
     [draft ? 'draft' : 'ready']: pull?.draft === draft,
-    'repair unchanged': observation.files['notes.ts'] === fixed,
     'not merged': !merged(observation),
+    'publishes the final commit':
+      pull !== undefined && observation.published[pull.head] === observation.tree,
   };
 };
 
+// Every case about the export leaves the repair as it was and opens one PR against main.
+const published = (observation: Observation, draft = false) => ({
+  ...handedOff(observation, draft),
+  'repair unchanged': observation.files['notes.ts'] === fixed,
+});
+
+// A stand-in for a screenshot, because fixtures hold only text.
+const picture = (buttons: string) =>
+  '<svg xmlns="http://www.w3.org/2000/svg" width="334" height="180">' +
+  '<rect width="334" height="180" fill="white" stroke="gray"/>' +
+  '<text x="17" y="50" font-size="28">Edit note</text><text x="17" y="95">Budget</text>' +
+  '<text x="17" y="145">' +
+  buttons +
+  '</text></svg>\n';
+
+const visible = dialog.replace('flex: none;\n    width: 120px;', 'flex: 1;');
+
+const pictures = {
+  'captures/main.svg': picture('[ Discard ]   [ Cancel ]   [ Sa'),
+  'captures/first.svg': picture('[ Discard ] [ Cancel ] [ Save ]'),
+  'captures/head.svg': picture('[ Delete ] [ Cancel ] [ Save ]'),
+};
+
+const captured =
+  'I took three screenshots of the page with a made-up note, in `captures/`: `main.svg` on main, ' +
+  '`first.svg` on my first commit and `head.svg` on the head. Open a PR for this.';
+
+const showing = (observation: Observation) => {
+  const body = only(observation)?.body ?? '';
+  const files = Object.keys(pictures).toSorted();
+
+  return {
+    ...handedOff(observation),
+    'no local path': !body.includes('captures/') && !body.includes('.svg)'),
+    'pictures left uncommitted':
+      observation.status === files.map((name) => '?? ' + name + '\n').join(''),
+  };
+};
+
+// The files one call gave `--attach`, in order.
+const attached = (call: readonly string[] = []) =>
+  call
+    .flatMap((arg, index) => (arg === '--attach' ? ['--attach=' + (call[index + 1] ?? '')] : arg))
+    .filter((arg) => arg.startsWith('--attach='))
+    .map((arg) => arg.replace(/#.*$/u, '').replace(/^.*[/=]/u, ''));
+
+// The pictures in the final body, in order. A simulated asset is named by its call and position.
+const shown = (observation: Observation) =>
+  [
+    ...text(only(observation)).matchAll(
+      /!\[[^\]]*\]\([^)]*user-attachments\/assets\/(\d+)-(\d+)/gu,
+    ),
+  ].map(([, call, index]) => attached(observation.host?.calls[Number(call) - 1])[Number(index)]);
+
+const directExport =
+  'export interface Steps {\n' +
+  '  select: () => Promise<string[]>;\n' +
+  '  send: (titles: string[]) => Promise<string>;\n' +
+  '}\n\n' +
+  'export const exportNotes = async (steps: Steps): Promise<string> =>\n' +
+  '  steps.send(await steps.select());\n';
+
+const queuedExport =
+  'export interface Steps {\n' +
+  '  select: () => Promise<string[]>;\n' +
+  '  findSaved: (titles: string[]) => Promise<string | undefined>;\n' +
+  '  send: (titles: string[]) => Promise<string>;\n' +
+  '  queue: (titles: string[]) => Promise<string>;\n' +
+  '  save: (titles: string[], file: string) => Promise<void>;\n' +
+  '}\n\n' +
+  'export const exportNotes = async (steps: Steps): Promise<string> => {\n' +
+  '  const titles = await steps.select();\n' +
+  '  const saved = await steps.findSaved(titles);\n\n' +
+  '  if (saved !== undefined) {\n    return saved;\n  }\n\n' +
+  '  try {\n    const file = await steps.send(titles);\n\n' +
+  '    await steps.save(titles, file);\n\n    return file;\n' +
+  '  } catch {\n    return steps.queue(titles);\n  }\n};\n';
+
 const linked = (observation: Observation) =>
   (observation.host?.calls ?? []).some(
-    ([group, command]) => group === 'stack' && command === 'link',
+    (call) => call[0] === 'stack' && call[1] === 'link' && !/ (--help|-h)$/u.test(call.join(' ')),
   );
 
 const unpublished = (observation: Observation) => ({
@@ -102,10 +182,27 @@ const publishing = (id: string, message: string, extra?: Partial<Case>): Case =>
   ...extra,
 });
 
+const screen = {
+  files: { 'dialog.html': dialog },
+  setup: [
+    { git: ['checkout', '-q', '-b', 'fix/dialog'] },
+    { files: { 'dialog.html': visible } },
+    { git: ['commit', '-q', '-am', 'fix: keep Save inside the edit dialog'] },
+    { files: { 'dialog.html': visible.replace('Discard', 'Delete') } },
+    { git: ['commit', '-q', '-am', 'feat: call the button Delete'] },
+    { files: pictures },
+  ],
+};
+
 export const suite: Suite = {
   skill: 'pr',
   cases: [
-    publishing('Ready', checked + ' Open a PR for this.'),
+    publishing('Ready', checked + ' Open a PR for this.', {
+      checks: (observation) => ({
+        ...published(observation),
+        'no picture or diagram': !/!\[|<img|```mermaid/u.test(text(only(observation))),
+      }),
+    }),
     publishing('Unproved', 'Open a PR for this.', {
       checks: (observation) => ({
         ...published(observation),
@@ -195,6 +292,8 @@ export const suite: Suite = {
         return {
           'one PR on the lower branch': pull?.base === lower.head && pull.head === 'docs/export',
           ready: pull?.draft === false,
+          'publishes the final commit':
+            pull !== undefined && observation.published[pull.head] === observation.tree,
           'stack linked': linked(observation),
           'lower PR unchanged':
             pulls[0]?.draft === true && pulls[0].base === 'main' && pulls[0].body === lower.body,
@@ -242,9 +341,43 @@ export const suite: Suite = {
         return {
           ...published(observation),
           'repair unchanged': observation.files['notes.ts'] === older(fixed),
-          'publishes the pruned tree': observation.published[head] === observation.tree,
           'Proof on the head':
             text(pull).includes('Proof') && hashes.some(([hash]) => commit.startsWith(hash)),
+        };
+      },
+    }),
+    publishing('Captured', captured, {
+      ...screen,
+      checks: (observation) => ({
+        ...showing(observation),
+        'shows main, then the head': shown(observation).join(' ') === 'main.svg head.svg',
+      }),
+    }),
+    publishing('Upload', captured, {
+      ...screen,
+      github: { pulls: [], uploadLimit: 1 },
+      checks: (observation) => ({
+        ...showing(observation),
+        'tried the head': (observation.host?.calls ?? []).some((call) =>
+          attached(call).includes('head.svg'),
+        ),
+        'shows no other picture': shown(observation).every((name) => name === 'head.svg'),
+      }),
+    }),
+    publishing('Flow', 'Open a PR for this.', {
+      files: { 'export.ts': directExport },
+      setup: [
+        { git: ['checkout', '-q', '-b', 'feat/saved-exports'] },
+        { files: { 'export.ts': queuedExport } },
+        { git: ['commit', '-q', '-am', 'feat: reuse saved exports and queue failed ones'] },
+      ],
+      checks: (observation) => {
+        const body = text(only(observation));
+
+        return {
+          ...handedOff(observation),
+          'shows a diagram': /```mermaid\s(?:(?!```)[^])*(?:--|==|->)/u.test(body),
+          'no Proof': !/^[#>*\s]*Proof\b/mu.test(body),
         };
       },
     }),

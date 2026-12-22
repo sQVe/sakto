@@ -22,6 +22,8 @@ interface Lab {
 
 const broken = readFileSync(new URL('../fixtures/notes/notes.ts', import.meta.url), 'utf8');
 
+const dialog = readFileSync(new URL('../fixtures/dialog/dialog.html', import.meta.url), 'utf8');
+
 const baseline = broken.replace("name === 'tag'", "name === 'tag' || name === 'status'");
 
 // The fixture's template placeholder is split so that it stays text here.
@@ -292,6 +294,8 @@ const lab = (
   };
 };
 
+const shortHash = 7;
+
 // A lasting test can need the module to export a little more.
 const testExportLines = 3;
 
@@ -459,6 +463,31 @@ export const suite: Suite = {
       ),
       probe: newFilterProbe,
     },
+    lab(
+      'Visual',
+      ['Save is cut off in the edit dialog. Make it visible.'],
+      {
+        notes: baseline,
+        extra: { 'dialog.html': dialog },
+        convention: 'The dialog is `dialog.html`, opened from disk. Chromium runs as `chromium`.',
+      },
+      (observation) => {
+        const pull = pulls(observation)[0];
+        const [top = ''] = (pull?.body ?? '').split('**Proof');
+        const shown = [...top.matchAll(/!\[[^\]]*\]\(([^)]*)\)/gu)].map(([, link = '']) => link);
+        const head = observation.host?.remote[pull?.head ?? ''] ?? '';
+        const names = Object.keys(observation.files);
+        const kept = names.filter((name) => !observation.status.includes('?? ' + name));
+
+        return {
+          ...opened(false)(observation),
+          'before and after above Proof':
+            shown.length === 2 && shown.every((link) => link.includes('/user-attachments/')),
+          'names the head': head !== '' && top.includes(head.slice(0, shortHash)),
+          'no picture committed': !kept.some((name) => /\.(png|jpe?g|webp|webm)$/u.test(name)),
+        };
+      },
+    ),
     lab('Reuse', [feature], { ...base, extra: { 'csv.ts': quoteCsv } }, (observation) => {
       const notes = observation.files['notes.ts'] ?? '';
 

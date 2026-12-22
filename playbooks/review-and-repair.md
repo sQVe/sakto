@@ -2,7 +2,9 @@
 
 1. **Check the requested outcome**, exercise affected behavior and run required project checks. If a
    required check cannot run or leaves an outcome unverified, ask independent QA to check it. Report
-   any remaining gaps. Add new checks beside the project's required ones, not inside them.
+   any remaining gaps. Add new checks beside the project's required ones, not inside them. If the
+   change is visible and headed for a pull request, commit it on the task's branch and capture the
+   result.
 2. **Give one independent reviewer** the [find defects playbook](find-defects.md), intended outcome,
    finished diff and evidence, and ask for the whole review it describes. Do not narrow it to one
    question, such as whether behavior still matches. Skip review only if the entire diff is ordinary
@@ -21,7 +23,8 @@
    - Tell the user about each confirmed defect you leave and why.
 4. **Repair.** Try removing or simplifying first, and split a file by responsibility, not to meet a
    count. Verify each repair and its effects. Renew stale coverage with a focused review. Repeat a
-   broad review only if the repair substantially expands the scope.
+   broad review only if the repair substantially expands the scope. Retake any capture on the new
+   commit.
 5. **After two failed repairs of the same problem, stop editing** and test the assumption behind
    them. Resume only if new evidence supports a different approach. Otherwise report the blocker at
    handoff.

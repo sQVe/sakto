@@ -23,6 +23,8 @@ question about PRs, or a request to only show or describe one, without changing 
 4. Take proof only from checks that this conversation shows ran on the head. Run no checks or
    reviews, not even a test you just committed, unless you removed a comment. Then rerun only the
    checks this conversation already showed. If one fails because of the removal, restore the
-   comment, commit and rerun.
+   comment, commit and rerun. Attach captures this conversation shows of the head, and retake them
+   after removing a comment. Otherwise take new ones, as [verification](../../playbooks/verify.md)
+   describes, only when the user asks. If a visible change has none, say so in your reply.
 5. Follow [publish a pull request](../../playbooks/publish-pr.md) to write and open the PR, ready
    unless the user asks for a draft. Return the result to the caller and stop.

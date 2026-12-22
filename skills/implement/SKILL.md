@@ -34,6 +34,8 @@ In every step:
    - Change docs, chores or config, such as "Document the export" or "Bump Node to 22." Make the
      smallest change that delivers it.
 
+   If the change alters an existing screen, capture it before editing, as verification describes.
+
    With no change to deliver, return the evidence and blocker without publishing.
 
 2. **[Prune comments](../../playbooks/prune-comments.md).** Prune any later repair before you
