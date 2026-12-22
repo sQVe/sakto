@@ -1,9 +1,8 @@
 # Publish a pull request
 
 Publish only the task's changes, on a new branch, against the intended base. Stop before pushing if
-the scope or base is unclear or a decision about user-visible behavior is open. If the work builds
-on another open PR, also follow [stack a pull request](stack-pr.md). Use the status the calling
-skill chose.
+the scope or base is unclear or a decision about user-visible behavior is open. If it builds on
+another open PR, also [stack it](stack-pr.md). Use the status the calling skill chose.
 
 ## Title and body
 
@@ -56,8 +55,9 @@ section.
 
 ## Publish
 
-Force-push only with `--force-with-lease`. Read the PR back and confirm its base, head, status,
-title and body. If publication fails or a value differs, report what reached the host and what
-remains uncertain. If an upload fails, publish without local paths or a lone before picture, and
-report it. Otherwise report the link, status and every gap with how you handled it. Stop without
+First reread the title and body. Cut what tells how the work went or names a check that never ran on
+the head. Force-push only with `--force-with-lease`. Read the PR back and confirm its base, head,
+status, title and body. If publication fails or a value differs, report what reached the host and
+what remains uncertain. If an upload fails, publish without local paths or a lone before picture,
+and report it. Otherwise report the link, status and each gap and its handling. Stop without
 monitoring or merging.
