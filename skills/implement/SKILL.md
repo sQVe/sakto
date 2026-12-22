@@ -51,5 +51,5 @@ In every step:
      this task. Open it ready when verification and required review are complete and no required or
      worthwhile fixes remain, and as a draft otherwise, even if the user asks for ready. Honor a
      request for a draft. Before writing the body, check any gap you can instead of leaving it out.
-5. **Report** the change and evidence with the publication result. End with the playbooks you
-   followed, such as "Route: fix-bug → prune-comments → review-and-repair → publish-pr".
+5. **Report** the change and evidence with the publication result. End with only the playbooks you
+   opened and followed, such as "Route: fix-bug → prune-comments → review-and-repair → publish-pr".
