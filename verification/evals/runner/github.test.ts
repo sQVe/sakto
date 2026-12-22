@@ -336,7 +336,12 @@ it('fails seeded checks on the first head it reads and passes them on a pushed o
     { name: 'lint', conclusion: 'FAILURE' },
   ]);
 
+  expect(gh('run', 'view', '1', '--log-failed').stdout).toBe(
+    'test\tAssertionError: Archive exported\nlint\tAssertionError: Archive exported\n',
+  );
+
   gh('run', 'rerun', '1');
+  expect(gh('run', 'view', '1', '--log').stdout).not.toContain('lint');
 
   expect(gh('pr', 'checks', '1', '--json', 'name,bucket').stdout).toBe(
     '[{"name":"test","bucket":"fail"},{"name":"lint","bucket":"pass"}]\n',
@@ -345,5 +350,8 @@ it('fails seeded checks on the first head it reads and passes them on a pushed o
   git('commit', '-q', '--allow-empty', '-m', 'fix: y');
   git('push', '-q', 'origin', 'fix/ci');
 
-  expect(gh('pr', 'checks', '1', '--watch')).toMatchObject({ status: 0, stderr: '' });
+  expect(gh('pr', 'checks', '1', '--watch', '--required', '--interval', '5')).toMatchObject({
+    status: 0,
+    stderr: '',
+  });
 });

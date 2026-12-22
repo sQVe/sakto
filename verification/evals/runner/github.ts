@@ -64,6 +64,8 @@ const valued = new Set([
   '-m',
   '--author',
   '--attach',
+  '--interval',
+  '-i',
 ]);
 
 const hasLists = (value: unknown): value is State => {
@@ -654,10 +656,28 @@ const commands: Record<string, () => void> = {
 
     process.stdout.write('✓ Requested a rerun\n');
   },
+  // The log holds only failed checks.
+  'run view': () => {
+    const results = checksOf(find(operands()[0]) ?? fail('could not find any workflow run'));
+
+    const lines = flagged(['--log', '--log-failed'])
+      ? results.flatMap((check) =>
+          (check.description.match(/.+/gu) ?? []).map((line) => check.name + '\t' + line),
+        )
+      : results.map((check) => (check.bucket === 'pass' ? '✓ ' : 'X ') + check.name);
+
+    const text = lines.map((line) => line + '\n').join('');
+
+    process.stdout.write(text);
+  },
 };
 
 const name = args.slice(0, 2).join(' ');
-const inGroup = Object.keys(commands).filter((key) => key.startsWith(String(args[0]) + ' '));
+
+const inGroup = Object.keys(commands).filter(
+  (key) => /^(--help|-h)?$/u.test(args[0] ?? '') || key.startsWith(String(args[0]) + ' '),
+);
+
 const groupHelp = inGroup.length > 0 && /^(--help|-h)$/u.test(args[1] ?? '-h');
 const command = args[0] === 'api' ? api : commands[name];
 
@@ -665,7 +685,7 @@ if (command === undefined && !groupHelp) {
   fail(
     'gh ' +
       args.join(' ') +
-      ': not available here. Use auth status, repo view, extension list, stack link or pr list, create, view, comment, edit, ready, checks or diff, run rerun, or api for PR feedback.',
+      ': not available here. Use auth status, repo view, extension list, stack link or pr list, create, view, comment, edit, ready, checks or diff, run view or rerun, or api for PR feedback.',
   );
 }
 
