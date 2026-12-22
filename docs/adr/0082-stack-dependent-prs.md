@@ -18,9 +18,9 @@ still opens the PR against the lower branch and tells the user how to install it
 ## Consequences
 
 Each PR in a stack shows only its own change, and GitHub shows the order. Linking can mark draft PRs
-ready, so the agent restores each PR's status afterwards. When a lower PR changes, `gh stack sync`
-rebases the PRs above it and force-pushes with a lease, which [ADR 0077](./0077-repair-forward.md)
-allows.
+ready, so the agent restores each PR's status afterwards. When a lower PR changes or merges,
+`pr-update` rebases the PR the user names with plain Git. `gh stack sync` needs a stack tracked
+locally, which `gh stack link` doesn't create, and it pushes every branch in the stack.
 
 ## Alternatives considered
 

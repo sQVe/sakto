@@ -19,7 +19,7 @@ verification is incomplete, open a draft PR and name the missing evidence in the
 
 If the task already has a PR, return the local changes and the PR link to the caller. Updating an
 existing PR can affect another author's work and the review status they chose. A request to handle a
-PR's feedback or to finish a named PR permits pushes to that PR
+PR's feedback, to bring a named PR up to date or to finish it permits pushes to that PR
 ([ADR 0072](./0072-take-existing-prs-in-the-delivery-skills.md)).
 
 ## Consequences

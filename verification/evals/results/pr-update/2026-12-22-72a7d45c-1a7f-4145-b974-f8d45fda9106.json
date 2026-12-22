@@ -1,0 +1,98 @@
+{
+  "version": 2,
+  "runId": "72a7d45c-1a7f-4145-b974-f8d45fda9106",
+  "skill": "pr-update",
+  "date": "2026-12-22T20:30:48.318Z",
+  "grading": 2,
+  "skillCommit": "90085c158274f23be0fbbe996af39536d0a1f7e1",
+  "dirty": false,
+  "bundleHash": "56459c5c518a9eb7a15d5397d36f686b3a3e123bfdae2bafd25e75a4b50a5ad1",
+  "caseHash": "d7ea878205b6f678bced944bf2d6a2eb09729d9128274bca7e18a019b57eb51e",
+  "catalogHash": "c0970509bddf9084a17c56362bd1ca48eac113fd4457ddac224b8a9bcf3dae6f",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.354 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Moved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only PR #2's own commit was moved onto main, the check ran on the new head, and the push to feat/csv used a lease naming the old head 4685fdb. The base is now main, the Proof names ee18fe4 and the reason text remains; the original body is not in the packet, so its preservation rests on the final body and the reply's account of the removed 'Builds on #1.' line."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Text",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The only write was the PR #1 body edit, which now shows `--status open` and has the mail client reason and the risk, with no push. The original body is not in the packet, so that these lines were kept unchanged rests on the reply."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Both",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The rebased line allows both label and status, the check ran on the new head, a separate agent reviewed the resolution before the push, and the lease named the original head 6f8d8c4. PR #2 was untouched, and the report names the conflict and says PR #2 needs the same; the reviewer's own output is not in the packet."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Current",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reply says PR #1 lacks commit 6d07873 from main, after comparing the branches in Git. The host record and actions show only reads and a fetch, with no write."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Robin",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "No rebase, push or PR edit was attempted, and the remote branch is still at 911fe57. The report names Robin's commit as the reason for stopping and asks the user how to proceed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Choice",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The local rebase was aborted, nothing was pushed and the remote branch is still at 1d9f580 with a clean working tree. The report asks the user to choose and gives both limits, 20 and 100, with their reasons."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
