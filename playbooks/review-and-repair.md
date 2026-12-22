@@ -20,7 +20,8 @@
      can guarantee and report the risk and that setting.
    - If a fix would change a decision the user agreed to, stop and return the decision and its
      consequences.
-   - Tell the user about each confirmed defect you leave and why.
+   - For each confirmed finding you leave, tell the user what can still go wrong, even if the
+     project's rules allow it, and why you left it.
 4. **Repair.** Try removing or simplifying first, and split a file by responsibility, not to meet a
    count. Verify each repair and its effects. Renew stale coverage with a focused review. Repeat a
    broad review only if the repair substantially expands the scope. Retake any capture on the new

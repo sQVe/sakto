@@ -10,8 +10,9 @@ description: >-
 
 If the request also asks for a change to the project, return the whole request to the caller before
 starting. If it also asks for a review, monitoring or a merge, open the PR and stop. Say that you
-never review, watch or merge a PR, so those stay with the user, whatever the state of CI. Answer a
-question about PRs, or a request to only show or describe one, without changing anything.
+have not reviewed or merged it and are not watching it, so those stay with the user, whatever the
+state of CI. Answer a question about PRs, or a request to only show or describe one, without
+changing anything.
 
 1. List every open PR, not only this branch's, and check whether one already carries this work, such
    as a PR whose head holds the same commits. If one does, return its link and stop. If there is
