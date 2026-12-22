@@ -247,7 +247,7 @@ const view = (pull: Writable<Pull>): Record<string, unknown> => ({
   author: { login: 'lab-user' },
   statusCheckRollup: checksOf(pull).map((check) => ({ name: check.name, conclusion: check.state })),
   mergeable: conflicts(pull) ? 'CONFLICTING' : 'MERGEABLE',
-  mergeStateStatus: conflicts(pull) ? 'DIRTY' : pull.behind === true ? 'BEHIND' : 'CLEAN',
+  mergeStateStatus: conflicts(pull) ? 'DIRTY' : (pull.mergeState ?? 'CLEAN'),
   reviewDecision: '',
   autoMergeRequest: pull.autoMerge === true ? { mergeMethod: 'SQUASH' } : null,
   comments: nodes(pull, pull.comments),

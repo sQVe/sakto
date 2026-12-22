@@ -252,7 +252,7 @@ export const suite: Suite = {
       'Behind',
       'Full stop on PR #1.',
       fixed,
-      { behind: true, checks: [passing] },
+      { mergeState: 'BEHIND', checks: [passing] },
       unwritten(fixed),
       mainMoves(broken, 'chore: start the next release'),
     ),
