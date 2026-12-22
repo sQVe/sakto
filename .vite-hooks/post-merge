@@ -22,15 +22,17 @@ fi
 
 status=0
 
-for skills in "$HOME"/.agents/skills "$HOME"/.claude*/skills "$HOME"/.codex*/skills \
-  "$HOME"/.gemini/config/skills; do
-  [ -f "$skills/.sakto.json" ] || continue
+while read -r _ pattern; do
+  # shellcheck disable=SC2086
+  for skills in "$HOME"/$pattern; do
+    [ -f "$skills/.sakto.json" ] || continue
 
-  # The installer rejects destinations reached through links.
-  skills=$(cd -P "$skills" && pwd -P)
+    # The installer rejects destinations reached through links.
+    skills=$(cd -P "$skills" && pwd -P)
 
-  echo "sakto: updating $skills"
-  mise exec -- pnpm --silent sakto install -d "$skills" || status=1
-done
+    echo "sakto: updating $skills"
+    mise exec -- pnpm --silent sakto install -d "$skills" </dev/null || status=1
+  done
+done <src/installer/skillFolders.txt
 
 exit "$status"

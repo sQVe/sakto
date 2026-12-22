@@ -59,7 +59,7 @@ const inspect = Effect.fn('inspect')(function* (target: string) {
   return undefined;
 });
 
-const readManifest = Effect.fn('readManifest')(function* (target: string) {
+export const readManifest = Effect.fn('readManifest')(function* (target: string) {
   const files = yield* FileSystem.FileSystem;
   const kind = yield* inspect(target);
   const ownership = new Map<string, Record<string, string>>();
@@ -196,27 +196,34 @@ export const reserve = Effect.fn('reserve')(function* (
   );
 });
 
-const observe = Effect.fn('observe')(function* (
+const fingerprints = Effect.fn('fingerprints')(function* (
+  directory: string,
+  names: Iterable<string>,
+) {
+  const path = yield* Path.Path;
+  const observed = new Map<string, string | null | undefined>();
+
+  for (const file of new Set(names)) {
+    observed.set(file, yield* fingerprint(path.join(directory, file)));
+  }
+
+  return observed;
+});
+
+export const observe = Effect.fn('observe')(function* (
   directory: string,
   previous: Record<string, string> | undefined,
   bundle: Record<string, string>,
 ) {
-  const path = yield* Path.Path;
   const kind = yield* inspect(directory);
-  const observed = new Map<string, string | null | undefined>();
+  const readable = kind === 'Directory' && previous !== undefined;
+  const names = readable ? [...Object.keys(previous), ...Object.keys(bundle)] : [];
+  const observed = yield* fingerprints(directory, names);
 
-  if (kind === 'Directory' && previous !== undefined) {
-    for (const file of new Set([...Object.keys(previous), ...Object.keys(bundle)])) {
-      const actual = yield* fingerprint(path.join(directory, file));
-
-      observed.set(file, actual);
-    }
-  }
-
-  return planSkill(kind, previous, bundle, observed);
+  return { kind, observed };
 });
 
-const discover = Effect.fn('discover')(function* (root: string) {
+export const discover = Effect.fn('discover')(function* (root: string) {
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const directory = path.join(root, 'skills');
@@ -239,7 +246,23 @@ const discover = Effect.fn('discover')(function* (root: string) {
     }
   }
 
+  if (names.length === 0) {
+    return yield* fail('No skills in ' + directory + '. Run sakto from its checkout.');
+  }
+
   return names;
+});
+
+export const readBundle = Effect.fn('readBundle')(function* (root: string, input: string) {
+  const name = yield* Schema.decodeEffect(skillName)(input).pipe(
+    Effect.mapError(() => fail('Invalid skill name: ' + input)),
+  );
+
+  const { bundle } = yield* bundleSkill(name, (source) => readSource(root, source)).pipe(
+    Effect.mapError((error) => fail(name + ': ' + error.message)),
+  );
+
+  return bundle;
 });
 
 const resolveDestination = Effect.fn('resolveDestination')(function* (input: string) {
@@ -273,12 +296,6 @@ const select = Effect.fn('select')(function* (
   const path = yield* Path.Path;
   const available = yield* discover(root);
 
-  if (available.length === 0) {
-    return yield* fail(
-      'No skills in ' + path.join(root, 'skills') + '. Run sakto from its checkout.',
-    );
-  }
-
   const installed = [...ownership.keys()];
   const added: string[] = [];
 
@@ -311,7 +328,7 @@ const folders = (directory: string, files: Iterable<string>) => {
   return [...found].toSorted((left, right) => right.length - left.length);
 };
 
-const removeSkill = Effect.fn('removeSkill')(function* (
+export const removeSkill = Effect.fn('removeSkill')(function* (
   root: string,
   directory: string,
   previous: Record<string, string>,
@@ -325,13 +342,8 @@ const removeSkill = Effect.fn('removeSkill')(function* (
   }
 
   const kind = yield* inspect(directory);
-  const observed = new Map<string, string | null | undefined>();
-
-  if (kind === 'Directory') {
-    for (const file of Object.keys(previous)) {
-      observed.set(file, yield* fingerprint(path.join(directory, file)));
-    }
-  }
+  const names = kind === 'Directory' ? Object.keys(previous) : [];
+  const observed = yield* fingerprints(directory, names);
 
   const { conflicts, removals } = planRemoval(kind, previous, observed);
 
@@ -378,19 +390,13 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     }
   }
 
-  for (const input of new Set(selection)) {
-    const name = yield* Schema.decodeEffect(skillName)(input).pipe(
-      Effect.mapError(() => fail('Invalid skill name: ' + input)),
-    );
-
+  for (const name of new Set(selection)) {
+    const bundle = yield* readBundle(root, name);
     const directory = path.resolve(destination, name);
     const previous = ownership.get(name);
 
-    const { bundle } = yield* bundleSkill(name, (source) => readSource(root, source)).pipe(
-      Effect.mapError((error) => fail(name + ': ' + error.message)),
-    );
-
-    const plan = yield* observe(directory, previous, bundle);
+    const { kind, observed } = yield* observe(directory, previous, bundle);
+    const plan = planSkill(kind, previous, bundle, observed);
 
     if (plan.action === 'conflict') {
       for (const file of plan.paths) {

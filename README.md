@@ -77,6 +77,22 @@ If the directory already holds a folder with a new skill's name, Sakto skips tha
 If an installed skill contains an edited or missing managed file, Sakto stops before writing. Use
 the real directory path without symlinks, and resolve the reported conflicts.
 
+### Check the installed skills
+
+See whether each agent profile in your home directory has the skills in this checkout:
+
+```sh
+pnpm sakto check
+```
+
+It changes nothing. It checks the same folders a pull syncs, and also names agent profiles that have
+no Sakto skills yet. Each skill that is missing, changed or different in the checkout comes with a
+fix. Run it from an up-to-date `main`: an older checkout reports newer installed skills as
+different, and the fix would replace them. Anything it could not verify is listed separately. The
+command exits with an error if it finds a problem or could not verify something.
+
+### Recover from an interrupted install
+
 Run one installer at a time. An interrupted update can leave some files changed. Back up the
 destination, compare the affected files with the previous installation and restore the previous
 files and manifest together before retrying.

@@ -1,51 +1,9 @@
 import { NodeServices } from '@effect/platform-node';
 import { it } from '@effect/vitest';
-import { Effect, FileSystem, Path, Stream } from 'effect';
-import { ChildProcess, ChildProcessSpawner } from 'effect/process';
+import { Effect, FileSystem } from 'effect';
 import { expect } from 'vitest';
 
-const fixture = Effect.fn('fixture')(function* () {
-  const files = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const directory = yield* files.makeTempDirectoryScoped();
-  const root = directory + '/checkout';
-  const destination = directory + '/my skills';
-
-  for (const name of ['skills/inspect', 'skills/plain', 'playbooks', 'principles']) {
-    yield* files.makeDirectory(root + '/' + name, { recursive: true });
-  }
-
-  const entry =
-    '---\nname: inspect\ndescription: Check notes.\n---\n[look](../../playbooks/look.md)';
-
-  yield* files.writeFileString(root + '/skills/inspect/SKILL.md', entry);
-
-  yield* files.writeFileString(
-    root + '/skills/plain/SKILL.md',
-    '---\nname: plain\ndescription: Explain.\n---\nExplain.',
-  );
-
-  yield* files.writeFileString(root + '/playbooks/look.md', '[note](../principles/note.md)');
-  yield* files.writeFileString(root + '/principles/note.md', 'Read only.');
-
-  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-
-  const sakto = Effect.fn('sakto')(function* (...args: string[]) {
-    const command = ChildProcess.make('node', [path.resolve('src/installer/cli.ts'), ...args], {
-      cwd: root,
-    });
-
-    const handle = yield* spawner.spawn(command);
-    const output = yield* Stream.mkString(Stream.decodeText(handle.stdout));
-    const error = yield* Stream.mkString(Stream.decodeText(handle.stderr));
-
-    return { output, error, status: yield* handle.exitCode };
-  });
-
-  const run = (...args: string[]) => sakto('install', ...args);
-
-  return { run, root, destination, files, entry };
-});
+import { fixture } from './checkout.ts';
 
 it.live(
   'previews then installs every skill independently of the checkout',
