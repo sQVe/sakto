@@ -6,13 +6,15 @@
 ## Context
 
 A PR or its base can change between the last check and the merge. Branch rules, required checks and
-merge queues exist to close that gap, and the repository owner sets them.
+merge queues exist to close that gap, and the repository owner sets them. On a branch with a merge
+queue, `gh pr merge` turns on auto-merge when required checks have not passed yet.
 
 ## Decision
 
 `full-send` merges only through the host's own merge or merge queue. Pin the merge or queue entry to
 the head it checked where the host allows it. Never bypass a branch rule, use an admin merge or turn
-on auto-merge. Leave races between the last read and the merge to the repository's branch rules.
+on auto-merge. Run the merge command only after every required check passed on that head. Leave
+races between the last read and the merge to the repository's branch rules.
 
 ## Consequences
 

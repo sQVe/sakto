@@ -14,7 +14,7 @@ An open thread means someone still has to act on it. Reply on each review thread
 and resolve it, whether it was fixed, declined or answered and whether a bot or a person opened it.
 Resolve a fixed thread only after the fix commit is on the PR. Leave a thread open only when it
 needs the user's decision. That holds back no unrelated fix. Tell the user which declined comments
-came from a person.
+came from a person. One of those holds a `full-send` merge, so the person can still object.
 
 ## Consequences
 

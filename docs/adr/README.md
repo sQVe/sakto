@@ -131,13 +131,10 @@ sandbox, against a disposable repository and a simulated GitHub
 cover only `implement` and `pr`, on Claude Code, with the skill loaded. Pi was unavailable.
 
 - **Routing.** In T3 Code, do real skills need a routing hint? Compare runs with and without a hint,
-  including after compaction. Add a case where the user asks what "full send" means once `full-send`
-  exists.
-- **Delivery.** The simulated GitHub service has no merge, merge queue or branch rules, and it
-  reports no checks. `full-stop` and `full-send` need that support before their journeys can share
-  it. Can it then catch mistakes with merge queues and branch rules, or does `full-send` also need a
-  run on a disposable GitHub repository? Does the `full-stop` description route "Watch CI on #42 and
-  fix failures" without a separate entry
+  including after compaction. Add a case where the user asks what "full send" means.
+- **Delivery.** The simulated GitHub service has no merge queue and only a few branch rules. Does
+  `full-send` also need a run on a disposable GitHub repository to catch mistakes with them? Does
+  the `full-stop` description route "Watch CI on #42 and fix failures" without a separate entry
   ([ADR 0072](./0072-take-existing-prs-in-the-delivery-skills.md))? Can each harness wait 2 hours
   for CI without a bundled script ([ADR 0076](./0076-limit-each-delivery-run.md))?
 - **Simplicity.** Replay real tasks where agents added unnecessary code. Does the guidance reduce
