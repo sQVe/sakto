@@ -19,6 +19,10 @@ A mismatch leaves the result unscored. Changed evidence needs a fresh review. Re
 keeps a scorecard current, but changing its wording does not. Reproducing older results can require
 the archived reader that understands them.
 
+A grade covers the trial record, not the picture files saved beside it, so replacing a picture after
+grading goes unnoticed. The files stay on the machine that ran the trial, where that is not a
+realistic risk.
+
 ## Alternatives considered
 
 Matching reviews by case name would let one repeat inherit a verdict from another.
