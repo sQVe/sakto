@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 
 type Records = Record<string, string>;
-type Observed = ReadonlyMap<string, string | null | undefined>;
 
 type Plan =
   | { action: 'conflict'; paths: string[] }
@@ -10,10 +9,6 @@ type Plan =
       desired: Records;
       writes: { file: string; previous: string | undefined; text: string | undefined }[];
     };
-
-export type SkillState =
-  | { state: 'current' | 'outdated' | 'missing' | 'blocked' | 'dropped' }
-  | { state: 'changed'; changes: string[]; checkout: 'current' | 'outdated' | 'dropped' };
 
 export const checksum = (contents: string | Uint8Array): string =>
   createHash('sha256').update(contents).digest('hex');
@@ -60,21 +55,11 @@ export const changes = (
   return [...paths].filter((file) => previous[file] !== desired[file]);
 };
 
-const checksums = (bundle: Records): Records => {
-  const hashes: Records = {};
-
-  for (const [file, text] of Object.entries(bundle)) {
-    hashes[file] = checksum(text);
-  }
-
-  return hashes;
-};
-
 export const planSkill = (
   kind: string | undefined,
   previous: Records | undefined,
   bundle: Records,
-  observed: Observed,
+  observed: ReadonlyMap<string, string | null | undefined>,
 ): Plan => {
   const expected = previous ? 'Directory' : undefined;
 
@@ -83,7 +68,12 @@ export const planSkill = (
   }
 
   const owned = previous ?? {};
-  const desired = checksums(bundle);
+  const desired: Records = {};
+
+  for (const [file, text] of Object.entries(bundle)) {
+    desired[file] = checksum(text);
+  }
+
   const paths = new Set([...Object.keys(owned), ...Object.keys(desired)]);
   const overlap = collision(paths);
 
@@ -113,7 +103,7 @@ export const planSkill = (
 export const planRemoval = (
   kind: string | undefined,
   previous: Records,
-  observed: Observed,
+  observed: ReadonlyMap<string, string | null | undefined>,
 ): { conflicts: string[]; removals: { file: string; previous: string }[] } => {
   if (kind === undefined) {
     return { conflicts: [], removals: [] };
@@ -131,34 +121,4 @@ export const planRemoval = (
   }
 
   return { conflicts: [], removals: present.map(([file, hash]) => ({ file, previous: hash })) };
-};
-
-const describeConflict = (file: string, kind: string | undefined, observed: Observed): string => {
-  if (file === '') {
-    return kind === undefined ? 'missing folder' : 'replaced folder';
-  }
-
-  return (observed.get(file) === undefined ? 'missing ' : 'edited ') + file;
-};
-
-export const assessSkill = (
-  kind: string | undefined,
-  previous: Records | undefined,
-  bundle: Records,
-  observed: Observed,
-): SkillState => {
-  if (previous === undefined) {
-    return { state: kind === undefined ? 'missing' : 'blocked' };
-  }
-
-  const plan = planSkill(kind, previous, bundle, observed);
-  const checkout = changes(previous, checksums(bundle)).length > 0 ? 'outdated' : 'current';
-
-  if (plan.action === 'conflict') {
-    const conflicts = plan.paths.map((file) => describeConflict(file, kind, observed));
-
-    return { state: 'changed', changes: conflicts, checkout };
-  }
-
-  return { state: checkout };
 };

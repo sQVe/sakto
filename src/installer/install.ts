@@ -196,31 +196,24 @@ export const reserve = Effect.fn('reserve')(function* (
   );
 });
 
-const fingerprints = Effect.fn('fingerprints')(function* (
-  directory: string,
-  names: Iterable<string>,
-) {
-  const path = yield* Path.Path;
-  const observed = new Map<string, string | null | undefined>();
-
-  for (const file of new Set(names)) {
-    observed.set(file, yield* fingerprint(path.join(directory, file)));
-  }
-
-  return observed;
-});
-
 export const observe = Effect.fn('observe')(function* (
   directory: string,
   previous: Record<string, string> | undefined,
   bundle: Record<string, string>,
 ) {
+  const path = yield* Path.Path;
   const kind = yield* inspect(directory);
-  const readable = kind === 'Directory' && previous !== undefined;
-  const names = readable ? [...Object.keys(previous), ...Object.keys(bundle)] : [];
-  const observed = yield* fingerprints(directory, names);
+  const observed = new Map<string, string | null | undefined>();
 
-  return { kind, observed };
+  if (kind === 'Directory' && previous !== undefined) {
+    for (const file of new Set([...Object.keys(previous), ...Object.keys(bundle)])) {
+      const actual = yield* fingerprint(path.join(directory, file));
+
+      observed.set(file, actual);
+    }
+  }
+
+  return planSkill(kind, previous, bundle, observed);
 });
 
 export const discover = Effect.fn('discover')(function* (root: string) {
@@ -342,8 +335,13 @@ export const removeSkill = Effect.fn('removeSkill')(function* (
   }
 
   const kind = yield* inspect(directory);
-  const names = kind === 'Directory' ? Object.keys(previous) : [];
-  const observed = yield* fingerprints(directory, names);
+  const observed = new Map<string, string | null | undefined>();
+
+  if (kind === 'Directory') {
+    for (const file of Object.keys(previous)) {
+      observed.set(file, yield* fingerprint(path.join(directory, file)));
+    }
+  }
 
   const { conflicts, removals } = planRemoval(kind, previous, observed);
 
@@ -395,8 +393,7 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     const directory = path.resolve(destination, name);
     const previous = ownership.get(name);
 
-    const { kind, observed } = yield* observe(directory, previous, bundle);
-    const plan = planSkill(kind, previous, bundle, observed);
+    const plan = yield* observe(directory, previous, bundle);
 
     if (plan.action === 'conflict') {
       for (const file of plan.paths) {

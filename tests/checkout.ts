@@ -4,7 +4,7 @@ import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 export const fixture = Effect.fn('fixture')(function* () {
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const directory = yield* files.makeTempDirectoryScoped();
+  const directory = yield* files.realPath(yield* files.makeTempDirectoryScoped());
   const root = directory + '/checkout';
   const destination = directory + '/my skills';
   const home = directory + '/home';
@@ -31,7 +31,7 @@ export const fixture = Effect.fn('fixture')(function* () {
   const sakto = Effect.fn('sakto')(function* (...args: string[]) {
     const command = ChildProcess.make('node', [path.resolve('src/installer/cli.ts'), ...args], {
       cwd: root,
-      env: { HOME: home },
+      env: { HOME: home, GIT_DIR: undefined },
       extendEnv: true,
     });
 

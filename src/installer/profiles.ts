@@ -1,19 +1,7 @@
-import { Effect, FileSystem, Path, Schema } from 'effect';
-
-export interface Profile {
-  harness: Harness;
-  directory: string;
-  skills: string;
-  installed: boolean;
-}
-
-const harnessSchema = Schema.Literals(['shared', 'claude', 'codex', 'antigravity']);
-
-type Harness = typeof harnessSchema.Type;
+import { Effect, FileSystem, Path } from 'effect';
 
 // Other tools also use names such as `~/.claude-notes`. The harness creates these files on first use.
-const markers: Record<Harness, readonly string[]> = {
-  shared: [],
+const markers: Record<string, readonly string[]> = {
   claude: ['projects'],
   codex: ['config.toml', 'installation_id'],
   antigravity: ['.'],
@@ -29,52 +17,78 @@ const readPatterns = Effect.fn('readPatterns')(function* () {
   const text = yield* files.readFileString(list);
   const rows = text.trim().split('\n');
 
-  return yield* Effect.forEach(rows, (row) => {
-    const [harness, pattern = ''] = row.split(' ');
-
-    return Schema.decodeUnknownEffect(harnessSchema)(harness).pipe(
-      Effect.map((known) => ({ harness: known, pattern })),
-      Effect.orDie,
-    );
-  });
+  return rows.map((row) => row.split(' '));
 });
 
-export const findProfiles = Effect.fn('findProfiles')(function* (home: string) {
+// A path that exists but cannot be read counts as present, so the check reports it.
+const present = Effect.fn('present')(function* (target: string) {
+  const files = yield* FileSystem.FileSystem;
+
+  return yield* files.lstat(target).pipe(
+    Effect.as(true),
+    Effect.catchReason('PlatformError', 'NotFound', () => Effect.succeed(false)),
+    Effect.orElseSucceed(() => true),
+  );
+});
+
+const isFile = Effect.fn('isFile')(function* (target: string) {
+  const files = yield* FileSystem.FileSystem;
+
+  return yield* files.stat(target).pipe(
+    Effect.map((info) => info.type !== 'Directory'),
+    Effect.orElseSucceed(() => false),
+  );
+});
+
+const isProfile = Effect.fn('isProfile')(function* (harness: string, directory: string) {
+  const path = yield* Path.Path;
+
+  const marked = yield* Effect.forEach(markers[harness] ?? [], (marker) =>
+    present(path.join(directory, marker)),
+  );
+
+  return marked.includes(true);
+});
+
+const listTargets = Effect.fn('listTargets')(function* (home: string) {
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const names = (yield* files.readDirectory(home)).toSorted();
-  const profiles: Profile[] = [];
+  const targets: { harness: string; skills: string }[] = [];
 
-  // An unreadable folder counts as present, so the check reports it instead of leaving it out.
-  const present = (target: string) => files.exists(target).pipe(Effect.orElseSucceed(() => true));
-
-  const isDirectory = (target: string) =>
-    files.stat(target).pipe(
-      Effect.map((info) => info.type === 'Directory'),
-      Effect.orElseSucceed(() => false),
-    );
-
-  for (const { harness, pattern } of yield* readPatterns()) {
+  for (const [harness = '', pattern = ''] of yield* readPatterns()) {
     const [top = '', ...rest] = pattern.split('/');
 
     for (const name of names.filter((entry) => matches(top, entry))) {
-      if (!(yield* isDirectory(path.join(home, name)))) {
-        continue;
-      }
-
-      const skills = path.join(home, name, ...rest);
-      const directory = path.dirname(skills);
-      const installed = yield* present(path.join(skills, '.sakto.json'));
-
-      const used = yield* Effect.forEach(markers[harness], (marker) =>
-        present(path.join(directory, marker)),
-      );
-
-      if (installed || used.includes(true)) {
-        profiles.push({ harness, directory, skills, installed });
+      if (!(yield* isFile(path.join(home, name)))) {
+        targets.push({ harness, skills: path.join(home, name, ...rest) });
       }
     }
   }
 
-  return profiles;
+  return targets;
+});
+
+// Maps each skill folder to the profiles that read it from elsewhere.
+export const findSkillFolders = Effect.fn('findSkillFolders')(function* (home: string) {
+  const path = yield* Path.Path;
+  const shared = path.join(home, '.agents/skills');
+  const folders = new Map<string, string[]>();
+
+  for (const { harness, skills } of yield* listTargets(home)) {
+    const directory = path.dirname(skills);
+    const installed = yield* present(path.join(skills, '.sakto.json'));
+
+    if (installed) {
+      folders.set(skills, []);
+    } else if (yield* isProfile(harness, directory)) {
+      const readsShared = harness === 'codex';
+      const folder = readsShared ? shared : skills;
+      const users = readsShared ? [directory] : [];
+
+      folders.set(folder, [...(folders.get(folder) ?? []), ...users]);
+    }
+  }
+
+  return folders;
 });

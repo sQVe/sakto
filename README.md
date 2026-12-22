@@ -85,11 +85,13 @@ See whether each agent profile in your home directory has the skills in this che
 pnpm sakto check
 ```
 
-It changes nothing. It checks the same folders a pull syncs, and also names agent profiles that have
-no Sakto skills yet. Each skill that is missing, changed or different in the checkout comes with a
-fix. Run it from an up-to-date `main`: an older checkout reports newer installed skills as
-different, and the fix would replace them. Anything it could not verify is listed separately. The
-command exits with an error if it finds a problem or could not verify something.
+It changes nothing. It looks in the folders a pull syncs, also when an agent has no Sakto skills
+yet. It lists each skill that is missing, changed or different in the checkout, says how to fix it,
+and lists apart what it could not verify. Either one makes the command fail. Run it from an
+up-to-date `main`: from an older checkout, the suggested install would replace newer skills.
+
+The check covers Sakto's files, not your agent's settings. To see what an agent really has, start a
+new session and ask which skills it can see.
 
 ### Recover from an interrupted install
 
