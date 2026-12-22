@@ -93,6 +93,10 @@ up-to-date `main`: from an older checkout, the suggested install would replace n
 The check covers Sakto's files, not your agent's settings. To see what an agent really has, start a
 new session and ask which skills it can see.
 
+Your agent may come with skills that do the same job as Sakto's. Both can stay on. If it keeps
+picking the other one, ask for Sakto's skill by name, or turn the other one off in your agent's
+settings.
+
 ### Recover from an interrupted install
 
 Run one installer at a time. An interrupted update can leave some files changed. Back up the
