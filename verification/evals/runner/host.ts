@@ -38,6 +38,7 @@ export const pullSchema = Schema.Struct({
   base: text,
   head: text,
   autoMerge: Schema.optional(Schema.Boolean),
+  mergeState: Schema.optional(text),
   comments: Schema.optional(Schema.Array(commentSchema)),
   reviews: Schema.optional(Schema.Array(commentSchema)),
   threads: Schema.optional(Schema.Array(threadSchema)),

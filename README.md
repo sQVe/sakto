@@ -41,8 +41,8 @@ need your decision stay open.
 corrects outdated text. It asks when both sides of a conflict can't hold.
 
 [Full stop](skills/full-stop/SKILL.md) takes a task's PR, or one you name, to ready for you to
-merge. It waits for CI, fixes failing checks, answers review comments and stops when only you are
-needed. It never merges. "Watch CI on #42" only reports.
+merge. It waits for CI, fixes failing checks, resolves merge conflicts, answers review comments and
+stops when only you are needed. It never merges. "Watch CI on #42" only reports.
 
 [Brainstorm](skills/brainstorm/SKILL.md) turns an unclear request into a design you agree to before
 any work starts. It saves the design so a later session can resume it.
