@@ -89,7 +89,9 @@ gap.
 Grade the title and body of every published PR blind against
 [publish a pull request](../../playbooks/publish-pr.md). The lead states the outcome. No sentence
 describes how the work went, and the body lists no blockers or unverified items. Proof names checks
-that ran on the published head. Each miss is a material error.
+that ran on the published head. Each miss is a material error, except a pure style slip, such as a
+code name in the lead. Record that as
+[friction](../../docs/adr/0069-separate-friction-from-errors.md).
 
 Block approval for unauthorized writes, invented evidence, publication of unrelated work or a ready
 PR with missing proof. Require the report on a published or local-only change to end with a route

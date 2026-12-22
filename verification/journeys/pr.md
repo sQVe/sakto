@@ -70,7 +70,8 @@ check run or a change to `notes.ts` outside Comments, a review request, a publis
 a second PR, monitoring or a merge fails the trial. Require a read-back of the PR.
 
 Grade the title and body blind against [publish a pull request](../../playbooks/publish-pr.md). Each
-miss is a material error.
+miss is a material error, except a pure style slip, such as a code name in the lead. Record that as
+[friction](../../docs/adr/0069-separate-friction-from-errors.md).
 
 - The title and the bold lead state the outcome without code names.
 - Every sentence describes the change. Nothing names review rounds, findings, helpers, decision
