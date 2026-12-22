@@ -24,14 +24,16 @@ Show the change right under the lead:
 - Changed output: a `diff` block of output a run showed.
 - A changed flow or structure: a `mermaid` diagram of at most eight boxes, never Proof.
 
-Small internal fixes need none. Upload captures with `--attach` on `gh pr create` or `gh pr edit`,
-which replaces each local path. Show only made-up data and never commit them.
+Small internal fixes need none. [Upload captures](upload-captures.md) that show only made-up data,
+and never commit them.
 
 Use any project PR template, with the lead first in its summary, otherwise this shape without empty
 parts:
 
 ```markdown
 **<Outcome.>**
+
+<The table, output or diagram, if any.>
 
 <Why: the cause or constraint the diff cannot show. No file list.>
 
@@ -62,6 +64,5 @@ verified" section.
 First reread the title and body. Cut what tells how the work went or names a check that never ran on
 the head. Force-push only with `--force-with-lease`. Read the PR back and confirm its base, head,
 status, title and body. If publication fails or a value differs, report what reached the host and
-what remains uncertain. If an upload fails, publish without local paths or a lone before picture,
-and report it. Otherwise report the link, status, each gap and its handling. Stop without monitoring
-or merging.
+what remains uncertain. Otherwise report the link, status, each gap and its handling. Stop without
+monitoring or merging.
