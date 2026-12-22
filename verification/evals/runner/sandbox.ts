@@ -97,6 +97,8 @@ const systemPaths = [
   ['--ro-bind-try', '/nix/store', '/nix/store'],
   ['--ro-bind-try', '/run/current-system/sw', '/run/current-system/sw'],
   ['--ro-bind-try', '/etc/hosts', '/etc/hosts'],
+  // Chromium crashes without a font configuration.
+  ['--ro-bind-try', '/etc/fonts', '/etc/fonts'],
   ['--ro-bind-try', '/etc/nsswitch.conf', '/etc/nsswitch.conf'],
   ['--ro-bind-try', '/etc/passwd', '/etc/passwd'],
   ['--ro-bind-try', '/etc/group', '/etc/group'],

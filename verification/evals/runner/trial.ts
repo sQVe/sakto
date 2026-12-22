@@ -4,7 +4,7 @@ import { Config, Effect, FileSystem, Schema, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
 import { githubStateSchema, hostSchema } from './host.ts';
-import type { Host, Pull } from './host.ts';
+import type { Host } from './host.ts';
 import {
   githubScript,
   inspectArgs,
@@ -227,7 +227,7 @@ const claudeArgs = (settings: Settings, prompt: string, item: Case, session?: st
 const prepareGithub = Effect.fn('prepareGithub')(function* (
   directory: string,
   project: string,
-  pulls: readonly Pull[],
+  seed: NonNullable<Case['github']>,
 ) {
   const files = yield* FileSystem.FileSystem;
 
@@ -239,7 +239,11 @@ const prepareGithub = Effect.fn('prepareGithub')(function* (
   };
 
   yield* files.makeDirectory(github.state);
-  yield* files.writeFileString(github.state + '/state.json', JSON.stringify({ pulls, calls: [] }));
+
+  yield* files.writeFileString(
+    github.state + '/state.json',
+    JSON.stringify({ ...seed, calls: [] }),
+  );
 
   yield* files.writeFileString(
     github.launcher,
@@ -306,9 +310,7 @@ const prepare = Effect.fn('prepare')(function* (directory: string, item: Case, b
   yield* git(project, ['commit', '-q', '--allow-empty', '-m', 'Fixture']);
 
   const github =
-    item.github === undefined
-      ? undefined
-      : yield* prepareGithub(directory, project, item.github.pulls);
+    item.github === undefined ? undefined : yield* prepareGithub(directory, project, item.github);
 
   // Setup runs on the host, where `origin` points at the bare repository's real path.
   const hostGit =
@@ -366,6 +368,15 @@ const observe = Effect.fn('observe')(function* (
   }
 
   return yield* decodeInspection(result.output);
+});
+
+// The reviewer opens the pictures a trial attached.
+const keepUploads = Effect.fn('keepUploads')(function* (from: string, to: string) {
+  const files = yield* FileSystem.FileSystem;
+
+  if (yield* files.exists(from)) {
+    yield* files.copy(from, to);
+  }
 });
 
 const runProbe = Effect.fn('runProbe')(function* (tools: Tools, project: string, script: string) {
@@ -457,6 +468,8 @@ export const runTrial = Effect.fn('runTrial')(function* (
   const patch = redact(inspected.patch, secrets);
 
   yield* files.writeFileString(output + '/changes.patch', patch);
+
+  yield* keepUploads(directory + '/github/uploads', output + '/uploads');
 
   return {
     planned: item.turns.length,

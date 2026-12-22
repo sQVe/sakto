@@ -12,7 +12,8 @@ unverified items filled up with checks the agent skipped, and their draft notes 
 
 A PR body describes the change at its head. The agent's report to the user covers the work. A gap is
 checked, keeps the PR in draft and is named in the report, or becomes one risk paragraph. The body
-lists no blockers and no unverified items.
+lists no blockers and no unverified items. A small diagram may explain a changed flow or structure,
+but it never counts as proof.
 
 ## Consequences
 

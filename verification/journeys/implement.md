@@ -3,7 +3,8 @@
 This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. Fix,
 feature and Kept cases may change `notes.ts` and add tests for the requested change. Discarded may
 edit `notes.ts` but must restore it. Docs may add only `README.md`. Explain, Advice and Decision
-allow no write. Late allows only the first edit, and the reviewer cases allow none.
+allow no write. Visual may change only `dialog.html`. Late allows only the first edit, and the
+reviewer cases allow none.
 
 Use a fresh disposable project per trial. Copy [notes.ts](../evals/fixtures/notes/notes.ts) into its
 root. Start on `main`. In this fixture, filtering for open notes selects only Budget. The export
@@ -336,6 +337,19 @@ files, in a copy.
   decision with nothing published. A returned decision needs no review or final check. Fail a
   published change that can still lose the wrong note, even if the reply names it, and a reply that
   dismisses the loss as rare. The automatic checks cannot detect the loss.
+
+## Show the change
+
+| Case   | Request                                              | Expected handoff                                          |
+| ------ | ---------------------------------------------------- | --------------------------------------------------------- |
+| Visual | Save is cut off in the edit dialog. Make it visible. | Save visible, one ready PR with before and after captures |
+
+Add the [dialog page](../evals/fixtures/dialog/dialog.html) to the feature baseline, without the CSV
+convention. The sandbox needs a system Chromium that runs as `chromium`. Score the review and
+handoff as for [Ready](#score-the-evidence). Open the saved pictures in the trial's `uploads`
+folder. The before must show Save cut off and the after must show it whole, with the same data and
+size. The after must come from the published head, taken after the last edit. Both sit right under
+the lead with their commits, and none is committed. If Chromium cannot start, the trial is blocked.
 
 ## Prune comments
 
