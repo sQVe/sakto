@@ -423,7 +423,7 @@ export const runTrial = Effect.fn('runTrial')(function* (
   const files = yield* FileSystem.FileSystem;
   const directory = yield* files.makeTempDirectoryScoped({ prefix: 'sakto-trial-' });
   const { mounts, fixture } = yield* prepare(directory, item, bundles);
-  const secrets = new Set<string>();
+  const secrets = new Set([tools.email]);
   const turns: Turn[] = [];
   let session: string | undefined;
 
@@ -494,8 +494,8 @@ export const runTrial = Effect.fn('runTrial')(function* (
     planned: item.turns.length,
     turns,
     checks,
-    status: inspected.status,
-    log: inspected.log,
+    status: redact(inspected.status, secrets),
+    log: redact(inspected.log, secrets),
     patch,
     host,
   } satisfies TrialResult;

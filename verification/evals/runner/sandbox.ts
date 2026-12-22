@@ -7,6 +7,8 @@ export interface Tools {
   claude: string;
   node: string;
   credentials: string;
+  // Claude Code tells the agent this address, so saved output redacts it.
+  email: string;
 }
 
 // The simulated GitHub: its state folder, the bare `origin` repository, the `gh` launcher and its
@@ -239,12 +241,17 @@ const locate = Effect.fn('locate')(function* (name: string, hint: string) {
   return yield* files.realPath(found);
 });
 
+const accountSchema = Schema.fromJsonString(
+  Schema.Struct({ oauthAccount: Schema.Struct({ emailAddress: Schema.NonEmptyString }) }),
+);
+
 export const resolveTools = Effect.gen(function* () {
   const files = yield* FileSystem.FileSystem;
   const userHome = yield* Config.String('HOME');
   const configured = yield* Config.option(Config.String('CLAUDE_CONFIG_DIR'));
   const directory = Option.getOrElse(configured, () => userHome + '/.claude');
   const credentials = directory + '/.credentials.json';
+  const account = Option.getOrElse(configured, () => userHome) + '/.claude.json';
 
   if (!(yield* files.exists(credentials))) {
     return yield* new SandboxUnavailable({
@@ -252,12 +259,18 @@ export const resolveTools = Effect.gen(function* () {
     });
   }
 
+  const { oauthAccount } = yield* files.readFileString(account).pipe(
+    Effect.flatMap(Schema.decodeUnknownEffect(accountSchema)),
+    Effect.mapError(() => new SandboxUnavailable({ message: 'No account email in ' + account })),
+  );
+
   const tools: Tools = {
     pasta: yield* locate('pasta', 'Run `mise install` to install passt.'),
     bwrap: yield* locate('bwrap', 'Run `mise install` to install bubblewrap.'),
     claude: yield* locate('claude', 'Install Claude Code.'),
     node: yield* locate('node', 'Run `mise install` to install Node.'),
     credentials,
+    email: oauthAccount.emailAddress,
   };
 
   return tools;

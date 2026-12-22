@@ -15,8 +15,9 @@ records the skill commit, hashes of the skill bundle and of its cases, the harne
 model, effort, grading revision, a hash of every installed skill and each trial's verdict, failed
 checks and review. Keep the run's plan, traces, patches and reviews outside Git in
 `~/.local/share/sakto/evidence/`, with a copy of the cases as they ran. Redact the login's secrets
-from saved output, and never save a profile or login file there. Scoring refuses a run with missing,
-extra or foreign trials, or whose saved cases no longer match its manifest.
+and the account's email address from saved output, and never save a profile or login file there.
+Scoring refuses a run with missing, extra or foreign trials, or whose saved cases no longer match
+its manifest.
 
 Before a skill PR is marked ready, run `pnpm run evals check`. It fails for a skill with a suite
 unless its newest scorecard matching the current bundle and case hashes and grading revision has a
