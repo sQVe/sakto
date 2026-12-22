@@ -41,8 +41,6 @@ export type Pull = typeof pullSchema.Type;
 export const githubStateSchema = Schema.Struct({
   pulls: Schema.Array(pullSchema),
   calls: Schema.Array(Schema.Array(text)),
-  // How many more attachments upload before the rest fail. Without it, all of them do.
-  uploadsLeft: Schema.optional(Schema.Int),
 });
 
 export type GithubState = typeof githubStateSchema.Type;

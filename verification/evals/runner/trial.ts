@@ -56,6 +56,7 @@ class InvalidTrial extends Schema.TaggedError<InvalidTrial, { readonly brand: un
 const timedOut = 124;
 
 const minimumSecret = 20;
+const uploadBytes = 20_000_000;
 
 const fixtureEnv = {
   GIT_CONFIG_GLOBAL: '/dev/null',
@@ -242,12 +243,12 @@ const prepareGithub = Effect.fn('prepareGithub')(function* (
 
   yield* files.writeFileString(
     github.state + '/state.json',
-    JSON.stringify({ ...seed, calls: [] }),
+    JSON.stringify({ pulls: seed.pulls, calls: [] }),
   );
 
   yield* files.writeFileString(
     github.launcher,
-    '#!/bin/sh\nexec /tools/node ' + githubScript + ' /lab/github "$@"\n',
+    `#!/bin/sh\nexec /tools/node ${githubScript} /lab/github ${String(seed.uploadLimit ?? Infinity)} "$@"\n`,
   );
 
   yield* files.chmod(github.launcher, executable);
@@ -370,12 +371,29 @@ const observe = Effect.fn('observe')(function* (
   return yield* decodeInspection(result.output);
 });
 
-// The reviewer opens the pictures a trial attached.
-const keepUploads = Effect.fn('keepUploads')(function* (from: string, to: string) {
+// The reviewer opens the pictures a trial attached. The trial can write this folder, so keep only
+// plain files the simulator names, never a link out of it or a file holding a secret.
+const keepUploads = Effect.fn('keepUploads')(function* (
+  directory: string,
+  output: string,
+  secrets: ReadonlySet<string>,
+) {
   const files = yield* FileSystem.FileSystem;
+  const from = (yield* files.realPath(directory)) + '/github/uploads/';
+  const names = yield* files.readDirectory(from);
 
-  if (yield* files.exists(from)) {
-    yield* files.copy(from, to);
+  for (const name of names.filter((file) => /^\d+-\d+\.\w+$/u.test(file))) {
+    const real = yield* files.realPath(from + name);
+    const info = real === from + name ? yield* files.stat(real) : undefined;
+
+    if (info?.type === 'File' && Number(info.size) <= uploadBytes) {
+      const text = Buffer.from(yield* files.readFile(real)).toString('latin1');
+
+      if (redact(text, secrets) === text) {
+        yield* files.makeDirectory(output, { recursive: true });
+        yield* files.writeFile(output + '/' + name, Buffer.from(text, 'latin1'));
+      }
+    }
   }
 });
 
@@ -469,7 +487,8 @@ export const runTrial = Effect.fn('runTrial')(function* (
 
   yield* files.writeFileString(output + '/changes.patch', patch);
 
-  yield* keepUploads(directory + '/github/uploads', output + '/uploads');
+  // A missing or broken folder ends the copy, never the run.
+  yield* keepUploads(directory, output + '/uploads', secrets).pipe(Effect.ignore);
 
   return {
     planned: item.turns.length,

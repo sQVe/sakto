@@ -260,7 +260,7 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
       });
 
       const script =
-        'test -x "$1/check.sh" && git -C "$1" push -q "$2" HEAD:fix/open-export && printf "%s" "$4" > "$3/state.json"; printf "%s" "$5"';
+        'test -x "$1/check.sh" && git -C "$1" push -q "$2" HEAD:fix/open-export && printf "%s" "$4" > "$3/state.json" && mkdir "$3/uploads" && cd "$3/uploads" && echo ok > 1-0.svg && ln -s /etc/passwd 1-1.png && printf "%s" "$4" > 1-2.svg && echo no > other.svg; printf "%s" "$5"';
 
       return ChildProcess.make(
         'sh',
@@ -293,6 +293,10 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
     expect(result.host?.pulls[1]?.title).toBe('New [redacted]');
 
     expect(result.checks).toEqual({ opened: true, trees: true, 'scratch left out': true });
+
+    const kept = yield* files.readDirectory(output + '/uploads');
+
+    expect(kept).toEqual(['1-0.svg']);
 
     const linked = fakeSpawner(real, (args) => {
       const state = valueAfter(args, '--bind', '/lab/github');

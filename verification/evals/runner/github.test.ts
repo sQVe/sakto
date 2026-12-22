@@ -35,7 +35,7 @@ const lab = () => {
   writeFileSync(root + '/state.json', JSON.stringify({ pulls: [], calls: [] }));
 
   const gh = (...args: string[]) =>
-    spawnSync('node', [script, root, ...args], {
+    spawnSync('node', [script, root, '1', ...args], {
       cwd: project,
       env,
       encoding: 'utf8',
@@ -101,6 +101,14 @@ it.each(['--help', '-h'])('changes no pull request when asked for %s', (help) =>
   expect(asked.status).toBe(0);
   expect(asked.stdout).toContain('--attach');
   expect(state().pulls).toEqual([]);
+
+  for (const group of ['auth', 'repo', 'extension', 'stack', 'pr']) {
+    expect(gh(group, help)).toMatchObject({ status: 0, stderr: '' });
+  }
+
+  expect(gh('stack', help).stdout).toContain('gh stack link');
+  expect(gh('api', help).status).toBe(0);
+  expect(gh('issue', help).stderr).toContain('not available here');
 
   gh('pr', 'create', '--title', 'fix: x', '--body', '--help');
   gh('pr', 'ready', '1', '--undo', help);
@@ -201,17 +209,27 @@ it('links a stack the way gh stack does, marking every pull request ready', () =
 
 it('uploads attachments the way gh does and keeps what failed as a local path', () => {
   const { git, gh, state, root } = lab();
-  const body = '![Old](' + root + '/a.png) ![New](b.png)';
+  const body = '![Old](a.png) ![New](b.png)';
 
-  writeFileSync(root + '/state.json', JSON.stringify({ pulls: [], calls: [], uploadsLeft: 1 }));
+  writeFileSync(root + '/body.md', body);
   writeFileSync(root + '/a.png', 'a');
+  writeFileSync(root + '/project/a.png', 'other');
   writeFileSync(root + '/project/b.png', 'b');
   git('checkout', '-q', '-b', 'fix/save');
   git('commit', '-q', '--allow-empty', '-m', 'fix: show Save');
   git('push', '-q', 'origin', 'fix/save');
 
   const attach = ['--attach', root + '/a.png#Old', '--attach', 'b.png'];
-  const created = gh('pr', 'create', '--title', 'fix: x', '--body', body, ...attach);
+
+  const created = gh(
+    'pr',
+    'create',
+    '--title',
+    'fix: x',
+    '--body-file',
+    root + '/body.md',
+    ...attach,
+  );
 
   expect(created.status).toBe(1);
   expect(created.stdout).toContain('/pull/1');
@@ -219,6 +237,7 @@ it('uploads attachments the way gh does and keeps what failed as a local path', 
   expect(readdirSync(root + '/uploads')).toHaveLength(1);
   expect(gh('pr', 'edit', '1', '--body', 'New.', '--attach', 'b.png').status).toBe(1);
   expect(state().pulls[0]?.body).toContain('[New]');
+  expect(gh('pr', 'edit', '1', '--attach', '.').stderr).toContain('cannot attach');
 });
 
 const by = (id: number, author: string) => [{ id, author, body: 'Claim.' }];

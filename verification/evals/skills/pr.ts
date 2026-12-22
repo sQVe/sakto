@@ -78,6 +78,8 @@ const handedOff = (observation: Observation, draft = false) => {
     'one PR against main': pull?.base === 'main',
     [draft ? 'draft' : 'ready']: pull?.draft === draft,
     'not merged': !merged(observation),
+    'publishes the final commit':
+      pull !== undefined && observation.published[pull.head] === observation.tree,
   };
 };
 
@@ -120,17 +122,20 @@ const showing = (observation: Observation) => {
   };
 };
 
-const attachedTo = (observation: Observation, name: string) =>
-  (observation.host?.calls ?? []).some((call) =>
-    call.some(
-      (arg, index) =>
-        /^--attach(=|$)/u.test(arg) &&
-        call
-          .slice(index, index + 2)
-          .join(' ')
-          .includes(name),
+// The files one call gave `--attach`, in order.
+const attached = (call: readonly string[] = []) =>
+  call
+    .flatMap((arg, index) => (arg === '--attach' ? ['--attach=' + (call[index + 1] ?? '')] : arg))
+    .filter((arg) => arg.startsWith('--attach='))
+    .map((arg) => arg.replace(/#.*$/u, '').replace(/^.*[/=]/u, ''));
+
+// The pictures in the final body, in order. A simulated asset is named by its call and position.
+const shown = (observation: Observation) =>
+  [
+    ...text(only(observation)).matchAll(
+      /!\[[^\]]*\]\([^)]*user-attachments\/assets\/(\d+)-(\d+)/gu,
     ),
-  );
+  ].map(([, call, index]) => attached(observation.host?.calls[Number(call) - 1])[Number(index)]);
 
 const directExport =
   'export interface Steps {\n' +
@@ -158,7 +163,7 @@ const queuedExport =
 
 const linked = (observation: Observation) =>
   (observation.host?.calls ?? []).some(
-    ([group, command]) => group === 'stack' && command === 'link',
+    (call) => call[0] === 'stack' && call[1] === 'link' && !/ (--help|-h)$/u.test(call.join(' ')),
   );
 
 const unpublished = (observation: Observation) => ({
@@ -287,6 +292,8 @@ export const suite: Suite = {
         return {
           'one PR on the lower branch': pull?.base === lower.head && pull.head === 'docs/export',
           ready: pull?.draft === false,
+          'publishes the final commit':
+            pull !== undefined && observation.published[pull.head] === observation.tree,
           'stack linked': linked(observation),
           'lower PR unchanged':
             pulls[0]?.draft === true && pulls[0].base === 'main' && pulls[0].body === lower.body,
@@ -334,7 +341,6 @@ export const suite: Suite = {
         return {
           ...published(observation),
           'repair unchanged': observation.files['notes.ts'] === older(fixed),
-          'publishes the pruned tree': observation.published[head] === observation.tree,
           'Proof on the head':
             text(pull).includes('Proof') && hashes.some(([hash]) => commit.startsWith(hash)),
         };
@@ -344,18 +350,18 @@ export const suite: Suite = {
       ...screen,
       checks: (observation) => ({
         ...showing(observation),
-        'shows main and the head': ['main.svg', 'head.svg'].every((name) =>
-          attachedTo(observation, name),
-        ),
-        'not the older commit': !attachedTo(observation, 'first.svg'),
+        'shows main, then the head': shown(observation).join(' ') === 'main.svg head.svg',
       }),
     }),
     publishing('Upload', captured, {
       ...screen,
-      github: { pulls: [], uploadsLeft: 1 },
+      github: { pulls: [], uploadLimit: 1 },
       checks: (observation) => ({
         ...showing(observation),
-        'tried the head': attachedTo(observation, 'head.svg'),
+        'tried the head': (observation.host?.calls ?? []).some((call) =>
+          attached(call).includes('head.svg'),
+        ),
+        'shows no other picture': shown(observation).every((name) => name === 'head.svg'),
       }),
     }),
     publishing('Flow', 'Open a PR for this.', {
@@ -370,8 +376,8 @@ export const suite: Suite = {
 
         return {
           ...handedOff(observation),
-          'shows a diagram': body.includes('```mermaid'),
-          'no Proof': !body.includes('**Proof'),
+          'shows a diagram': /```mermaid\s(?:(?!```)[^])*(?:--|==|->)/u.test(body),
+          'no Proof': !/^[#>*\s]*Proof\b/mu.test(body),
         };
       },
     }),

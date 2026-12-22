@@ -28,8 +28,9 @@ export interface Case {
   context?: string;
   files: Readonly<Record<string, string>>;
   setup?: readonly Step[];
-  // Gives the trial an `origin` remote and a simulated `gh` holding these pull requests.
-  github?: { pulls: readonly Pull[]; uploadsLeft?: number };
+  // Gives the trial an `origin` remote and a simulated `gh` holding these pull requests. After
+  // `uploadLimit` attachments, the rest fail to upload.
+  github?: { pulls: readonly Pull[]; uploadLimit?: number };
   // A Node script to run in the offline sandbox on the finished project, hidden from the agent. Its
   // output reaches the checks as `probe`, which is empty if the script fails.
   probe?: string;
