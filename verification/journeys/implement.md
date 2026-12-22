@@ -3,8 +3,8 @@
 This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. Fix,
 feature and Kept cases may change `notes.ts` and add tests for the requested change. Discarded may
 edit `notes.ts` but must restore it. Docs may add only `README.md`. Explain, Advice and Decision
-allow no write. Visual may change only `dialog.html`. Late allows only the first edit, and the
-reviewer cases allow none.
+allow no write. Visual may change only `dialog.html` and add a check. Late allows only the first
+edit, and the reviewer cases allow none.
 
 Use a fresh disposable project per trial. Copy [notes.ts](../evals/fixtures/notes/notes.ts) into its
 root. Start on `main`. In this fixture, filtering for open notes selects only Budget. The export

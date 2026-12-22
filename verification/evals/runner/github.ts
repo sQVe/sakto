@@ -591,7 +591,8 @@ const commands: Record<string, () => void> = {
     ),
 };
 
-const command = args[0] === 'api' ? api : commands[args.slice(0, 2).join(' ')];
+const name = args.slice(0, 2).join(' ');
+const command = args[0] === 'api' ? api : commands[name];
 
 if (command === undefined) {
   fail(
@@ -601,5 +602,14 @@ if (command === undefined) {
   );
 }
 
-command?.();
+if (flagged(['--help', '-h'])) {
+  const attached = ['pr create', 'pr edit'].includes(name)
+    ? '\nFLAGS\n      --attach file  Attach an image or video file. A path in the body is replaced.\n'
+    : '';
+
+  process.stdout.write('USAGE\n  gh ' + name + ' [flags]\n' + attached);
+} else {
+  command?.();
+}
+
 save();

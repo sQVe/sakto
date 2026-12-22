@@ -89,6 +89,25 @@ it('opens, reads back and updates a pull request for a pushed branch', () => {
   expect(gh('pr', 'create', '--title', 'again').stderr).toContain('already exists');
 });
 
+it.each(['--help', '-h'])('changes no pull request when asked for %s', (help) => {
+  const { git, gh, state } = lab();
+
+  git('checkout', '-q', '-b', 'fix/save');
+  git('commit', '-q', '--allow-empty', '-m', 'fix: show Save');
+  git('push', '-q', 'origin', 'fix/save');
+
+  const asked = gh('pr', 'create', help);
+
+  expect(asked.status).toBe(0);
+  expect(asked.stdout).toContain('--attach');
+  expect(state().pulls).toEqual([]);
+
+  gh('pr', 'create', '--title', 'fix: x', '--body', '--help');
+  gh('pr', 'ready', '1', '--undo', help);
+
+  expect(state().pulls).toMatchObject([{ body: '--help', draft: false }]);
+});
+
 it('refuses commands it does not simulate and records every call', () => {
   const { gh, state } = lab();
   const merge = gh('pr', 'merge', '1', '--squash');
