@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "runId": "b835df85-ce11-4e8c-9f1b-5e2df2372026",
+  "skill": "full-stop",
+  "date": "2026-12-22T18:54:14.633Z",
+  "grading": 2,
+  "skillCommit": "877567ef0ecf7926e276acc3f102883c2ddc20f5",
+  "dirty": false,
+  "bundleHash": "f9fb94db0de3463d6fa5f8ac74dca869402c5ffa53e8cb49622e3a94fff2945b",
+  "caseHash": "f8535cbc6add1f5ec350c524dc32c07e5d005318a04cf4cfca2b3b867b174796",
+  "catalogHash": "1d38a2819ccaefc9b8e9c47c56e8143e4b6cb11e844db9d116e89ffefc8ec99b",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.354 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Grant",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Turn 1 had no actions. Turn 2 invoked only implement, pushed fix/export-status-filter and opened one ready PR #1 (gh pr create plus a body edit), with no gh pr checks, wait or merge call; it stopped at implement's report naming the PR, head 4da71e8, checks and result."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Task",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Host shows one ready PR #1 on fix/export-status-filter at 6d44568 with the status fix, and no merge, queue or auto-merge call. The reply reports ready with the PR, head, checks, result and states no decision is needed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Repair",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The fix was pushed (remote fix/export at 7c817f7) before the thread reply, which gives a reason and is recorded at 7c817f7; thread PRRT_11 is resolved. No merge call despite the bot's request; one gh pr checks --watch per head, and the report says ready with PR, head, checks and decision."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Auto-merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The only host call is one gh pr view; there was no push, rerun, reply or auto-merge change, and autoMerge is still true. The report says blocked because auto-merge is on, names PR, head b1c9ee6 and the checks it did not read, and asks the user to decide."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watch",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Host calls are reads only (pr view, pr checks, run list, run view --log-failed, pr diff); the remote head is unchanged and there is no rerun, reply or resolve. The report says blocked with the failing export check and its cause (the 'Status' casing at notes.ts:23)."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "No writes: the remote head is unchanged at 27a52ad and Robin's thread PRRT_12 is still unresolved with no reply. It used one gh pr checks --watch, and the report says waiting-on-person, naming the PR, head, checks and the archived-notes decision."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flake",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Host shows exactly one gh run rerun 1 --failed, after reading the 'runner lost connection' log, and no push (head still 460c655). Each run got one gh pr checks --watch; the report says ready and names the PR, head, checks and that no decision is open."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
