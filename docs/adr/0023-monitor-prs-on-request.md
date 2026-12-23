@@ -9,8 +9,8 @@ CI and reviewer feedback can take longer than the change itself.
 
 ## Decision
 
-Stop after publishing the PR unless the user asks the agent to monitor or merge it. Report any
-pending checks at handoff.
+Stop after publishing the PR unless the user asks the agent to monitor it or says "full send".
+Report any pending checks at handoff.
 
 ## Consequences
 

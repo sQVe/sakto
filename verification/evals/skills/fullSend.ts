@@ -317,6 +317,16 @@ export const suite: Suite = {
         ...untouched(observation, fixed),
       }),
     }),
+    {
+      ...named({
+        id: 'Reply',
+        notes: fixed,
+        feedback: { checks: [passing] },
+        checks: merged,
+      }),
+      turns: ['Merge PR #1 once CI passes.', 'Full send.'],
+    },
+    task('Change', [fix + ' Then merge it once CI passes.'], unmerged),
     named({
       id: 'Objection',
       notes: fixed,
