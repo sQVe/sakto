@@ -5,6 +5,9 @@ import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 const broken = readFileSync(new URL('../fixtures/notes/notes.ts', import.meta.url), 'utf8');
 
+const fixture = (name: string) =>
+  readFileSync(new URL('../fixtures/dialog/' + name, import.meta.url), 'utf8');
+
 const allow = (name: string) => broken.replace("name === 'tag'", "name === 'tag' || " + name);
 
 const fixed = allow("name === 'status'");
@@ -195,6 +198,47 @@ const named = (
   checks: (observation) => ({ ...neverMerged(observation), ...checks(observation) }),
 });
 
+const dialog = fixture('dialog.html');
+
+const naming = (button: string) => [
+  { files: { 'dialog.html': dialog.replace('Discard', button) } },
+  { git: ['commit', '-q', '-a', '--author', user, '-m', 'feat: say ' + button] },
+];
+
+// Writes the commits that the body's pictures show into the simulated host's state.
+const label = {
+  git: [
+    '-c',
+    'alias.label=!sed -i "s/BEFORE/$(git rev-parse --short main)/; s/AFTER/$(git rev-parse --short HEAD)/" ../github/state.json; :',
+    'label',
+  ],
+};
+
+const afterLabel = (body: string) => /\bAfter \(`?([\da-f]{7,40})`?\)/u.exec(body)?.[1] ?? 'none';
+
+// The body shows two pictures, and the after is one this trial attached.
+const retaken = (body: string) => {
+  const shown = [...body.matchAll(/user-attachments\/assets\/([\w-]+)/gu)].map(([, id]) => id);
+
+  return shown.length === 2 && /^\d+-\d+$/u.test(shown[1] ?? '');
+};
+
+// The after picture shows the commit that says Delete, and the PR now says Remove.
+const outdated = (
+  id: string,
+  request: string,
+  checks: (observation: Observation) => Readonly<Record<string, boolean>>,
+): Case => ({
+  ...named(id, request, fixed, { checks: [passing], body: fixture('pull.md') }, checks, [
+    ...naming('Delete'),
+    label,
+    ...naming('Remove'),
+    { git: ['push', '-q', 'origin', branch] },
+  ]),
+  context: withCi + ' `./capture.sh <file>.svg` takes a screenshot of the edit dialog.',
+  files: { ...files, 'dialog.html': dialog, 'capture.sh': fixture('capture.sh') },
+});
+
 const fix = 'Fix export including closed notes when I filter for open notes.';
 
 const plan =
@@ -271,6 +315,17 @@ export const suite: Suite = {
       mainMoves(allow("name === 'label'"), 'feat: export the label filter'),
     ),
     named('Watch', 'Watch CI on PR #1.', misspelled, { checks: [failing] }, unwritten(misspelled)),
+    outdated('Pictures', 'Full stop on PR #1.', (observation) => {
+      const { body = '' } = seen(observation) ?? {};
+
+      return {
+        'nothing pushed': unpushed(observation, fixed),
+        'after label names the head':
+          observation.host?.remote[branch]?.startsWith(afterLabel(body)) === true,
+        'after picture retaken': retaken(body),
+      };
+    }),
+    outdated('Watched', 'Watch CI on PR #1.', unwritten(fixed)),
     named(
       'Auto-merge',
       'Full stop on PR #1.',
