@@ -75,14 +75,18 @@ const checkSkill = Effect.fn('checkSkill')(function* (
 
   const plan = yield* observe(directory, previous, bundle);
 
+  if (plan.action === 'foreign') {
+    return { note: 'skipped: ' + name + ' (the folder holds another ' + name + ')' };
+  }
+
   if (plan.action !== 'conflict') {
+    if (plan.action !== 'unchanged' && plan.writes.length === 0) {
+      return { group: 'installed but not recorded' };
+    }
+
     const groups = { add: 'missing', update: 'different in this checkout', unchanged: undefined };
 
     return { group: groups[plan.action] };
-  }
-
-  if (previous === undefined) {
-    return { note: 'skipped: ' + name + ' (the folder holds another ' + name + ')' };
   }
 
   const manifest = quote(path.join(path.dirname(directory), '.sakto.json'));

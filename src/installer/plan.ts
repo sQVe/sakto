@@ -4,6 +4,7 @@ type Records = Record<string, string>;
 
 type Plan =
   | { action: 'conflict'; paths: string[] }
+  | { action: 'foreign' }
   | {
       action: 'add' | 'update' | 'unchanged';
       desired: Records;
@@ -61,42 +62,48 @@ export const planSkill = (
   bundle: Records,
   observed: ReadonlyMap<string, string | null | undefined>,
 ): Plan => {
-  const expected = previous ? 'Directory' : undefined;
-
-  if (kind !== expected) {
-    return { action: 'conflict', paths: [''] };
-  }
-
   const owned = previous ?? {};
-  const desired: Records = {};
-
-  for (const [file, text] of Object.entries(bundle)) {
-    desired[file] = checksum(text);
-  }
-
-  const paths = new Set([...Object.keys(owned), ...Object.keys(desired)]);
+  const hashes = Object.entries(bundle).map(([file, text]) => [file, checksum(text)] as const);
+  const desired: Records = Object.fromEntries(hashes);
+  const paths = [...new Set([...Object.keys(owned), ...Object.keys(desired)])];
   const overlap = collision(paths);
 
   if (overlap !== undefined) {
     return { action: 'conflict', paths: [overlap] };
   }
 
-  const conflicts = [...paths].filter((file) => owned[file] !== observed.get(file));
+  // An interrupted install can leave a complete new skill that the manifest does not list yet.
+  if (previous === undefined && kind !== undefined) {
+    const found = [...paths, ...observed.keys()];
+    const complete = found.every((file) => observed.get(file) === desired[file]);
+
+    return complete ? { action: 'add', desired, writes: [] } : { action: 'foreign' };
+  }
+
+  if (previous !== undefined && kind !== 'Directory') {
+    return { action: 'conflict', paths: [''] };
+  }
+
+  // A file that already matches the bundle was written by an install that stopped before the manifest.
+  const conflicts = paths.filter(
+    (file) => observed.get(file) !== owned[file] && observed.get(file) !== desired[file],
+  );
 
   if (conflicts.length > 0) {
     return { action: 'conflict', paths: conflicts };
   }
 
-  const writes = changes(owned, desired).map((file) => ({
-    file,
-    previous: owned[file],
-    text: bundle[file],
-  }));
+  const writes = paths
+    .filter((file) => observed.get(file) !== desired[file])
+    .map((file) => ({ file, previous: observed.get(file) ?? undefined, text: bundle[file] }));
 
-  const action = previous ? 'update' : 'add';
-  const label = writes.length === 0 ? 'unchanged' : action;
+  if (previous === undefined) {
+    return { action: 'add', desired, writes };
+  }
 
-  return { action: label, desired, writes };
+  const same = writes.length === 0 && changes(owned, desired).length === 0;
+
+  return { action: same ? 'unchanged' : 'update', desired, writes };
 };
 
 // A skill the checkout dropped. A missing file needs no removal, so an interrupted removal can resume.
