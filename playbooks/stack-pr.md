@@ -9,5 +9,6 @@ Stack a PR whose work builds on another open PR, so each PR shows only its own c
    `gh stack link <lower PR> <this PR>`. To grow an existing stack, pass its stack number first.
 3. Linking can mark PRs ready. Read every PR in the stack back and restore the status each one had.
 
-If `gh stack` is missing, keep the PR against the lower branch and tell the user that
-`gh extension install github/gh-stack` links the stack.
+Check for `gh stack` with `gh stack --version`, since `gh extension list` can leave it out. If it is
+missing, keep the PR against the lower branch and tell the user to install it with
+`gh extension install github/gh-stack` to link the stack.

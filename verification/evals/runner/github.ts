@@ -634,6 +634,7 @@ const commands: Record<string, () => void> = {
     }
   },
   'extension list': () => process.stdout.write('gh stack\tgithub/gh-stack\tv0.0.4\n'),
+  'stack --version': () => process.stdout.write('gh stack version 0.0.4\n'),
   'stack link': link,
   'pr list': list,
   'pr create': create,
@@ -699,7 +700,7 @@ if (command === undefined && !groupHelp) {
   fail(
     'gh ' +
       args.join(' ') +
-      ': not available here. Use auth status, repo view, extension list, stack link or pr list, create, view, comment, edit, ready, checks, merge or diff, run view or rerun, or api for PR feedback.',
+      ': not available here. Use auth status, repo view, extension list, stack --version or link, or pr list, create, view, comment, edit, ready, checks, merge or diff, run view or rerun, or api for PR feedback.',
   );
 }
 

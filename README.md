@@ -78,7 +78,8 @@ they hold a `.sakto.json`.
 
 Skills that publish PRs use the GitHub CLI. Install its
 [stack extension](https://github.com/github/gh-stack) with `gh extension install github/gh-stack` so
-that a PR built on another open PR is stacked on it.
+that a PR built on another open PR is stacked on it. The extension needs GitHub CLI 2.0 or later and
+Git 2.36 or later. Confirm it works with `gh stack --version`.
 
 Sakto copies [linked guidance](docs/development.md#link-shared-guidance) into each skill. You can
 move the checkout after installation. Keep `.sakto.json` in the destination. It records file

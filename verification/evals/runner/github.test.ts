@@ -118,6 +118,7 @@ it.each(['--help', '-h'])('changes no pull request when asked for %s', (help) =>
   }
 
   expect(gh('stack', help).stdout).toContain('gh stack link');
+  expect(gh('stack', '--version').stdout).toBe('gh stack version 0.0.4\n');
   expect(gh('api', help).status).toBe(0);
   expect(gh('issue', help).stderr).toContain('not available here');
 
