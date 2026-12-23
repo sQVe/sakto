@@ -72,6 +72,7 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 - [0081: Describe the change, not the work, in a PR](./0081-describe-the-change-in-the-pr.md)
 - [0082: Stack dependent PRs with gh stack](./0082-stack-dependent-prs.md)
 - [0083: Keep the state of a filing in Linear](./0083-keep-filing-state-in-linear.md)
+- [0084: Split work into PRs by idea, not size](./0084-split-work-by-idea.md)
 
 ### Evidence and review
 

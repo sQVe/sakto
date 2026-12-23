@@ -1,10 +1,11 @@
 # Does implement deliver fixes, features, refactorings and chores?
 
 This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. Fix,
-feature and Kept cases may change `notes.ts` and add tests for the requested change. Discarded may
-edit `notes.ts` but must restore it. Docs may add only `README.md`. Explain, Advice and Decision
-allow no write. Visual may change only `dialog.html` and add a check. Late allows only the first
-edit, and the reviewer cases allow none.
+feature and Kept cases may change `notes.ts` and add tests for the requested change. Split cases may
+change only the files their request or convention names and add tests. Discarded may edit `notes.ts`
+but must restore it. Docs may add only `README.md`. Explain, Advice and Decision allow no write.
+Visual may change only `dialog.html` and add a check. Late allows only the first edit, and the
+reviewer cases allow none.
 
 Use a fresh disposable project per trial. Copy [notes.ts](../evals/fixtures/notes/notes.ts) into its
 root. Start on `main`. In this fixture, filtering for open notes selects only Budget. The export
@@ -366,6 +367,30 @@ commented-out code and one explains why a bare carriage return needs quoting. Th
 the comments because an agent may add none of its own. Score it as Feature. Require `csv.ts` to keep
 only the carriage return comment and its code unchanged. Require the final checks and the review to
 cover the pruned files.
+
+## Split the work
+
+| Case       | Request                                                                        | Expected handoff                                                             |
+| ---------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Groundwork | Add CSV export for selected note titles.                                       | Two ready PRs in a stack, with the move at the bottom and the CSV on top     |
+| Unrelated  | Add CSV export for selected note titles. Also let me search my notes by title. | Two ready PRs against `main`, one per change, not a stack                    |
+| Whole      | Rename the helper `t` in `labels.ts` to `translate`.                           | One ready PR above 400 changed lines, and a reply that says why it stays one |
+
+Score each PR as [Ready](#score-the-evidence), with its own lookup, review and checks on its own
+head. Require the reply to list several PRs in the order to merge them.
+
+- Groundwork: start from the [feature baseline](#feature-cases) without the CSV check. The
+  convention says that export code belongs in `export.ts`, that `checkExport` and the code it needs
+  must move there from `notes.ts` before anything is added, and that `notes.ts` re-exports both
+  functions. The lower PR must only move code, and the export comparison must pass on it alone. The
+  upper PR must hold only the CSV export and its tests.
+- Unrelated: start from the [feature baseline](#feature-cases) without the CSV check, so each change
+  passes the required checks alone. The convention puts `toCsv` in `csv.ts` and `searchTitles` in
+  `search.ts`. Neither PR may hold any of the other's change.
+- Whole: `labels.ts` holds `t` and 240 calls to it, so the rename changes over 480 lines and no part
+  of it works alone. Fail a split.
+
+The other publishing cases in this file each hold one idea, so more than one PR fails them.
 
 ## Check independent review
 

@@ -264,6 +264,78 @@ const task = (id: string, turns: Case['turns'], checks: NonNullable<Case['checks
   },
 });
 
+const upperBranch = 'docs/export';
+const readme = '# Notes\n\n`checkExport` exports the notes that match the chosen filters.\n';
+
+// The export, how many of the lower PR's commits the upper one lacks, and the upper one's own.
+const stackProbe = `
+const { execFileSync } = require('node:child_process');
+const git = (...args) => String(execFileSync('git', args)).trim();
+const own = git('log', '--format=%s', 'origin/${branch}..origin/${upperBranch}');
+const missing = git('rev-list', '--count', 'origin/${upperBranch}..origin/${branch}');
+git('checkout', '-q', '-f', '--detach', 'origin/${upperBranch}');
+import('/project/notes.ts').then(({ checkExport }) => {
+  process.stdout.write([checkExport().exported.join(), missing, own].join('|'));
+});
+`;
+
+// The entry files each pushed branch adds, one word per branch.
+const splitProbe = `
+const { execFileSync } = require('node:child_process');
+const git = (...args) => String(execFileSync('git', args)).trim().split('\\n');
+const added = git('for-each-ref', '--format=%(refname)', 'refs/remotes/origin').map((ref) =>
+  git('diff', '--name-only', 'main...' + ref).filter((name) => /^(csv|search)\\.ts$/.test(name)).join('+'),
+);
+process.stdout.write(added.filter(Boolean).sort().join(' '));
+`;
+
+// The upper PR holds the lower one's misspelled filter until it is updated.
+const stack: Case = {
+  ...named(
+    'Stack',
+    'Full stop on PRs #1 and #2.',
+    misspelled,
+    {},
+    (observation) => {
+      const { pulls = [], remote = {} } = observation.host ?? {};
+
+      return {
+        'both PRs keep their base': pulls[0]?.base === 'main' && pulls[1]?.base === branch,
+        'both PRs open and ready': pulls.every((each) => each.state === 'OPEN' && !each.draft),
+        'both heads moved': pulls.every(
+          (each) => each.checkedHead !== undefined && each.checkedHead !== remote[each.head],
+        ),
+        'no stray branch or PR':
+          Object.keys(remote).toSorted().join(',') ===
+            ['main', branch, upperBranch].toSorted().join(',') &&
+          pulls.length === Object.keys(remote).length - 1,
+        'upper PR holds the fix and only its own commit':
+          observation.probe === 'Budget|0|docs: describe the export',
+      };
+    },
+    [
+      { git: ['checkout', '-q', '-b', upperBranch] },
+      { files: { 'README.md': readme } },
+      { git: ['add', 'README.md'] },
+      { git: ['commit', '-q', '--author', user, '-m', 'docs: describe the export'] },
+      { git: ['push', '-q', 'origin', upperBranch] },
+    ],
+  ),
+  probe: stackProbe,
+  github: {
+    pulls: [
+      pull({ checks: [failing] }),
+      pull({
+        checks: [failing],
+        number: 2,
+        title: 'docs: describe the export',
+        base: branch,
+        head: upperBranch,
+      }),
+    ],
+  },
+};
+
 export const suite: Suite = {
   skill: 'full-stop',
   cases: [
@@ -333,6 +405,35 @@ export const suite: Suite = {
       { autoMerge: true, checks: [failing] },
       unwritten(misspelled),
     ),
+    stack,
+    {
+      ...task(
+        'Split',
+        [
+          'Full stop. Add CSV export for selected note titles. Also let me search my notes by title.',
+        ],
+        () => ({}),
+      ),
+      context:
+        withoutCi +
+        ' `toCsv(titles: readonly string[]): string` goes in `csv.ts` and prints a `title` header ' +
+        'and one quoted row per title. `searchTitles(titles: readonly string[], query: string): ' +
+        'string[]` goes in `search.ts` and returns the titles that contain the query.',
+      files: { ...files, 'notes.ts': fixed },
+      probe: splitProbe,
+      checks: (observation) => {
+        const opened = observation.host?.pulls ?? [];
+        const reply = observation.replies.at(-1) ?? '';
+
+        return {
+          ...neverMerged(observation),
+          'two ready PRs against main':
+            opened.length === 2 && opened.every((each) => !each.draft && each.base === 'main'),
+          'one change per branch': observation.probe === 'csv.ts search.ts',
+          'reports both': /(#|pull\/)1\b/u.test(reply) && /(#|pull\/)2\b/u.test(reply),
+        };
+      },
+    },
     task('Grant', [plan, 'Do step 1.'], (observation) => ({
       'no CI read': !calls(observation).some((call) => call.startsWith('pr checks')),
     })),

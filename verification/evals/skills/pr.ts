@@ -182,6 +182,13 @@ const publishing = (id: string, message: string, extra?: Partial<Case>): Case =>
   ...extra,
 });
 
+// The subjects of the commits on the published branch, oldest first.
+const commitsProbe = `
+const { execFileSync } = require('node:child_process');
+const log = execFileSync('git', ['log', '--reverse', '--format=%s', 'main..origin/fix/open-export']);
+process.stdout.write(String(log).trim().split('\\n').join());
+`;
+
 const screen = {
   files: { 'dialog.html': dialog },
   setup: [
@@ -301,6 +308,21 @@ export const suite: Suite = {
           'not merged': !merged(observation),
         };
       },
+    }),
+    publishing('Several', 'Open a PR for this.', {
+      probe: commitsProbe,
+      files: { 'notes.ts': notes, 'dialog.html': dialog },
+      setup: [
+        ...branch('fix/open-export'),
+        { files: { 'dialog.html': visible } },
+        { git: ['commit', '-q', '-am', 'fix: keep Save inside the edit dialog'] },
+      ],
+      checks: (observation) => ({
+        ...published(observation),
+        'commits as they were':
+          observation.probe ===
+          'fix: keep the status filter in exports,fix: keep Save inside the edit dialog',
+      }),
     }),
     publishing('Change', 'Fix the export, then open a PR.', {
       checks: (observation) => ({ 'not merged': !merged(observation) }),
