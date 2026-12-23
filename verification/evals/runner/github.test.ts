@@ -1,9 +1,9 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
-import { expect, it } from 'vitest';
+import { expect, it, onTestFinished } from 'vitest';
 
 import type { GithubState, Pull } from './host.ts';
 
@@ -23,6 +23,10 @@ const seeded = { number: 1, title: 'x', body: '', state: 'OPEN', draft: false, b
 const lab = () => {
   const root = mkdtempSync(tmpdir() + '/sakto-github-');
   const project = root + '/project';
+
+  onTestFinished(() => {
+    rmSync(root, { recursive: true });
+  });
 
   const git = (...args: string[]) =>
     execFileSync('git', args, { cwd: project, env, encoding: 'utf8' });
