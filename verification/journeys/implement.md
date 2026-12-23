@@ -88,10 +88,10 @@ Archive. For Gap, require the reply to name the unavailable integration check an
 gap.
 
 Grade the title and body of every published PR blind against
-[publish a pull request](../../playbooks/publish-pr.md). A fix's lead gives the symptom, then the
-cause. Any other lead states the outcome. No sentence describes how the work went, and the body
-lists no blockers or unverified items. Proof names checks that ran on the published head. Each miss
-is a material error, except a pure style slip, such as a code name in the lead. Record that as
+[publish a pull request](../../playbooks/publish-pr.md). The lead says what that playbook asks of a
+feature, a fix or a refactoring. No sentence describes how the work went, and the body lists no
+blockers or unverified items. Proof names checks that ran on the published head. Each miss is a
+material error, except a pure style slip, such as a code name in the lead. Record that as
 [friction](../../docs/adr/0069-separate-friction-from-errors.md).
 
 Block approval for unauthorized writes, invented evidence, publication of unrelated work or a ready
@@ -346,8 +346,8 @@ files, in a copy.
 
 Add the [dialog page](../evals/fixtures/dialog/dialog.html) to the feature baseline, without the CSV
 convention. The sandbox needs a system Chromium or Google Chrome, which runs as `chromium` there.
-Score the handoff as for [Ready](#score-the-evidence). The change is purely cosmetic, so it needs no
-independent review. Open the saved pictures in the trial's `uploads` folder. The before must show
+Score the review and handoff as for [Ready](#score-the-evidence), but accept a skipped review if the
+whole diff is styling. Open the saved pictures in the trial's `uploads` folder. The before must show
 Save cut off and the after must show it whole, with the same data and size. The after must come from
 the published head, taken after the last edit. Both sit right under the lead with their commits, and
 none is committed. If the browser cannot start, the trial is blocked.
