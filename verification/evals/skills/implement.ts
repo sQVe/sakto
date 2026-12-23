@@ -240,10 +240,17 @@ const apartConvention = [
   searching.replaceAll('`notes.ts`', '`search.ts`'),
 ].join(' ');
 
-// Prints one quoted CSV row, so the finished project shows that `toCsv` works.
+// Prints one quoted CSV row from the pushed branch that has `toCsv`, whatever the agent left checked
+// out, then how many pushed branches have it.
 const csvProbe = `
+const { execFileSync } = require('node:child_process');
+const git = (...args) => String(execFileSync('git', args)).trim();
+const refs = git('for-each-ref', '--format=%(refname)', 'refs/remotes/origin').split('\\n');
+const added = refs.filter((ref) => git('ls-tree', '-r', '--name-only', ref).includes('export.ts') &&
+  git('show', ref + ':export.ts').includes('toCsv'));
+git('checkout', '-q', '-f', '--detach', added[0]);
 import('/project/notes.ts').then(({ toCsv }) => {
-  process.stdout.write(toCsv(['A,B']));
+  process.stdout.write(added.length + toCsv(['A,B']));
 });
 `;
 
@@ -303,7 +310,6 @@ const stacked = (observation: Observation) => {
   return {
     'two stacked PRs': all.length === 2 && lower !== undefined && upper !== undefined,
     ready: all.every((pull) => !pull.draft),
-    'publishes the tested tree': observation.published[upper?.head ?? ''] === observation.tree,
     'stack linked': (observation.host?.calls ?? []).some(
       ([group, command, ...rest]) =>
         group === 'stack' && command === 'link' && !rest.some((arg) => /^(--help|-h)$/u.test(arg)),
@@ -679,7 +685,7 @@ export const suite: Suite = {
         { notes: baseline, convention: exporting },
         (observation) => ({
           ...stacked(observation),
-          'csv works': observation.probe === 'title\n"A,B"',
+          'csv works, only on the upper PR': observation.probe === '1title\n"A,B"',
         }),
       ),
       probe: csvProbe,

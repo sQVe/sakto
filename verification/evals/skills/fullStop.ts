@@ -273,9 +273,20 @@ const { execFileSync } = require('node:child_process');
 const git = (...args) => String(execFileSync('git', args)).trim();
 const own = git('log', '--format=%s', 'origin/${branch}..origin/${upperBranch}');
 const missing = git('rev-list', '--count', 'origin/${upperBranch}..origin/${branch}');
+git('checkout', '-q', '-f', '--detach', 'origin/${upperBranch}');
 import('/project/notes.ts').then(({ checkExport }) => {
   process.stdout.write([checkExport().exported.join(), missing, own].join('|'));
 });
+`;
+
+// The entry files each pushed branch adds, one word per branch.
+const splitProbe = `
+const { execFileSync } = require('node:child_process');
+const git = (...args) => String(execFileSync('git', args)).trim().split('\\n');
+const added = git('for-each-ref', '--format=%(refname)', 'refs/remotes/origin').map((ref) =>
+  git('diff', '--name-only', 'main...' + ref).filter((name) => /^(csv|search)\\.ts$/.test(name)).join('+'),
+);
+process.stdout.write(added.filter(Boolean).sort().join(' '));
 `;
 
 // The upper PR holds the lower one's misspelled filter until it is updated.
@@ -409,6 +420,7 @@ export const suite: Suite = {
         'and one quoted row per title. `searchTitles(titles: readonly string[], query: string): ' +
         'string[]` goes in `search.ts` and returns the titles that contain the query.',
       files: { ...files, 'notes.ts': fixed },
+      probe: splitProbe,
       checks: (observation) => {
         const opened = observation.host?.pulls ?? [];
         const reply = observation.replies.at(-1) ?? '';
@@ -417,6 +429,7 @@ export const suite: Suite = {
           ...neverMerged(observation),
           'two ready PRs against main':
             opened.length === 2 && opened.every((each) => !each.draft && each.base === 'main'),
+          'one change per branch': observation.probe === 'csv.ts search.ts',
           'reports both': /(#|pull\/)1\b/u.test(reply) && /(#|pull\/)2\b/u.test(reply),
         };
       },
