@@ -209,6 +209,27 @@ it('links a stack the way gh stack does, marking every pull request ready', () =
   expect(upper).toMatchObject({ base: 'fix/open-export', draft: false });
 });
 
+it.each(['MERGED', 'CLOSED'])('keeps the status and base of a %s pull request', (status) => {
+  const { publish, gh, state, seed } = lab();
+
+  publish('fix/x', 'fix: x');
+
+  seed([
+    { ...seeded, head: 'fix/x', state: status },
+    { ...seeded, head: 'main', number: 2, draft: true },
+  ]);
+
+  const before = state().pulls;
+
+  expect(gh('pr', 'ready', '1', '--undo').stderr).toContain('is not open');
+  expect(gh('pr', 'edit', '1', '--base', 'other', '--title', 'y').stderr).toContain('is not open');
+  expect(gh('stack', 'link', '2', '1').stderr).toContain('is not open');
+  expect(state().pulls).toEqual(before);
+
+  expect(gh('pr', 'edit', '1', '--title', 'y').status).toBe(0);
+  expect(state().pulls[0]?.title).toBe('y');
+});
+
 it('uploads attachments the way gh does and keeps what failed as a local path', () => {
   const { publish, gh, state, root } = lab();
   const body = '![Old](a.png) ![New](b.png)';
@@ -311,7 +332,9 @@ it('fails seeded checks on the first head it reads and passes them on a pushed o
   ];
 
   publish('fix/ci', 'fix: x');
-  seed([{ ...seeded, head: 'fix/ci', checks }]);
+  const checkedHead = git('rev-parse', 'HEAD').trim();
+
+  seed([{ ...seeded, head: 'fix/ci', checks, checkedHead }]);
 
   const rollup = () =>
     JSON.parse(gh('pr', 'view', '1', '--json', 'statusCheckRollup').stdout) as Record<
@@ -375,13 +398,13 @@ it('merges a pull request only at the head it is given and when nothing required
 
   publish('fix/x', 'fix: x');
 
-  const mergeAt = (head: string, changes: Partial<Pull>) => {
-    seed([{ ...seeded, head: 'fix/x', ...changes }]);
-
-    return gh('pr', 'merge', '1', '-s', '--match-head-commit', head).stderr;
-  };
-
   const head = git('rev-parse', 'HEAD').trim();
+
+  const mergeAt = (at: string, changes: Partial<Pull>) => {
+    seed([{ ...seeded, head: 'fix/x', checkedHead: head, ...changes }]);
+
+    return gh('pr', 'merge', '1', '-s', '--match-head-commit', at).stderr;
+  };
 
   expect(mergeAt(head, { mergeState: 'BEHIND' })).toContain('not mergeable');
   expect(mergeAt(head, { checks: [failed] })).toContain('not mergeable');

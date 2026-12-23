@@ -80,11 +80,12 @@ const checkSkill = Effect.fn('checkSkill')(function* (
   }
 
   if (plan.action !== 'conflict') {
-    if (plan.action !== 'unchanged' && plan.writes.length === 0) {
-      return { group: 'installed but not recorded' };
-    }
-
-    const groups = { add: 'missing', update: 'different in this checkout', unchanged: undefined };
+    const groups = {
+      add: 'missing',
+      update: 'different in this checkout',
+      record: 'installed but not recorded',
+      unchanged: undefined,
+    };
 
     return { group: groups[plan.action] };
   }

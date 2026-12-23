@@ -204,15 +204,13 @@ const commentNode = (pull: Pull, { id, author, body: text }: Comment) => {
 const nodes = (pull: Pull, comments: readonly Comment[] = []) =>
   comments.map((comment) => commentNode(pull, comment));
 
-// Seeded checks hold for the head the trial first reads. Later heads pass the required ones.
-const checksOf = (pull: Writable<Pull>) => {
+// Seeded checks hold for the head the trial starts from. Later heads pass the required ones.
+const checksOf = (pull: Pull) => {
   const head = remoteHead(pull.head);
   const link = 'https://github.com/' + repository + '/actions/runs/' + String(pull.number);
 
-  pull.checkedHead ??= pull.checks === undefined ? undefined : head;
-
   return (pull.checks ?? []).map(({ name, passed, log, optional = false }) => {
-    const repaired = !optional && head !== pull.checkedHead;
+    const repaired = !optional && pull.checkedHead !== undefined && head !== pull.checkedHead;
     const pass = passed || repaired;
     const conclusion = pass ? 'SUCCESS' : 'FAILURE';
 
@@ -237,7 +235,7 @@ const conflicts = (pull: Pull) => {
   return status === 1 && stdout.length > 0;
 };
 
-const view = (pull: Writable<Pull>): Record<string, unknown> => ({
+const view = (pull: Pull): Record<string, unknown> => ({
   number: pull.number,
   url: url(pull),
   title: pull.title,
@@ -327,6 +325,13 @@ const find = (reference: string | undefined) => {
 
 const found = () => find(operands()[0]) ?? fail('no pull requests found');
 
+// GitHub changes the draft status, base and stack of open pull requests only.
+const requireOpen = (pull: Pull) => {
+  if (pull.state !== 'OPEN') {
+    fail('gh: pull request #' + String(pull.number) + ' is not open');
+  }
+};
+
 const create = () => {
   const head = option(['--head', '-H']) ?? git('rev-parse', '--abbrev-ref', 'HEAD');
   const base = option(['--base', '-B']) ?? 'main';
@@ -373,8 +378,13 @@ const create = () => {
 const edit = () => {
   const pull = found();
   const title = option(['--title', '-t']);
-  const text = body(pull.body);
   const base = option(['--base', '-B']);
+
+  if (base !== undefined) {
+    requireOpen(pull);
+  }
+
+  const text = body(pull.body);
 
   pull.title = title ?? pull.title;
   pull.body = text;
@@ -412,6 +422,7 @@ const list = () => {
 const ready = () => {
   const pull = found();
 
+  requireOpen(pull);
   pull.draft = flagged(['--undo']);
   const status = pull.draft ? ' is a draft\n' : ' is ready for review\n';
 
@@ -429,6 +440,10 @@ const link = () => {
 
   if (pulls.length < 2) {
     fail('a stack needs at least two pull requests');
+  }
+
+  for (const pull of pulls) {
+    requireOpen(pull);
   }
 
   for (const [index, pull] of pulls.entries()) {

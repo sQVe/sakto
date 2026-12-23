@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+
 import { NodeServices } from '@effect/platform-node';
 import { it } from '@effect/vitest';
 import { Effect, FileSystem } from 'effect';
@@ -200,6 +202,48 @@ it.live('fails a turn that exits nonzero or loses its session, and stops there',
     const statuses = results.map((result) => result.turns.map((turn) => turn.status));
 
     expect(statuses).toEqual([['error'], ['error']]);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+it.live('records the head of a pull request with checks before the agent starts', () =>
+  Effect.gen(function* () {
+    const { run } = yield* prepareLab();
+    const checks = [{ name: 'test', passed: false, log: 'AssertionError' }];
+    const pull = { number: 1, title: 'x', body: '', state: 'OPEN', draft: false } as const;
+
+    const subject: Case = {
+      id: 'Fix',
+      turns: ['Fix the PR.'],
+      files: { 'notes.ts': 'export const notes = [];\n' },
+      setup: [
+        { git: ['checkout', '-q', '-b', 'fix/ci'] },
+        { git: ['commit', '-q', '--allow-empty', '-m', 'fix: x'] },
+        { git: ['push', '-q', 'origin', 'fix/ci'] },
+      ],
+      github: { pulls: [{ ...pull, base: 'main', head: 'fix/ci', checks }] },
+    };
+
+    let start = '';
+
+    const result = yield* run(subject, (args) => {
+      const project = valueAfter(args, '--bind', '/project');
+      const remote = valueAfter(args, '--bind', '/lab/origin.git');
+
+      const git = (...given: string[]) =>
+        execFileSync('git', ['-c', 'user.name=L', '-c', 'user.email=l@l', ...given], {
+          cwd: project,
+          env: { PATH: process.env['PATH'] ?? '', GIT_CONFIG_GLOBAL: '/dev/null' },
+        });
+
+      start = git('rev-parse', 'HEAD').toString().trim();
+      git('commit', '-q', '--allow-empty', '-m', 'fix: y');
+      git('push', '-q', remote, 'fix/ci');
+
+      return ChildProcess.make('printf', ['%s', events('s', 'Fixed.')]);
+    });
+
+    expect(result.host?.pulls[0]?.checkedHead).toBe(start);
+    expect(result.host?.remote['fix/ci']).not.toBe(start);
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 

@@ -59,7 +59,7 @@ it.effect.prop(
       if (added.action === 'add') {
         const observed = new Map(Object.entries(added.desired));
         const repeat = planSkill('Directory', added.desired, bundle, observed);
-        expect(repeat).toEqual({ action: 'unchanged', desired: added.desired, writes: [] });
+        expect(repeat).toEqual({ action: 'unchanged', desired: added.desired });
       }
     }),
 );
@@ -96,4 +96,18 @@ it('accepts files an interrupted install already wrote', () => {
     action: 'update',
     writes: [{ file: 'b.md', previous: checksum('old'), text: 'new' }],
   });
+});
+
+it('only records a skill whose files already match the bundle', () => {
+  const bundle = { 'SKILL.md': 'new' };
+  const desired = { 'SKILL.md': checksum('new') };
+  const observed = new Map(Object.entries(desired));
+  const older = { 'SKILL.md': checksum('old') };
+
+  expect(planSkill('Directory', undefined, bundle, observed)).toEqual({
+    action: 'record',
+    desired,
+  });
+
+  expect(planSkill('Directory', older, bundle, observed)).toEqual({ action: 'record', desired });
 });

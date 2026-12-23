@@ -548,7 +548,10 @@ it.live(
       // Killed just before the first manifest, with a staged file left behind.
       yield* files.remove(manifest);
       yield* files.makeDirectory(destination + '/.sakto-tmp/plain', { recursive: true });
-      expect((yield* run('-d', destination)).output).not.toContain('skipped');
+      const recorded = yield* run('-d', destination);
+
+      expect(recorded.output).not.toContain('skipped');
+      expect(recorded.output).toContain('record plain');
       expect(JSON.parse(yield* files.readFileString(manifest))).toEqual(after);
 
       yield* files.writeFileString(manifest, before);

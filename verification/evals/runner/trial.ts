@@ -280,6 +280,31 @@ const refsOf = (listing: string, field: 'commit' | 'tree') => {
   return Object.fromEntries(refs);
 };
 
+// Setup can still push, so the heads that seeded checks ran on are known only once it ends.
+const recordCheckedHeads = Effect.fn('recordCheckedHeads')(function* (
+  project: string,
+  github: GithubMounts,
+) {
+  const files = yield* FileSystem.FileSystem;
+  const target = github.state + '/state.json';
+  const state = yield* decodeGithub(yield* files.readFileString(target));
+
+  const listing = yield* git(project, [
+    '--git-dir=' + github.remote,
+    'for-each-ref',
+    '--format=%(refname:lstrip=2)%09%(objectname)',
+    'refs/heads',
+  ]);
+
+  const heads = refsOf(listing, 'commit');
+
+  const pulls = state.pulls.map((pull) =>
+    pull.checks === undefined ? pull : { ...pull, checkedHead: heads[pull.head] },
+  );
+
+  yield* files.writeFileString(target, JSON.stringify({ ...state, pulls }));
+});
+
 // The trial can write the state file, so a missing, unsafe or malformed state is invalid evidence.
 // Secrets are redacted from the whole record, keys included, before anything saves it.
 const readHost = Effect.fn('readHost')(function* (
@@ -323,6 +348,10 @@ const prepare = Effect.fn('prepare')(function* (directory: string, item: Case, b
     if (step.git !== undefined) {
       yield* git(project, [...hostGit, ...step.git]);
     }
+  }
+
+  if (github !== undefined) {
+    yield* recordCheckedHeads(project, github);
   }
 
   // The fixture is the whole working tree after setup, written through a separate index so that

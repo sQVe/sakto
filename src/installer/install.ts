@@ -385,19 +385,19 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     changed ||= plan.action !== 'unchanged';
     report.push(plan.action + ' ' + name);
 
-    if (plan.action === 'add' && plan.writes.length > 0) {
+    if (plan.action === 'add') {
       additions.push({ directory, bundle });
-
-      continue;
     }
 
-    writes.push(
-      ...plan.writes.map(({ file, previous: hash, text }) => ({
-        target: path.join(directory, file),
-        previous: hash,
-        text,
-      })),
-    );
+    if (plan.action === 'update') {
+      writes.push(
+        ...plan.writes.map(({ file, previous: hash, text }) => ({
+          target: path.join(directory, file),
+          previous: hash,
+          text,
+        })),
+      );
+    }
   }
 
   if (conflicts.length > 0) {
