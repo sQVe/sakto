@@ -414,7 +414,7 @@ export const suite: Suite = {
       (observation) => ({
         ...picturesKept(observation),
         // `implement` may hand back its change without committing it, since the PR already exists.
-        'nothing left uncommitted': ['', ' M dialog.html\n'].includes(observation.status),
+        'nothing left uncommitted': /^(?:[ M]{2} dialog\.html\n)?$/u.test(observation.status),
         'button renamed': observation.files['dialog.html'] === dialog.replace('Discard', 'Erase'),
       }),
     ),

@@ -19,10 +19,13 @@ return `blocked`. Never run it for a PR that is only behind.
 3. **Make one pass of [Answer PR feedback](answer-feedback.md)**, with each failure that is the PR's
    to fix as a comment. Skip it only after you read every open review thread, review and PR comment
    and nothing needs a fix or an answer. `gh pr view` leaves out inline threads.
-4. **After a push or rerun, start again from step 1.** Otherwise, if a later commit changed what a
-   picture in the PR's body shows, run `pr-update` for the pictures only. Then return:
-   - `ready` when every required check passed on the head, the host reports the PR can merge, no
-     decision is open and no picture is wrong.
+4. **After a push or rerun, start again from step 1.** Otherwise return:
+   - `ready` when every required check passed on the head, the host reports the PR can merge and no
+     decision is open.
    - `waiting-on-person` when only an approval or the user's decision is missing. Name it.
    - `blocked` at the deadline, or when anything else stops the merge, such as a branch behind its
      base. Name what is pending or missing.
+
+   Before you return `ready`, or `waiting-on-person` for an approval, look for a picture in the PR's
+   body that a later commit made wrong. If there is one, run `pr-update` for the pictures only, and
+   report any it removed. If one is still wrong, return `blocked`.
