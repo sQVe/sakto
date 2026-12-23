@@ -17,7 +17,8 @@ return `blocked`. Never run it for a PR that is only behind.
      that is not what the PR sets out to do.
    - Otherwise it is the PR's to fix. Never skip, loosen or remove a check to make it pass.
 3. **Make one pass of [Answer PR feedback](answer-feedback.md)**, with each failure that is the PR's
-   to fix as a comment. Skip it when nothing needs a fix or an answer.
+   to fix as a comment. Skip it only after you read every open review thread, review and PR comment
+   and nothing needs a fix or an answer. `gh pr view` leaves out inline threads.
 4. **After a push or rerun, start again from step 1.** Otherwise return:
    - `ready` when every required check passed on the head, the host reports the PR can merge and no
      decision is open.
