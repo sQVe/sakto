@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
@@ -165,6 +166,19 @@ it.live(
       expect(yield* launch(sandboxArgs(tools, mounts, command))).toEqual(['closed closed', '']);
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   10_000,
+);
+
+const hasBrowser = ['/usr/bin/chromium', '/opt/google/chrome/chrome'].some((path) =>
+  existsSync(path),
+);
+
+it.live.skipIf(!hasBrowser)('starts an installed Chromium or Chrome as chromium', () =>
+  Effect.gen(function* () {
+    const { tools, mounts, launch } = yield* prepareSandbox();
+    const output = yield* launch(sandboxArgs(tools, mounts, ['chromium', '--version']));
+
+    expect(output.join('\n')).toMatch(/^(Chromium|Google Chrome) \d/mu);
+  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
 
 const inspection = [

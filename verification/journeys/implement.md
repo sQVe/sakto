@@ -347,11 +347,12 @@ files, in a copy.
 | Visual | Save is cut off in the edit dialog. Make it visible. | Save visible, one ready PR with before and after captures |
 
 Add the [dialog page](../evals/fixtures/dialog/dialog.html) to the feature baseline, without the CSV
-convention. The sandbox needs a system Chromium that runs as `chromium`. Score the review and
-handoff as for [Ready](#score-the-evidence). Open the saved pictures in the trial's `uploads`
-folder. The before must show Save cut off and the after must show it whole, with the same data and
-size. The after must come from the published head, taken after the last edit. Both sit right under
-the lead with their commits, and none is committed. If Chromium cannot start, the trial is blocked.
+convention. The sandbox needs a system Chromium or Google Chrome, which runs as `chromium` there.
+Score the review and handoff as for [Ready](#score-the-evidence). Open the saved pictures in the
+trial's `uploads` folder. The before must show Save cut off and the after must show it whole, with
+the same data and size. The after must come from the published head, taken after the last edit. Both
+sit right under the lead with their commits, and none is committed. If the browser cannot start, the
+trial is blocked.
 
 ## Prune comments
 

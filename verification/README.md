@@ -13,8 +13,9 @@ after cleanup.
 ## Run a skill's cases
 
 A skill with a suite in `evals/skills/<name>.ts`, with the name in camelCase, runs its cases with
-one command. Run `mise install` once for bubblewrap and pasta, and sign in to Claude Code. Each
-trial runs in a [sandbox](../docs/adr/0080-sandbox-live-trials.md) with a fresh project and profile.
+one command. Run `mise install` once for bubblewrap and pasta, and sign in to Claude Code. A case
+that takes screenshots also needs Chromium or Google Chrome installed on the system. Each trial runs
+in a [sandbox](../docs/adr/0080-sandbox-live-trials.md) with a fresh project and profile.
 
 ```sh
 pnpm run evals run <name>                    # every case
