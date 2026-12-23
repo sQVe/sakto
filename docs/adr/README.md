@@ -58,7 +58,7 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 - [0022: Publish verified changes for review](./0022-publish-verified-changes.md)
 - [0023: Make PR monitoring opt-in](./0023-monitor-prs-on-request.md)
 - [0024: Group work by stopping point](./0024-group-work-by-stopping-point.md)
-- [0025: Keep task-specific steps in playbooks](./0025-keep-task-steps-in-playbooks.md)
+- [0025: Keep steps and shared rules in playbooks](./0025-keep-task-steps-in-playbooks.md)
 - [0026: Write shared steps once](./0026-share-common-procedures.md)
 - [0027: Use separate skills for handoff and merge](./0027-separate-delivery-permissions.md)
 - [0028: Describe the request and stopping point](./0028-describe-the-request-and-outcome.md)
