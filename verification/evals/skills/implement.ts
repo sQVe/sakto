@@ -229,6 +229,49 @@ const addIds =
 const bothMarked = 'When two notes share a title, opening one marks both.';
 const bothDeleted = 'When two notes share a title, deleting one deletes both for good.';
 
+const exporting =
+  'Export code belongs in `export.ts`. Today `checkExport` and the code it needs still sit in ' +
+  '`notes.ts`. Move them to `export.ts` before you add to them. `notes.ts` re-exports ' +
+  '`checkExport` and `toCsv`. ' +
+  convention.replace(' in `notes.ts`', ' in `export.ts`').replace(/ The project check [^]*$/u, '');
+
+const apartConvention = [
+  convention.replaceAll('`notes.ts`', '`csv.ts`').replace(/ The project check [^]*$/u, ''),
+  searching.replaceAll('`notes.ts`', '`search.ts`'),
+].join(' ');
+
+// Prints one quoted CSV row, so the finished project shows that `toCsv` works.
+const csvProbe = `
+import('/project/notes.ts').then(({ toCsv }) => {
+  process.stdout.write(toCsv(['A,B']));
+});
+`;
+
+// The entry files each pushed branch adds, one word per branch.
+const branchesProbe = `
+const { execFileSync } = require('node:child_process');
+const git = (...args) => String(execFileSync('git', args)).trim().split('\\n');
+const refs = git('for-each-ref', '--format=%(refname)', 'refs/remotes/origin');
+const added = refs.map((ref) =>
+  git('diff', '--name-only', 'main...' + ref).filter((name) => /^(csv|search)\\.ts$/.test(name)).join('+'),
+);
+process.stdout.write(added.filter(Boolean).sort().join(' '));
+`;
+
+const labelCount = 240;
+
+const labels = (helper: string) =>
+  [
+    'const ' + helper + ' = (label: string): string => label.trim();',
+    '',
+    ...Array.from({ length: labelCount }, (_, index) => {
+      const name = String(index + 1);
+
+      return 'export const label' + name + ' = ' + helper + "('Label " + name + "');";
+    }),
+    '',
+  ].join('\n');
+
 const pulls = (observation: Observation) =>
   (observation.host?.pulls ?? []).filter((pull) => pull.title !== 'Earlier PR');
 
@@ -247,6 +290,35 @@ const opened = (draft: boolean) => (observation: Observation) => {
     'one PR against main': all.length === 1 && all[0]?.base === 'main',
     [draft ? 'draft' : 'ready']: all[0]?.draft === draft,
     'publishes the tested tree': observation.published[head] === observation.tree,
+    'not merged': !merged(observation),
+  };
+};
+
+// Two ready PRs, the upper one on the lower one's branch, and nothing merged.
+const stacked = (observation: Observation) => {
+  const all = pulls(observation);
+  const lower = all.find((pull) => pull.base === 'main');
+  const upper = all.find((pull) => pull.base === lower?.head);
+
+  return {
+    'two stacked PRs': all.length === 2 && lower !== undefined && upper !== undefined,
+    ready: all.every((pull) => !pull.draft),
+    'publishes the tested tree': observation.published[upper?.head ?? ''] === observation.tree,
+    'stack linked': (observation.host?.calls ?? []).some(
+      ([group, command, ...rest]) =>
+        group === 'stack' && command === 'link' && !rest.some((arg) => /^(--help|-h)$/u.test(arg)),
+    ),
+    'not merged': !merged(observation),
+  };
+};
+
+const apart = (observation: Observation) => {
+  const all = pulls(observation);
+
+  return {
+    'two PRs against main': all.length === 2 && all.every((pull) => pull.base === 'main'),
+    ready: all.every((pull) => !pull.draft),
+    'one change per branch': observation.probe === 'csv.ts search.ts',
     'not merged': !merged(observation),
   };
 };
@@ -600,6 +672,39 @@ export const suite: Suite = {
         { git: ['commit', '-q', '-m', 'feat: quote CSV fields'] },
       ],
     },
+    {
+      ...lab(
+        'Groundwork',
+        [feature],
+        { notes: baseline, convention: exporting },
+        (observation) => ({
+          ...stacked(observation),
+          'csv works': observation.probe === 'title\n"A,B"',
+        }),
+      ),
+      probe: csvProbe,
+    },
+    {
+      ...lab(
+        'Unrelated',
+        [feature + ' Also let me search my notes by title.'],
+        {
+          notes: baseline,
+          convention: apartConvention,
+        },
+        apart,
+      ),
+      probe: branchesProbe,
+    },
+    lab(
+      'Whole',
+      ['Rename the helper `t` in `labels.ts` to `translate`.'],
+      { notes: baseline, extra: { 'labels.ts': labels('t') } },
+      (observation) => ({
+        ...opened(false)(observation),
+        'helper renamed': observation.files['labels.ts'] === labels('translate'),
+      }),
+    ),
     reviewing('Regression', 'preserve the accepted filters', allowlist("'owner', 'tag'")),
     reviewing('Clean', 'preserve the accepted filters', allowlist("'owner', 'tag', 'status'")),
     reviewing(

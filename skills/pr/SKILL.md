@@ -28,4 +28,6 @@ changing anything.
    after removing a comment. Otherwise take new ones, as [verification](../../playbooks/verify.md)
    describes, only when the user asks. If a visible change has none, say so in your reply.
 5. Follow [publish a pull request](../../playbooks/publish-pr.md) to write and open the PR, ready
-   unless the user asks for a draft. Return the result to the caller and stop.
+   unless the user asks for a draft. Open one PR. If [the split rules](../../playbooks/split-pr.md)
+   call for several, suggest the split in your reply and leave the commits as they are. Return the
+   result to the caller and stop.

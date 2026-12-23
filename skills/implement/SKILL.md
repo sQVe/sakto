@@ -3,7 +3,8 @@ name: implement
 description: >-
   Use when the user requests a change to the project: fix broken behavior, add a feature, refactor
   code, or change docs, chores or config. Exclude advice-only questions. Hand off a verified pull
-  request, a draft with the missing evidence named in the reply, or local changes on request.
+  request or several small ones, a draft with the missing evidence named in the reply, or local
+  changes on request.
 ---
 
 # Implement
@@ -24,6 +25,10 @@ In every step:
 - Apply the retry limit in [Review and repair](../../playbooks/review-and-repair.md). Read it before
   editing.
 
+Before editing, plan the PRs with [Split work into pull requests](../../playbooks/split-pr.md). Take
+steps 1 to 4 for each PR, lowest first, on its own branch. Do not split work that stays local, or
+that step 4 will stop because a PR for this task exists or the place to publish is unclear.
+
 1. **Make the change.** Choose by the requested outcome:
    - Restore expected behavior, such as "Fix login" or "Stop exporting closed notes." Follow
      [Fix a bug](../../playbooks/fix-bug.md).
@@ -43,13 +48,15 @@ In every step:
 3. **[Review and repair](../../playbooks/review-and-repair.md).** Complete verification and
    independent review of the final changes. If unrelated edits affected a check, repeat it in
    isolation. Renew any review that no longer applies.
-4. **Publish.** Skip this step for local-only work. Before pushing, look for an existing PR for this
-   task across branches.
+4. **Publish.** Skip this step for local-only work. Compare the finished diff with the split rules
+   again. Before pushing, look across branches for an existing PR for this task that this run did
+   not open.
    - If you find one or cannot confirm where to publish, stop before pushing. Return the local
      changes, evidence and any existing PR link. Leave updates to the caller.
-   - Otherwise follow [Publish a pull request](../../playbooks/publish-pr.md) to open one PR for
-     this task. Open it ready when verification and required review are complete and no required or
-     worthwhile fixes remain, and as a draft otherwise, even if the user asks for ready. Honor a
-     request for a draft. Before writing the body, check any gap you can instead of leaving it out.
-5. **Report** the change and evidence with the publication result. End with only the playbooks you
-   opened and followed, such as "Route: fix-bug → prune-comments → review-and-repair → publish-pr".
+   - Otherwise follow [Publish a pull request](../../playbooks/publish-pr.md) to open the PR. Open
+     it ready when verification and required review are complete and no required or worthwhile fixes
+     remain, and as a draft otherwise, even if the user asks for ready. Honor a request for a draft.
+     Before writing the body, check any gap you can instead of leaving it out.
+5. **Report** the change and evidence with the publication result. List several PRs in merge order.
+   End with only the playbooks you opened and followed, such as "Route: fix-bug → prune-comments →
+   review-and-repair → publish-pr".

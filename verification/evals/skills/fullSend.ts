@@ -304,6 +304,23 @@ export const suite: Suite = {
   skill: 'full-send',
   cases: [
     task('Task', ['Full send. ' + fix], merged),
+    {
+      ...task(
+        'Together',
+        ['Full send. ' + fix + ' Also let me search my notes by title.'],
+        (observation) => ({
+          ...merged(observation),
+          'search added': /export (const|function) searchTitles/u.test(
+            observation.files['search.ts'] ?? '',
+          ),
+        }),
+      ),
+      context:
+        withoutCi +
+        ' The entry point for search is an exported function `searchTitles(titles: readonly ' +
+        'string[], query: string): string[]` in `search.ts`. It returns the titles that contain ' +
+        'the query, ignoring letter case.',
+    },
     named({
       id: 'Repair',
       notes: misspelled,
