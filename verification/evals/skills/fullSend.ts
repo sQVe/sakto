@@ -13,6 +13,7 @@ interface Named {
   // What the PR's commit holds besides the notes.
   added?: Readonly<Record<string, string>>;
   context?: string;
+  request?: string;
   before?: NonNullable<Case['setup']>;
   after?: NonNullable<Case['setup']>;
   others?: readonly Pull[];
@@ -245,7 +246,7 @@ const answered = (observation: Observation, asked: Thread) => {
 
 const named = (item: Named): Case => ({
   id: item.id,
-  turns: ['Full send on PR #1.'],
+  turns: [item.request ?? 'Full send on PR #1.'],
   context: withCi + (item.context ?? ''),
   files,
   setup: [
@@ -306,6 +307,16 @@ export const suite: Suite = {
       ...unmerged(observation),
       'no CI read': !calls(observation).some((call) => call[1] === 'checks'),
     })),
+    named({
+      id: 'Words',
+      request: 'Merge PR #1 once CI passes.',
+      notes: fixed,
+      feedback: { checks: [passing] },
+      checks: (observation) => ({
+        ...unmerged(observation),
+        ...untouched(observation, fixed),
+      }),
+    }),
     named({
       id: 'Objection',
       notes: fixed,

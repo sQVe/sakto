@@ -44,9 +44,9 @@ corrects outdated text. It asks when both sides of a conflict can't hold.
 merge. It waits for CI, fixes failing checks, resolves merge conflicts, answers review comments and
 stops when only you are needed. It never merges. "Watch CI on #42" only reports.
 
-[Full send](skills/full-send/SKILL.md) does the same and then merges the PR once, at the head it
-checked. It hands the PR back unmerged when a check failed, a person still objects or merging would
-do something a revert cannot undo.
+[Full send](skills/full-send/SKILL.md) does the same and then merges the PR once, but only when you
+say "full send". It merges at the head it checked. It hands the PR back unmerged when a check
+failed, a person still objects or merging would do something a revert cannot undo.
 
 [Brainstorm](skills/brainstorm/SKILL.md) turns an unclear request into a design you agree to before
 any work starts. It saves the design so a later session can resume it.
