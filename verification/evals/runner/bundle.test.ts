@@ -11,8 +11,8 @@ isolateGit();
 const inspect = {
   'skills/inspect/SKILL.md':
     '---\nname: inspect\ndescription: Check for a note.\n---\n[look](../../playbooks/look.md)',
-  'playbooks/look.md': '[note](../principles/note.md)',
-  'principles/note.md': 'Read only.',
+  'playbooks/look.md': '[note](note.md)',
+  'playbooks/note.md': 'Read only.',
 };
 
 it('uses stable key ordering even for canonically equivalent Unicode names', () => {
@@ -28,7 +28,7 @@ it.effect('loads the same transitive guidance from the working tree and from HEA
     const worktree = yield* load(root, 'worktree', 'inspect');
     const committed = yield* load(root, 'HEAD', 'inspect');
 
-    expect(worktree.bundle['principles/note.md']).toBe('Read only.');
+    expect(worktree.bundle['playbooks/note.md']).toBe('Read only.');
     expect(committed.revision).toMatch(/^[0-9a-f]{40}$/u);
     expect(committed.hash).toBe(worktree.hash);
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
@@ -44,7 +44,7 @@ it.effect('refuses absolute and symlinked guidance', () =>
     expect(String(absolute)).toContain('Absolute guidance link');
 
     yield* files.remove(root + '/playbooks/look.md');
-    yield* files.symlink(root + '/principles/note.md', root + '/playbooks/look.md');
+    yield* files.symlink(root + '/playbooks/note.md', root + '/playbooks/look.md');
     const linked = yield* Effect.flip(load(root, 'worktree', 'inspect'));
     expect(String(linked)).toContain('regular file');
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),

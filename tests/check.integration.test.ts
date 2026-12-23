@@ -62,8 +62,8 @@ it.live(
       yield* run('-d', work);
       yield* files.makeDirectory(gemini, { recursive: true });
       yield* files.writeFileString(claude + '/inspect/playbooks/look.md', 'Mine.');
-      yield* files.remove(claude + '/inspect/principles/note.md');
-      yield* files.writeFileString(root + '/principles/note.md', 'Updated.');
+      yield* files.remove(claude + '/inspect/playbooks/note.md');
+      yield* files.writeFileString(root + '/playbooks/note.md', 'Updated.');
       yield* files.makeDirectory(root + '/skills/fresh');
 
       yield* files.writeFileString(
@@ -78,7 +78,7 @@ it.live(
 
       expect(result.output).toContain(
         `~/.claude/skills
-  problem: changed: inspect (playbooks/look.md, principles/note.md)
+  problem: changed: inspect (playbooks/look.md, playbooks/note.md)
     fix: move ${claude}/inspect away and delete its entry in ${claude}/.sakto.json
     after the install, put back your own files that sakto does not have
   problem: missing: fresh

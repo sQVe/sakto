@@ -56,9 +56,7 @@ Start with two requests that sound alike but end differently. "Why does login fa
    that change a decision. Cut background, tool syntax and steps the agent would already take.
 3. Link a playbook where [ADR 0025](adr/0025-keep-task-steps-in-playbooks.md) calls for one. Use
    [relative links](adr/0061-link-directly-to-shared-guidance.md) to Markdown files such as
-   `../../playbooks/verify.md`. Keep decision rules in the playbook until separate procedures must
-   agree. Then share a [principle](adr/0005-share-recurring-principles.md) in
-   `../../principles/<name>.md`.
+   `../../playbooks/verify.md`.
 4. Say what the skill returns, including what to report if it cannot finish. Let the caller choose
    the next step.
 
@@ -78,11 +76,11 @@ what it says.
 
 ### Link shared guidance
 
-Use plain inline Markdown links in skills, playbooks and principles.
+Use plain inline Markdown links in skills and playbooks.
 
-- In a skill, write `[verify](../../playbooks/verify.md)` or `[check](../../principles/check.md)`.
-- In shared guidance, link relative to the current file, for example `[verify](verify.md)` or
-  `[check](../principles/check.md#examples)`. Use leading `../` only to move up a directory.
+- In a skill, write `[verify](../../playbooks/verify.md)`.
+- In shared guidance, link relative to the current file, for example `[verify](verify.md)`. Use
+  leading `../` only to move up a directory.
 - Use forward slashes and plain `.md` filenames with ASCII letters, digits, dots, underscores or
   hyphens. Omit redundant separators and `./`. Optional heading fragments accept letters, digits,
   underscores and hyphens. The loader checks files and preserves fragments without checking

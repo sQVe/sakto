@@ -12,7 +12,7 @@ class InvalidGuidance extends Schema.TaggedError<
 }) {}
 
 export const guidancePath = (path: string): boolean =>
-  /^(?:playbooks|principles)\/(?:(?!\.{1,2}\/)[\w.-]+\/)*[\w.-]+\.md$/u.test(path);
+  /^playbooks\/(?:(?!\.{1,2}\/)[\w.-]+\/)*[\w.-]+\.md$/u.test(path);
 
 const unsupported = new Set(['htmlText', 'htmlFlow', 'image', 'definition', 'autolink']);
 

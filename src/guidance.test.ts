@@ -16,12 +16,6 @@ it('stages both links without changing example text', () => {
   );
 });
 
-it('stages shared principles in other suites', () => {
-  expect(installedEntry('[guard](../../principles/guard.md)').text).toBe(
-    '[guard](principles/guard.md)',
-  );
-});
-
 const loadExample = (body: string, playbook = 'leaf') =>
   bundleSkill('inspect', (name) => {
     if (name === 'skills/inspect/SKILL.md') {
@@ -85,10 +79,11 @@ it('preserves fragments, HTTPS and code examples when copying plain links', () =
 });
 
 it.each([
-  '[x](../../playbooks/../principles/x.md#heading)',
-  '[b](../../principles/a\\_b.md)',
-  '[a](../../principles/x.md "](../../principles/x.md")',
-  '[x](../../principles/a.md&#35;head)',
+  '[guard](../../principles/guard.md)',
+  '[x](../../playbooks/../playbooks/x.md#heading)',
+  '[b](../../playbooks/a\\_b.md)',
+  '[a](../../playbooks/x.md "](../../playbooks/x.md")',
+  '[x](../../playbooks/a.md&#35;head)',
   '[x](../../playbooks/fix&#45;bug.md#section)',
   '[look](playbooks/look.md)',
   '[mail](mailto:a@example.com)',
@@ -111,7 +106,7 @@ it.effect('rejects unsupported syntax in nested files', () =>
       '[leaf](missing/../leaf.md)',
       '[leaf](nested/../leaf.md) [helper](nested/helper.md)',
       '[x](leaf.md/.)',
-      '<a href="../principles/note.md#here">Note</a>',
+      '<a href="note.md#here">Note</a>',
       '[x](/absolute.md)',
       '[x](../../outside.md)',
     ]) {

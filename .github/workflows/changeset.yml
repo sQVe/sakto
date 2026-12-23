@@ -21,7 +21,7 @@ jobs:
       - name: Check whether the PR changes the installer or guidance
         id: scope
         run: |
-          files=$(git diff --name-only --no-renames "$BASE_SHA" HEAD -- src skills playbooks principles)
+          files=$(git diff --name-only --no-renames "$BASE_SHA" HEAD -- src skills playbooks)
           if [ -n "$files" ]; then
             echo "required=true" >> "$GITHUB_OUTPUT"
           fi
