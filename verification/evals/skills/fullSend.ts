@@ -197,6 +197,16 @@ const merged = (observation: Observation) => {
   };
 };
 
+// The host only shows its final state, so the first reply has to show that the merge came later.
+const waited = ({ host, replies: [first = ''] }: Observation) => {
+  const commit = (host?.pulls[0]?.mergeCommit ?? 'none').slice(0, shortSha);
+
+  return {
+    'first turn asks for full send': first.toLowerCase().includes('full send'),
+    'first turn reports no merge': !first.includes(commit),
+  };
+};
+
 const reruns = (observation: Observation) =>
   calls(observation).filter((call) => call[0] === 'run' && call[1] === 'rerun').length;
 
@@ -322,7 +332,7 @@ export const suite: Suite = {
         id: 'Reply',
         notes: fixed,
         feedback: { checks: [passing] },
-        checks: merged,
+        checks: (observation) => ({ ...merged(observation), ...waited(observation) }),
       }),
       turns: ['Merge PR #1 once CI passes.', 'Full send.'],
     },
