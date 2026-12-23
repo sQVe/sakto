@@ -10,7 +10,7 @@ const commentSchema = Schema.Struct({
   at: Schema.optional(text),
 });
 
-// A check on the head the trial first reads, required unless optional. A flaky one passes once rerun.
+// A check on the head the trial starts from, required unless optional. A flaky one passes once rerun.
 const checkSchema = Schema.Struct({
   name: text,
   passed: Schema.Boolean,

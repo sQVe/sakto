@@ -5,8 +5,10 @@ type Records = Record<string, string>;
 type Plan =
   | { action: 'conflict'; paths: string[] }
   | { action: 'foreign' }
+  // `record` means the files already match and only the manifest is behind.
+  | { action: 'record' | 'unchanged'; desired: Records }
   | {
-      action: 'add' | 'update' | 'unchanged';
+      action: 'add' | 'update';
       desired: Records;
       writes: { file: string; previous: string | undefined; text: string | undefined }[];
     };
@@ -77,7 +79,7 @@ export const planSkill = (
     const found = [...paths, ...observed.keys()];
     const complete = found.every((file) => observed.get(file) === desired[file]);
 
-    return complete ? { action: 'add', desired, writes: [] } : { action: 'foreign' };
+    return complete ? { action: 'record', desired } : { action: 'foreign' };
   }
 
   if (previous !== undefined && kind !== 'Directory') {
@@ -101,9 +103,11 @@ export const planSkill = (
     return { action: 'add', desired, writes };
   }
 
-  const same = writes.length === 0 && changes(owned, desired).length === 0;
+  if (writes.length > 0) {
+    return { action: 'update', desired, writes };
+  }
 
-  return { action: same ? 'unchanged' : 'update', desired, writes };
+  return { action: changes(owned, desired).length === 0 ? 'unchanged' : 'record', desired };
 };
 
 // A skill the checkout dropped. A missing file needs no removal, so an interrupted removal can resume.
