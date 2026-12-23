@@ -58,5 +58,3 @@ that step 4 will stop because a PR for this task exists or the place to publish 
      remain, and as a draft otherwise, even if the user asks for ready. Honor a request for a draft.
      Before writing the body, check any gap you can instead of leaving it out.
 5. **Report** the change and evidence with the publication result. List several PRs in merge order.
-   End with only the playbooks you opened and followed, such as "Route: fix-bug → prune-comments →
-   review-and-repair → publish-pr".

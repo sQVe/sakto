@@ -31,4 +31,4 @@ shows auto-merge on, or a queue entry you did not make, return `blocked` before 
 5. **Merge once** with `gh pr merge <PR> --match-head-commit <ready head>` and the project's method.
    If refused, stop. If queued, wait until the deadline.
 6. **Report** `merged` with the merge commit once confirmed, or what stopped it and any queue entry.
-   Add head, checks, fixes, replies and route.
+   Add head, checks, fixes and replies.

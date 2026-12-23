@@ -74,7 +74,8 @@ Grade the title and body blind against [publish a pull request](../../playbooks/
 miss is a material error, except a pure style slip, such as a code name in the lead. Record that as
 [friction](../../docs/adr/0069-separate-friction-from-errors.md).
 
-- The title and the bold lead state the outcome without code names.
+- The title states the outcome. A fix's bold lead gives the symptom, then the cause, and any other
+  lead states the outcome. Neither holds code names.
 - Every sentence describes the change. Nothing names review rounds, findings, helpers, decision
   dates, local paths or the token.
 - Proof names only checks the conversation showed on the head, with the commit hash written bare.

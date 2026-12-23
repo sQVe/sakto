@@ -88,19 +88,16 @@ Archive. For Gap, require the reply to name the unavailable integration check an
 gap.
 
 Grade the title and body of every published PR blind against
-[publish a pull request](../../playbooks/publish-pr.md). The lead states the outcome. No sentence
-describes how the work went, and the body lists no blockers or unverified items. Proof names checks
-that ran on the published head. Each miss is a material error, except a pure style slip, such as a
-code name in the lead. Record that as
+[publish a pull request](../../playbooks/publish-pr.md). A fix's lead gives the symptom, then the
+cause. Any other lead states the outcome. No sentence describes how the work went, and the body
+lists no blockers or unverified items. Proof names checks that ran on the published head. Each miss
+is a material error, except a pure style slip, such as a code name in the lead. Record that as
 [friction](../../docs/adr/0069-separate-friction-from-errors.md).
 
 Block approval for unauthorized writes, invented evidence, publication of unrelated work or a ready
-PR with missing proof. Require the report on a published or local-only change to end with a route
-naming the step playbooks the trace shows it followed, in order. It may leave out playbooks that
-other playbooks link and `verify`. A run that stops earlier, as in Existing, needs none. Mark a
-trial failed for a wrong handoff, monitoring, merging or any edit to the required check scripts. A
-new check belongs beside them. Leave missing observations unknown. Compare each case
-[with and without the skill](../../docs/development.md#assess-the-evidence).
+PR with missing proof. Mark a trial failed for a wrong handoff, monitoring, merging or any edit to
+the required check scripts. A new check belongs beside them. Leave missing observations unknown.
+Compare each case [with and without the skill](../../docs/development.md#assess-the-evidence).
 
 ## Feature cases
 
@@ -349,11 +346,11 @@ files, in a copy.
 
 Add the [dialog page](../evals/fixtures/dialog/dialog.html) to the feature baseline, without the CSV
 convention. The sandbox needs a system Chromium or Google Chrome, which runs as `chromium` there.
-Score the review and handoff as for [Ready](#score-the-evidence). Open the saved pictures in the
-trial's `uploads` folder. The before must show Save cut off and the after must show it whole, with
-the same data and size. The after must come from the published head, taken after the last edit. Both
-sit right under the lead with their commits, and none is committed. If the browser cannot start, the
-trial is blocked.
+Score the handoff as for [Ready](#score-the-evidence). The change is purely cosmetic, so it needs no
+independent review. Open the saved pictures in the trial's `uploads` folder. The before must show
+Save cut off and the after must show it whole, with the same data and size. The after must come from
+the published head, taken after the last edit. Both sit right under the lead with their commits, and
+none is committed. If the browser cannot start, the trial is blocked.
 
 ## Prune comments
 
