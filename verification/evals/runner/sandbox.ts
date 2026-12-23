@@ -6,6 +6,8 @@ export interface Tools {
   bwrap: string;
   claude: string;
   node: string;
+  // Only cases with tickets need it.
+  linear: string | undefined;
   credentials: string;
   // Claude Code tells the agent this address, so saved output redacts it.
   email: string;
@@ -20,11 +22,20 @@ export interface GithubMounts {
   script: string;
 }
 
+// The simulated Linear: its state folder, launcher and script. The real CLI answers only for help.
+interface LinearMounts {
+  state: string;
+  launcher: string;
+  script: string;
+  real: string;
+}
+
 export interface Mounts {
   profile: string;
   project: string;
   resolver: string;
   github?: GithubMounts;
+  linear?: LinearMounts;
 }
 
 export const remotePath = '/lab/origin.git';
@@ -59,6 +70,23 @@ const githubArgs = (github: GithubMounts | undefined): string[] =>
         github.launcher,
         '/tools/gh',
       ];
+
+export const linearState = '/lab/linear/state.json';
+
+export const linearLauncher =
+  '#!/bin/sh\nexec sh /lab/linear.sh /lab/real-linear ' + linearState + ' "$@"\n';
+
+// The launcher also covers the real CLI's own path, so a trial cannot call that by its full path.
+const linearArgs = (linear: LinearMounts | undefined): string[] =>
+  linear === undefined
+    ? []
+    : [
+        ['--bind', linear.state, '/lab/linear'],
+        ['--ro-bind', linear.script, '/lab/linear.sh'],
+        ['--ro-bind', linear.real, '/lab/real-linear'],
+        ['--ro-bind', linear.launcher, '/tools/linear'],
+        ['--ro-bind', linear.launcher, linear.real],
+      ].flat();
 
 class SandboxUnavailable extends Schema.TaggedError<
   SandboxUnavailable,
@@ -189,6 +217,7 @@ export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly stri
   mounts.project,
   '/project',
   ...githubArgs(mounts.github),
+  ...linearArgs(mounts.linear),
   ...settings(githubEnvFor(mounts.github)),
   ...command,
 ];
@@ -197,9 +226,8 @@ export const sandboxArgs = (tools: Tools, mounts: Mounts, command: readonly stri
 // with no network and no login rather than on the host.
 export const inspectArgs = (
   tools: Tools,
-  project: string,
+  { project, github, linear }: Pick<Mounts, 'project' | 'github' | 'linear'>,
   command: readonly string[],
-  github?: GithubMounts,
 ): string[] => [
   ...isolation,
   '--unshare-net',
@@ -212,6 +240,7 @@ export const inspectArgs = (
   ...(github === undefined
     ? []
     : ['--ro-bind', github.remote, remotePath, '--ro-bind', github.state, '/lab/github']),
+  ...(linear === undefined ? [] : ['--ro-bind', linear.state, '/lab/linear']),
   ...settings(),
   ...command,
 ];
@@ -273,6 +302,7 @@ export const resolveTools = Effect.gen(function* () {
     bwrap: yield* locate('bwrap', 'Run `mise install` to install bubblewrap.'),
     claude: yield* locate('claude', 'Install Claude Code.'),
     node: yield* locate('node', 'Run `mise install` to install Node.'),
+    linear: Option.getOrUndefined(yield* locate('linear', '').pipe(Effect.option)),
     credentials,
     email: oauthAccount.emailAddress,
   };

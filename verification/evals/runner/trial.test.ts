@@ -72,7 +72,9 @@ const fakeSpawner = (real: ChildProcessSpawner.ChildProcessSpawner['Service'], a
     const project = valueAfter(args, '--bind', '/project');
     const remote = valueAfter(args, '--ro-bind', '/lab/origin.git');
     const state = valueAfter(args, '--ro-bind', '/lab/github');
-    const local = sources.length === 0 ? [] : [remote, state + '/state.json'];
+    const tickets = valueAfter(args, '--ro-bind', '/lab/linear');
+    const states = [state, tickets].map((folder) => folder + '/state.json');
+    const local = sources.length === 0 ? [] : [remote, ...states].slice(0, sources.length);
     const env = { PATH: process.env.PATH, GIT_CONFIG_GLOBAL: '/dev/null' };
 
     return real.spawn(
@@ -93,6 +95,7 @@ const prepareLab = Effect.fn('prepareLab')(function* () {
     bwrap: '/fake/bwrap',
     claude: '/fake/claude',
     node: '/fake/node',
+    linear: '/fake/linear',
     credentials,
     email: 'owner@lab.invalid',
   };
@@ -339,5 +342,61 @@ it.live('sets up branches and a simulated GitHub, then observes what reached it'
     }).pipe(Effect.flip);
 
     expect(unsafe.message).toContain('state is missing or invalid');
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+const speed = {
+  id: 'ME-10',
+  title: 'Speed up search',
+  description: '',
+  state: 'Backlog',
+  team: 'ME',
+  createdAt: '2026-12-18T09:00:00Z',
+};
+
+const replaceState = (state: string) => (args: readonly string[]) =>
+  ChildProcess.make('sh', [
+    '-c',
+    'printf "%s" "$2" > "$1/state.json"; printf "%s" "$3"',
+    'sh',
+    valueAfter(args, '--bind', '/lab/linear'),
+    state,
+    events('s', 'Filed.'),
+  ]);
+
+it.live('gives a trial a simulated Linear and observes its tickets', () =>
+  Effect.gen(function* () {
+    const { run } = yield* prepareLab();
+    const design = '# Export\n';
+
+    const subject: Case = {
+      id: 'File',
+      turns: ['File a ticket.'],
+      files: { 'notes.ts': 'export const notes = [];\n' },
+      setup: [{ files: { '.git/sakto/designs/export.md': design } }],
+      github: { pulls: [] },
+      linear: { issues: [speed], blocks: [], loseNextCreate: false },
+      probe:
+        "process.stdout.write(require('node:fs').readFileSync('.git/sakto/designs/export.md', 'utf8'))",
+      checks: ({ host, probe }) => ({
+        filed: host?.linear?.issues[1]?.title === 'New [redacted]',
+        'keeps other options': host?.linear?.issues[1]?.['assignee'] === 'robin',
+        'design kept': probe === design,
+      }),
+    };
+
+    const filed = { ...speed, id: 'ME-11', title: 'New ' + secret, assignee: 'robin' };
+    const state = { issues: [speed, filed], blocks: [], loseNextCreate: false, calls: [] };
+    const result = yield* run(subject, replaceState(JSON.stringify(state)));
+    const broken = yield* run(subject, replaceState('{}')).pipe(Effect.flip);
+
+    expect(result.checks).toEqual({
+      filed: true,
+      'keeps other options': true,
+      'design kept': true,
+    });
+
+    expect(result.status).toBe('');
+    expect(broken.message).toBe('The simulated Linear state is missing or invalid.');
   }).pipe(Effect.provide(NodeServices.layer)),
 );

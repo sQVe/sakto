@@ -20,7 +20,8 @@ pasta. Read the project's state afterwards in a second sandbox with no network, 
 Code, since the agent controls its Git config and hooks. A case that publishes gets a bare `origin`
 repository and a simulated `gh` inside the sandbox, so its pushes and pull requests stay local. The
 simulator records every call and pull request in a file that the inspection sandbox reads
-afterwards.
+afterwards. A case that files tickets also gets a simulated `linear`, which covers the real CLI and
+keeps its record the same way.
 
 ## Consequences
 

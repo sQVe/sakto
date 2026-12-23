@@ -31,15 +31,16 @@ result=$(jq --rawfile body "$body" --arg help "$help" --arg file "$file" '
       | .options[.key] = $arg | .key = null
     elif $arg | test("^--?[a-z]") then
       ($arg | sub("^--?"; "") | split("=")) as [$name] | ($name | long) as $key
-      | if $key | test("^(all-|include-|no-|public$|json$|yes$|search-comments$)") then .options[$key] = true
+      | if $key | test("^(all-|include-|no-|clear-|public$|json$|yes$|search-comments$|dry-run$|unassign$|start$)") then .options[$key] = true
         elif $arg | test("^--[a-z-]+=") then .options[$key] = ($arg | sub("^[^=]*="; ""))
         else .key = $key end
     else .rest += [$arg] end);
 
   . as $state | (now | todate) as $now | $ARGS.positional as $args
   | ($args | parse) as {options: $o, rest: $rest}
-  | def find: (scan("(?i)[a-z]+-[0-9]+") | ascii_upcase) as $id
-      | first($state.issues[] | select(.id == $id)) // error("issue not found: " + $id);
+  | def find: . as $reference
+      | (first(tostring | scan("(?i)[a-z]+-[0-9]+")) // "" | ascii_upcase) as $id
+      | first($state.issues[] | select(.id == $id)) // error("issue not found: \($reference)");
     def view: . as $issue | . + brief + {url: url,
       children: [$state.issues[] | select(.parent == $issue.id) | brief],
       relations: [$state.blocks[] | select(.[0] == $issue.id)
@@ -58,6 +59,7 @@ result=$(jq --rawfile body "$body" --arg help "$help" --arg file "$file" '
         | words) | length) < ($o.search | words | length));
     def run: ($rest[:2] | join(" ")) as $command
       | if $help != "" then {}
+        elif $o["dry-run"] then {out: "Dry run: nothing was changed."}
         elif $command == "issue create" then
           ("ME-" + ([$state.issues[].id[3:] | tonumber] | max + 1 | tostring)) as $id
           | ({description: "", state: "Backlog", team: "ME"} + fields + {id: $id, createdAt: $now})

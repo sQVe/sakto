@@ -77,10 +77,13 @@ it.live('refuses duplicate case IDs and fixture files outside the project', () =
     const escaping = '[{ id: "A", turns: ["x"], files: { "../out": "" } }]';
     const hooked = '[{ id: "A", turns: ["x"], files: { ".git/hooks/post-commit": "" } }]';
     const seeded = '[{ id: "A", turns: ["x"], files: {}, github: { pulls: [{}] } }]';
-    const failures = yield* Effect.forEach([twice, escaping, hooked, seeded], suiteWith);
+    const linear = '{ issues: [], blocks: [], loseNextCreate: false }';
+    const alone = '[{ id: "A", turns: ["x"], files: {}, linear: ' + linear + ' }]';
+    const failures = yield* Effect.forEach([twice, escaping, hooked, seeded, alone], suiteWith);
 
     expect(failures.map((failure) => failure.message)).toEqual([
       'Duplicate cases: A',
+      suitePath('note') + ' must export a valid `suite`',
       suitePath('note') + ' must export a valid `suite`',
       suitePath('note') + ' must export a valid `suite`',
       suitePath('note') + ' must export a valid `suite`',

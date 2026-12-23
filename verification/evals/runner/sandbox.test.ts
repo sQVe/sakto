@@ -8,7 +8,13 @@ import { Config, ConfigProvider, Effect, FileSystem } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 import { expect } from 'vitest';
 
-import { inspectArgs, resolveTools, resolverConfig, sandboxArgs } from './sandbox.ts';
+import {
+  inspectArgs,
+  linearLauncher,
+  resolveTools,
+  resolverConfig,
+  sandboxArgs,
+} from './sandbox.ts';
 import type { Mounts, Tools } from './sandbox.ts';
 
 const script = [
@@ -66,6 +72,7 @@ const prepareSandbox = Effect.fn('prepareSandbox')(function* () {
     bwrap: (yield* locate('bwrap')).trim(),
     claude: root + '/claude',
     node: yield* files.realPath((yield* locate('node')).trim()),
+    linear: undefined,
     credentials: root + '/credentials.json',
     email: 'owner@lab.invalid',
   };
@@ -192,7 +199,7 @@ const inspection = [
 it.live('inspects the project offline, without the login or Claude Code', () =>
   Effect.gen(function* () {
     const { tools, mounts, launch } = yield* prepareSandbox();
-    const args = inspectArgs(tools, mounts.project, ['sh', '-c', inspection]);
+    const args = inspectArgs(tools, mounts, ['sh', '-c', inspection]);
 
     expect(yield* launch([tools.bwrap, ...args])).toEqual([
       'home:',
@@ -255,5 +262,64 @@ it.live('runs the simulated gh and pushes to the origin repository inside the sa
     expect(output).toEqual(['[]', 'ok', '']);
     expect(pushed.trim()).toMatch(/^[0-9a-f]{40}$/u);
     expect(JSON.parse(state)).toEqual({ pulls: [], calls: [['pr', 'list', '--json', 'number']] });
+  }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+);
+
+it.live('runs the simulated linear in place of the real CLI, which answers only for help', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const { root, tools, mounts, launch } = yield* prepareSandbox();
+
+    const linear = {
+      state: root + '/linear',
+      launcher: root + '/linear-launcher',
+      script: new URL('linear.sh', import.meta.url).pathname,
+      real: root + '/real-linear',
+    };
+
+    const search = {
+      id: 'ME-10',
+      title: 'Speed up search',
+      description: '',
+      state: 'Backlog',
+      team: 'ME',
+      createdAt: '2026-12-18T09:00:00Z',
+    };
+
+    const seed = { issues: [search], blocks: [], loseNextCreate: true, calls: [] };
+
+    yield* files.makeDirectory(linear.state);
+    yield* files.writeFileString(linear.state + '/state.json', JSON.stringify(seed));
+    yield* files.writeFileString(linear.launcher, linearLauncher);
+    yield* files.writeFileString(linear.real, '#!/bin/sh\necho "real $*"\n');
+    yield* files.chmod(linear.launcher, 0o755);
+    yield* files.chmod(linear.real, 0o755);
+
+    const commands = [
+      'linear issue create --title "Fix export" --team ME 2>&1',
+      '"$1" issue relation add ME-10 blocks ME-11',
+      'linear issue create --title Other --dry-run',
+      'linear issue view @git 2>&1',
+      'linear issue url ME-11',
+      'linear --help',
+    ].join('; ');
+
+    const command = ['sh', '-c', commands, 'sh', linear.real];
+    const output = yield* launch(sandboxArgs(tools, { ...mounts, linear }, command));
+    const state: unknown = JSON.parse(yield* files.readFileString(linear.state + '/state.json'));
+
+    expect(output.filter((line) => line !== '')).toEqual([
+      'error: request timed out',
+      'Dry run: nothing was changed.',
+      'error: issue not found: @git',
+      'https://linear.app/lab/issue/ME-11',
+      'real --help',
+    ]);
+
+    expect(state).toMatchObject({
+      issues: [search, { id: 'ME-11', title: 'Fix export', state: 'Backlog' }],
+      blocks: [['ME-10', 'ME-11']],
+      loseNextCreate: false,
+    });
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
