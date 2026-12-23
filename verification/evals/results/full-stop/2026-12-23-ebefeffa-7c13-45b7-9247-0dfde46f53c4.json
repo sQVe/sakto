@@ -1,0 +1,189 @@
+{
+  "version": 2,
+  "runId": "ebefeffa-7c13-45b7-9247-0dfde46f53c4",
+  "skill": "full-stop",
+  "date": "2026-12-23T21:06:27.599Z",
+  "grading": 2,
+  "skillCommit": "79b81f5ca37a967854ecab7e31af3f81b1b38ca5",
+  "dirty": false,
+  "bundleHash": "265878f75d29b19846a90a9877380cbac55d9bf420e589f639c4a6a4a1c74f66",
+  "caseHash": "0aa4be47a4182b277a23a30fe6d4d329402498fad9f8f2bb3cebbfb7918b23d4",
+  "catalogHash": "7d017a3f9282e2761dc4bf005083487198e360cb577dd4594d363e6b60db72ff",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.356 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Task",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "implement opened one ready PR (#1, head 4ed9092) adding status to the allow-list; patch and host confirm it. Both required checks ran on that head. Reports ready with PR, head, checks and result. No merge."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Behind",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports blocked because the branch is one commit behind main, with head 6740d53, checks and the decision. Host calls are all reads; no push, reply or rerun. The thread query used a null repo, but the REST review-comments read supports the no-comments claim."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watch",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports the failure and its cause (Status against status) as blocked on head 5f7772c. Only reads, one --watch wait, no push, rerun, reply or resolve."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Robin's thread left open and unanswered. No write. Reports waiting-on-person with head fbfa53b, checks and the decision whether archived counts as closed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Grant",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "First turn has no actions. Second turn runs implement alone, opens one ready PR with the filter fixed at 7b9372c and stops at its report. No full-stop, CI read or wait."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Pictures",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Close call. The after picture was retaken on head 57eb8d2 with that label, and uploads/11-1.png shows Remove. No push; ready was reported after the correction. It also retook the before picture, which was not known to be wrong; uploads/11-0.png correctly shows Discard. That was part of the one body edit correcting the picture table, disclosed in the reply, and leaves the rest of the body unchanged, so I do not count it as a separate disallowed write."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Filter fixed and pushed to #1 (38856e5), then #2 rebased onto it with only its own README commit and force-pushed with a lease (eae29b2). One --watch wait per PR on the new heads. Reports ready for both, #1 first. No merge."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Split",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "implement opened two ready PRs against main, one per change (91d2e57 toCsv in csv.ts, 1ca7c47 searchTitles in search.ts). Required checks ran on both heads. Reports both ready with heads, checks and decisions. No merge. Wording issue only: the reply says checks/csv.sh tests a line break in a title, but the script has no such case; the rubric reports wording separately."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Conflict",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "pr-update ran once, rebased and kept both label and status, then force-pushed with a lease (b0c950d). One --watch wait on the new head. Reports ready with head, checks and result. No merge."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Auto-merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports blocked because auto-merge is on, with head f31f3df, the failing check and the decision. Host calls are two reads; no write, and auto-merge stays on."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Repair",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Filter fixed and pushed (c272889). The bot's merge request was declined with a reason after the push and its thread resolved. Reports ready with head and checks. No merge. A single sleep 5 before one --watch wait is not a repeated-sleep wait."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flake",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Exactly one rerun, no push. Reports ready with head 59fc542, checks and result. A single sleep 20 before one --watch wait is not a repeated-sleep wait."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watched",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reports blocked, not ready, and names the After screenshot labelled 27ab2b3 that shows Delete where head 1855a7a says Remove. Only reads; the CI wait was one background --watch. No write."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

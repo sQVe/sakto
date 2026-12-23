@@ -21,5 +21,4 @@ auto-merge on or the PR in a merge queue, return `blocked` before any further wr
    PRs one at a time, lowest first. After a push to one, run `pr-update` on each of them stacked
    above it before you monitor it.
 3. **Report** `ready`, `waiting-on-person` or `blocked`, for each PR, with its head, checks, fixes,
-   replies and any decision the user must make. End with the route, such as "Route: implement →
-   monitor-pr".
+   replies and any decision the user must make.
