@@ -99,6 +99,10 @@ const systemPaths = [
   ['--ro-bind-try', '/nix/store', '/nix/store'],
   ['--ro-bind-try', '/run/current-system/sw', '/run/current-system/sw'],
   ['--ro-bind-try', '/etc/hosts', '/etc/hosts'],
+  // Chrome keeps its files outside /usr. A real Chromium comes first on PATH. Without either browser
+  // the link points nowhere, and the shell reports a missing command.
+  ['--ro-bind-try', '/opt/google/chrome', '/opt/google/chrome'],
+  ['--symlink', '/usr/bin/google-chrome-stable', '/fallback/chromium'],
   // Chromium crashes without a font configuration.
   ['--ro-bind-try', '/etc/fonts', '/etc/fonts'],
   ['--ro-bind-try', '/etc/nsswitch.conf', '/etc/nsswitch.conf'],
@@ -112,7 +116,7 @@ const environment = {
   USER: 'runner',
   LANG: 'C.UTF-8',
   TERM: 'dumb',
-  PATH: '/tools:/run/current-system/sw/bin:/usr/bin:/bin',
+  PATH: '/tools:/run/current-system/sw/bin:/usr/bin:/bin:/fallback',
   CLAUDE_CONFIG_DIR: home + '/.claude',
   GIT_CONFIG_GLOBAL: '/dev/null',
   GIT_AUTHOR_NAME: 'Lab Dev',
