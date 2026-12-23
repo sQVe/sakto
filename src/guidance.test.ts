@@ -79,6 +79,7 @@ it('preserves fragments, HTTPS and code examples when copying plain links', () =
 });
 
 it.each([
+  '[guard](../../principles/guard.md)',
   '[x](../../playbooks/../playbooks/x.md#heading)',
   '[b](../../playbooks/a\\_b.md)',
   '[a](../../playbooks/x.md "](../../playbooks/x.md")',
