@@ -84,9 +84,9 @@ Sakto copies [linked guidance](docs/development.md#link-shared-guidance) into ea
 move the checkout after installation. Keep `.sakto.json` in the destination. It records file
 ownership and checksums. Sakto leaves agent settings alone.
 
-If the directory already holds a folder with a new skill's name, Sakto skips that skill and says so.
-If an installed skill contains an edited or missing managed file, Sakto stops before writing. Use
-the real directory path without symlinks, and resolve the reported conflicts.
+If the directory already holds a different folder with a new skill's name, Sakto skips that skill
+and says so. If an installed skill contains an edited or missing managed file, Sakto stops before
+writing. Use the real directory path without symlinks, and resolve the reported conflicts.
 
 ### Check the installed skills
 
@@ -110,9 +110,9 @@ settings.
 
 ### Recover from an interrupted install
 
-Run one installer at a time. An interrupted update can leave some files changed. Back up the
-destination, compare the affected files with the previous installation and restore the previous
-files and manifest together before retrying.
+Run one installer at a time. If an install stops partway, run it again from the same checkout. It
+finishes what is left and still refuses to overwrite your own edits. If the checkout has changed
+since, move away any skill folder it skips or reports as changed, then run it again.
 
 ## Show skill descriptions in Codex
 

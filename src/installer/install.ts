@@ -1,6 +1,5 @@
 import { Console, Effect, FileSystem, Path, Schema } from 'effect';
 
-import { checkKeys } from '../checkKeys.ts';
 import { bundleSkill, readSource } from '../guidance.ts';
 import { decodeManifest, isNewerManifest, manifestVersion, skillName } from './manifest.ts';
 import { checksum, planRemoval, planSkill } from './plan.ts';
@@ -9,6 +8,11 @@ interface Write {
   target: string;
   previous: string | undefined;
   text: string | undefined;
+}
+
+interface Addition {
+  directory: string;
+  bundle: Record<string, string>;
 }
 
 interface Options {
@@ -22,6 +26,9 @@ class InstallationError extends Schema.TaggedError<
 >()('InstallationError', {
   message: Schema.String,
 }) {}
+
+// One fixed name, so the next run can clear what a killed install left without touching other folders.
+const stagingName = '.sakto-tmp';
 
 const fail = (message: string) => new InstallationError({ message });
 
@@ -73,12 +80,7 @@ export const readManifest = Effect.fn('readManifest')(function* (target: string)
   }
 
   const original = yield* files.readFile(target);
-  const contents = new TextDecoder().decode(original);
-
-  const input = yield* Effect.try({
-    try: () => checkKeys(contents),
-    catch: () => fail('Repeated ownership key in ' + target),
-  });
+  const input = new TextDecoder().decode(original);
 
   const manifest = yield* decodeManifest(input).pipe(
     Effect.mapError((error) =>
@@ -110,10 +112,9 @@ const fingerprint = Effect.fn('fingerprint')(function* (target: string) {
   return checksum(yield* files.readFile(target));
 });
 
-const apply = Effect.fn('apply')(function* ({ target, previous, text }: Write) {
+const apply = Effect.fn('apply')(function* (staging: string, { target, previous, text }: Write) {
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const directory = path.dirname(target);
   const observed = yield* fingerprint(target);
 
   if (observed !== previous) {
@@ -124,76 +125,42 @@ const apply = Effect.fn('apply')(function* ({ target, previous, text }: Write) {
     return yield* files.remove(target);
   }
 
-  if (previous === undefined) {
-    yield* files.makeDirectory(directory, { recursive: true });
+  const temporary = path.join(staging, '.file');
 
-    return yield* files.writeFileString(target, text, { flag: 'wx' });
-  }
-
-  const temporary = yield* files.makeTempFileScoped({ directory });
-
+  yield* files.makeDirectory(path.dirname(target), { recursive: true });
   yield* files.writeFileString(temporary, text);
 
   return yield* files.rename(temporary, target);
 });
 
-// Releasing a reservation removes only a folder it finds empty, and leaves files and links alone.
+// Removes only a folder it finds empty, and leaves files and links alone.
 export const release = Effect.fn('release')(function* (directory: string) {
   const files = yield* FileSystem.FileSystem;
-  const info = yield* files.lstat(directory);
+  const kind = yield* inspect(directory);
 
-  if (info.type === 'Directory' && (yield* files.readDirectory(directory)).length === 0) {
+  if (kind === 'Directory' && (yield* files.readDirectory(directory)).length === 0) {
     yield* files.remove(directory);
   }
 });
 
-// A parent swapped for a link since planning fails the check instead of being followed.
-const releaseChecked = Effect.fn('releaseChecked')(function* (directory: string) {
-  if ((yield* inspect(directory)) === 'Directory') {
-    yield* release(directory);
-  }
-});
-
-// Planning saw no folder for a new skill. Creating each one exclusively keeps another tool's folder,
-// made since then, from receiving this bundle.
-export const reserve = Effect.fn('reserve')(function* (
-  destination: string,
-  directories: readonly string[],
-) {
+// The folder appears complete in one step, so a rerun recognizes it if the install stops here.
+const add = Effect.fn('add')(function* (staging: string, { directory, bundle }: Addition) {
   const files = yield* FileSystem.FileSystem;
-  const reserved: string[] = [];
+  const path = yield* Path.Path;
+  const staged = path.join(staging, path.basename(directory));
 
-  for (const directory of directories) {
-    if ((yield* inspect(directory)) !== undefined) {
-      return yield* fail('Changed during installation: ' + directory);
-    }
+  for (const [file, text] of Object.entries(bundle)) {
+    const target = path.join(staged, file);
+
+    yield* files.makeDirectory(path.dirname(target), { recursive: true });
+    yield* files.writeFileString(target, text);
   }
 
-  if (directories.length > 0) {
-    yield* files.makeDirectory(destination, { recursive: true });
+  if ((yield* inspect(directory)) !== undefined) {
+    return yield* fail('Changed during installation: ' + directory);
   }
 
-  const claim = Effect.fn('claim')(function* () {
-    for (const directory of directories) {
-      yield* files
-        .makeDirectory(directory)
-        .pipe(
-          Effect.catchReason('PlatformError', 'AlreadyExists', () =>
-            Effect.fail(fail('Changed during installation: ' + directory)),
-          ),
-        );
-
-      reserved.push(directory);
-    }
-
-    return reserved;
-  });
-
-  return yield* claim().pipe(
-    Effect.onError(() =>
-      Effect.forEach(reserved, (directory) => Effect.ignore(release(directory))),
-    ),
-  );
+  return yield* files.rename(staged, directory);
 });
 
 export const observe = Effect.fn('observe')(function* (
@@ -205,11 +172,15 @@ export const observe = Effect.fn('observe')(function* (
   const kind = yield* inspect(directory);
   const observed = new Map<string, string | null | undefined>();
 
-  if (kind === 'Directory' && previous !== undefined) {
-    for (const file of new Set([...Object.keys(previous), ...Object.keys(bundle)])) {
-      const actual = yield* fingerprint(path.join(directory, file));
+  if (kind === 'Directory') {
+    for (const file of new Set([...Object.keys(previous ?? {}), ...Object.keys(bundle)])) {
+      const actual = fingerprint(path.join(directory, file));
 
-      observed.set(file, actual);
+      // An unreadable or linked path in a folder sakto does not own only means the skill is foreign.
+      observed.set(
+        file,
+        yield* previous === undefined ? Effect.orElseSucceed(actual, () => null) : actual,
+      );
     }
   }
 
@@ -280,32 +251,6 @@ const resolveDestination = Effect.fn('resolveDestination')(function* (input: str
   return directory;
 });
 
-const select = Effect.fn('select')(function* (
-  root: string,
-  destination: string,
-  ownership: ReadonlyMap<string, unknown>,
-  report: string[],
-) {
-  const path = yield* Path.Path;
-  const available = yield* discover(root);
-
-  const installed = [...ownership.keys()];
-  const added: string[] = [];
-
-  for (const name of available.filter((skill) => !ownership.has(skill))) {
-    if ((yield* inspect(path.join(destination, name))) === undefined) {
-      added.push(name);
-    } else {
-      report.push('skipped ' + name + ': the folder holds another ' + name);
-    }
-  }
-
-  return {
-    removed: installed.filter((name) => !available.includes(name)),
-    selection: [...installed.filter((name) => available.includes(name)), ...added],
-  };
-});
-
 // Deepest folders first, so a skill folder empties before its own removal.
 const folders = (directory: string, files: Iterable<string>) => {
   const found = new Set([directory]);
@@ -367,9 +312,11 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
   const removals: Write[] = [];
   const conflicts: string[] = [];
   const report: string[] = [];
-  const reservations: string[] = [];
+  const additions: Addition[] = [];
   const emptied: string[] = [];
-  const { selection, removed } = yield* select(root, destination, ownership, report);
+  const available = yield* discover(root);
+  const removed = [...ownership.keys()].filter((name) => !available.includes(name));
+  let changed = removed.length > 0;
 
   for (const name of removed) {
     const removal = yield* removeSkill(
@@ -388,7 +335,7 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     }
   }
 
-  for (const name of new Set(selection)) {
+  for (const name of available) {
     const bundle = yield* readBundle(root, name);
     const directory = path.resolve(destination, name);
     const previous = ownership.get(name);
@@ -403,21 +350,29 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
       continue;
     }
 
+    if (plan.action === 'foreign') {
+      report.push('skipped ' + name + ': the folder holds another ' + name);
+
+      continue;
+    }
+
     ownership.set(name, plan.desired);
-
-    if (plan.action === 'add') {
-      reservations.push(directory);
-    }
-
-    for (const write of plan.writes) {
-      writes.push({
-        target: path.join(directory, write.file),
-        previous: write.previous,
-        text: write.text,
-      });
-    }
-
+    changed ||= plan.action !== 'unchanged';
     report.push(plan.action + ' ' + name);
+
+    if (plan.action === 'add' && plan.writes.length > 0) {
+      additions.push({ directory, bundle });
+
+      continue;
+    }
+
+    writes.push(
+      ...plan.writes.map(({ file, previous: hash, text }) => ({
+        target: path.join(directory, file),
+        previous: hash,
+        text,
+      })),
+    );
   }
 
   if (conflicts.length > 0) {
@@ -434,56 +389,62 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     original,
     ownership,
     report,
-    changed: writes.length > 0 || removed.length > 0,
+    changed,
+    staging: path.join(destination, stagingName),
     removals,
-    destination,
-    reservations,
+    additions,
     emptied,
   };
 });
 
+type Prepared = Effect.Success<ReturnType<typeof prepare>>;
+
+const write = Effect.fn('write')(function* (prepared: Prepared) {
+  const { staging, manifest, original, ownership } = prepared;
+  const files = yield* FileSystem.FileSystem;
+
+  const text =
+    JSON.stringify({ version: manifestVersion, skills: Object.fromEntries(ownership) }, null, 2) +
+    '\n';
+
+  const previous = original === undefined ? undefined : checksum(original);
+
+  yield* files.makeDirectory(staging, { recursive: true });
+
+  // Removals finish first, so a failure leaves only removals for a retry to resume.
+  for (const removal of prepared.removals) {
+    yield* apply(staging, removal);
+  }
+
+  for (const directory of prepared.emptied) {
+    yield* release(directory);
+  }
+
+  for (const addition of prepared.additions) {
+    yield* add(staging, addition);
+  }
+
+  for (const update of prepared.writes) {
+    yield* apply(staging, update);
+  }
+
+  yield* apply(staging, { target: manifest, text, previous });
+});
+
 export const install = Effect.fn('install')(function* (options: Options) {
-  const {
-    writes,
-    manifest,
-    original,
-    ownership,
-    report,
-    changed,
-    destination,
-    reservations,
-    emptied,
-    removals,
-  } = yield* prepare(options);
+  const files = yield* FileSystem.FileSystem;
+  const prepared = yield* prepare(options);
+  const clear = files.remove(prepared.staging, { recursive: true, force: true });
 
   if (options.dryRun) {
     yield* Console.log('Dry run. No files written.');
-  } else if (changed) {
-    const text =
-      JSON.stringify({ version: manifestVersion, skills: Object.fromEntries(ownership) }, null, 2) +
-      '\n';
+  } else {
+    yield* clear;
 
-    const previous = original === undefined ? undefined : checksum(original);
-
-    // Removals finish first, so a failure leaves only removals for a retry to resume.
-    for (const write of removals) {
-      yield* apply(write);
+    if (prepared.changed) {
+      yield* write(prepared).pipe(Effect.ensuring(Effect.ignore(clear)));
     }
-
-    for (const directory of emptied) {
-      yield* releaseChecked(directory);
-    }
-
-    const reserved = yield* reserve(destination, reservations);
-
-    yield* Effect.forEach(writes, (write) => apply(write), { discard: true }).pipe(
-      Effect.onError(() =>
-        Effect.forEach(reserved, (directory) => Effect.ignore(releaseChecked(directory))),
-      ),
-    );
-
-    yield* apply({ target: manifest, text, previous });
   }
 
-  return yield* Console.log(report.join('\n'));
+  return yield* Console.log(prepared.report.join('\n'));
 });

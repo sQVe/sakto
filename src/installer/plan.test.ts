@@ -2,7 +2,7 @@ import { it } from '@effect/vitest';
 import { Effect, Schema } from 'effect';
 import { expect } from 'vitest';
 
-import { changes, planRemoval, planSkill } from './plan.ts';
+import { changes, checksum, planRemoval, planSkill } from './plan.ts';
 
 it.effect.prop(
   'applying a plan leaves no changes on repeat',
@@ -32,7 +32,7 @@ it.effect.prop(
 
 it('refuses a foreign directory without planning any writes', () => {
   const plan = planSkill('Directory', undefined, { 'SKILL.md': 'new' }, new Map());
-  expect(plan).toEqual({ action: 'conflict', paths: [''] });
+  expect(plan).toEqual({ action: 'foreign' });
 });
 
 it('refuses a local edit even when another file needs updating', () => {
@@ -81,4 +81,19 @@ it('removes only unchanged files of a dropped skill and skips missing ones', () 
   expect(planRemoval('Directory', previous, edited).conflicts).toEqual(['playbooks/look.md']);
   expect(planRemoval('SymbolicLink', previous, missing).conflicts).toEqual(['']);
   expect(planRemoval(undefined, previous, missing)).toEqual({ conflicts: [], removals: [] });
+});
+
+it('accepts files an interrupted install already wrote', () => {
+  const bundle = { 'a.md': 'new', 'b.md': 'new' };
+  const previous = { 'a.md': checksum('old'), 'b.md': checksum('old') };
+
+  const observed = new Map([
+    ['a.md', checksum('new')],
+    ['b.md', checksum('old')],
+  ]);
+
+  expect(planSkill('Directory', previous, bundle, observed)).toMatchObject({
+    action: 'update',
+    writes: [{ file: 'b.md', previous: checksum('old'), text: 'new' }],
+  });
 });
