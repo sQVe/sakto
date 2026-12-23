@@ -9,7 +9,7 @@ export const fixture = Effect.fn('fixture')(function* () {
   const destination = directory + '/my skills';
   const home = directory + '/home';
 
-  for (const name of ['skills/inspect', 'skills/plain', 'playbooks', 'principles']) {
+  for (const name of ['skills/inspect', 'skills/plain', 'playbooks']) {
     yield* files.makeDirectory(root + '/' + name, { recursive: true });
   }
 
@@ -23,8 +23,8 @@ export const fixture = Effect.fn('fixture')(function* () {
     '---\nname: plain\ndescription: Explain.\n---\nExplain.',
   );
 
-  yield* files.writeFileString(root + '/playbooks/look.md', '[note](../principles/note.md)');
-  yield* files.writeFileString(root + '/principles/note.md', 'Read only.');
+  yield* files.writeFileString(root + '/playbooks/look.md', '[note](note.md)');
+  yield* files.writeFileString(root + '/playbooks/note.md', 'Read only.');
 
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
 

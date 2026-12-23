@@ -1,8 +1,8 @@
 # Changesets
 
-Run `pnpm changeset` for changes to the installer, skills, playbooks or principles. Choose a bump
-for `sakto` and describe the effect for users. Commit the generated file. For maintenance in those
-paths with no user impact, use `pnpm changeset --empty`. Documentation alone needs no changeset.
+Run `pnpm changeset` for changes to the installer, skills or playbooks. Choose a bump for `sakto`
+and describe the effect for users. Commit the generated file. For maintenance in those paths with no
+user impact, use `pnpm changeset --empty`. Documentation alone needs no changeset.
 
 Run `pnpm changeset:check` to check against `origin/main`.
 

@@ -26,10 +26,10 @@ it.live(
       );
 
       expect(yield* files.readFileString(destination + '/inspect/playbooks/look.md')).toBe(
-        '[note](../principles/note.md)',
+        '[note](note.md)',
       );
 
-      expect(yield* files.readFileString(destination + '/inspect/principles/note.md')).toBe(
+      expect(yield* files.readFileString(destination + '/inspect/playbooks/note.md')).toBe(
         'Read only.',
       );
     }).pipe(Effect.provide(NodeServices.layer)),
@@ -44,7 +44,7 @@ it.live(
       yield* files.makeDirectory(destination);
       const plain = destination + '/plain';
       const inspect = destination + '/inspect';
-      const note = inspect + '/principles/note.md';
+      const note = inspect + '/playbooks/note.md';
       const manifest = destination + '/.sakto.json';
       const fyr = root + '/fyr';
 
@@ -186,13 +186,15 @@ it.live(
     Effect.gen(function* () {
       const { run, root, destination, files } = yield* fixture();
       yield* files.writeFileString(root + '/skills/README.md', 'Notes');
-      yield* files.rename(root + '/principles', root + '/playbooks/v1.2');
+      yield* files.makeDirectory(root + '/playbooks/v1.2');
+      yield* files.rename(root + '/playbooks/note.md', root + '/playbooks/v1.2/note.md');
+      yield* files.writeFileString(root + '/playbooks/v1.2/note.md', '[look](../look.md)');
       yield* files.writeFileString(root + '/playbooks/look.md', '[note](v1.2/note.md)');
       const result = yield* run('-d', destination);
       expect(result.status).toBe(0);
 
       expect(yield* files.readFileString(destination + '/inspect/playbooks/v1.2/note.md')).toBe(
-        'Read only.',
+        '[look](../look.md)',
       );
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
@@ -370,7 +372,7 @@ it.live(
       expect((yield* run('-d', destination)).status).toBe(0);
       const inspect = destination + '/inspect';
       const manifest = destination + '/.sakto.json';
-      const note = inspect + '/principles/note.md';
+      const note = inspect + '/playbooks/note.md';
       yield* files.remove(root + '/skills/inspect', { recursive: true });
       yield* files.writeFileString(note, 'local');
       const before = yield* files.readFileString(manifest);
@@ -480,7 +482,7 @@ it.live(
       const { run, root, destination, files } = yield* fixture();
       expect((yield* run('-d', destination)).status).toBe(0);
       yield* addFresh(root);
-      yield* files.writeFileString(root + '/principles/note.md', 'Updated.');
+      yield* files.writeFileString(root + '/playbooks/note.md', 'Updated.');
       yield* files.makeDirectory(destination + '/fresh');
       yield* files.writeFileString(destination + '/fresh/SKILL.md', 'Mine.');
 
@@ -489,7 +491,7 @@ it.live(
       expect(result.output).toContain('skipped fresh: the folder holds another fresh');
       expect(yield* files.readFileString(destination + '/fresh/SKILL.md')).toBe('Mine.');
 
-      expect(yield* files.readFileString(destination + '/inspect/principles/note.md')).toBe(
+      expect(yield* files.readFileString(destination + '/inspect/playbooks/note.md')).toBe(
         'Updated.',
       );
     }).pipe(Effect.provide(NodeServices.layer)),
@@ -522,14 +524,14 @@ it.live(
       expect((yield* run('-d', destination)).status).toBe(0);
       yield* files.makeDirectory(root + '/skills/broken');
       yield* files.writeFileString(root + '/skills/broken/SKILL.md', 'No frontmatter.');
-      yield* files.writeFileString(root + '/principles/note.md', 'Updated.');
+      yield* files.writeFileString(root + '/playbooks/note.md', 'Updated.');
 
       const result = yield* run('-d', destination);
       expect(result.status).toBe(1);
       expect(result.error).toContain('broken');
       expect(yield* files.exists(destination + '/broken')).toBe(false);
 
-      expect(yield* files.readFileString(destination + '/inspect/principles/note.md')).toBe(
+      expect(yield* files.readFileString(destination + '/inspect/playbooks/note.md')).toBe(
         'Read only.',
       );
     }).pipe(Effect.provide(NodeServices.layer)),

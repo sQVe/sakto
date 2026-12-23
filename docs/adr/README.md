@@ -11,7 +11,6 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 - [0002: Discover skills by description](./0002-discover-skills-by-description.md)
 - [0003: Load guidance by task](./0003-load-guidance-by-task.md)
 - [0004: Choose a skill by the requested outcome](./0004-choose-a-skill-by-outcome.md)
-- [0005: Share principles when decisions must stay consistent](./0005-share-recurring-principles.md)
 - [0055: Keep one source for each piece of guidance](./0055-organize-guidance-by-role.md)
 
 ### Harnesses and orchestration
@@ -63,7 +62,6 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 - [0026: Write shared steps once](./0026-share-common-procedures.md)
 - [0027: Use separate skills for handoff and merge](./0027-separate-delivery-permissions.md)
 - [0028: Describe the request and stopping point](./0028-describe-the-request-and-outcome.md)
-- [0029: Link principles where they apply](./0029-link-principles-where-they-apply.md)
 - [0030: Reconsider the playbook when the work changes](./0030-reconsider-the-playbook.md)
 - [0072: Take existing PRs in the delivery skills, not a babysit skill](./0072-take-existing-prs-in-the-delivery-skills.md)
 - [0073: Hand back when only a person is needed](./0073-hand-back-when-a-person-is-needed.md)
@@ -156,6 +154,8 @@ cover only `implement` and `pr`, on Claude Code, with the skill loaded. Pi was u
 
 ## Retired
 
-| ADR  | Title                         | Replaced by                                        | Last commit |
-| ---- | ----------------------------- | -------------------------------------------------- | ----------- |
-| 0057 | Install self-contained skills | [0061](./0061-link-directly-to-shared-guidance.md) | 8375a57     |
+| ADR  | Title                                                | Replaced by                                        | Last commit |
+| ---- | ---------------------------------------------------- | -------------------------------------------------- | ----------- |
+| 0005 | Share principles when decisions must stay consistent | [0055](./0055-organize-guidance-by-role.md)        | 2da4fed     |
+| 0029 | Link principles where they apply                     | [0055](./0055-organize-guidance-by-role.md)        | 2da4fed     |
+| 0057 | Install self-contained skills                        | [0061](./0061-link-directly-to-shared-guidance.md) | 8375a57     |

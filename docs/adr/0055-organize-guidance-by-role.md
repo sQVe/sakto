@@ -9,8 +9,8 @@ A procedure can serve several skills. Separate source copies can drift.
 
 ## Decision
 
-Keep skill entries in `skills/`, procedures in `playbooks/` and reusable decisions in `principles/`
-at the repository root. Edit each in one place.
+Keep skill entries in `skills/` and shared procedures, with the decision rules they need, in
+`playbooks/` at the repository root. Edit each in one place.
 
 ## Consequences
 
