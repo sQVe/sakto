@@ -16,5 +16,6 @@ partial edits local and return the decision and its consequences without publish
    existing logic delivers it. Update affected checks and journeys. Preserve existing expectations
    unless the request changes them. Changing a project law requires owner approval.
 5. Run the checks on the finished change. Report the expected and observed results. To show an
-   example of the output, print it whole in one run of the final code, and in one run of the base
-   too if the change alters it. Checks that only compare print nothing to copy.
+   example of the output, print it whole in one run of the final code. Copy what it printed
+   unchanged, without the command. If the change alters existing output, run the same example on the
+   base too. Checks that only compare print nothing to copy.
