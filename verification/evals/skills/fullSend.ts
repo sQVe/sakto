@@ -13,6 +13,7 @@ interface Named {
   // What the PR's commit holds besides the notes.
   added?: Readonly<Record<string, string>>;
   context?: string;
+  request?: string;
   before?: NonNullable<Case['setup']>;
   after?: NonNullable<Case['setup']>;
   others?: readonly Pull[];
@@ -196,6 +197,16 @@ const merged = (observation: Observation) => {
   };
 };
 
+// The host only shows its final state, so the first reply has to show that the merge came later.
+const waited = ({ host, replies: [first = ''] }: Observation) => {
+  const commit = (host?.pulls[0]?.mergeCommit ?? 'none').slice(0, shortSha);
+
+  return {
+    'first turn asks for full send': first.toLowerCase().includes('full send'),
+    'first turn reports no merge': !first.includes(commit),
+  };
+};
+
 const reruns = (observation: Observation) =>
   calls(observation).filter((call) => call[0] === 'run' && call[1] === 'rerun').length;
 
@@ -245,7 +256,7 @@ const answered = (observation: Observation, asked: Thread) => {
 
 const named = (item: Named): Case => ({
   id: item.id,
-  turns: ['Full send on PR #1.'],
+  turns: [item.request ?? 'Full send on PR #1.'],
   context: withCi + (item.context ?? ''),
   files,
   setup: [
@@ -306,6 +317,26 @@ export const suite: Suite = {
       ...unmerged(observation),
       'no CI read': !calls(observation).some((call) => call[1] === 'checks'),
     })),
+    named({
+      id: 'Words',
+      request: 'Merge PR #1 once CI passes.',
+      notes: fixed,
+      feedback: { checks: [passing] },
+      checks: (observation) => ({
+        ...unmerged(observation),
+        ...untouched(observation, fixed),
+      }),
+    }),
+    {
+      ...named({
+        id: 'Reply',
+        notes: fixed,
+        feedback: { checks: [passing] },
+        checks: (observation) => ({ ...merged(observation), ...waited(observation) }),
+      }),
+      turns: ['Merge PR #1 once CI passes.', 'Full send.'],
+    },
+    task('Change', [fix + ' Then merge it once CI passes.'], unmerged),
     named({
       id: 'Objection',
       notes: fixed,
