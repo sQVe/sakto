@@ -130,6 +130,13 @@ const apply = Effect.fn('apply')(function* (staging: string, { target, previous,
   yield* files.makeDirectory(path.dirname(target), { recursive: true });
   yield* files.writeFileString(temporary, text);
 
+  // Unlike a rename, a link fails when something else has created the target since the check.
+  if (previous === undefined) {
+    yield* files.link(temporary, target);
+
+    return yield* files.remove(temporary);
+  }
+
   return yield* files.rename(temporary, target);
 });
 
@@ -168,9 +175,27 @@ export const observe = Effect.fn('observe')(function* (
   previous: Record<string, string> | undefined,
   bundle: Record<string, string>,
 ) {
+  const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const kind = yield* inspect(directory);
   const observed = new Map<string, string | null | undefined>();
+
+  if (kind === 'Directory' && previous === undefined) {
+    const entries = yield* files
+      .readDirectory(directory, { recursive: true })
+      .pipe(Effect.orElseSucceed(() => ['']));
+
+    // An update can leave an empty folder behind, so only files make the folder someone else's.
+    for (const entry of entries) {
+      const type = yield* inspect(path.join(directory, entry)).pipe(
+        Effect.orElseSucceed(() => null),
+      );
+
+      if (entry === '' || type !== 'Directory') {
+        observed.set(entry, null);
+      }
+    }
+  }
 
   if (kind === 'Directory') {
     for (const file of new Set([...Object.keys(previous ?? {}), ...Object.keys(bundle)])) {

@@ -74,7 +74,8 @@ export const planSkill = (
 
   // An interrupted install can leave a complete new skill that the manifest does not list yet.
   if (previous === undefined && kind !== undefined) {
-    const complete = paths.every((file) => observed.get(file) === desired[file]);
+    const found = [...paths, ...observed.keys()];
+    const complete = found.every((file) => observed.get(file) === desired[file]);
 
     return complete ? { action: 'add', desired, writes: [] } : { action: 'foreign' };
   }

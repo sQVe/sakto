@@ -12,9 +12,10 @@ A skill name may already belong to another tool. Users may also edit installed f
 Track which files `sakto` installed and whether they changed. Before writing, stop and report local
 edits and missing files in installed skills the checkout still has. A file or a whole skill folder
 that already matches the checkout counts as installed, so running an interrupted install again
-finishes it. Skip and report a new skill whose folder name an unrelated folder or another tool's
-link already uses. Removing a skill deletes only unchanged files owned by `sakto`, and counts its
-missing files as removed.
+finishes it. `.sakto-tmp` in the skills folder belongs to Sakto, and every install clears it. Skip
+and report a new skill whose folder name an unrelated folder or another tool's link already uses.
+Removing a skill deletes only unchanged files owned by `sakto`, and counts its missing files as
+removed.
 
 ## Consequences
 

@@ -525,17 +525,23 @@ it.live(
       yield* files.writeFileString(root + '/skills/plain/SKILL.md', oldPlain + ' New.');
       yield* files.writeFileString(root + '/playbooks/look.md', 'Updated.');
       yield* addFresh(root);
-      expect((yield* run('-d', destination)).status).toBe(0);
-      const after: unknown = JSON.parse(yield* files.readFileString(manifest));
 
-      // Stopped halfway: one skill still old, the others written, and the manifest from before.
-      yield* files.writeFileString(manifest, before);
-      yield* files.writeFileString(plain, oldPlain);
+      // The read-only folder stops the install after it has added the new skill.
+      yield* files.chmod(destination + '/plain', 0o555);
+      expect((yield* run('-d', destination)).status).toBe(1);
+      yield* files.chmod(destination + '/plain', 0o755);
+      expect(yield* files.readFileString(manifest)).toBe(before);
+      expect(yield* files.readFileString(plain)).toBe(oldPlain);
+      expect(yield* files.exists(destination + '/fresh/SKILL.md')).toBe(true);
+      expect(yield* files.exists(destination + '/.sakto-tmp')).toBe(false);
+
       const resumed = yield* run('-d', destination);
+      const after: unknown = JSON.parse(yield* files.readFileString(manifest));
 
       expect(resumed).toMatchObject({ status: 0, error: '' });
       expect(yield* files.readFileString(plain)).toBe(oldPlain + ' New.');
-      expect(JSON.parse(yield* files.readFileString(manifest))).toEqual(after);
+      expect(yield* files.readFileString(look)).toBe('Updated.');
+      expect(after).toMatchObject({ skills: { fresh: {}, inspect: {}, plain: {} } });
 
       // Killed just before the first manifest, with a staged file left behind.
       yield* files.remove(manifest);
@@ -574,6 +580,13 @@ it.live(
       expect(result.output).toContain('skipped inspect: the folder holds another inspect');
       expect(yield* files.exists(destination + '/plain/SKILL.md')).toBe(true);
       expect(yield* files.readDirectory(destination + '/inspect')).toEqual(['playbooks']);
+
+      // The same SKILL.md with a file of its own is still another skill.
+      yield* files.remove(destination + '/.sakto.json');
+      yield* files.writeFileString(destination + '/plain/notes.md', 'Mine.');
+      const extra = yield* run('-d', destination);
+
+      expect(extra.output).toContain('skipped plain: the folder holds another plain');
     }).pipe(Effect.provide(NodeServices.layer)),
   20000,
 );
