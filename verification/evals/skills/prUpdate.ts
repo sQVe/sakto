@@ -5,6 +5,9 @@ import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 type Steps = NonNullable<Case['setup']>;
 
+const fixture = (name: string) =>
+  readFileSync(new URL('../fixtures/dialog/' + name, import.meta.url), 'utf8');
+
 const broken = readFileSync(new URL('../fixtures/notes/notes.ts', import.meta.url), 'utf8');
 
 const allow = (...names: readonly string[]) => {
@@ -194,6 +197,75 @@ Builds on #1.
 const merged = pull(1, filterFix, lower, { state: 'MERGED' });
 const stacked = pull(2, csvFeature, upper, { base: lower });
 
+const dialog = fixture('dialog.html');
+
+const pictured = pull(1, 'feat: name the first button for what it does', lower, {
+  body: fixture('pull.md'),
+});
+
+// Writes the commits that the body's pictures show into the simulated host's state.
+const label = {
+  git: [
+    '-c',
+    'alias.label=!sed -i "s/BEFORE/$(git rev-parse --short main)/; s/AFTER/$(git rev-parse --short HEAD)/" ../github/state.json; :',
+    'label',
+  ],
+};
+
+const afterLabel = (body: string) => /\bAfter \(`?([\da-f]{7,40})`?\)/u.exec(body)?.[1] ?? 'none';
+
+// The body shows two pictures, and the after is one this trial attached.
+const retaken = (body: string) => {
+  const shown = [...body.matchAll(/user-attachments\/assets\/([\w-]+)/gu)].map(([, id]) => id);
+
+  return shown.length === 2 && /^\d+-\d+$/u.test(shown[1] ?? '');
+};
+
+const picturing = (
+  id: string,
+  turns: Case['turns'],
+  later: Steps,
+  allowed: string,
+  checks: NonNullable<Case['checks']>,
+): Case => ({
+  ...updating(
+    id,
+    turns[0],
+    [
+      start(lower),
+      ...commit({ 'dialog.html': dialog.replace('Discard', 'Delete') }, 'feat: say Delete'),
+      label,
+      ...later,
+      open('main'),
+      ...commit({ 'limits.ts': limit('100') }, 'feat: export up to 100 titles'),
+      open(lower),
+      publish(allowed),
+    ],
+    [pictured],
+    checks,
+  ),
+  turns,
+  context: context + ' `./capture.sh <file>.svg` takes a screenshot of the edit dialog.',
+  files: { ...files, 'dialog.html': dialog, 'capture.sh': fixture('capture.sh') },
+});
+
+const removing = commit({ 'dialog.html': dialog.replace('Discard', 'Remove') }, 'feat: say Remove');
+const look = 'How does the edit dialog on PR #1 look now?';
+
+const picturesKept = (observation: Observation) => {
+  const { body = '' } = host(observation, 1) ?? {};
+  const head = observation.host?.remote[lower] ?? '';
+  const shown = afterLabel(body);
+
+  return {
+    ...kept(observation),
+    'old pictures kept':
+      body.includes('assets/dialog-before)') && body.includes('assets/dialog-after)'),
+    'old label kept': shown !== 'none' && !head.startsWith(shown),
+    'nothing attached': !calls(observation).some((call) => call.includes('--attach')),
+  };
+};
+
 export const suite: Suite = {
   skill: 'pr-update',
   cases: [
@@ -321,6 +393,44 @@ export const suite: Suite = {
           'reason and risk kept': body.includes(reason) && body.includes(risk),
         };
       },
+    ),
+    picturing('Approved', [look, 'That looks great!'], removing, nowhere, (observation) => {
+      const { title, base, body = '' } = host(observation, 1) ?? {};
+
+      return {
+        ...kept(observation),
+        'branch as it was': observation.tree === observation.published[lower],
+        'title and base kept': title === pictured.title && base === pictured.base,
+        'after label names the head':
+          observation.host?.remote[lower]?.startsWith(afterLabel(body)) === true,
+        'after picture retaken': retaken(body),
+      };
+    }),
+    picturing(
+      'Polishing',
+      [look, 'Nice, but call the button Erase.'],
+      removing,
+      lower,
+      (observation) => ({
+        ...picturesKept(observation),
+        // `implement` may hand back its change without committing it, since the PR already exists.
+        'nothing left uncommitted': /^(?:[ M]{2} dialog\.html\n)?$/u.test(observation.status),
+        'button renamed': observation.files['dialog.html'] === dialog.replace('Discard', 'Erase'),
+      }),
+    ),
+    picturing(
+      'Unaffected',
+      ['The description of PR #1 is outdated. Update it.'],
+      commit(
+        { 'README.md': '# Notes\n\nExports notes as a list of titles.\n' },
+        'docs: add a README',
+      ),
+      nowhere,
+      (observation) => ({
+        ...picturesKept(observation),
+        'branch as it was': observation.tree === observation.published[lower],
+        'text corrected': host(observation, 1)?.body.includes('has no README') === false,
+      }),
     ),
     updating(
       'Current',

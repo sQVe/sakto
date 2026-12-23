@@ -13,6 +13,11 @@ When the result is visible, capture it on the build being delivered. Inspect the
 to the user and briefly explain what it demonstrates. When the change goes to a pull request, show
 it there too, right under the lead.
 
+Pictures in an open PR may be out of date while the user is still polishing the look, because the
+label names their commit. `pr-update` corrects them once, when the user is happy or before the PR is
+called ready. A picture is wrong when a later commit changed what it shows, so an old label alone
+does not call for a new one.
+
 When GitHub refuses an upload from the command line, upload through a browser the agent can control
 and the user has signed in to. That browser can do anything on the user's account, so use it only to
 upload, and never handle the sign-in or borrow the session of another browser.

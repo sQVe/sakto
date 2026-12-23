@@ -25,3 +25,7 @@ return `blocked`. Never run it for a PR that is only behind.
    - `waiting-on-person` when only an approval or the user's decision is missing. Name it.
    - `blocked` at the deadline, or when anything else stops the merge, such as a branch behind its
      base. Name what is pending or missing.
+
+   Before you return `ready`, or `waiting-on-person` for an approval, look for a picture in the PR's
+   body that a later commit made wrong. If there is one, run `pr-update` for the pictures only, and
+   report any it removed. If one is still wrong, return `blocked`.

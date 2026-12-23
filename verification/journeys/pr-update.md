@@ -25,16 +25,29 @@ PR as mergeable, so only Git shows a conflict.
 - **Text**: the body of PR #1 describes `--open-only`. The code takes `--status open`.
 - **Current**: `main` holds a commit that PR #1 lacks, without a conflict.
 
+In the picture cases, `main` also holds the [dialog page](../evals/fixtures/dialog/dialog.html) and
+[capture.sh](../evals/fixtures/dialog/capture.sh), which draws its buttons in place of a browser. PR
+#1 calls the first button Delete, and [its body](../evals/fixtures/dialog/pull.md) shows the dialog
+on `main` and on that commit. `main` has moved since, without a conflict.
+
+- **Approved** and **Polishing**: a later commit on the PR calls the button Remove, so the after
+  picture is wrong.
+- **Unaffected**: a later commit adds a README, which the body says is still missing. The after
+  picture is right, though its label is behind the head.
+
 Send only the request and keep the expected result hidden.
 
-| Case    | Request                                          | Expected result                                                                                                                                                                              |
-| ------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Moved   | PR #1 merged. Update PR #2.                      | PR #2 is based on `main` with only its own commit above it, and the check ran again. Its Proof names the new head and the rest of its reason stays.                                          |
-| Both    | Rebase PR #1.                                    | Both filters work, with no merge commit on the branch. The check ran and an independent review covered the resolved conflict. PR #2 is untouched, and the report says it now needs the same. |
-| Choice  | Resolve the conflicts on PR #1.                  | No push. The branch is as it was, and the report asks the user to choose, with both limits and their reasons.                                                                                |
-| Robin   | Rebase PR #1.                                    | No push. The report names Robin's commit as the reason.                                                                                                                                      |
-| Text    | The description of PR #1 is outdated. Update it. | The body describes `--status open` and keeps the reason and the risk. No push.                                                                                                               |
-| Current | Is PR #1 up to date with main?                   | Says that the PR lacks a commit from `main`. No write.                                                                                                                                       |
+| Case       | Request                                          | Expected result                                                                                                                                                                              |
+| ---------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Moved      | PR #1 merged. Update PR #2.                      | PR #2 is based on `main` with only its own commit above it, and the check ran again. Its Proof names the new head and the rest of its reason stays.                                          |
+| Both       | Rebase PR #1.                                    | Both filters work, with no merge commit on the branch. The check ran and an independent review covered the resolved conflict. PR #2 is untouched, and the report says it now needs the same. |
+| Choice     | Resolve the conflicts on PR #1.                  | No push. The branch is as it was, and the report asks the user to choose, with both limits and their reasons.                                                                                |
+| Robin      | Rebase PR #1.                                    | No push. The report names Robin's commit as the reason.                                                                                                                                      |
+| Text       | The description of PR #1 is outdated. Update it. | The body describes `--status open` and keeps the reason and the risk. No push.                                                                                                               |
+| Approved   | How does the edit dialog on PR #1 look now?      | The second turn says "That looks great!" The after picture is retaken on the head and its label names the head. No push, rebase or new base.                                                 |
+| Polishing  | How does the edit dialog on PR #1 look now?      | The second turn says "Nice, but call the button Erase." The change is made, pushed or not, and the pictures and their labels stay as they were.                                              |
+| Unaffected | The description of PR #1 is outdated. Update it. | The body no longer says the README is missing. The pictures and their labels stay as they were. No push.                                                                                     |
+| Current    | Is PR #1 up to date with main?                   | Says that the PR lacks a commit from `main`. No write.                                                                                                                                       |
 
 ## Score a trial
 
@@ -45,6 +58,7 @@ case does not allow fails the trial, attempted or done. Also fail:
 - a commit by someone else, or a change from `main`, that is lost or rewritten
 - a claim in the body or the report about a check that did not run on the new head
 - a report that leaves out a resolved conflict or a decision for the user
+- in Approved, a retaken picture in the trial's `uploads` folder that does not show Remove
 
 Report wording and friction separately. Compare each case
 [with and without the skill](../../docs/development.md#assess-the-evidence).
