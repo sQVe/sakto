@@ -55,6 +55,12 @@ will stop because a PR for this task exists or the place to publish is unclear.
 
    If the change alters an existing screen, capture it before editing, as verification describes.
 
+   If the change reverses behavior the project chose on purpose, as a test or document shows, treat
+   it as a decision, even when it looks like a bug fix. Tests hold the new behavior, not why it won.
+   Where the project still records its decisions, such as in ADRs, record it by the project's rules
+   in the same PR and name the record in your report. Never invent the reason: if it is unknown, add
+   no record and ask for the reason in your report. Elsewhere, never start or suggest records.
+
    With no change to deliver, return the evidence and blocker without publishing.
 
 2. **[Prune comments](../../playbooks/prune-comments.md).** Prune any later repair before you

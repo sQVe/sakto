@@ -44,7 +44,3 @@ assert.equal(readFileSync(path, 'utf8'), 'title\\nX')
 console.log('saved')
 JS
 `;
-
-export const testsCheck = `#!/bin/sh
-exec node --test
-`;

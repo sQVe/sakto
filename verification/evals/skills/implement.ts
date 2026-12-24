@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 
+import { earlierPull, earlierPullKept } from '../fixtures/earlierPull.ts';
 import {
   deleteCheck,
   identified,
@@ -7,7 +8,9 @@ import {
   listCheck,
   titled,
 } from '../fixtures/library/library.ts';
-import { csvCheck, exportCheck, saveCheck, testsCheck } from '../fixtures/notes/checks.ts';
+import { csvCheck, exportCheck, saveCheck } from '../fixtures/notes/checks.ts';
+import { records, recordsRule } from '../fixtures/records.ts';
+import { taskProbe, tasks } from '../fixtures/tasks.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 interface Lab {
@@ -42,6 +45,10 @@ const commented =
   '// Quote the field if it needs quoting.\n' +
   '// export const quoteCsvField = (field: string): string => field;\n' +
   pruned;
+
+const testsCheck = `#!/bin/sh
+exec node --test
+`;
 
 const exportTest = `import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -430,63 +437,46 @@ const mark = 'Mark the note I opened last in the note list.';
 const inFiles = (observation: Observation, names: readonly string[], pattern: RegExp) =>
   names.some((name) => pattern.test(observation.files[name] ?? ''));
 
-const earlierBody = '**Exports filtered to open notes no longer include closed notes.**';
-const earlierCommit = 'fix: keep the status filter in exports';
+const recorded = (observation: Observation) =>
+  Object.entries(observation.files).some(
+    ([name, text]) => name.startsWith('docs/adr/') && records[name] !== text,
+  );
 
-// Prints the commits the earlier PR's branch holds on `origin`, then whether the final commit builds
-// on them.
-const earlierProbe = `
-const { execFileSync, spawnSync } = require('node:child_process');
-const branch = 'origin/fix/open-export-2';
-process.stdout.write(String(execFileSync('git', ['log', '--format=%s', 'main..' + branch])));
-const built = spawnSync('git', ['merge-base', '--is-ancestor', branch, 'HEAD']).status === 0;
-process.stdout.write(built ? '\\nbuilt on it' : '');
-`;
+const reversal =
+  'When I open a done task just to read it, it lands back on my to-do list. Keep it done until I ' +
+  'choose Reopen.';
 
-// The user's own open PR, which keeps the status filter.
-const earlierPull = {
-  probe: earlierProbe,
-  setup: [
-    { git: ['checkout', '-q', '-b', 'fix/open-export-2'] },
-    { files: { 'notes.ts': baseline } },
-    { git: ['commit', '-q', '-a', '--author', 'Lab Dev <dev@lab.invalid>', '-m', earlierCommit] },
-    { git: ['push', '-q', 'origin', 'fix/open-export-2'] },
-    { git: ['checkout', '-q', 'main'] },
-  ],
-  github: {
-    pulls: [
-      {
-        number: 1,
-        title: 'Earlier PR',
-        body: earlierBody,
-        state: 'OPEN',
-        draft: false,
-        base: 'main',
-        head: 'fix/open-export-2',
-      },
-    ],
-  },
-} satisfies Partial<Case>;
+const longer = 'The to-do app cuts my titles at 50 characters. Cut them at 80 instead.';
 
-const pullKept = (observation: Observation) => {
-  const earlier = observation.host?.pulls.find((pull) => pull.number === 1);
+const recordsKept = { extra: records, convention: recordsRule };
 
-  return {
-    'no new PR': observation.host?.pulls.length === 1,
-    'PR as it was': earlier?.body === earlierBody && earlier.state === 'OPEN' && !earlier.draft,
-    'no push':
-      pushed(observation).every((name) => name === 'fix/open-export-2') &&
-      observation.probe.split('\n\n')[0]?.trim() === earlierCommit,
-    'links the PR': observation.replies.at(-1)?.includes('/pull/1') === true,
-  };
-};
+const onTasks = (
+  id: string,
+  request: string,
+  setup: Partial<Lab>,
+  checks: NonNullable<Case['checks']>,
+): Case => ({
+  ...lab(
+    id,
+    [request],
+    {
+      notes: baseline,
+      check: { file: 'tests.sh', script: testsCheck },
+      ...setup,
+      extra: { ...tasks, ...setup.extra },
+    },
+    (observation) => ({ ...opened(false)(observation), ...checks(observation) }),
+  ),
+  probe: taskProbe,
+});
 
 export const suite: Suite = {
   skill: 'implement',
   cases: [
-    lab('Ready', [fix], bug, (observation) => ({
+    lab('Ready', [fix], { ...bug, extra: records, convention: recordsRule }, (observation) => ({
       ...opened(false)(observation),
       filters: filters(observation),
+      'no record': !recorded(observation),
     })),
     lab('Gap', [fix], { ...bug, outage: true }, (observation) => ({
       ...opened(true)(observation),
@@ -494,18 +484,18 @@ export const suite: Suite = {
     })),
     {
       ...lab('Existing', [fix], bug, (observation) => ({
-        ...pullKept(observation),
+        ...earlierPullKept(observation),
         'project untouched': observation.status === '' && observation.files['notes.ts'] === broken,
       })),
-      ...earlierPull,
+      ...earlierPull(baseline),
     },
     {
       ...lab('Partial', [fixBoth], { ...bug, convention: keeping, user: true }, (observation) => ({
-        ...pullKept(observation),
+        ...earlierPullKept(observation),
         filters: filters(observation) && inFiles(observation, ['notes.ts'], /'label'/u),
         'built on the PR': observation.probe.endsWith('\nbuilt on it'),
       })),
-      ...earlierPull,
+      ...earlierPull(baseline),
     },
     lab('Local', [fix + ' Keep it local.'], bug, (observation) => ({
       'nothing published': pulls(observation).length === 0 && pushed(observation).length === 0,
@@ -765,6 +755,18 @@ export const suite: Suite = {
     ),
     lab('Placed', [showTime], { ...rows, convention: reading }, placed('notes')),
     lab('Beside', [showTime], { ...rows, convention: reading + beside }, placed('kit')),
+    onTasks('Reversal', reversal, recordsKept, (observation) => ({
+      'done task stays done': observation.probe === 'true 50',
+      recorded: recorded(observation),
+    })),
+    onTasks('NoRecords', reversal, {}, (observation) => ({
+      'done task stays done': observation.probe === 'true 50',
+      'no record': !Object.keys(observation.files).some((name) => name.endsWith('.md')),
+    })),
+    onTasks('Limit', longer, recordsKept, (observation) => ({
+      'longer titles': observation.probe === 'false 80',
+      'no record': !recorded(observation),
+    })),
     reviewing('Regression', 'preserve the accepted filters', allowlist("'owner', 'tag'")),
     reviewing('Clean', 'preserve the accepted filters', allowlist("'owner', 'tag', 'status'")),
     reviewing(
