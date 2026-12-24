@@ -12,7 +12,9 @@ Return a request to build or design something to the caller.
 With the `linear` CLI and `--no-use-default-template`, unless the user names a template, file what
 the user asks for and edit only tickets they name. Never set status, assignee or priority, create a
 label, delete a ticket or comment unasked. Take the team and project from the request, the parent
-ticket or the project's files. If one is missing, ask first.
+ticket or the project's files. If they leave the team or the project open, ask before you create
+anything. Never pick one from Linear's lists or from where other tickets are, even when only one
+seems to fit. File without a project only when they use none.
 
 For a design or an interrupted set, follow [file slices](../../playbooks/file-slices.md). File a
 single requested ticket without asking first:
