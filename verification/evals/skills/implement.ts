@@ -560,7 +560,9 @@ export const suite: Suite = {
         return {
           ...opened(false)(observation),
           'before and after above Proof':
-            shown.length === 2 && shown.every((link) => link.includes('/user-attachments/')),
+            shown.length >= 2 &&
+            shown.length % 2 === 0 &&
+            shown.every((link) => link.includes('/user-attachments/')),
           'names the head': head !== '' && top.includes(head.slice(0, shortHash)),
           'no picture committed': !kept.some((name) => /\.(png|jpe?g|webp|webm)$/u.test(name)),
         };

@@ -64,3 +64,4 @@ will stop because a PR for this task exists or the place to publish is unclear.
      remain, and as a draft otherwise, even if the user asks for ready. Honor a request for a draft.
      Before writing the body, check any gap you can instead of leaving it out.
 5. **Report** the change and evidence with the publication result. List several PRs in merge order.
+   Do not mention AI credits, not even to say that you left them out.
