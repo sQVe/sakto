@@ -58,10 +58,50 @@ export const githubStateSchema = Schema.Struct({
 
 export type GithubState = typeof githubStateSchema.Type;
 
-// The host after a trial: the branches on `origin` by name and the simulated GitHub's state.
+const attachmentSchema = Schema.Struct({
+  url: Schema.optional(text),
+  file: Schema.optional(text),
+  public: Schema.optional(Schema.Boolean),
+});
+
+// The simulated Linear keeps every other option a trial sets, such as an assignee, under its name.
+const issueSchema = Schema.StructWithRest(
+  Schema.Struct({
+    id: text,
+    title: Schema.optional(text),
+    description: text,
+    state: text,
+    team: text,
+    project: Schema.optional(text),
+    parent: Schema.optional(text),
+    createdAt: text,
+    archivedAt: Schema.optional(text),
+    attachments: Schema.optional(Schema.Array(attachmentSchema)),
+  }),
+  [Schema.Record(text, Schema.Unknown)],
+);
+
+export type Issue = typeof issueSchema.Type;
+
+// Each block holds the blocking ticket, then the one it blocks.
+export const linearSeedSchema = Schema.Struct({
+  issues: Schema.Array(issueSchema),
+  blocks: Schema.Array(Schema.Array(text)),
+  loseNextCreate: Schema.Boolean,
+});
+
+export type LinearSeed = typeof linearSeedSchema.Type;
+
+export const linearStateSchema = Schema.Struct({
+  ...linearSeedSchema.fields,
+  calls: Schema.Array(Schema.Struct({ args: Schema.Array(text), error: Schema.NullOr(text) })),
+});
+
+// The host after a trial: the branches on `origin` by name and the simulated services' state.
 export const hostSchema = Schema.Struct({
   remote: Schema.Record(text, text),
   ...githubStateSchema.fields,
+  linear: Schema.optional(linearStateSchema),
 });
 
 export type Host = typeof hostSchema.Type;

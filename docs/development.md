@@ -127,7 +127,8 @@ For a case that starts from more than one commit on `main`, add `setup` steps. E
 then runs Git, for example to create a branch or leave a file uncommitted. For a case that
 publishes, add `github`. The trial then gets an `origin` remote and a simulated `gh` holding the
 pull requests you list. Its checks see `host`: the branches on `origin`, each pull request and every
-`gh` call. The reviewer sees the same.
+`gh` call. The reviewer sees the same. For a case that files tickets, also add `linear` with the
+tickets it starts from. A simulated `linear` then keeps them in `host.linear`, with every call.
 
 Run, score and compare the cases as [verification](../verification/README.md#run-a-skills-cases)
 describes.

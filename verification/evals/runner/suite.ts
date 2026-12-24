@@ -2,8 +2,8 @@ import { pathToFileURL } from 'node:url';
 
 import { Effect, FileSystem, Schema } from 'effect';
 
-import { pullSchema } from './host.ts';
-import type { Host, Pull } from './host.ts';
+import { linearSeedSchema, pullSchema } from './host.ts';
+import type { Host, LinearSeed, Pull } from './host.ts';
 
 export interface Observation {
   replies: readonly string[];
@@ -31,6 +31,8 @@ export interface Case {
   // Gives the trial an `origin` remote and a simulated `gh` holding these pull requests. After
   // `uploadLimit` attachments, the rest fail to upload.
   github?: { pulls: readonly Pull[]; uploadLimit?: number };
+  // Gives a trial that has `github` a simulated `linear` holding these tickets.
+  linear?: LinearSeed;
   // A Node script to run in the offline sandbox on the finished project, hidden from the agent. Its
   // output reaches the checks as `probe`, which is empty if the script fails.
   probe?: string;
@@ -67,11 +69,14 @@ const isText = (value: unknown): value is string => typeof value === 'string';
 const isTextList = (value: unknown): value is [string, ...string[]] =>
   Array.isArray(value) && value.length > 0 && value.every(isText);
 
+// Skills keep designs in `.git/sakto`. The rest of `.git` can change what the host's Git runs.
 const insideProject = (name: string) => {
   const parts = name.split('/');
   const escapes = parts.some((part) => part === '' || part === '.' || part === '..');
 
-  return !escapes && parts[0] !== '.git';
+  const inGit = parts[0] === '.git' && parts[1] !== 'sakto';
+
+  return !escapes && !inGit;
 };
 
 const isProjectTree = (value: unknown): value is Record<string, string> =>
@@ -95,11 +100,19 @@ const isSetup = (value: unknown) => {
 };
 
 const isPull = Schema.is(pullSchema);
+const isLinearSeed = Schema.is(linearSeedSchema);
 
 const isGithub = (value: unknown) => {
   const github = isRecord(value) && Array.isArray(value.pulls) && value.pulls.every(isPull);
 
   return value === undefined || github;
+};
+
+const hasServices = ({ github, linear }: Record<string, unknown>) => {
+  const seeded = github !== undefined && isLinearSeed(linear);
+  const tickets = linear === undefined || seeded;
+
+  return isGithub(github) && tickets;
 };
 
 const isCase = (value: unknown): value is Case => {
@@ -113,7 +126,8 @@ const isCase = (value: unknown): value is Case => {
 
   const probe = value.probe === undefined || isText(value.probe);
   const optional = context && checks && probe;
-  const extras = isSetup(value.setup) && isGithub(value.github);
+
+  const extras = isSetup(value.setup) && hasServices(value);
 
   return required && optional && extras;
 };

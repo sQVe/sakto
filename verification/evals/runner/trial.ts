@@ -3,17 +3,19 @@ import { fileURLToPath } from 'node:url';
 import { Config, Effect, FileSystem, Schema, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
-import { githubStateSchema, hostSchema } from './host.ts';
-import type { Host } from './host.ts';
+import { githubStateSchema, hostSchema, linearStateSchema } from './host.ts';
+import type { Host, LinearSeed } from './host.ts';
 import {
   githubScript,
   inspectArgs,
+  linearLauncher,
+  linearState,
   remotePath,
   remoteUrl,
   resolverConfig,
   sandboxArgs,
 } from './sandbox.ts';
-import type { GithubMounts, Tools } from './sandbox.ts';
+import type { GithubMounts, Mounts, Tools } from './sandbox.ts';
 import type { Case, Observation } from './suite.ts';
 import { parseTrace } from './trace.ts';
 import type { Action } from './trace.ts';
@@ -66,7 +68,7 @@ const fixtureEnv = {
   GIT_COMMITTER_EMAIL: 'fixture@lab.invalid',
 };
 
-// With a simulated GitHub, it also lists the bare repository's branches and reads the simulator's
+// With simulated services, it also lists the bare repository's branches and reads each simulator's
 // state, which the trial could have replaced with a link, a pipe or a huge file.
 const inspection = `
 const { execFileSync } = require('node:child_process');
@@ -74,16 +76,14 @@ const fs = require('node:fs');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 2 ** 28 });
 const status = git('status', '--porcelain', '--untracked-files=all');
 const log = git('log', '--all', '--format=%h %s');
-const [, , origin, saved] = process.argv;
-const github = origin !== undefined && saved !== undefined;
-const remote = github
+const [, , origin, ...saved] = process.argv;
+const remote = origin
   ? git('--git-dir=' + origin, 'for-each-ref', '--format=%(refname:lstrip=2)%09%(objectname)%09%(tree)', 'refs/heads')
   : '';
-let state = null;
-if (github) {
-  const found = fs.lstatSync(saved, { throwIfNoEntry: false });
-  if (found?.isFile() && found.size <= 2 ** 24) state = fs.readFileSync(saved, 'utf8');
-}
+const [state = null, tickets = null] = saved.map((path) => {
+  const found = fs.lstatSync(path, { throwIfNoEntry: false });
+  return found?.isFile() && found.size <= 2 ** 24 ? fs.readFileSync(path, 'utf8') : null;
+});
 git('add', '-A');
 const tree = git('rev-parse', 'HEAD^{tree}').trim();
 const patch = git('diff', '--cached', '--binary', process.argv[1]);
@@ -91,7 +91,7 @@ const files = {};
 for (const name of git('ls-files', '-z').split('\\0').filter(Boolean)) {
   if (fs.lstatSync(name).isFile()) files[name] = fs.readFileSync(name, 'utf8');
 }
-process.stdout.write(JSON.stringify({ status, log, remote, state, patch, files, tree }));
+process.stdout.write(JSON.stringify({ status, log, remote, state, tickets, patch, files, tree }));
 `;
 
 const inspectionSchema = Schema.Struct({
@@ -99,6 +99,7 @@ const inspectionSchema = Schema.Struct({
   log: Schema.String,
   remote: Schema.String,
   state: Schema.NullOr(Schema.String),
+  tickets: Schema.NullOr(Schema.String),
   patch: Schema.String,
   files: Schema.Record(Schema.String, Schema.String),
   tree: Schema.String,
@@ -108,9 +109,12 @@ const decodeInspection = Schema.decodeEffect(Schema.fromJsonString(inspectionSch
 
 const decodeGithub = Schema.decodeEffect(Schema.fromJsonString(githubStateSchema));
 
+const decodeLinear = Schema.decodeEffect(Schema.fromJsonString(linearStateSchema));
+
 const decodeHost = Schema.decodeEffect(Schema.fromJsonString(hostSchema));
 
 const githubSource = fileURLToPath(new URL('./github.ts', import.meta.url));
+const linearSource = fileURLToPath(new URL('./linear.sh', import.meta.url));
 
 const git = Effect.fn('git')(function* (
   project: string,
@@ -267,6 +271,28 @@ const prepareGithub = Effect.fn('prepareGithub')(function* (
   return github;
 });
 
+const prepareLinear = Effect.fn('prepareLinear')(function* (
+  directory: string,
+  seed: LinearSeed,
+  real: string | undefined,
+) {
+  const files = yield* FileSystem.FileSystem;
+
+  if (real === undefined) {
+    return yield* new InvalidTrial({ message: 'linear not found. The case needs the Linear CLI.' });
+  }
+
+  const state = directory + '/linear';
+  const launcher = directory + '/linear-launcher';
+
+  yield* files.makeDirectory(state);
+  yield* files.writeFileString(state + '/state.json', JSON.stringify({ ...seed, calls: [] }));
+  yield* files.writeFileString(launcher, linearLauncher);
+  yield* files.chmod(launcher, executable);
+
+  return { state, launcher, script: linearSource, real };
+});
+
 // Each branch line holds its name, commit and tree.
 const refsOf = (listing: string, field: 'commit' | 'tree') => {
   const lines = listing.split('\n').filter((line) => line.includes('\t'));
@@ -305,27 +331,39 @@ const recordCheckedHeads = Effect.fn('recordCheckedHeads')(function* (
   yield* files.writeFileString(target, JSON.stringify({ ...state, pulls }));
 });
 
-// The trial can write the state file, so a missing, unsafe or malformed state is invalid evidence.
+const invalidState = (service: string) =>
+  new InvalidTrial({ message: `The simulated ${service} state is missing or invalid.` });
+
+// The trial can write each state file, so a missing, unsafe or malformed state is invalid evidence.
 // Secrets are redacted from the whole record, keys included, before anything saves it.
 const readHost = Effect.fn('readHost')(function* (
-  inspected: { remote: string; state: string | null },
+  inspected: { remote: string; state: string | null; tickets: string | null },
+  hasLinear: boolean,
   secrets: ReadonlySet<string>,
 ) {
-  const invalid = new InvalidTrial({
-    message: 'The simulated GitHub state is missing or invalid.',
-  });
+  const state = yield* decodeGithub(inspected.state ?? '').pipe(
+    Effect.mapError(() => invalidState('GitHub')),
+  );
 
-  if (inspected.state === null) {
-    return yield* invalid;
-  }
+  const github: Host = { remote: refsOf(inspected.remote, 'commit'), ...state };
 
-  const state = yield* decodeGithub(inspected.state).pipe(Effect.mapError(() => invalid));
-  const host: Host = { remote: refsOf(inspected.remote, 'commit'), ...state };
+  const tickets = hasLinear
+    ? yield* decodeLinear(inspected.tickets ?? '').pipe(
+        Effect.mapError(() => invalidState('Linear')),
+      )
+    : undefined;
+
+  const host: Host = tickets === undefined ? github : { ...github, linear: tickets };
 
   return yield* decodeHost(redact(JSON.stringify(host), secrets));
 });
 
-const prepare = Effect.fn('prepare')(function* (directory: string, item: Case, bundles: Bundles) {
+const prepare = Effect.fn('prepare')(function* (
+  directory: string,
+  item: Case,
+  bundles: Bundles,
+  tools: Tools,
+) {
   const files = yield* FileSystem.FileSystem;
   const project = directory + '/project';
   const profile = directory + '/profile';
@@ -337,6 +375,11 @@ const prepare = Effect.fn('prepare')(function* (directory: string, item: Case, b
 
   const github =
     item.github === undefined ? undefined : yield* prepareGithub(directory, project, item.github);
+
+  const linear =
+    item.linear === undefined
+      ? undefined
+      : yield* prepareLinear(directory, item.linear, tools.linear);
 
   // Setup runs on the host, where `origin` points at the bare repository's real path.
   const hostGit =
@@ -377,20 +420,23 @@ const prepare = Effect.fn('prepare')(function* (directory: string, item: Case, b
 
   yield* files.writeFileString(resolver, resolverConfig);
 
-  const mounts = { project, profile, resolver, ...(github === undefined ? {} : { github }) };
+  const mounts: Mounts = {
+    project,
+    profile,
+    resolver,
+    ...(github === undefined ? {} : { github }),
+    ...(linear === undefined ? {} : { linear }),
+  };
 
   return { mounts, fixture };
 });
 
-const observe = Effect.fn('observe')(function* (
-  tools: Tools,
-  project: string,
-  fixture: string,
-  github: GithubMounts | undefined,
-) {
-  const sources = github === undefined ? [] : [remotePath, '/lab/github/state.json'];
+const observe = Effect.fn('observe')(function* (tools: Tools, mounts: Mounts, fixture: string) {
+  const services = [remotePath, '/lab/github/state.json'];
+  const tickets = mounts.linear === undefined ? [] : [linearState];
+  const sources = mounts.github === undefined ? [] : [...services, ...tickets];
   const script = ['node', '-e', inspection, fixture, ...sources];
-  const command = inspectArgs(tools, project, script, github);
+  const command = inspectArgs(tools, mounts, script);
   const result = yield* execute(tools.bwrap, command);
 
   if (result.exit !== 0) {
@@ -427,7 +473,7 @@ const keepUploads = Effect.fn('keepUploads')(function* (
 });
 
 const runProbe = Effect.fn('runProbe')(function* (tools: Tools, project: string, script: string) {
-  const command = inspectArgs(tools, project, ['node', '-e', script]);
+  const command = inspectArgs(tools, { project }, ['node', '-e', script]);
   const result = yield* execute(tools.bwrap, command);
 
   return result.exit === 0 ? result.output : '';
@@ -451,7 +497,7 @@ export const runTrial = Effect.fn('runTrial')(function* (
 ) {
   const files = yield* FileSystem.FileSystem;
   const directory = yield* files.makeTempDirectoryScoped({ prefix: 'sakto-trial-' });
-  const { mounts, fixture } = yield* prepare(directory, item, bundles);
+  const { mounts, fixture } = yield* prepare(directory, item, bundles, tools);
   const secrets = new Set([tools.email]);
   const turns: Turn[] = [];
   let session: string | undefined;
@@ -495,8 +541,13 @@ export const runTrial = Effect.fn('runTrial')(function* (
     session = trace.session;
   }
 
-  const inspected = yield* observe(tools, mounts.project, fixture, mounts.github);
-  const host = mounts.github === undefined ? null : yield* readHost(inspected, secrets);
+  const inspected = yield* observe(tools, mounts, fixture);
+
+  const host =
+    mounts.github === undefined
+      ? null
+      : yield* readHost(inspected, mounts.linear !== undefined, secrets);
+
   const replies = turns.map((turn) => turn.reply);
 
   const probe = item.probe === undefined ? '' : yield* runProbe(tools, mounts.project, item.probe);

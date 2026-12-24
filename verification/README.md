@@ -14,8 +14,9 @@ after cleanup.
 
 A skill with a suite in `evals/skills/<name>.ts`, with the name in camelCase, runs its cases with
 one command. Run `mise install` once for bubblewrap and pasta, and sign in to Claude Code. A case
-that takes screenshots also needs Chromium or Google Chrome installed on the system. Each trial runs
-in a [sandbox](../docs/adr/0080-sandbox-live-trials.md) with a fresh project and profile.
+that takes screenshots also needs Chromium or Google Chrome installed on the system, and `tickets`
+needs `jq` and the `linear` CLI. Each trial runs in a
+[sandbox](../docs/adr/0080-sandbox-live-trials.md) with a fresh project and profile.
 
 ```sh
 pnpm run evals run <name>                    # every case
@@ -42,8 +43,9 @@ scorecard, delete all but the two newest full ones for that skill.
 
 - [implement](journeys/implement.md), [pr](journeys/pr.md), [review](journeys/review.md),
   [pr-feedback](journeys/pr-feedback.md), [pr-update](journeys/pr-update.md),
-  [full-stop](journeys/full-stop.md) and [full-send](journeys/full-send.md) have suites. They run
-  against a simulated GitHub. Grade each PR body blind.
+  [full-stop](journeys/full-stop.md), [full-send](journeys/full-send.md) and
+  [tickets](journeys/tickets.md) have suites. They run against a simulated GitHub, and `tickets`
+  against a simulated Linear too. Grade each PR body blind.
 - Run the [getme cases](journeys/getme.md) by hand with a live agent to check how the agent handles
   corrections, unstated assumptions and unclear requests before starting work.
 - Run the [huh cases](journeys/huh.md) by hand with a live agent. Check whether the agent keeps the
@@ -53,8 +55,6 @@ scorecard, delete all but the two newest full ones for that skill.
 - Run the [brainstorm cases](journeys/brainstorm.md) by hand with a live agent in a disposable
   repository. Check that the agent asks before coding, declines edits before agreement and saves the
   design.
-- Run the [tickets cases](journeys/tickets.md) by hand with a live agent against a simulated Linear
-  and GitHub. Check the tickets, links and PRs the trial leaves behind.
 - Run the [huddle cases](journeys/huddle.md) by hand with a live agent to check that helpers answer
   independently, cited claims get checked and nothing changes.
 - Run the [judo cases](journeys/judo.md) by hand with a live agent.
