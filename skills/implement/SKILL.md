@@ -45,6 +45,9 @@ will stop because a PR for this task exists or the place to publish is unclear.
    - Change docs, chores or config, such as "Document the export" or "Bump Node to 22." Make the
      smallest change that delivers it.
 
+   Before you add a file, name what its code is about and put it in the folder for that, even if
+   similar files or the code that uses it sit elsewhere. Project rules on structure come first.
+
    If the change alters an existing screen, capture it before editing, as verification describes.
 
    With no change to deliver, return the evidence and blocker without publishing.
