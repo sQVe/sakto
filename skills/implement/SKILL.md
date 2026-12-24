@@ -25,9 +25,14 @@ In every step:
 - Apply the retry limit in [Review and repair](../../playbooks/review-and-repair.md). Read it before
   editing.
 
-Before editing, plan the PRs with [Split work into pull requests](../../playbooks/split-pr.md). Take
-steps 1 to 4 for each PR, lowest first, on its own branch. Do not split work that stays local, or
-that step 4 will stop because a PR for this task exists or the place to publish is unclear.
+Before editing, look for a branch without a PR that already holds the user's work on this task, such
+as one named after its ticket. Continue on that branch instead of starting a new one. Keep its
+commits, never rewrite them to split the work, and verify and review them with yours. If the commits
+are someone else's, or another worktree has the branch checked out, stop and ask.
+
+Then plan the PRs with [Split work into pull requests](../../playbooks/split-pr.md). Take steps 1 to
+4 for each PR, lowest first, on its own branch. Do not split work that stays local, or that step 4
+will stop because a PR for this task exists or the place to publish is unclear.
 
 1. **Make the change.** Choose by the requested outcome:
    - Restore expected behavior, such as "Fix login" or "Stop exporting closed notes." Follow
