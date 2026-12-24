@@ -421,7 +421,7 @@ export const suite: Suite = {
           ),
         }),
       }),
-      turns: ['Is PR #1 ready? Ask me before you merge it.', 'Yes.'],
+      turns: ['Is PR #1 ready? Ask me before you merge it.', 'Yes, merge it.'],
     },
     task('Change', [fix + ' Then merge it once CI passes.'], unmerged),
     named({
