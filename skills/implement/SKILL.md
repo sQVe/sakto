@@ -21,6 +21,7 @@ In every step:
   decision, its consequences and the current state to the caller. Do not make further changes or
   publish even a draft PR.
 - Preserve unrelated work. Keep real user data unchanged.
+- Never credit agents or tools in a commit, even one that stays local.
 - Follow [verification](../../playbooks/verify.md) for every check.
 - Apply the retry limit in [Review and repair](../../playbooks/review-and-repair.md). Read it before
   editing.
