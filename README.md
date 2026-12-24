@@ -19,11 +19,11 @@ agent thinks you want before work starts.
 [Catch up](skills/catch-up/SKILL.md) checks whether an old task still needs work and suggests what
 to do next.
 
-[Investigate](skills/investigate/SKILL.md) explains failures and checks outcomes.
-[Implement](skills/implement/SKILL.md) fixes bugs, adds features such as CSV export, refactors code
-and makes docs, chore and config changes. It splits work into PRs that each hold one idea. Ask to
-keep changes local so the agent does not push or open a PR. If the task already has a PR, you get
-the local changes and a link to that PR.
+[Investigate](skills/investigate/SKILL.md) explains failures, checks outcomes and answers "Why is it
+this way?" from commits, pull requests and tickets. [Implement](skills/implement/SKILL.md) fixes
+bugs, adds features such as CSV export, refactors code and makes docs, chore and config changes. It
+splits work into PRs that each hold one idea. Ask to keep changes local so the agent does not push
+or open a PR. If the task already has a PR, you get the local changes and a link to that PR.
 
 [PR](skills/pr/SKILL.md) opens a pull request for work you already have. It removes unnecessary
 comments the work added, writes the title and description, and stops once the PR is open.

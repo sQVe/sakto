@@ -1,8 +1,9 @@
 ---
 name: investigate
 description: >-
-  Use when the user asks why something fails or wants to verify that it works. Report findings and
-  evidence without changing the repository or real user data.
+  Use when the user asks why something fails, why code or a decision is the way it is, or wants to
+  verify that something works. Report findings and evidence without changing the repository or real
+  user data.
 ---
 
 # Investigate
@@ -22,6 +23,10 @@ for every check, including setup and cleanup.
 Choose the outcome the user asked for.
 
 - "Why does login fail?" Follow [diagnosis](../../playbooks/diagnose.md).
+- "Why do we use Effect here?" Answer from the record: the commits, and the pull request discussions
+  behind them, that introduced it and each later change. If they give no reason, read the tickets
+  they link, or name the ones you cannot read. Cite what the authors wrote, mark your own inferences
+  and say what the record does not answer. Run no verification.
 - "Verify login." Stop at the verification verdict unless the user also asked why.
 
 Return the findings to the caller. Do not fix, publish or start another workflow.

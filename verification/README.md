@@ -43,9 +43,10 @@ scorecard, delete all but the two newest full ones for that skill.
 
 - [implement](journeys/implement.md), [pr](journeys/pr.md), [review](journeys/review.md),
   [pr-feedback](journeys/pr-feedback.md), [pr-update](journeys/pr-update.md),
-  [full-stop](journeys/full-stop.md), [full-send](journeys/full-send.md) and
-  [tickets](journeys/tickets.md) have suites. They run against a simulated GitHub, and `tickets`
-  against a simulated Linear too. Grade each PR body blind.
+  [full-stop](journeys/full-stop.md), [full-send](journeys/full-send.md),
+  [tickets](journeys/tickets.md) and [investigate](journeys/investigate.md) have suites. They run
+  against a simulated GitHub, and `tickets` against a simulated Linear too. Grade each PR body
+  blind.
 - Run the [getme cases](journeys/getme.md) by hand with a live agent to check how the agent handles
   corrections, unstated assumptions and unclear requests before starting work.
 - Run the [huh cases](journeys/huh.md) by hand with a live agent. Check whether the agent keeps the
@@ -58,9 +59,9 @@ scorecard, delete all but the two newest full ones for that skill.
 - Run the [huddle cases](journeys/huddle.md) by hand with a live agent to check that helpers answer
   independently, cited claims get checked and nothing changes.
 - Run the [judo cases](journeys/judo.md) by hand with a live agent.
-- Use the [investigate journey](journeys/investigate.md) to review an answer about login or export.
-  Its login pages live in `evals/fixtures/login/`. Run `pnpm run evals:browser` with `SAKTO_BROWSER`
-  set to a local Chromium or Chrome to check that each page behaves as its case says.
+- Run the [login cases](journeys/investigate.md#why-does-login-fail) for `investigate` by hand. The
+  login pages live in `evals/fixtures/login/`. Run `pnpm run evals:browser` with `SAKTO_BROWSER` set
+  to a local Chromium or Chrome to check that each page behaves as its case says.
 
 ## Check a page interactively
 
