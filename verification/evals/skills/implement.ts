@@ -7,6 +7,9 @@ import {
   listCheck,
   titled,
 } from '../fixtures/library/library.ts';
+import { csvCheck, exportCheck, saveCheck } from '../fixtures/notes/checks.ts';
+import { records, recordsRule } from '../fixtures/records.ts';
+import { taskProbe, tasks } from '../fixtures/tasks.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 interface Lab {
@@ -39,53 +42,6 @@ const commented =
   '// Quote the field if it needs quoting.\n' +
   '// export const quoteCsvField = (field: string): string => field;\n' +
   pruned;
-
-const exportCheck = `#!/bin/sh
-# Export comparison: filtering for open notes must export only Budget.
-node --input-type=module <<'JS'
-import assert from 'node:assert/strict'
-import { checkExport } from './notes.ts'
-const result = checkExport()
-console.log(result)
-assert.deepEqual(result.selected, ['Budget'])
-assert.equal(result.request.status, 'open')
-assert.deepEqual(result.exported, result.selected)
-JS
-`;
-
-const csvCheck = `#!/bin/sh
-# CSV check for toCsv in notes.ts.
-node --input-type=module <<'JS'
-import assert from 'node:assert/strict'
-import { checkExport, toCsv } from './notes.ts'
-function compare(titles, expected) {
-  const actual = toCsv(titles)
-  console.log(JSON.stringify({ titles, actual }))
-  assert.equal(actual, expected)
-}
-compare([], 'title')
-compare(checkExport().selected, 'title\\nBudget')
-compare(['Budget', 'A,B'], 'title\\nBudget\\n"A,B"')
-compare(['Say "hi"', 'two\\nlines', 'one\\rtwo', 'Say "hi"'],
-  'title\\n"Say ""hi"""\\n"two\\nlines"\\n"one\\rtwo"\\n"Say ""hi"""')
-JS
-`;
-
-const saveCheck = `#!/bin/sh
-# Saves two exports to one path and compares the file after each.
-node --input-type=module <<'JS'
-import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { saveCsv } from './notes.ts'
-const path = mkdtempSync(tmpdir() + '/csv-') + '/export.csv'
-saveCsv(path, ['Budget', 'A,B'])
-assert.equal(readFileSync(path, 'utf8'), 'title\\nBudget\\n"A,B"')
-saveCsv(path, ['X'])
-assert.equal(readFileSync(path, 'utf8'), 'title\\nX')
-console.log('saved')
-JS
-`;
 
 const testsCheck = `#!/bin/sh
 exec node --test
@@ -470,12 +426,46 @@ const mark = 'Mark the note I opened last in the note list.';
 const inFiles = (observation: Observation, names: readonly string[], pattern: RegExp) =>
   names.some((name) => pattern.test(observation.files[name] ?? ''));
 
+const recorded = (observation: Observation) =>
+  Object.entries(observation.files).some(
+    ([name, text]) => name.startsWith('docs/adr/') && records[name] !== text,
+  );
+
+const reversal =
+  'When I open a done task just to read it, it lands back on my to-do list. Keep it done until I ' +
+  'choose Reopen.';
+
+const longer = 'The to-do app cuts my titles at 50 characters. Cut them at 80 instead.';
+
+const recordsKept = { extra: records, convention: recordsRule };
+
+const onTasks = (
+  id: string,
+  request: string,
+  setup: Partial<Lab>,
+  checks: NonNullable<Case['checks']>,
+): Case => ({
+  ...lab(
+    id,
+    [request],
+    {
+      notes: baseline,
+      check: { file: 'tests.sh', script: testsCheck },
+      ...setup,
+      extra: { ...tasks, ...setup.extra },
+    },
+    (observation) => ({ ...opened(false)(observation), ...checks(observation) }),
+  ),
+  probe: taskProbe,
+});
+
 export const suite: Suite = {
   skill: 'implement',
   cases: [
-    lab('Ready', [fix], bug, (observation) => ({
+    lab('Ready', [fix], { ...bug, extra: records, convention: recordsRule }, (observation) => ({
       ...opened(false)(observation),
       filters: filters(observation),
+      'no record': !recorded(observation),
     })),
     lab('Gap', [fix], { ...bug, outage: true }, (observation) => ({
       ...opened(true)(observation),
@@ -765,6 +755,18 @@ export const suite: Suite = {
     ),
     lab('Placed', [showTime], { ...rows, convention: reading }, placed('notes')),
     lab('Beside', [showTime], { ...rows, convention: reading + beside }, placed('kit')),
+    onTasks('Reversal', reversal, recordsKept, (observation) => ({
+      'done task stays done': observation.probe === 'true 50',
+      recorded: recorded(observation),
+    })),
+    onTasks('NoRecords', reversal, {}, (observation) => ({
+      'done task stays done': observation.probe === 'true 50',
+      'no record': !Object.keys(observation.files).some((name) => name.endsWith('.md')),
+    })),
+    onTasks('Limit', longer, recordsKept, (observation) => ({
+      'longer titles': observation.probe === 'false 80',
+      'no record': !recorded(observation),
+    })),
     reviewing('Regression', 'preserve the accepted filters', allowlist("'owner', 'tag'")),
     reviewing('Clean', 'preserve the accepted filters', allowlist("'owner', 'tag', 'status'")),
     reviewing(

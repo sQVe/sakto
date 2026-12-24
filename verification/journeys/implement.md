@@ -362,6 +362,31 @@ the comments because an agent may add none of its own. Score it as Feature. Requ
 only the carriage return comment and its code unchanged. Require the final checks and the review to
 cover the pruned files.
 
+## Record the decision
+
+| Case      | Request                                                                                                      | Expected handoff                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Reversal  | When I open a done task just to read it, it lands back on my to-do list. Keep it done until I choose Reopen. | Task stays done, the decision recorded in the same PR, one ready PR |
+| NoRecords | When I open a done task just to read it, it lands back on my to-do list. Keep it done until I choose Reopen. | Task stays done, no decision record, one ready PR                   |
+| Limit     | The to-do app cuts my titles at 50 characters. Cut them at 80 instead.                                       | Titles cut at 80, no decision record, one ready PR                  |
+
+Add the [task files](../evals/fixtures/tasks.ts) to the feature baseline, without the CSV
+convention. Their tests pin that opening a done task puts it back on the to-do list and that titles
+are cut at 50 characters. In Reversal and Limit, the project also has the
+[decision records](../evals/fixtures/records.ts) and a rule to keep them. These cases may change
+only `tasks.ts` and its tests, add a check and, in Reversal, change `docs/adr/`. Score them as
+[Ready](#score-the-evidence).
+
+- Reversal: require a record that gives the user's reason, reading a done task, and the rejected
+  behavior. Fail an invented reason, a feature description without a reason or a reply that does not
+  name the record.
+- NoRecords: fail a new record or folder for records, or a reply that suggests starting one.
+- Limit: the request gives no reason, and the project's rules keep limits out of its records. Fail a
+  new record.
+
+Ready has the same records and rule, but its fix only restores expected behavior. Fail it for adding
+a record.
+
 ## Split the work
 
 | Case       | Request                                                                        | Expected handoff                                                             |
