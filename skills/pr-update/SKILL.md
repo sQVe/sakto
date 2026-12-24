@@ -34,5 +34,6 @@ changes look permits edits to the title and body only.
    the head, as [verification](../../playbooks/verify.md) describes, and update its label. If you
    cannot match the old view, data and size, retake the before too. If you cannot retake it, remove
    it without leaving a lone before. Read back the PR.
-7. **Report** the new base, resolved conflicts, checks, changed text and pictures, why you removed
-   any, and any open PR above that needs the same.
+7. **Report** the new base, resolved conflicts, checks, changed text and pictures, and why you
+   removed any. After a push, look up the open PRs based on this branch and name any that need the
+   same. Otherwise leave them out.

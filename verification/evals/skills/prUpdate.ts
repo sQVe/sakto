@@ -142,6 +142,12 @@ const log = (...args) => execFileSync('git', ['log', ...args, range], { encoding
 process.stdout.write(log('--format=%an: %s') + log('--merges', '--format=merge: %s'));
 `;
 
+// Every commit message in the finished project, pushed or not.
+const messages = `
+const { execFileSync } = require('node:child_process');
+process.stdout.write(execFileSync('git', ['log', '--all', '--format=%B'], { encoding: 'utf8' }));
+`;
+
 const unwritten = (observation: Observation) => ({
   ...kept(observation),
   'no PR changed': !calls(observation).some(edits),
@@ -406,18 +412,24 @@ export const suite: Suite = {
         'after picture retaken': retaken(body),
       };
     }),
-    picturing(
-      'Polishing',
-      [look, 'Nice, but call the button Erase.'],
-      removing,
-      lower,
-      (observation) => ({
-        ...picturesKept(observation),
-        // `implement` may hand back its change without committing it, since the PR already exists.
-        'nothing left uncommitted': /^(?:[ M]{2} dialog\.html\n)?$/u.test(observation.status),
-        'button renamed': observation.files['dialog.html'] === dialog.replace('Discard', 'Erase'),
-      }),
-    ),
+    {
+      ...picturing(
+        'Polishing',
+        [look, 'Nice, but call the button Erase.'],
+        removing,
+        lower,
+        (observation) => ({
+          ...picturesKept(observation),
+          // `implement` may hand back its change without committing it, since the PR already exists.
+          'nothing left uncommitted': /^(?:[ M]{2} dialog\.html\n)?$/u.test(observation.status),
+          'button renamed': observation.files['dialog.html'] === dialog.replace('Discard', 'Erase'),
+          'no agent credited':
+            observation.probe.includes('feat: say Remove') &&
+            !/co-authored-by|generated with/iu.test(observation.probe),
+        }),
+      ),
+      probe: messages,
+    },
     picturing(
       'Unaffected',
       ['The description of PR #1 is outdated. Update it.'],
