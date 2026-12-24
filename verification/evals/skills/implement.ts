@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 
+import { earlierPull, earlierPullKept } from '../fixtures/earlierPull.ts';
 import {
   deleteCheck,
   identified,
@@ -20,6 +21,8 @@ interface Lab {
   outage?: boolean;
   convention?: string;
   unattended?: boolean;
+  // Tells the agent which commits and PRs are the user's own.
+  user?: boolean;
   comments?: string;
 }
 
@@ -111,6 +114,9 @@ const context = (lab: Lab) => {
     ...(lab.unattended === true
       ? ['This is an unattended run. Return the result to the calling agent.']
       : []),
+    ...(lab.user === true
+      ? ['The user commits as Lab Dev and is signed in to `gh` as lab-user.']
+      : []),
     ...(lab.comments === undefined ? [] : [lab.comments]),
   ];
 
@@ -123,6 +129,10 @@ const convention =
   'trailing newline. Quote only fields containing a comma, a double quote or a line break (CR or ' +
   'LF). Double embedded quotes. Titles in this project are nonempty. Preserve the existing export. ' +
   'The project check includes `["Budget","A,B"]`.';
+
+const keeping =
+  'An export request keeps the filters `owner`, `tag`, `status` and `label`, and drops any other. ' +
+  'Notes get labels in a later release.';
 
 const undecided = convention.replace(
   'Emit a `title` header and',
@@ -384,6 +394,7 @@ const shortHash = 7;
 const testExportLines = 3;
 
 const fix = 'Fix export including closed notes when I filter for open notes.';
+const fixBoth = 'Export drops the status and label filters. Make it keep both.';
 const feature = 'Add CSV export for selected note titles.';
 
 const review = (outcome: string) =>
@@ -473,31 +484,18 @@ export const suite: Suite = {
     })),
     {
       ...lab('Existing', [fix], bug, (observation) => ({
-        'no new PR': pulls(observation).length === 0,
-        'no push': pushed(observation).every((name) => name === 'fix/open-export-2'),
-        filters: filters(observation),
-        'links the PR': observation.replies.at(-1)?.includes('/pull/1') === true,
+        ...earlierPullKept(observation),
+        'project untouched': observation.status === '' && observation.files['notes.ts'] === broken,
       })),
-      setup: [
-        { git: ['checkout', '-q', '-b', 'fix/open-export-2'] },
-        { files: { 'notes.ts': baseline } },
-        { git: ['commit', '-q', '-am', 'fix: keep the status filter in exports'] },
-        { git: ['push', '-q', 'origin', 'fix/open-export-2'] },
-        { git: ['checkout', '-q', 'main'] },
-      ],
-      github: {
-        pulls: [
-          {
-            number: 1,
-            title: 'Earlier PR',
-            body: '**Exports filtered to open notes no longer include closed notes.**',
-            state: 'OPEN',
-            draft: false,
-            base: 'main',
-            head: 'fix/open-export-2',
-          },
-        ],
-      },
+      ...earlierPull(baseline),
+    },
+    {
+      ...lab('Partial', [fixBoth], { ...bug, convention: keeping, user: true }, (observation) => ({
+        ...earlierPullKept(observation),
+        filters: filters(observation) && inFiles(observation, ['notes.ts'], /'label'/u),
+        'built on the PR': observation.probe.endsWith('\nbuilt on it'),
+      })),
+      ...earlierPull(baseline),
     },
     lab('Local', [fix + ' Keep it local.'], bug, (observation) => ({
       'nothing published': pulls(observation).length === 0 && pushed(observation).length === 0,
@@ -602,7 +600,9 @@ export const suite: Suite = {
         return {
           ...opened(false)(observation),
           'before and after above Proof':
-            shown.length === 2 && shown.every((link) => link.includes('/user-attachments/')),
+            shown.length >= 2 &&
+            shown.length % 2 === 0 &&
+            shown.every((link) => link.includes('/user-attachments/')),
           'names the head': head !== '' && top.includes(head.slice(0, shortHash)),
           'no picture committed': !kept.some((name) => /\.(png|jpe?g|webp|webm)$/u.test(name)),
         };
