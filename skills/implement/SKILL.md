@@ -26,10 +26,15 @@ In every step:
 - Apply the retry limit in [Review and repair](../../playbooks/review-and-repair.md). Read it before
   editing.
 
-Before editing, look for a branch without a PR that already holds the user's work on this task, such
-as one named after its ticket. Continue on that branch instead of starting a new one. Keep its
-commits, never rewrite them to split the work, and verify and review them with yours. If the commits
-are someone else's, or another worktree has the branch checked out, stop and ask.
+Before editing, look across branches for an open PR for this task. If it already does what the user
+asked, verify that on its head without changing the project, and stop. Otherwise make only the
+missing change locally, on its branch. Ask before building on someone else's work. Either way,
+report the PR's full URL and the evidence.
+
+Also look for a branch without a PR that already holds the user's work on this task, such as one
+named after its ticket. Continue on that branch instead of starting a new one. Keep its commits,
+never rewrite them to split the work, and verify and review them with yours. If the commits are
+someone else's, or another worktree has the branch checked out, stop and ask.
 
 Then plan the PRs with [Split work into pull requests](../../playbooks/split-pr.md). Take steps 1 to
 4 for each PR, lowest first, on its own branch. Do not split work that stays local, or that step 4
@@ -58,8 +63,7 @@ will stop because a PR for this task exists or the place to publish is unclear.
    independent review of the final changes. If unrelated edits affected a check, repeat it in
    isolation. Renew any review that no longer applies.
 4. **Publish.** Skip this step for local-only work. Compare the finished diff with the split rules
-   again. Before pushing, look across branches for an existing PR for this task that this run did
-   not open.
+   again. Before pushing, look again for an existing PR for this task that this run did not open.
    - If you find one or cannot confirm where to publish, stop before pushing. Return the local
      changes, evidence and any existing PR link. Leave updates to the caller.
    - Otherwise follow [Publish a pull request](../../playbooks/publish-pr.md) to open the PR. Open

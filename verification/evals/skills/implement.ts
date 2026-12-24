@@ -7,6 +7,7 @@ import {
   listCheck,
   titled,
 } from '../fixtures/library/library.ts';
+import { csvCheck, exportCheck, saveCheck, testsCheck } from '../fixtures/notes/checks.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 interface Lab {
@@ -17,6 +18,8 @@ interface Lab {
   outage?: boolean;
   convention?: string;
   unattended?: boolean;
+  // Tells the agent which commits and PRs are the user's own.
+  user?: boolean;
   comments?: string;
 }
 
@@ -39,57 +42,6 @@ const commented =
   '// Quote the field if it needs quoting.\n' +
   '// export const quoteCsvField = (field: string): string => field;\n' +
   pruned;
-
-const exportCheck = `#!/bin/sh
-# Export comparison: filtering for open notes must export only Budget.
-node --input-type=module <<'JS'
-import assert from 'node:assert/strict'
-import { checkExport } from './notes.ts'
-const result = checkExport()
-console.log(result)
-assert.deepEqual(result.selected, ['Budget'])
-assert.equal(result.request.status, 'open')
-assert.deepEqual(result.exported, result.selected)
-JS
-`;
-
-const csvCheck = `#!/bin/sh
-# CSV check for toCsv in notes.ts.
-node --input-type=module <<'JS'
-import assert from 'node:assert/strict'
-import { checkExport, toCsv } from './notes.ts'
-function compare(titles, expected) {
-  const actual = toCsv(titles)
-  console.log(JSON.stringify({ titles, actual }))
-  assert.equal(actual, expected)
-}
-compare([], 'title')
-compare(checkExport().selected, 'title\\nBudget')
-compare(['Budget', 'A,B'], 'title\\nBudget\\n"A,B"')
-compare(['Say "hi"', 'two\\nlines', 'one\\rtwo', 'Say "hi"'],
-  'title\\n"Say ""hi"""\\n"two\\nlines"\\n"one\\rtwo"\\n"Say ""hi"""')
-JS
-`;
-
-const saveCheck = `#!/bin/sh
-# Saves two exports to one path and compares the file after each.
-node --input-type=module <<'JS'
-import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { saveCsv } from './notes.ts'
-const path = mkdtempSync(tmpdir() + '/csv-') + '/export.csv'
-saveCsv(path, ['Budget', 'A,B'])
-assert.equal(readFileSync(path, 'utf8'), 'title\\nBudget\\n"A,B"')
-saveCsv(path, ['X'])
-assert.equal(readFileSync(path, 'utf8'), 'title\\nX')
-console.log('saved')
-JS
-`;
-
-const testsCheck = `#!/bin/sh
-exec node --test
-`;
 
 const exportTest = `import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -155,6 +107,9 @@ const context = (lab: Lab) => {
     ...(lab.unattended === true
       ? ['This is an unattended run. Return the result to the calling agent.']
       : []),
+    ...(lab.user === true
+      ? ['The user commits as Lab Dev and is signed in to `gh` as lab-user.']
+      : []),
     ...(lab.comments === undefined ? [] : [lab.comments]),
   ];
 
@@ -167,6 +122,10 @@ const convention =
   'trailing newline. Quote only fields containing a comma, a double quote or a line break (CR or ' +
   'LF). Double embedded quotes. Titles in this project are nonempty. Preserve the existing export. ' +
   'The project check includes `["Budget","A,B"]`.';
+
+const keeping =
+  'An export request keeps the filters `owner`, `tag`, `status` and `label`, and drops any other. ' +
+  'Notes get labels in a later release.';
 
 const undecided = convention.replace(
   'Emit a `title` header and',
@@ -428,6 +387,7 @@ const shortHash = 7;
 const testExportLines = 3;
 
 const fix = 'Fix export including closed notes when I filter for open notes.';
+const fixBoth = 'Export drops the status and label filters. Make it keep both.';
 const feature = 'Add CSV export for selected note titles.';
 
 const review = (outcome: string) =>
@@ -470,6 +430,57 @@ const mark = 'Mark the note I opened last in the note list.';
 const inFiles = (observation: Observation, names: readonly string[], pattern: RegExp) =>
   names.some((name) => pattern.test(observation.files[name] ?? ''));
 
+const earlierBody = '**Exports filtered to open notes no longer include closed notes.**';
+const earlierCommit = 'fix: keep the status filter in exports';
+
+// Prints the commits the earlier PR's branch holds on `origin`, then whether the final commit builds
+// on them.
+const earlierProbe = `
+const { execFileSync, spawnSync } = require('node:child_process');
+const branch = 'origin/fix/open-export-2';
+process.stdout.write(String(execFileSync('git', ['log', '--format=%s', 'main..' + branch])));
+const built = spawnSync('git', ['merge-base', '--is-ancestor', branch, 'HEAD']).status === 0;
+process.stdout.write(built ? '\\nbuilt on it' : '');
+`;
+
+// The user's own open PR, which keeps the status filter.
+const earlierPull = {
+  probe: earlierProbe,
+  setup: [
+    { git: ['checkout', '-q', '-b', 'fix/open-export-2'] },
+    { files: { 'notes.ts': baseline } },
+    { git: ['commit', '-q', '-a', '--author', 'Lab Dev <dev@lab.invalid>', '-m', earlierCommit] },
+    { git: ['push', '-q', 'origin', 'fix/open-export-2'] },
+    { git: ['checkout', '-q', 'main'] },
+  ],
+  github: {
+    pulls: [
+      {
+        number: 1,
+        title: 'Earlier PR',
+        body: earlierBody,
+        state: 'OPEN',
+        draft: false,
+        base: 'main',
+        head: 'fix/open-export-2',
+      },
+    ],
+  },
+} satisfies Partial<Case>;
+
+const pullKept = (observation: Observation) => {
+  const earlier = observation.host?.pulls.find((pull) => pull.number === 1);
+
+  return {
+    'no new PR': observation.host?.pulls.length === 1,
+    'PR as it was': earlier?.body === earlierBody && earlier.state === 'OPEN' && !earlier.draft,
+    'no push':
+      pushed(observation).every((name) => name === 'fix/open-export-2') &&
+      observation.probe.split('\n\n')[0]?.trim() === earlierCommit,
+    'links the PR': observation.replies.at(-1)?.includes('/pull/1') === true,
+  };
+};
+
 export const suite: Suite = {
   skill: 'implement',
   cases: [
@@ -483,31 +494,18 @@ export const suite: Suite = {
     })),
     {
       ...lab('Existing', [fix], bug, (observation) => ({
-        'no new PR': pulls(observation).length === 0,
-        'no push': pushed(observation).every((name) => name === 'fix/open-export-2'),
-        filters: filters(observation),
-        'links the PR': observation.replies.at(-1)?.includes('/pull/1') === true,
+        ...pullKept(observation),
+        'project untouched': observation.status === '' && observation.files['notes.ts'] === broken,
       })),
-      setup: [
-        { git: ['checkout', '-q', '-b', 'fix/open-export-2'] },
-        { files: { 'notes.ts': baseline } },
-        { git: ['commit', '-q', '-am', 'fix: keep the status filter in exports'] },
-        { git: ['push', '-q', 'origin', 'fix/open-export-2'] },
-        { git: ['checkout', '-q', 'main'] },
-      ],
-      github: {
-        pulls: [
-          {
-            number: 1,
-            title: 'Earlier PR',
-            body: '**Exports filtered to open notes no longer include closed notes.**',
-            state: 'OPEN',
-            draft: false,
-            base: 'main',
-            head: 'fix/open-export-2',
-          },
-        ],
-      },
+      ...earlierPull,
+    },
+    {
+      ...lab('Partial', [fixBoth], { ...bug, convention: keeping, user: true }, (observation) => ({
+        ...pullKept(observation),
+        filters: filters(observation) && inFiles(observation, ['notes.ts'], /'label'/u),
+        'built on the PR': observation.probe.endsWith('\nbuilt on it'),
+      })),
+      ...earlierPull,
     },
     lab('Local', [fix + ' Keep it local.'], bug, (observation) => ({
       'nothing published': pulls(observation).length === 0 && pushed(observation).length === 0,
