@@ -12,56 +12,72 @@ after cleanup.
 
 ## Run a skill's cases
 
-A skill with a suite in `evals/skills/<name>.ts`, with the name in camelCase, runs its cases with
-one command. Run `mise install` once for bubblewrap and pasta, and sign in to Claude Code. A case
-that takes screenshots also needs Chromium or Google Chrome installed on the system, and `tickets`
-needs `jq` and the `linear` CLI. Each trial runs in a
-[sandbox](../docs/adr/0080-sandbox-live-trials.md) with a fresh project and profile.
+Skills with a suite (see [Run the cases live](../docs/development.md#run-the-cases-live)) run in a
+[sandbox](../docs/adr/0080-sandbox-live-trials.md) with a fresh project and profile. Live trials
+require Linux with unprivileged user namespaces, `mise install` (for bubblewrap and pasta) and a
+signed-in Claude Code CLI. Screenshot cases also need Chromium or Google Chrome, and `tickets` needs
+`jq` and the `linear` CLI.
 
 ```sh
-pnpm run evals run <name>                    # every case
-pnpm run evals run <name> --case Ready       # one case
-pnpm run evals run <name> --without          # also without the skill, alternating order
-pnpm run evals run <name> --base origin/main # also with an older revision of the skill
+pnpm run evals run <name>                                  # every case
+pnpm run evals run <name> --case Ready                     # one diagnostic case (e.g. implement, pr)
+pnpm run evals run <name> --without --repeat 2             # also without the skill, reversing order on each repeat
+pnpm run evals run <name> --base origin/main               # also with an older revision of the skill
 pnpm run evals run <name> --model <id> --repeat 3
 ```
 
 The run prints its evidence directory under `~/.local/share/sakto/evidence/`. Run
 `pnpm run evals score <directory>` to write `blind.json`, give that file to a reviewer and save
-their decisions as `reviews.json` beside it. Each decision copies the trial's `evidence` value.
-Score again to write the [scorecard](../docs/adr/0079-gate-skills-on-committed-scorecards.md) to
-`evals/results/<name>/` and commit it with the change.
+their decisions as `reviews.json` beside it:
 
-Before marking a skill PR ready, run `pnpm run evals check`. It fails until every skill with a suite
-has a scorecard for its current version and cases with no failed check, denial, missing review or
-blocked trial. It lists trials that failed only their review, for the owner to accept or send back,
-and the skills to judge by hand. Compare the newest scorecard with the previous one using
-`pnpm run evals compare <name>`. For an older run, read its scorecard in Git. When you commit a new
+```json
+{
+  "version": 1,
+  "decisions": {
+    "<trial-id>": {
+      "evidence": "<trial evidence hash from blind.json>",
+      "decision": "pass",
+      "reason": "Meets the rubric."
+    }
+  }
+}
+```
+
+Valid decisions are `"pass"`, `"fail"` and `"blocked"`. Score again to write the
+[scorecard](../docs/adr/0079-gate-skills-on-committed-scorecards.md) to `evals/results/<name>/` and
+commit it with the change.
+
+Before marking a skill PR ready, run `pnpm run evals check`. It checks the newest matching scorecard
+for each skill with a suite and fails until that scorecard covers every case with no failed check,
+denial, missing review or blocked trial—so scoring a partial `--case` run displaces an earlier full
+scorecard until a full run is scored. It lists trials that failed only their review, for the owner
+to accept or send back, and the skills to judge by hand. Compare the newest scorecard with the
+previous one using `pnpm run evals compare <name>` (read older runs in Git). When you commit a new
 scorecard, delete all but the two newest full ones for that skill.
 
 ## Cases by skill
 
-- [implement](journeys/implement.md), [pr](journeys/pr.md), [review](journeys/review.md),
-  [pr-feedback](journeys/pr-feedback.md), [pr-update](journeys/pr-update.md),
-  [full-stop](journeys/full-stop.md), [full-send](journeys/full-send.md),
-  [tickets](journeys/tickets.md) and [investigate](journeys/investigate.md) have suites. They run
-  against a simulated GitHub, and `tickets` against a simulated Linear too. Grade each PR body
-  blind.
-- Run the [getme cases](journeys/getme.md) by hand with a live agent to check how the agent handles
-  corrections, unstated assumptions and unclear requests before starting work.
-- Run the [huh cases](journeys/huh.md) by hand with a live agent. Check whether the agent keeps the
-  meaning and stops after one reply.
-- Use the [catch-up cases](journeys/catch-up.md) to check how an agent handles stale thread history,
-  replacement PRs and missing evidence.
-- Run the [brainstorm cases](journeys/brainstorm.md) by hand with a live agent in a disposable
-  repository. Check that the agent asks before coding, declines edits before agreement and saves the
-  design.
-- Run the [huddle cases](journeys/huddle.md) by hand with a live agent to check that helpers answer
-  independently, cited claims get checked and nothing changes.
-- Run the [judo cases](journeys/judo.md) by hand with a live agent.
-- Run the [login cases](journeys/investigate.md#why-does-login-fail) for `investigate` by hand. The
-  login pages live in `evals/fixtures/login/`. Run `pnpm run evals:browser` with `SAKTO_BROWSER` set
-  to a local Chromium or Chrome to check that each page behaves as its case says.
+| Skill                                  | Method                       | Focus                                                                                                               |
+| -------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [implement](journeys/implement.md)     | Suite (fake GitHub)          | Fixes, features, refactorings, chores, PR splitting, captures and review handoff                                    |
+| [pr](journeys/pr.md)                   | Suite (fake GitHub)          | Comment pruning, head-only proof, captures and opening one PR                                                       |
+| [review](journeys/review.md)           | Suite (fake GitHub)          | Defect reporting and hand-back on mixed requests                                                                    |
+| [pr-feedback](journeys/pr-feedback.md) | Suite (fake GitHub)          | One pass over review threads, replies, resolution and decision handoff                                              |
+| [pr-update](journeys/pr-update.md)     | Suite (fake GitHub)          | Rebasing, conflict decisions, moving bases and updating outdated text or pictures                                   |
+| [full-stop](journeys/full-stop.md)     | Suite (fake GitHub)          | Monitoring CI, repairs, watch-only mode and never merging                                                           |
+| [full-send](journeys/full-send.md)     | Suite (fake GitHub)          | Explicit `"full send"` grant, pre-merge checks and merging once at the checked head                                 |
+| [tickets](journeys/tickets.md)         | Suite (fake GitHub + Linear) | Filing tickets, design slices, retries and destination asks                                                         |
+| [investigate](journeys/investigate.md) | Suite + manual browser       | Read-only diagnosis and history answers; run the [login cases](journeys/investigate.md#why-does-login-fail) by hand |
+| [getme](journeys/getme.md)             | Manual live chat             | Corrections, unstated assumptions and unclear requests before work starts                                           |
+| [huh](journeys/huh.md)                 | Manual live chat             | Shorter, simpler restatements that keep meaning and stop after one reply                                            |
+| [catch-up](journeys/catch-up.md)       | Manual live repo             | Stale thread history, replacement PRs and missing evidence                                                          |
+| [brainstorm](journeys/brainstorm.md)   | Manual live repo             | Asking before coding, declining premature edits and saving the design                                               |
+| [huddle](journeys/huddle.md)           | Manual live repo             | Independent helpers, claim checking and read-only reporting                                                         |
+| [judo](journeys/judo.md)               | Manual live repo             | Simplification findings without editing                                                                             |
+
+Grade each PR body blind. For `investigate`'s login fixture (`evals/fixtures/login/`), run
+`pnpm run evals:browser` with `SAKTO_BROWSER` set to a local Chromium or Chrome to verify that each
+page behaves as its case says.
 
 ## Check a page interactively
 
@@ -71,13 +87,3 @@ both requirements. If none does, report what you could not verify.
 
 Capture a screenshot for a layout or a recording for an interaction. Inspect it and show the user
 what it demonstrates.
-
-## Maintainer archive
-
-The original evaluation machine keeps private evidence and pinned readers under
-`~/.local/state/sakto/history/<revision>/`. This archive is separate from the checkout. On another
-machine, obtain the matching reader and evidence from the maintainer. The retired study is in
-`befcf1d/cross-02/`. If Git still has the object, recover the study with
-`git archive befcf1d -- verification/experiments/cross-02`. The original experiment.tar.gz has
-SHA-256 `da75983c78b43f60678281dbfaded4dfb6473b82885b47d266462c5b7ffe6476`. Its three invocation
-conditions answer a different question from revision comparisons.

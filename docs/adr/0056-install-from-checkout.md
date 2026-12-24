@@ -25,9 +25,9 @@ Pulling `main` keeps every folder in step with it. A new skill whose name anothe
 already uses is skipped and reported. A removed skill disappears on the next pull. A checkout with
 no skills, or where an installed skill's folder lacks its entry, stops the run instead. Edits to its
 files stop the run before anything changes, as do other [conflicts](./0058-protect-user-files.md).
-Files the user added to a skill folder stay. A folder cannot hold only some skills. A checkout older
-than the manifest it finds stops before writing. Each machine updates when its checkout pulls
-`main`. A rebase pull does not run the hook.
+Files the user added to a skill folder stay. A folder cannot hold only some skills. An installer
+that only understands an older manifest format stops before writing. Each machine updates when its
+checkout pulls `main`. A rebase pull does not run the hook.
 
 ## Alternatives considered
 

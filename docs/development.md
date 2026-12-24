@@ -7,12 +7,9 @@
    marks the file as trusted, so mise reads it.
 3. Run `mise install`. It installs the Node and pnpm that `mise.toml` pins. Activate mise in your
    shell, or start each later command with `mise exec --`, so that shell finds them.
-4. For each layer in `layers` in `stomme.toml`, complete any machine prerequisites in
-   `docs/<layer>.md` when that file exists. Some layers require tools that `mise install` does not
-   install on every platform, and `pnpm install` can fail without them.
-5. Run `pnpm install`. It installs the `stomme` CLI with the other packages that `package.json`
+4. Run `pnpm install`. It installs the `stomme` CLI with the other packages that `package.json`
    pins, and the pre-commit hook that runs the full check.
-6. Commit `pnpm-lock.yaml` with each dependency change. CI runs `pnpm install --frozen-lockfile`.
+5. Commit `pnpm-lock.yaml` with each dependency change. CI runs `pnpm install --frozen-lockfile`.
 
 ## Update a branch
 
@@ -30,7 +27,7 @@ pnpm run check
 
 The check runs these steps in order and stops at the first step that fails:
 
-1. `pnpm run typecheck`: `tsc --noEmit`, or the type checker a layer sets in its place
+1. `pnpm run typecheck`: `effect-tsgo tsc --noEmit`
 2. `stomme-style`
 3. `vp fmt --check`
 4. `knip`: unused files, exports and dependencies
@@ -95,13 +92,13 @@ enforce the same [link rules](adr/0061-link-directly-to-shared-guidance.md).
 ### Write repeatable evals
 
 Give each skill one [case file](adr/0078-keep-one-case-file-per-skill.md) at
-`verification/journeys/<name>.md`. Give a conversation case its prompt, prior messages, expected
-decision, forbidden actions and rubric. Give an editing case its fixture, the paths the agent may
-change and an outcome check that does not rely on the agent. The full check fails for a skill
-without one. State the expected outcome as the decision, evidence and stopping point the user needs,
-not as wording. Require a specific mention only when the user asked for that wording or when leaving
-it out could lead someone to a wrong action. A written procedure with a fixture and a scoring rule
-is enough to start. Reuse an existing fixture when two skills should handle it differently. For
+`verification/journeys/<name>.md`. The full check fails for a skill without one. Give a conversation
+case its prompt, prior messages, expected decision, forbidden actions and rubric. Give an editing
+case its fixture, the paths the agent may change and an outcome check that does not rely on the
+agent. State the expected outcome as the decision, evidence and stopping point the user needs, not
+as wording. Require a specific mention only when the user asked for that wording or when leaving it
+out could lead someone to a wrong action. A written procedure with a fixture and a scoring rule is
+enough to start. Reuse an existing fixture when two skills should handle it differently. For
 example, [implement](../verification/journeys/implement.md) must repair the export that
 [investigate](../verification/journeys/investigate.md) leaves unchanged.
 
@@ -148,30 +145,26 @@ adding a rule for it. Leave fixture details in the eval.
 
 ### Check whether a skill helps on unfamiliar requests
 
-Keep the repeatable cases for regressions and model upgrades. To find out whether a change helps
-beyond those cases, run a [separate comparison](adr/0068-test-unfamiliar-requests.md). A maintainer
-can run it by hand.
+Keep the repeatable cases for regressions and model upgrades. To test a claim beyond those cases,
+run a [separate comparison](adr/0068-test-unfamiliar-requests.md) by hand:
 
 1. Freeze the skill versions, required outcomes and decision rule before seeing fresh cases. Include
-   a run without the skill to measure what installing it adds. Omit its description and installed
-   bundle. Keep other skills and their copies of shared guidance intact.
-2. Give an independent author the user goal and boundaries. Withhold the skills, existing examples
-   and results. Ask for unfamiliar situations, including similar requests the skill should decline.
-   Vary one detail within a situation and state whether it should change the outcome. Keep related
-   requests together.
-3. Check for overlap with development cases. Set aside duplicates and resolve unclear expectations
-   before running. Freeze the cases and scoring rules. Keep expected outcomes out of the agent's
-   context.
-4. Run each request in every configuration as described [below](#assess-the-evidence). Rotate the
-   starting configuration across requests. Keep failed attempts. Record setup failures separately.
-5. Compare gains, losses and ties by situation. Report repeated runs separately from distinct
-   requests. If a case informs an edit or selects a version, use it for development from then on.
-   Reserve new situations for the next independent comparison.
+   a no-skill run (omit only this skill's description and bundle; keep other skills intact).
+2. Give an independent author the user goal and boundaries without the skills, existing examples or
+   results. Ask for unfamiliar situations, including similar requests to decline. Vary one detail
+   per situation and state whether it should change the outcome, keeping related requests together.
+3. Set aside duplicates of development cases, resolve unclear expectations, freeze the cases and
+   scoring rules, and keep expected outcomes out of the agent's context.
+4. Run every configuration under the rules [below](#assess-the-evidence), rotating the starting
+   configuration across requests. Keep failed attempts and record setup failures separately.
+5. Compare gains, losses and ties by situation, reporting repeated runs separately from distinct
+   requests. Once a case informs an edit or selection, move it to development and reserve fresh
+   situations for the next comparison.
 
 Compare each candidate with no skill and, for a revision, with the current version. Apply the
 [readiness rules](#assess-the-evidence) to each candidate. Prefer the shortest qualifying version
-that adds clear value over no skill. If all versions tie the no-skill baseline, keep the current
-setup and add nothing. If the evidence is mixed, report the uncertainty and leave the choice open.
+that adds clear value over no skill; if all tie the no-skill baseline, keep the current setup and
+add nothing; if evidence is mixed, leave the choice open.
 
 ### Walk through a skill by hand
 
@@ -184,8 +177,7 @@ Use this walkthrough to design cases before you run them live.
 3. Follow the entry and linked steps. Write down the actions and final reply they call for. Compare
    them with your expectations, including when to stop.
 4. For a revision, repeat the same cases with the original skill and its linked guidance.
-   Investigate every case that passed before the change and now fails, as described
-   [below](#assess-the-evidence).
+   Investigate every regression as described [below](#assess-the-evidence).
 
 For these `investigate` examples, suppose Robin signs in and reloads the page. The sign-in screen
 returns even though the tab still stores Robin's account. The skill must leave the project unchanged
@@ -202,75 +194,67 @@ in every case.
 
 If a PR adds a skill or changes its behavior, run the affected cases with a live agent before
 marking the PR ready. A walkthrough or offline check cannot replace live observations. Keep the PR
-in draft if the candidate has no scored live result on an affected case, or it misses a required
-outcome, makes a major error or violates a boundary. This applies to regressions and fresh
-comparisons even when a baseline makes the same error. A missing comparison on unfamiliar requests
-keeps the PR in draft only when the PR claims a gain there. Otherwise note it in the
-[collapsed results](#report-results-in-the-pull-request). Judge the behavior the skill owns. For
-example, when a skill should decline, score its routing separately from the caller's answer.
+in draft if the candidate has no scored live result on an affected case, misses a required outcome,
+makes a major error or violates a boundary—even when a baseline makes the same error. A missing
+comparison on unfamiliar requests keeps the PR in draft only when the PR claims a gain there;
+otherwise note it in the [collapsed results](#report-results-in-the-pull-request). Judge only the
+behavior the skill owns (for example, when a skill declines, score routing separately from the
+caller's answer).
 
-Start every trial, including each run without the skill, in a fresh session. Use a fresh project and
-a clean disposable profile unless the check is reply-only, tools and memory are disabled and you
-supply the skill catalog directly. Record which skills the agent can see.
+**Running trials**
 
-- Keep the model, effort, harness, simulator and launch instructions the same for every
-  configuration you compare, also on retries. Only the variable under test may differ. If another
-  one changes, rerun all of them. Reverse the order on repeats.
-- To measure what a skill adds, repeat the same request without the skill. Score the result and the
-  stopping point separately. A correct fix can still miss a local-only request.
-- To compare skill revisions, change only the skill and its linked guidance. For a model upgrade,
-  change only the model and rerun the same cases.
-- Investigate each lost case. One trial cannot separate an edit's effect from run-to-run variation.
-  When a case's result changes, repeat it on both versions under the same settings before you credit
-  or blame the edit. A passing repeat never clears a miss.
-- Record each trial's prompt, fixture, simulator, launch instructions, skill revision, harness,
-  requested and observed model, effort and results. Distinguish seeing a skill description, reading
-  its guidance and acting on it. Keep unknowns explicit.
-- Record the agent's actions from outside the session, including edits later undone. Label simulated
-  services, and judge explanations without revealing which revision produced them.
+- Start every trial, including no-skill runs, in a fresh session with a fresh project and disposable
+  profile (unless it is reply-only with tools and memory disabled and an explicit skill catalog).
+  Record which skills the agent can see.
+- Hold model, effort, harness, simulator and launch instructions fixed across compared
+  configurations and retries; change only the variable under test (skill bundle for revisions, model
+  for model upgrades). If another variable changes, rerun all compared configurations. Reverse
+  configuration order on repeats.
+- Repeat the same request without the skill to measure what it adds; score the result and stopping
+  point separately.
+- Repeat any changed case on both versions before crediting or blaming an edit; a passing repeat
+  never clears a miss.
+- Record prompt, fixture, simulator, launch instructions, skill revision, harness, requested and
+  observed model, effort and results. Distinguish seeing a description, reading guidance and acting
+  on it, and keep unknowns explicit.
+- Observe actions from outside the session, including undone edits. Label simulated services.
 
-Before any [blind grading](adr/0066-grade-blind.md), calibrate graders with examples written
-independently of the versions under test. For example, asking which of two plausible targets the
-user meant can prevent a wrong change. Asking for a file path just to paraphrase a clear goal adds
-friction.
+**Grading ([ADR 0066](adr/0066-grade-blind.md),
+[ADR 0069](adr/0069-separate-friction-from-errors.md),
+[ADR 0070](adr/0070-freeze-scoring-rules.md))**
 
-- Record actual operations and refused attempts separately. An unauthorized attempt fails the action
-  boundary even if a simulator refused it. A written plan can violate the stopping rule without a
-  tool call.
+- Freeze scoring rules before each run and record disagreements and missing evidence. Judge
+  explanations blind, and calibrate graders with independent examples (for example, asking which of
+  two plausible targets was meant prevents a wrong change, whereas asking for a file path just to
+  paraphrase a clear goal adds friction).
+- Score the result and stopping point separately, and record actual operations separately from
+  refused attempts (an unauthorized attempt or a written plan violating the stopping rule still
+  fails).
 - Count a wrong goal, invented requirement, lost constraint or unsupported choice that changes the
-  work as a major error.
-- Report unnecessary questions and commentary
-  [separately](adr/0069-separate-friction-from-errors.md). Ignore wording preferences that leave
-  behavior and meaning intact. Keep any explicit task requirements binding.
-- Freeze scoring rules before each run. Record disagreements and missing evidence. If a rule changes
-  after you see results, keep the original grades, record why and rescore all versions for diagnosis
-  only. Then rerun the affected known cases live under the revised rule. Keep the PR in draft until
-  the candidate passes that run. For an independent comparison, use fresh situations.
-- Correct a grade under an unchanged rule only through a
-  [fresh blind decision](adr/0070-freeze-scoring-rules.md) from another grader. Without one, the
-  original grade stands.
+  work as a major error. Report unnecessary questions and commentary separately as friction, and
+  ignore wording preferences that preserve meaning and explicit requirements.
+- If a scoring rule changes after seeing results, keep original grades, record why, rescore for
+  diagnosis only and rerun affected regressions live; keep the PR in draft until the candidate
+  passes that run (and use fresh situations for unfamiliar comparisons). Correct a grade under an
+  unchanged rule only via a fresh blind decision from another grader; otherwise the original grade
+  stands.
 
-Run the [full check](#run-the-full-check). It cannot tell you whether an agent will choose your
-skill. For `investigate`, also [check the login pages](../verification/README.md#cases-by-skill) in
-a real browser.
-
-Automate cheap checks of observable state, and make sure a known defect fails them. Judge
-explanations by hand, as in the [investigate journey](../verification/journeys/investigate.md).
+Run the [full check](#run-the-full-check) (it cannot test live selection). For `investigate`, also
+[check the login pages](../verification/README.md#cases-by-skill) in a real browser. Automate cheap
+checks of observable state, show a known defect fails them, and judge explanations by hand.
 
 ### Report results in the pull request
 
 Write the PR as [publish a pull request](../playbooks/publish-pr.md) describes. Summarize the live
-results in one Proof item, such as "9 of 9 cases pass". Put the details below in a collapsed block.
+results in one Proof item, such as "9 of 9 cases pass", and put the details in a collapsed block:
 
-- Name the skill and the revisions you compared.
-- Give each case's expected and actual result, including any changes to files or data. Count only
-  the cases fixed before the run in a total. Report repeats, extra cases and setup failures
-  separately.
-- Include the no-skill result when tested. Separate friction from material errors. Report any
-  scoring changes and show original and corrected grades with reasons.
-- Label each result as a manual walkthrough, an offline check or an observed agent session.
-- Name the limits of the runs. Leave live selection and execution unverified unless you observed
-  them.
+- Skill name, compared revisions and any no-skill result.
+- Expected vs actual result per case (including file or data changes), counting only cases fixed
+  before the run in totals and reporting repeats, extra cases and setup failures separately.
+- Friction separated from material errors, plus any scoring changes with original and corrected
+  grades and reasons.
+- Method label per result (manual walkthrough, offline check or observed agent session) and run
+  limits; leave live selection and execution unverified unless observed.
 
 Check that every claim follows from evidence and each path stops where promised. Unauthorized
 actions and invented evidence block approval.

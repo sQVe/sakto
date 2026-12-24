@@ -17,7 +17,8 @@ the skill and its caller share one session, the return ends the skill's work, no
 agent then chooses the right skill or answers directly
 ([ADR 0004](./0004-choose-a-skill-by-outcome.md)), within the original request's scope
 ([ADR 0021](./0021-scope-delivery-to-the-request.md)). A turn ends early only when a person is
-needed, for example to name a missing reference.
+needed, for example to name a missing reference. If a live run shows a skill ending the turn on a
+hand-back, state this clarification in that skill instead of repeating it everywhere.
 
 ## Consequences
 

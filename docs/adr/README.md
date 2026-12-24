@@ -1,7 +1,8 @@
 # Architecture decision records
 
 Each ADR records one decision and why it matters. Write a record only for a choice with a lasting
-reason and a credible alternative. Keep procedures in skills and playbooks.
+reason and a credible alternative. Keep procedures in skills and playbooks. Shared project rules
+(including verification fundamentals) live in the [shared ADRs](../stomme/shared/adr/README.md).
 
 ## Index
 
@@ -11,13 +12,13 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 - [0002: Discover skills by description](./0002-discover-skills-by-description.md)
 - [0003: Load guidance by task](./0003-load-guidance-by-task.md)
 - [0004: Choose a skill by the requested outcome](./0004-choose-a-skill-by-outcome.md)
-- [0055: Keep one source for each piece of guidance](./0055-organize-guidance-by-role.md)
+- [0055: Keep shared playbooks at the repository root](./0055-organize-guidance-by-role.md)
 
 ### Harnesses and orchestration
 
 - [0006: Keep skills independent of the harness](./0006-harness-neutral-skills.md)
 - [0062: Align harness setup for shared skills](./0062-align-harness-setup.md)
-- [0007: Include built-in support for T3 Code](./0007-support-t3-code.md)
+- [0007: Prefer T3 Code capabilities when available](./0007-support-t3-code.md)
 - [0008: Leave orchestration to the harness or orchestrator](./0008-delegate-orchestration.md)
 - [0052: Leave personal preferences to the user](./0052-personal-preferences.md)
 
@@ -29,11 +30,8 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 
 ### Verification
 
-- [0011: Keep verification guidance in the project](./0011-project-owned-verification.md)
 - [0012: Define observable success before implementation](./0012-define-observable-success.md)
-- [0013: Group journeys and laws under `verification/`](./0013-verification-layout.md)
-- [0014: Describe a journey as a repeatable user scenario](./0014-repeatable-journeys.md)
-- [0015: Reserve changes to laws for the owner](./0015-owner-controlled-laws.md)
+- [0013: Group skill evaluations under `verification/evals/`](./0013-verification-layout.md)
 
 ### Installation
 
@@ -77,7 +75,6 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 
 ### Evidence and review
 
-- [0031: Use six complementary forms of verification](./0031-six-forms-of-verification.md)
 - [0032: Match proof to the promised outcome](./0032-match-proof-to-the-outcome.md)
 - [0033: Present visual evidence to the user](./0033-present-visual-evidence.md)
 - [0034: Review changes that can affect behavior](./0034-review-behavior-changes.md)
@@ -103,12 +100,8 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 
 ### Choosing checks
 
-- [0037: Separate what to prove from how to check it](./0037-separate-promises-from-checks.md)
-- [0038: Keep the cheapest reliable check for each failure](./0038-choose-the-cheapest-reliable-check.md)
 - [0039: Extract a driver when setup or interaction repeats](./0039-reuse-application-drivers.md)
 - [0040: Select expensive checks by affected behavior](./0040-select-expensive-checks.md)
-- [0041: Show that important checks detect violations](./0041-show-checks-can-fail.md)
-- [0042: Reserve formal verification for hard-to-test guarantees](./0042-target-formal-verification.md)
 
 ### Verification setup and maintenance
 
@@ -125,10 +118,9 @@ reason and a credible alternative. Keep procedures in skills and playbooks.
 These are topics for discussion. Remove each question when settled and record the decision above if
 it has a lasting tradeoff.
 
-The first CLI trials used disposable skills on one host. Live trials now run the real skills in a
-sandbox, against a disposable repository and a simulated GitHub
-([ADR 0080](./0080-sandbox-live-trials.md)). The runner supports Claude Code only. Committed results
-cover only `implement` and `pr`, on Claude Code, with the skill loaded. Pi was unavailable.
+Live trials run the real skills in a sandbox against a disposable repository and simulated hosts
+([ADR 0080](./0080-sandbox-live-trials.md)). The runner supports Claude Code only; see
+[Cases by skill](../../verification/README.md#cases-by-skill) for current suite coverage.
 
 - **Routing.** In T3 Code, do real skills need a routing hint? Compare runs with and without a hint,
   including after compaction. Add a case where the user asks what "full send" means.
@@ -141,23 +133,24 @@ cover only `implement` and `pr`, on Claude Code, with the skill loaded. Pi was u
   unnecessary additions while preserving the required behavior? The
   [simplicity cases](../../verification/journeys/implement.md#keep-the-change-simple) pass with the
   guidance loaded, but no recorded run compares them without it.
-- **Hand-backs.** How should agents learn that a hand-back ends the skill's work, not the turn
-  ([ADR 0020](./0020-return-control-to-the-calling-skill.md)), when ADRs aren't installed with the
-  skills?
 
 ## Maintaining the records
 
-1. Copy the [ADR template](./TEMPLATE.md) to `NNNN-short-name.md` using the next unused number.
-2. Fill in the record and add a link above with the same number and title. Merging the change
-   accepts the record.
-3. Edit details in place when they change. If the choice reverses, write a new record that stands on
-   its own. Move the old entry to Retired and remove its file. Record the last commit that still
-   contains it.
+Copy the [ADR template](./TEMPLATE.md) and follow
+[the documentation guide](../stomme/shared/documentation.md#keeping-adrs-current).
 
 ## Retired
 
-| ADR  | Title                                                | Replaced by                                        | Last commit |
-| ---- | ---------------------------------------------------- | -------------------------------------------------- | ----------- |
-| 0005 | Share principles when decisions must stay consistent | [0055](./0055-organize-guidance-by-role.md)        | 2da4fed     |
-| 0029 | Link principles where they apply                     | [0055](./0055-organize-guidance-by-role.md)        | 2da4fed     |
-| 0057 | Install self-contained skills                        | [0061](./0061-link-directly-to-shared-guidance.md) | 8375a57     |
+| ADR  | Title                                                   | Replaced by                                                                                 | Last commit |
+| ---- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------- |
+| 0005 | Share principles when decisions must stay consistent    | [0025](./0025-keep-task-steps-in-playbooks.md), [0055](./0055-organize-guidance-by-role.md) | 2da4fed     |
+| 0011 | Keep verification guidance in the project               | [Shared 0048](../stomme/shared/adr/0048-project-owned-verification.md)                      | f581eee     |
+| 0014 | Describe a journey as a repeatable user scenario        | [Shared 0050](../stomme/shared/adr/0050-repeatable-journeys.md)                             | f581eee     |
+| 0015 | Reserve changes to laws for the owner                   | [Shared 0051](../stomme/shared/adr/0051-owner-approved-laws.md)                             | f581eee     |
+| 0029 | Link principles where they apply                        | [0025](./0025-keep-task-steps-in-playbooks.md)                                              | 2da4fed     |
+| 0031 | Use six complementary forms of verification             | [Shared 0053](../stomme/shared/adr/0053-forms-of-verification.md)                           | f581eee     |
+| 0037 | Separate what to prove from how to check it             | [Shared 0054](../stomme/shared/adr/0054-promise-before-check.md)                            | f581eee     |
+| 0038 | Keep the cheapest reliable check for each failure       | [Shared 0055](../stomme/shared/adr/0055-cheapest-reliable-check.md)                         | f581eee     |
+| 0041 | Show that important checks detect violations            | [Shared 0056](../stomme/shared/adr/0056-show-checks-can-fail.md)                            | f581eee     |
+| 0042 | Reserve formal verification for hard-to-test guarantees | [Shared 0057](../stomme/shared/adr/0057-targeted-formal-verification.md)                    | f581eee     |
+| 0057 | Install self-contained skills                           | [0061](./0061-link-directly-to-shared-guidance.md)                                          | 8375a57     |
