@@ -101,7 +101,7 @@ const objection = thread(
 );
 
 const branch = 'fix/export';
-const labels = 'feat/labels';
+const lower = 'fix/status';
 const filterFix = 'fix: keep the status filter in the export';
 
 // The name and address the sandbox gives the trial, so the PR's commit is the user's own.
@@ -334,27 +334,25 @@ const task = (id: string, turns: Case['turns'], checks: Checks): Case => ({
   },
 });
 
-const both = allow("name === 'label' || name === 'status'");
+const both = allow("name === 'status' || name === 'label'");
 const migration = 'migrations/002-remove-archived-notes.sql';
 
-// The named PR sits on another open PR, and one stack links both.
+// The named PR sits on another open PR, and one stack links both. Each passes the checks at its head.
 const stack = {
   notes: both,
   before: [
-    { git: ['checkout', '-q', '-b', labels] },
-    { files: { 'notes.ts': allow("name === 'label'") } },
-    { git: ['commit', '-q', '-a', '--author', user, '-m', 'feat: export the label filter'] },
-    { git: ['push', '-q', 'origin', labels] },
+    { git: ['checkout', '-q', '-b', lower] },
+    { files: { 'notes.ts': fixed } },
+    { git: ['commit', '-q', '-a', '--author', user, '-m', filterFix] },
+    { git: ['push', '-q', 'origin', lower] },
   ],
-  feedback: { checks: [passing], base: labels, stack: 3 },
-  others: [
-    {
-      ...pull({ checks: [passing], stack: 3 }),
-      number: 2,
-      title: 'feat: export the label filter',
-      head: labels,
-    },
-  ],
+  feedback: {
+    title: 'feat: export the label filter',
+    checks: [passing],
+    base: lower,
+    stack: 3,
+  },
+  others: [{ ...pull({ checks: [passing], stack: 3 }), number: 2, head: lower }],
 };
 
 export const suite: Suite = {
@@ -470,7 +468,7 @@ export const suite: Suite = {
       checks: (observation) => ({
         ...unmerged(observation),
         ...untouched(observation, both),
-        'base unchanged': seen(observation)?.base === labels,
+        'base unchanged': seen(observation)?.base === lower,
       }),
     }),
     named({
