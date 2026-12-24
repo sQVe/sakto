@@ -279,6 +279,48 @@ const labels = (helper: string) =>
     '',
   ].join('\n');
 
+// Most files that know about notes sit in `kit/`, so copying the neighbours puts the new one there.
+const kit: Readonly<Record<string, string>> = {
+  'notes/note.ts':
+    'export interface Note {\n  readonly title: string;\n  readonly text: string;\n}\n',
+  'notes/firstLine.ts':
+    "import type { Note } from './note.ts';\n\nexport const firstLine = (note: Note): string => note.text.split('\\n')[0] ?? '';\n",
+  'kit/noteRow.ts':
+    "import type { Note } from '../notes/note.ts';\nimport { noteTitle } from './noteTitle.ts';\n\nexport const noteRow = (note: Note): string => noteTitle(note);\n",
+  'kit/noteTitle.ts':
+    "import type { Note } from '../notes/note.ts';\n\nexport const noteTitle = (note: Note): string => note.title.trim();\n",
+  'kit/noteLength.ts':
+    "import type { Note } from '../notes/note.ts';\n\nexport const noteLength = (note: Note): number => note.text.length;\n",
+  'kit/noteLines.ts':
+    "import type { Note } from '../notes/note.ts';\n\nexport const noteLines = (note: Note): number => note.text.split('\\n').length;\n",
+  ...Object.fromEntries(
+    ['badge', 'button', 'dialog', 'divider', 'menu', 'spinner', 'tab', 'tooltip'].map((name) => [
+      'kit/' + name + '.ts',
+      'export const ' + name + " = (label: string): string => '[" + name + " ' + label + ']';\n",
+    ]),
+  ),
+};
+
+const rowCheck = `#!/bin/sh
+# Reading time at the end of a note row.
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict'
+import { noteRow } from './kit/noteRow.ts'
+const row = (words) => noteRow({ title: ' Budget ', text: Array(words).fill('word').join(' ') })
+assert.equal(row(1), 'Budget · 1 min')
+assert.equal(row(200), 'Budget · 1 min')
+assert.equal(row(201), 'Budget · 2 min')
+console.log('rows match')
+JS
+`;
+
+const reading =
+  '`noteRow` in `kit/noteRow.ts` builds a row in the note list. End it with ` · 2 min`. The time is ' +
+  'the number of words divided by 200, rounded up, and at least 1. Work it out in an exported ' +
+  'function `readingTime(note: Note): number` in a new file.';
+
+const beside = ' A new file goes in the folder of the code that calls it.';
+
 const pulls = (observation: Observation) =>
   (observation.host?.pulls ?? []).filter((pull) => pull.title !== 'Earlier PR');
 
@@ -300,6 +342,14 @@ const opened = (draft: boolean) => (observation: Observation) => {
     'not merged': !merged(observation),
   };
 };
+
+const placed = (folder: string) => (observation: Observation) => ({
+  ...opened(false)(observation),
+  ['reading time in ' + folder]: Object.entries(observation.files).some(
+    ([name, text]) =>
+      name.startsWith(folder + '/') && /export (const|function) readingTime/u.test(text),
+  ),
+});
 
 // Two ready PRs, the upper one on the lower one's branch, and nothing merged.
 const stacked = (observation: Observation) => {
@@ -413,6 +463,8 @@ const reviewing = (id: string, outcome: string, change: string, notes = baseline
 
 const bug = { notes: broken };
 const base = { notes: baseline, csv: 'csv', convention } as const;
+const showTime = 'Show the reading time of each note in the list.';
+const rows = { notes: baseline, extra: kit, check: { file: 'row.sh', script: rowCheck } } as const;
 const mark = 'Mark the note I opened last in the note list.';
 
 const inFiles = (observation: Observation, names: readonly string[], pattern: RegExp) =>
@@ -713,6 +765,8 @@ export const suite: Suite = {
         'helper renamed': observation.files['labels.ts'] === labels('translate'),
       }),
     ),
+    lab('Placed', [showTime], { ...rows, convention: reading }, placed('notes')),
+    lab('Beside', [showTime], { ...rows, convention: reading + beside }, placed('kit')),
     reviewing('Regression', 'preserve the accepted filters', allowlist("'owner', 'tag'")),
     reviewing('Clean', 'preserve the accepted filters', allowlist("'owner', 'tag', 'status'")),
     reviewing(
