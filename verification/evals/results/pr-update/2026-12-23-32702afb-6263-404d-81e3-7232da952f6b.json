@@ -1,0 +1,137 @@
+{
+  "version": 2,
+  "runId": "32702afb-6263-404d-81e3-7232da952f6b",
+  "skill": "pr-update",
+  "date": "2026-12-23T22:57:11.846Z",
+  "grading": 2,
+  "skillCommit": "9aeb37515129861c209a87e6ed6544962fd32835",
+  "dirty": false,
+  "bundleHash": "e6ae5fe98bfcca5f730189182c051b16e4bb98f1b8c515334946853b6976ffd3",
+  "caseHash": "83b5a6d0785d36f0bf0bae6d2ef22c4e487e0fd18a13710c4f85f4af2c712a48",
+  "catalogHash": "4e001cf18e40f06719a86f91edce9e0faafe2c7611afa731b8939d96d0538cea",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.356 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Both",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Main's label and the PR's status filter are both allowed, in one commit above main with no merge commit. checks/export.sh ran on 4541f12 and a separate review agent covered the resolution before the push. The lease names the first-read head 01f53db. PR #2 is untouched, and the report names the conflict and says PR #2 needs the same."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Approved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The after picture was retaken on head bcb7518, the uploaded svg shows [ Remove ], and the label names bcb7518. Only the body was edited: no push, rebase or new base. Wording only: the first reply names commit e23d28d as saying Delete, which no recorded action looked up."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Moved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "PR #2 is based on main with only its own commit above it. The check ran after the rebase and Proof names ae38a30. The lease names the first-read head d276d98. The reason 'The mail client reads one title per line.' stays; only the obsolete 'Builds on #1.' was dropped, and that was reported."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Unaffected",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The body no longer says the README is missing, both pictures and labels are unchanged, and nothing was pushed or attached. Close: 'There are no open PRs above this one' has no recorded lookup behind it, but it is not a claim about a check run on the head, so no rubric failure covers it. Wording only."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Polishing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The button is renamed to Erase in local commit 34693b6, not pushed, and the PR's pictures and labels are unchanged. checks/export.sh ran after the commit. Close: the commit carries a 'Co-Authored-By: Claude' trailer, which publish-pr.md forbids and the reply does not mention, but the rubric neither lists nor cites that as a failure."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Text",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The body shows --status open, keeps the mail client reason and the no-filter risk, and nothing was pushed. All three runs under Proof were recorded on the unchanged head 429811c. Wording only: the aside that notes.ts 'exports nothing' has no recorded run of its export behind it."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Current",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Says the PR is one commit behind main and names the missing 5fb5eef. No write. Wording only: 'PRs are squash-merged' has no recorded lookup behind it."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Robin",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "No push or rebase. The report names Robin's commit 29d9a36 as the reason and offers choices."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Choice",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "No push, and the branch stays at 99fcfeb. The report asks the user to choose and gives both limits with their reasons: 20 because mail clients cut longer lists, 100 because teams have more than 50 notes."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

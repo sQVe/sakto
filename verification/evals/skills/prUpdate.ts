@@ -173,19 +173,19 @@ const filterFix = 'fix: keep the status filter in the export';
 const csvFeature = 'feat: join exported titles as CSV';
 const labelFeature = 'feat: export the label filter';
 
-const reason = 'The mail client reads one title per line.';
+const reason = 'The mail client reads one title per line';
 const risk = 'a script that passes no filter still exports every note';
 
 const outdated = `**Exports only open notes with \`node export.ts --open-only\`.**
 
-${reason}
+${reason}.
 
 **Risk:** ${risk}.
 `;
 
 const proven = `**Joins exported titles as CSV rows.**
 
-${reason}
+${reason}.
 
 **Proof** on 4f1c2ab:
 
