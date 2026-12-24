@@ -6,7 +6,8 @@
    change is visible and headed for a pull request, commit it on the task's branch and capture the
    result.
 2. **Give one independent reviewer** the [find defects playbook](find-defects.md), intended outcome,
-   finished diff and evidence, and ask for the whole review it describes. Do not narrow it to one
+   finished diff and evidence (the observed failure before the change, when available, and each
+   check's result after it), and ask for the whole review it describes. Do not narrow it to one
    question, such as whether behavior still matches. Skip review only if the entire diff is ordinary
    prose, formatting or purely cosmetic styling. Never skip review for agent instructions. For
    cosmetic styling, show affected controls remain usable.

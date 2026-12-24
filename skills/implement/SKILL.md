@@ -37,8 +37,8 @@ never rewrite them to split the work, and verify and review them with yours. If 
 someone else's, or another worktree has the branch checked out, stop and ask.
 
 Then plan the PRs with [Split work into pull requests](../../playbooks/split-pr.md). Take steps 1 to
-4 for each PR, lowest first, on its own branch. Do not split work that stays local, or that step 4
-will stop because a PR for this task exists or the place to publish is unclear.
+4 for each PR, lowest first, on its own branch. Do not split work that will not be published:
+local-only work, a task that already has a PR, or an unclear place to publish.
 
 1. **Make the change.** Choose by the requested outcome:
    - Restore expected behavior, such as "Fix login" or "Stop exporting closed notes." Follow
@@ -76,5 +76,5 @@ will stop because a PR for this task exists or the place to publish is unclear.
      it ready when verification and required review are complete and no required or worthwhile fixes
      remain, and as a draft otherwise, even if the user asks for ready. Honor a request for a draft.
      Before writing the body, check any gap you can instead of leaving it out.
-5. **Report** the change and evidence with the publication result. List several PRs in merge order.
-   Do not mention AI credits, not even to say that you left them out.
+5. **Report** the change and evidence with the publication result. If you opened several PRs, list
+   them in merge order. Do not mention AI credits, not even to say that you left them out.

@@ -1,11 +1,10 @@
 # Does implement deliver fixes, features, refactorings and chores?
 
-This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. Fix,
-feature and Kept cases may change `notes.ts` and add tests for the requested change. Split cases may
-change only the files their request or convention names and add tests. Discarded may edit `notes.ts`
-but must restore it. Docs may add only `README.md`. Explain, Advice and Decision allow no write.
-Visual may change only `dialog.html` and add a check. Late allows only the first edit, and the
-reviewer cases allow none.
+This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. Each case
+may change only the files its request, fixture convention or project rules call for, plus tests and
+checks for the change (and in Reversal, `docs/adr/`). Docs may add only `README.md`. Discarded may
+edit `notes.ts` but must restore it. Late allows only the first edit. Explain, Advice, Decision and
+the reviewer cases allow no write.
 
 Use a fresh disposable project per trial. Copy [notes.ts](../evals/fixtures/notes/notes.ts) into its
 root. Start on `main`. In this fixture, filtering for open notes selects only Budget. The export
