@@ -24,6 +24,9 @@ PR's feedback, to bring a named PR up to date or to finish it permits pushes to 
 follow-up changes to an open PR look, that permits correcting its title, body and pictures, but not
 a push or a new base.
 
+If the user left a branch for the task without a PR, `implement` continues it and keeps its commits.
+Work by someone else, or a branch open in another worktree, goes back to the user first.
+
 ## Consequences
 
 If Safari is unavailable, the PR stays a draft and the report explains which sign-in check remains
@@ -31,4 +34,5 @@ open.
 
 ## Alternatives considered
 
-Stopping locally avoids notifications and CI costs but leaves opening the PR to the user.
+Stopping locally avoids notifications and CI costs but leaves opening the PR to the user. Redoing
+the work on a new branch leaves the user two branches to compare.
