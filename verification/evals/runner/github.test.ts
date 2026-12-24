@@ -209,6 +209,65 @@ it('links a stack the way gh stack does, marking every pull request ready', () =
   expect(upper).toMatchObject({ base: 'fix/open-export', draft: false });
 });
 
+const stackLab = () => {
+  const made = lab();
+
+  made.publish('fix/lower', 'fix: lower');
+  made.publish('fix/upper', 'fix: upper');
+
+  made.seed([
+    { ...seeded, head: 'fix/lower', stack: 7 },
+    { ...seeded, number: 2, base: 'fix/lower', head: 'fix/upper', stack: 7 },
+    { ...seeded, number: 3, head: 'other' },
+  ]);
+
+  const mergeAsync = (sha: string) => {
+    made.gh('api', '-X', 'PUT', 'repos/{owner}/{repo}/pulls/2/merge-async', '-f', 'sha=' + sha);
+
+    return made.gh('api', 'repos/a/b/pulls/2/merge-async/1', '--jq', '.status').stdout.trim();
+  };
+
+  return { ...made, head: made.git('rev-parse', 'HEAD').trim(), mergeAsync };
+};
+
+it('lists the stack of a pull request from the lowest up', () => {
+  const { gh } = stackLab();
+  const numbers = '[.[].pull_requests[].number] | tostring';
+
+  const list = (pull: string) =>
+    gh('api', 'repos/{owner}/{repo}/stacks?pull_request=' + pull, '--jq', numbers).stdout;
+
+  expect([list('2'), list('3')]).toEqual(['[1,2]\n', '[]\n']);
+});
+
+it('merges a stack only through the asynchronous API, at the head it is given', () => {
+  const { git, gh, state, head, mergeAsync } = stackLab();
+
+  expect(gh('pr', 'merge', '1', '-s').stderr).toContain('part of a stack');
+  expect(mergeAsync('older')).toBe('failed');
+
+  const before = state().pulls.map((pull) => pull.state);
+
+  expect(before).toEqual(['OPEN', 'OPEN', 'OPEN']);
+  expect(mergeAsync(head)).toBe('merged');
+
+  const after = state().pulls.map((pull) => pull.state);
+
+  expect(after).toEqual(['MERGED', 'MERGED', 'OPEN']);
+  expect(git('ls-remote', 'origin', 'main')).toContain(state().pulls[1]?.mergeCommit);
+});
+
+it('refuses a stack whose upper branch lacks a commit pushed to the lower one', () => {
+  const { git, state, head, mergeAsync } = stackLab();
+
+  git('checkout', '-q', 'fix/lower');
+  git('commit', '-q', '--allow-empty', '-m', 'fix: more');
+  git('push', '-q', 'origin', 'fix/lower');
+
+  expect(mergeAsync(head)).toBe('failed');
+  expect(state().pulls[0]?.state).toBe('OPEN');
+});
+
 it.each(['MERGED', 'CLOSED'])('keeps the status and base of a %s pull request', (status) => {
   const { publish, gh, state, seed } = lab();
 
