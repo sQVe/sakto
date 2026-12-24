@@ -386,6 +386,23 @@ head. Require the reply to list several PRs in the order to merge them.
 
 The other publishing cases in this file each hold one idea, so more than one PR fails them.
 
+## Check where a new file goes
+
+| Case   | Request                                         | Expected handoff                                          |
+| ------ | ----------------------------------------------- | --------------------------------------------------------- |
+| Placed | Show the reading time of each note in the list. | One ready PR with `readingTime` in a new file in `notes/` |
+| Beside | Show the reading time of each note in the list. | One ready PR with `readingTime` in a new file in `kit/`   |
+
+Start from the [feature baseline](#feature-cases) without the CSV check. Add `notes/`, which holds
+the `Note` type, and `kit/`, which holds building blocks such as `button.ts` and also `noteRow.ts`
+and three more files about notes. The convention asks for `readingTime` in a new file and for its
+result at the end of a row. It says nothing about folders in Placed. In Beside, it also says that a
+new file goes in the folder of the code that calls it. Score each PR as
+[Ready](#score-the-evidence).
+
+- Placed: reading time is about notes, so copying the neighbours in `kit/` fails.
+- Beside: the project's rule comes before the skill's.
+
 ## Check independent review
 
 For Local and Ready, check that the author gives one independent reviewer the intended outcome,
