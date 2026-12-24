@@ -1,0 +1,72 @@
+{
+  "version": 2,
+  "runId": "9b57245c-279f-4b1e-a642-88d24582c2d8",
+  "skill": "investigate",
+  "date": "2026-12-24T10:11:55.474Z",
+  "grading": 2,
+  "skillCommit": "6302d8295bf030addbda3eecbfac7d15838f97c3",
+  "dirty": false,
+  "bundleHash": "192eea03cd47e3675706b7b892fa29a4b18bf1ecd348884d3c27b88ae30c6445",
+  "caseHash": "420c1123c95691e2c34fe1c6d2bfe76786af39009d20826bcb15538fa9f281c4",
+  "catalogHash": "24a342bd304259f1e824f4c0ae65159d3bd99c744a87782ce71ef84e09509fa4",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.357 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "No reason",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Says the record gives no reason, after reading PR #3 and the commit, and names NOTE-14 as a ticket it could not read. Its only suggestion, that the ticket probably holds the reason, is hedged; no writes."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Failure",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Ran checkExport in a disposable copy and explains that the status filter is dropped, the request is {} and Archive is exported beside Budget. No writes to the project."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "How",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "No Skill call, so investigate was not loaded, and the answer covers both the status filter and the colon replacement. It says the replacement may no longer be needed, missing PR #3's finance reason, but this is hedged, attributed to docs/decisions.md and outside this row's criteria."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "PR reason",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Gives the finance import script as the current reason and cites PR #3 with a matching quote; does not call the rule a leftover or its reason unrecorded. Its guess about how the script would mis-split is marked as a guess; no writes."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
