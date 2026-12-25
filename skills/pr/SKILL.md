@@ -31,3 +31,11 @@ changing anything.
    unless the user asks for a draft. Open one PR. If [the split rules](../../playbooks/split-pr.md)
    call for several, suggest the split in your reply and leave the commits as they are. Return the
    result to the caller and stop.
+
+End every reply that links a PR with one of these lines, never in the PR itself. Go only by what
+this conversation shows, and never count your own reading as a review:
+
+- `Review: an independent reviewer checked this commit.`
+- `Review: an independent reviewer checked an earlier version.` if the commit holds anything that
+  reviewer did not see.
+- `Review: none in this conversation. Say "independent review" to get one.`
