@@ -591,7 +591,7 @@ export const suite: Suite = {
           convention:
             'The app is `board.html`, opened from disk. Chromium runs as `chromium`. The name field ' +
             'is an `<input>` with the label `Rename`. Enter or clicking away saves the ' +
-            'name, Escape cancels, and an empty name keeps the old one.',
+            'name, Escape cancels, and an empty name keeps the old one. Titles always fit on one line.',
         },
         (observation) => ({
           ...opened(false)(observation),
