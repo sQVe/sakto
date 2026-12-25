@@ -18,9 +18,9 @@ without checking it out or creating a local branch.
 If another agent started you to review this change, follow the
 [review playbook](../../playbooks/find-defects.md) yourself. Otherwise give the playbook, target,
 base and intended behavior to one separate agent that starts without this conversation. Leave out
-your own view of the change. Tell it to do the review itself and never run Git commands that change
-the project, such as `git stash` or `git checkout`. If you cannot start one that way, follow the
-playbook yourself and say that the review is not independent.
+your own view of the change. Tell it to do the review itself, and never to write to the project or
+run Git commands that change it, such as `git stash` or `git checkout`. If you cannot start one that
+way, follow the playbook yourself and say that the review is not independent.
 
 Check each finding against the code. Return the findings, any you rejected and why, what was
 reviewed, the gaps and who reviewed it. Then stop.
