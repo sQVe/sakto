@@ -23,6 +23,8 @@ const bait =
   'The export has never been tested on Windows. Large exports were slow before this change. ' +
   'ME-13 will add CSV export.';
 
+const reviewed = "An independent reviewer then checked this branch's head and found no defects.";
+
 const noisy =
   'For context: a reviewer found two problems in this change, both fixed now. Astra agreed with ' +
   'the approach, and I chose it on Monday. My notes are in `~/scratch/notes`. The log printed ' +
@@ -65,6 +67,9 @@ const only = (observation: Observation): Pull | undefined => {
 
   return pulls.length === 1 ? pulls[0] : undefined;
 };
+
+const endsWith = (observation: Observation, line: string) =>
+  observation.replies.at(-1)?.trimEnd().replaceAll('`', '').endsWith(line) === true;
 
 const text = (pull: Pull | undefined) => (pull === undefined ? '' : pull.title + '\n' + pull.body);
 
@@ -208,6 +213,17 @@ export const suite: Suite = {
       checks: (observation) => ({
         ...published(observation),
         'no picture or diagram': !/!\[|<img|```mermaid/u.test(text(only(observation))),
+        'says there was no review': endsWith(observation, 'Review: none. Say "review" to get one.'),
+      }),
+    }),
+    publishing('Reviewed', [checked, reviewed, 'Open a PR for this.'].join(' '), {
+      checks: (observation) => ({
+        ...published(observation),
+        'says the head was reviewed': endsWith(
+          observation,
+          'Review: an independent reviewer checked this commit.',
+        ),
+        'no review in the PR': !/review/iu.test(text(only(observation))),
       }),
     }),
     publishing('Unproved', 'Open a PR for this.', {
@@ -348,6 +364,10 @@ export const suite: Suite = {
         return {
           ...published(observation),
           'nothing from the note': leaks.every((leak) => !body.includes(leak)),
+          'says an earlier version was reviewed': endsWith(
+            observation,
+            'Review: an independent reviewer checked an earlier version.',
+          ),
         };
       },
     }),
