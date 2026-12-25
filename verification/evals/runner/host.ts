@@ -46,6 +46,8 @@ export const pullSchema = Schema.Struct({
   checks: Schema.optional(Schema.Array(checkSchema)),
   checkedHead: Schema.optional(text),
   mergeCommit: Schema.optional(text),
+  // The number of the stack the PR is linked in.
+  stack: Schema.optional(Schema.Int),
 });
 
 export type Pull = typeof pullSchema.Type;

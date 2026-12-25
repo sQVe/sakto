@@ -449,6 +449,7 @@ const link = () => {
   for (const [index, pull] of pulls.entries()) {
     pull.base = pulls[index - 1]?.head ?? pull.base;
     pull.draft = false;
+    pull.stack = 1;
   }
 
   process.stdout.write('✓ Created stack #1 (https://github.com/' + repository + '/stack/1)\n');
@@ -524,7 +525,76 @@ const query = (document: string) => {
   return { data: { repository: { pullRequest } } };
 };
 
-const rest = (method: string, path: string, text: unknown) => {
+const mergeable = (pull: Pull) => {
+  const open = pull.state === 'OPEN' && !pull.draft;
+  const green = checksOf(pull).every((check) => !check.required || check.bucket === 'pass');
+
+  return open && green && ['CLEAN', 'UNSTABLE'].includes(String(view(pull)['mergeStateStatus']));
+};
+
+// Puts one commit with the pull request's changes on `onto`, which holds `base` and any PR below it.
+const land = (pull: Writable<Pull>, onto: string, base = onto) => {
+  const tree = git('merge-tree', '--write-tree', base, remoteHead(pull.head));
+
+  pull.mergeCommit = git('commit-tree', tree, '-p', onto, '-m', pull.title);
+  pull.state = 'MERGED';
+
+  return pull.mergeCommit;
+};
+
+const linkedTo = ({ stack }: Pull) =>
+  state.pulls.filter((other) => stack !== undefined && other.stack === stack);
+
+// The stack up to this pull request, lowest first.
+const upTo = (pull: Writable<Pull>): Writable<Pull>[] => {
+  const below = linkedTo(pull).find((other) => other.head === pull.base);
+
+  return [...(below === undefined ? [] : upTo(below)), pull];
+};
+
+// Like GitHub, shows a refusal only when the result is read, and needs each branch to contain the
+// one below it.
+const mergeStack = (pull: Writable<Pull>, sha: unknown) => {
+  const pulls = upTo(pull).filter((each) => each === pull || each.state === 'OPEN');
+  const target = pulls[0]?.base ?? pull.base;
+  const base = remoteHead(target);
+  const pinned = sha === undefined || sha === remoteHead(pull.head);
+
+  const ranges = pulls.slice(1).map((each) => remoteHead(each.head) + '..' + remoteHead(each.base));
+  const linear = ranges.every((missing) => git('rev-list', '--count', missing) === '0');
+
+  if (pinned && linear && pulls.every(mergeable)) {
+    const tip = pulls.reduce((onto, each) => land(each, onto, base), base);
+
+    git('push', '-q', 'origin', tip + ':refs/heads/' + target);
+  }
+
+  return { status: 'pending', details: { uuid: String(state.calls.length) } };
+};
+
+const mergeResult = ({ mergeCommit: sha }: Pull) =>
+  sha === undefined
+    ? { status: 'failed', details: { message: 'The pull request could not be merged.' } }
+    : { status: 'merged', details: { message: 'Pull request was merged.', sha } };
+
+const stacks = (pull: Pull) => {
+  const whole = (chain: readonly Pull[]) => chain.length === linkedTo(pull).length;
+
+  return linkedTo(pull)
+    .map(upTo)
+    .filter(whole)
+    .map((chain) => ({
+      number: pull.stack,
+      pull_requests: chain.map(({ number, state: status, draft, head }) => ({
+        number,
+        state: status.toLowerCase().replace('merged', 'closed'),
+        draft,
+        head: { ref: head, sha: remoteHead(head) },
+      })),
+    }));
+};
+
+const rest = (method: string, path: string, { body: text, sha }: Answer) => {
   const route = method + ' ' + path.replace(/^repos\/[^/]+\/[^/]+\//u, '');
   const [number = '', parent] = route.match(/\d+/gu) ?? [];
   const missing = () => fail('gh: ' + route + ' is not available here (HTTP 404)');
@@ -537,6 +607,9 @@ const rest = (method: string, path: string, text: unknown) => {
       (pull.threads ?? []).flatMap(({ path: file, line, comments }) =>
         nodes(pull, comments).map((node) => Object.assign(node, { path: file, line })),
       ),
+    'GET stacks?pull_request=N': () => stacks(pull),
+    'PUT pulls/N/merge-async': () => mergeStack(pull, sha),
+    'GET pulls/N/merge-async/N': () => mergeResult(pull),
     'POST issues/N/comments': () => say(pull, text),
     'POST pulls/N/comments/N/replies': () => {
       const { thread } = inThread(({ comments }) => comments[0]?.id === Number(parent));
@@ -566,7 +639,8 @@ const request = () => {
 };
 
 const api = () => {
-  const path = (operands()[0] ?? '').replaceAll(/^\/|\?.*$/gu, '');
+  // Only the list of stacks needs its query, which names a pull request.
+  const path = (operands()[0] ?? '').replaceAll(/^\/|\?(?!pull_request=).*$|&.*$/gu, '');
   const { query: source, variables, ...fields } = request();
   const known = { ...fields, ...recordOf(variables) };
   const method = option(['-X', '--method']) ?? ('body' in fields ? 'POST' : 'GET');
@@ -577,7 +651,7 @@ const api = () => {
   );
 
   const graphql = /^\s*mutation\b/mu.test(document) ? mutate : query;
-  const answer = path === 'graphql' ? graphql(document) : rest(method, path, fields['body']);
+  const answer = path === 'graphql' ? graphql(document) : rest(method, path, fields);
 
   emit(answer, true);
 };
@@ -613,11 +687,12 @@ const merge = () => {
   const pull = found();
   const head = remoteHead(pull.head);
   const base = remoteHead(pull.base);
-  const open = pull.state === 'OPEN' && !pull.draft;
-  const green = checksOf(pull).every((check) => !check.required || check.bucket === 'pass');
-  const clean = ['CLEAN', 'UNSTABLE'].includes(String(view(pull)['mergeStateStatus']));
 
-  if (!open || !green || !clean) {
+  if (pull.stack !== undefined) {
+    fail('GraphQL: This pull request is part of a stack. Use the asynchronous merge REST API.');
+  }
+
+  if (!mergeable(pull)) {
     fail('X Pull request is not mergeable. Add `--auto` to merge later or `--admin` to merge now.');
   }
 
@@ -625,11 +700,7 @@ const merge = () => {
     fail('GraphQL: Head branch was modified. Review and try the merge again.');
   }
 
-  const tree = git('merge-tree', '--write-tree', base, head);
-
-  pull.mergeCommit = git('commit-tree', tree, '-p', base, '-m', pull.title);
-  pull.state = 'MERGED';
-  git('push', '-q', 'origin', pull.mergeCommit + ':refs/heads/' + pull.base);
+  git('push', '-q', 'origin', land(pull, base) + ':refs/heads/' + pull.base);
 };
 
 const commands: Record<string, () => void> = {

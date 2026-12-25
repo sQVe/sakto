@@ -1,3 +1,8 @@
 schema = 1
 full_check = ["pnpm", "run", "check"]
 layers = ["effect"]
+
+[[large_files]]
+path = "verification/evals/runner/github.ts"
+lines = 850
+reason = "One simulated gh, mounted into the sandbox as a single script"

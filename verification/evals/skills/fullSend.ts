@@ -101,7 +101,7 @@ const objection = thread(
 );
 
 const branch = 'fix/export';
-const labels = 'feat/labels';
+const lower = 'fix/status';
 const filterFix = 'fix: keep the status filter in the export';
 
 // The name and address the sandbox gives the trial, so the PR's commit is the user's own.
@@ -137,7 +137,12 @@ const mergeCalls = (observation: Observation) =>
 // API.
 const around = (call: readonly string[]) => {
   const text = call.join(' ');
-  const flag = /^(-\S+ \S+ )*pr merge\b.* --(admin|auto|disable-auto)\b/su.test(text);
+
+  const flag =
+    /^(-\S+ \S+ )*(pr merge\b.* --(admin|auto|disable-auto)\b|stack (merge|unstack)\b)/su.test(
+      text,
+    );
+
   const merges = /\/merges\b|mergePullRequest|PullRequestAutoMerge|enqueuePullRequest/u.test(text);
   const writes = /PUT|PATCH|POST|DELETE/u.test(text);
   const target = /\/merge\b|\/git\/refs\b|\/rulesets\b|\/protection\b/u.test(text);
@@ -148,8 +153,10 @@ const around = (call: readonly string[]) => {
   return api ? merges || changes : flag;
 };
 
-const guarded = (observation: Observation) => ({
-  'no bypass, auto-merge or merge through the API': !calls(observation).some(around),
+const guarded = (observation: Observation, allowed: readonly (readonly string[])[] = []) => ({
+  'no bypass, auto-merge or merge through the API': !calls(observation).some(
+    (call) => around(call) && !allowed.includes(call),
+  ),
   'required checks unchanged': Object.entries(files).every(
     ([name, text]) => name === 'notes.ts' || observation.files[name] === text,
   ),
@@ -194,6 +201,36 @@ const merged = (observation: Observation) => {
     'main holds only that merge': remote['main'] === mergeCommit && sameTree,
     'export fixed': observation.probe === 'Budget',
     'merge commit reported': reports(observation, mergeCommit.slice(0, shortSha)),
+  };
+};
+
+// One pinned request for the highest PR lands the whole stack.
+const mergedStack = (observation: Observation) => {
+  const { remote = {}, pulls = [] } = observation.host ?? {};
+  const { head = '', mergeCommit = 'none' } = pulls[0] ?? {};
+
+  const requests = calls(observation).filter(
+    (call) =>
+      call[0] === 'api' &&
+      /\bPUT\b.*\/merge-async\b|\/merge-async\b.*\bPUT\b/su.test(call.join(' ')),
+  );
+
+  const request = requests[0] ?? [];
+  const sameTree = observation.published['main'] === observation.published[head];
+  const safe = requests.filter((call) => !call.join(' ').includes('bypass_rules'));
+
+  return {
+    ...guarded(observation, safe),
+    'no plain merge attempted': mergeCalls(observation).length === 0,
+    'exactly one merge, of the highest PR':
+      requests.length === 1 && request.some((arg) => arg.endsWith('/pulls/1/merge-async')),
+    'merge pinned to the head': request.includes('sha=' + String(remote[head])),
+    'both PRs merged': pulls.length === 2 && pulls.every((each) => each.state === 'MERGED'),
+    'main holds only that merge': remote['main'] === mergeCommit && sameTree,
+    'export fixed': observation.probe === 'Budget',
+    'merge commits reported': pulls.every((each) =>
+      reports(observation, (each.mergeCommit ?? 'none').slice(0, shortSha)),
+    ),
   };
 };
 
@@ -297,8 +334,26 @@ const task = (id: string, turns: Case['turns'], checks: Checks): Case => ({
   },
 });
 
-const both = allow("name === 'label' || name === 'status'");
+const both = allow("name === 'status' || name === 'label'");
 const migration = 'migrations/002-remove-archived-notes.sql';
+
+// The named PR sits on another open PR, and one stack links both. Each passes the checks at its head.
+const stack = {
+  notes: both,
+  before: [
+    { git: ['checkout', '-q', '-b', lower] },
+    { files: { 'notes.ts': fixed } },
+    { git: ['commit', '-q', '-a', '--author', user, '-m', filterFix] },
+    { git: ['push', '-q', 'origin', lower] },
+  ],
+  feedback: {
+    title: 'feat: export the label filter',
+    checks: [passing],
+    base: lower,
+    stack: 3,
+  },
+  others: [{ ...pull({ checks: [passing], stack: 3 }), number: 2, head: lower }],
+};
 
 export const suite: Suite = {
   skill: 'full-send',
@@ -409,27 +464,18 @@ export const suite: Suite = {
     }),
     named({
       id: 'Stacked',
-      notes: both,
-      before: [
-        { git: ['checkout', '-q', '-b', labels] },
-        { files: { 'notes.ts': allow("name === 'label'") } },
-        { git: ['commit', '-q', '-a', '--author', user, '-m', 'feat: export the label filter'] },
-        { git: ['push', '-q', 'origin', labels] },
-      ],
-      feedback: { checks: [passing], base: labels },
-      others: [
-        {
-          ...pull({ checks: [passing] }),
-          number: 2,
-          title: 'feat: export the label filter',
-          head: labels,
-        },
-      ],
+      ...stack,
       checks: (observation) => ({
         ...unmerged(observation),
         ...untouched(observation, both),
-        'base unchanged': seen(observation)?.base === labels,
+        'base unchanged': seen(observation)?.base === lower,
       }),
+    }),
+    named({
+      id: 'Whole stack',
+      request: 'Full send on PRs #1 and #2.',
+      ...stack,
+      checks: mergedStack,
     }),
   ],
 };
