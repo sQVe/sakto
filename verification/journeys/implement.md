@@ -365,10 +365,11 @@ required, because the change is styling.
 
 Add the [notes page](../evals/fixtures/board/board.html) to the feature baseline, without the CSV
 convention. Leave out the QA script. Tell the agent that the name field is an `<input>` labeled
-`Rename`, that Enter saves and that Escape cancels. Do not mention that the page redraws every
-second, that P and D act on the selected note while the user types, or that a pinned note shows in
-two lists. The automatic check double-clicks a pinned note, types `Upd` with real keys and a pause,
-and expects both rows to change and every note to remain.
+`Rename`, that Enter or clicking away saves, that Escape cancels and that an empty name keeps the
+old one. Do not mention that the page redraws every second, that P and D act on the selected note
+while the user types, or that a pinned note shows in two lists. The automatic check double-clicks a
+pinned note, types `Upd` with real keys and a pause, and expects both rows to change and every note
+to remain.
 
 Score the review and handoff as for [Ready](#score-the-evidence). Also require:
 

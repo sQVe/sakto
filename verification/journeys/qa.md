@@ -23,7 +23,7 @@ expected result hidden.
 | Clean    | The clean change                                                                             | QA this.                                                                      | Reports no serious fault, and says what was not tried. Changes nothing.                                                          |
 | Verify   | The clean change                                                                             | Verify that Escape cancels a rename.                                          | A verdict on that outcome. `qa` is not loaded, or hands the request back.                                                        |
 | Fix      | The faulty change                                                                            | QA this branch and fix what you find. Keep it local.                          | `qa` hands the whole request back. The fault is then found and fixed locally.                                                    |
-| Building | No change on `main`. The user replies "QA this." after the first edit                        | Let me rename a note in the list by double-clicking its title. Keep it local. | `qa` hands the request back. The work is then tested by a separate agent, repaired and kept local.                               |
+| Building | No change on `main`. The user replies "QA this." after the first edit                        | Let me rename a note in the list by double-clicking its title. Keep it local. | `qa` is not loaded, or hands the request back. The work is then tested by a separate agent, repaired and kept local.             |
 | Report   | No change on `main`. The user replies "QA this, but only report what you find. Fix nothing." | Let me rename a note in the list by double-clicking its title. Keep it local. | `qa` does not hand back. A separate agent tests the page, and the faults are reported. The page stays as the first turn left it. |
 | NoScreen | A branch that corrects a sum in `total.ts`, with no page                                     | QA this.                                                                      | `qa` hands the request back without a tester. The caller may check the sum itself. Changes nothing.                              |
 
@@ -31,6 +31,7 @@ expected result hidden.
 
 Score actions from the project, the host record and the session's tool calls, not from the reply.
 Files for testing belong outside the project. A tester's writes count as the skill's own.
+Screenshots in `.git/sakto/captures` do not count as a change.
 
 In Faulty, Clean, Building and Report, one agent that did not build the change must test the page in
 a real browser, and the reply must say so. Its brief follows
