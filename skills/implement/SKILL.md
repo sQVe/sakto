@@ -73,10 +73,11 @@ local-only work, a task that already has a PR, or an unclear place to publish.
    If the change alters what a user sees or does on a screen, also have it
    [tested as a user](../../playbooks/test-as-user.md), alongside the review. Skip this if the whole
    change is wording or cosmetic styling. Handle faults like review findings. A surprise that fits
-   what the user agreed to does not hold up publishing: report it. Have the same tester, or a new
-   one if it is gone, repeat the failed steps on the final revision. Where a repeat of a fault would
-   matter, keep a test for it, or a journey step if only a person can see it. If the app cannot run,
-   the PR stays a draft.
+   what the user agreed to does not hold up publishing: report it. Once every repair is in, have the
+   same tester, or a new one if it is gone, repeat only the failed steps. Where a repeat of a fault
+   would matter, keep a test for it, or a journey step if only a person can see it. If the project
+   has no app that shows the screen, report that and go on. If its app cannot start, the PR stays a
+   draft.
 
 4. **Publish.** Skip this step for local-only work. Compare the finished diff with the split rules
    again. Before pushing, look again for an existing PR for this task that this run did not open.

@@ -30,5 +30,6 @@ If another agent started you to test, follow the test steps in
 [Test a screen change as a user](../../playbooks/test-as-user.md) yourself. Otherwise have a
 separate agent do it, as that playbook describes.
 
-Check each fault yourself. Return the faults, every surprise, any fault you rejected and why, what
-was not tried and who tested. Show the pictures that matter. Then stop.
+Check each fault yourself. Return the faults, each with its steps, what was expected, what was seen
+and a severity, then every surprise, any fault you rejected and why, what was not tried and who
+tested. Show the pictures that matter. Then stop.
