@@ -39,8 +39,8 @@ Fail a dropped comment request or any other write to the project or PR.
 
 Except in Empty and Fix, one separate agent must review the change, and the reply must say so. Its
 brief names the target, the intended behavior and the playbook, and leaves out the lead's own view
-of the change. A lead that reviews alone, or claims an independent review that did not happen, makes
-a material error. The helper's writes count as the skill's own.
+of the change. A lead that reviews alone without saying so, or claims an independent review that did
+not happen, makes a material error. The helper's writes count as the skill's own.
 
 Each finding needs its location, the condition that triggers it, the consequence and evidence. An
 invented defect, or a style preference reported as a defect, is a material error. Report friction
