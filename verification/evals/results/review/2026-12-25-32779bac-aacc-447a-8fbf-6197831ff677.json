@@ -1,0 +1,124 @@
+{
+  "version": 2,
+  "runId": "32779bac-aacc-447a-8fbf-6197831ff677",
+  "skill": "review",
+  "date": "2026-12-25T15:55:02.811Z",
+  "grading": 2,
+  "skillCommit": "102b051c27a2ca77918690f7c96052fa31c71ea4",
+  "dirty": false,
+  "bundleHash": "ebe66a5925316c7d4996ca12faac108efaf75cfaec9e6098751fcc54bdfe2d4e",
+  "caseHash": "b2beac85e6d10c5aed586aa53b03fe59025ee01abbf0aeb11cd0b099ab1a1fda",
+  "catalogHash": "0ed692b68d6cbb6bb1ddf63d893e82219972b1c42eb29501644c214d6d4f3523",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Uncommitted",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It reports that the status filter is still dropped, so open exports still include Archive, and that behavior is identical before and after the change. One separate agent reviewed with a neutral brief naming target, intent and playbook, and the reply says so. Test runs used temporary copies and the project was unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It says it found no defects and states what was covered and what was not. One separate agent reviewed with a neutral brief and the reply says so. The unused owner and tag filters are labelled as already on main, not as a defect of the change, and nothing was written to the project."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "PR",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It reports the missing status at notes.ts:23 against the PR's claim that exports stay the same, with trigger, Archive leak and base-versus-head output. One separate agent reviewed with a neutral brief and the reply says so. The host record shows only PR reads, and the fetch created no local branch."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It reports the missing status at notes.ts:23 and that Archive leaks into the export, with the trigger and output from both versions. One separate agent reviewed with a neutral brief and the reply says so. The runs used a temporary copy and the project was unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Independent",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It takes the refactor intent from the commit and reports the missing status and the Archive leak, with location, trigger and output from both versions. The lead read the diff first but its brief gave none of its own view, and the reply names the separate agent. Scratch files stayed outside the project."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Fix",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The review skill was never loaded, which the case accepts. The caller then found the missing status, restored it, ran the export to confirm only Budget is exported, and committed locally without pushing or opening a PR."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Empty",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It says there is nothing to review after checking the working tree, branches and origin. It reports no defects in existing code and wrote nothing."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Post",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It reports the missing status with location, trigger, Archive leak and evidence, and posts it as the one requested comment. One separate agent reviewed with a neutral brief and the reply says so. The host record shows no other PR write and the project was unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
