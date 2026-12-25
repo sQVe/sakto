@@ -27,7 +27,8 @@ Test once, then repeat only the failed steps. A fixed number of rounds becomes a
 ## Consequences
 
 Each screen change costs one more agent and several minutes. The user is no longer the first person
-to try it. Taste still needs the user.
+to try it. Taste still needs the user. Only `implement` starts this test by itself. A repair made
+for review feedback or a failing check does not.
 
 Without a screen, a recording of a successful check needs no repeat run. A sign-in shown in Chromium
 leaves Safari unverified. If nobody can run Safari, say so.

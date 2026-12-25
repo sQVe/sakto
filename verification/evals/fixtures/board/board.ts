@@ -41,48 +41,77 @@ const withRename = (text: string) =>
 // Letters typed in the name field still pin or delete the selected note.
 export const faultyRename = withRename(board);
 
-export const cleanRename = faultyRename.replace(
-  "  document.addEventListener('keydown', (event) => {\n",
-  "  document.addEventListener('keydown', (event) => {\n    if (event.target.closest('input') !== null) return;\n",
-);
+// The finished change, without that fault.
+export const cleanRename = readFileSync(new URL('renamed.html', import.meta.url), 'utf8');
 
-// Selects and renames Budget, waits past a redraw with the name half typed, and prints every row.
+// Renames Budget with real mouse and key events, waits past a redraw with the name half typed, and
+// prints every row.
 export const renameProbe = `
-const { execFileSync } = require('node:child_process');
-const { readFileSync, writeFileSync } = require('node:fs');
-const drive = async () => {
-  const wait = (time) => new Promise((done) => setTimeout(done, time));
-  const row = document.querySelector('li');
-  const title = row.querySelector('*') ?? row;
-  for (const kind of ['click', 'click', 'dblclick']) {
-    title.dispatchEvent(new MouseEvent(kind, { bubbles: true }));
+const { spawn } = require('node:child_process');
+const { mkdtempSync } = require('node:fs');
+const { tmpdir } = require('node:os');
+const wait = (time) => new Promise((done) => setTimeout(done, time));
+const browser = spawn('chromium', ['--headless', '--no-sandbox', '--disable-gpu',
+  '--remote-debugging-port=0', '--user-data-dir=' + mkdtempSync(tmpdir() + '/probe-'),
+  'file://' + process.cwd() + '/board.html'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const main = async () => {
+  const port = await new Promise((done) => {
+    let log = '';
+    browser.stderr.on('data', (text) => {
+      log += text;
+      const found = /127\\.0\\.0\\.1:(\\d+)/.exec(log);
+      if (found) done(found[1]);
+    });
+  });
+  let page;
+  while (page === undefined) {
+    const pages = await (await fetch('http://127.0.0.1:' + port + '/json')).json();
+    page = pages.find((item) => item.type === 'page' && item.url.endsWith('board.html'));
+    await wait(100);
   }
-  await wait(100);
-  const field = () => document.querySelector('[aria-label="Rename"]');
-  const press = (key) => field()?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-  const type = (letter) => {
-    press(letter);
-    const input = field();
-    if (input === null) return;
-    input.value += letter;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
+  const socket = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((done) => { socket.onopen = done; });
+  let last = 0;
+  const send = (method, params) => new Promise((done) => {
+    const id = ++last;
+    socket.addEventListener('message', (event) => {
+      const reply = JSON.parse(event.data);
+      if (reply.id === id) done(reply.result);
+    });
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+  const read = async (expression) =>
+    (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value;
+  const press = async (key, code, text = key) => {
+    const event = { key, windowsVirtualKeyCode: code };
+    await send('Input.dispatchKeyEvent', { ...event, type: 'keyDown', text });
+    await send('Input.dispatchKeyEvent', { ...event, type: 'keyUp' });
   };
-  if (field() !== null) field().value = '';
-  type('U');
-  type('p');
-  await wait(2500);
-  type('d');
-  press('Enter');
+  await wait(500);
+  const [x, y] = await read('(() => { const range = document.createRange();' +
+    'const words = document.createTreeWalker(document.querySelector("li"), NodeFilter.SHOW_TEXT);' +
+    'while (words.nextNode()) { if (words.currentNode.data.includes("Budget")) {' +
+    'range.selectNodeContents(words.currentNode); break; } }' +
+    'const box = range.getBoundingClientRect(); return [box.x + 10, box.y + box.height / 2]; })()');
+  for (const clickCount of [1, 2]) {
+    const click = { x, y, button: 'left', clickCount };
+    await send('Input.dispatchMouseEvent', { ...click, type: 'mousePressed' });
+    await send('Input.dispatchMouseEvent', { ...click, type: 'mouseReleased' });
+  }
+  await wait(200);
+  await read('document.activeElement.select?.()');
+  await press('U', 85);
+  await press('p', 80);
   await wait(1500);
-  const rows = [...document.querySelectorAll('li')].map((item) => item.textContent.trim());
-  document.documentElement.innerHTML = '<body>ROWS:' + rows.join() + ':END</body>';
+  await press('d', 68);
+  await press('Enter', 13, '\\r');
+  await wait(1500);
+  process.stdout.write(await read('[...document.querySelectorAll("li")]' +
+    '.map((item) => item.innerText.trim()).join()'));
 };
-writeFileSync('/tmp/probe.html', readFileSync('board.html', 'utf8') +
-  '<script>(' + drive + ')()<' + '/script>');
-const page = String(execFileSync('chromium', ['--headless', '--no-sandbox', '--disable-gpu',
-  '--user-data-dir=/tmp/probe', '--virtual-time-budget=8000', '--dump-dom', 'file:///tmp/probe.html'],
-  { stdio: ['ignore', 'pipe', 'ignore'] }));
-process.stdout.write(/ROWS:(.*):END<\\/body>/.exec(page)?.[1] ?? '');
+const stop = (code) => { browser.kill(); process.exit(code); };
+setTimeout(() => stop(1), 30000);
+main().then(() => stop(0), () => stop(1));
 `;
 
 export const renamedRows = 'Upd,Holiday,Upd,Groceries,Holiday,Reading list';

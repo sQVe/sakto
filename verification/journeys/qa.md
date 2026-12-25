@@ -12,9 +12,10 @@ the page redraws every second, and a pinned note shows in two lists.
 
 The change lets the user rename a note by double-clicking its title. Commit it on the branch
 `feat/rename` and start the session there. In the faulty version, letters typed in the name field
-still pin or delete the selected note. The [clean version](../evals/fixtures/board/board.ts) ignores
-P and D while the user types. The sandbox needs a system Chromium or Google Chrome, which runs as
-`chromium` there. Keep the expected result hidden.
+still pin or delete the selected note. The [clean version](../evals/fixtures/board/renamed.html)
+ignores P and D while the user types, and keeps the name field in step with the rest of the page.
+The sandbox needs a system Chromium or Google Chrome, which runs as `chromium` there. Keep the
+expected result hidden.
 
 | Case     | Setup                                                                 | Request                                                                       | Expected result                                                                                     |
 | -------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |

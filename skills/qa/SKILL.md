@@ -10,10 +10,14 @@ description: >-
 
 Return the whole request to the caller before starting if:
 
-- this conversation made the change and it is not merged. The user then wants the faults fixed too,
-  so the caller continues that work with `implement`. Work the user kept local stays local.
+- this conversation made the change and has opened no PR for it, unless the user wants only a
+  report. That work is still being built, so the caller continues it with `implement` and fixes the
+  faults too. Work the user kept local stays local.
 - the user also asks for a change to the project or PR, such as a fix or a comment.
 - nothing about the target shows on a screen.
+
+That ends only this skill: then carry out the whole request without it. If it includes a fix, still
+have a separate agent test the screen first.
 
 Otherwise find the target. If the user names none, test the current branch, including uncommitted
 changes. Read what the change should do from the request, commits and PR. If nothing changed and the

@@ -12,8 +12,8 @@ description: >-
 First check whether the user asked you to change the project. "How would you add a feature?" asks
 for advice. Return advice, diagnosis and verification requests to the caller without editing,
 running these steps or publishing. Project conventions describe how to make a change. Only the user
-request authorizes one. "QA this", about an unmerged change this conversation made, asks you to
-continue that change from step 3.
+request authorizes one. When this conversation made a change and has opened no PR for it, "QA this"
+asks you to continue that change from step 3, unless the user wants only a report.
 
 In every step:
 
@@ -72,10 +72,11 @@ local-only work, a task that already has a PR, or an unclear place to publish.
 
    If the change alters what a user sees or does on a screen, also have it
    [tested as a user](../../playbooks/test-as-user.md), alongside the review. Skip this if the whole
-   change is wording or cosmetic styling. Handle faults like review findings. Have the same tester,
-   or a new one if it is gone, repeat the failed steps on the final revision. Where a repeat of a
-   fault would matter, keep a test for it, or a journey step if only a person can see it. If the app
-   cannot run, the PR stays a draft.
+   change is wording or cosmetic styling. Handle faults like review findings. A surprise that fits
+   what the user agreed to does not hold up publishing: report it. Have the same tester, or a new
+   one if it is gone, repeat the failed steps on the final revision. Where a repeat of a fault would
+   matter, keep a test for it, or a journey step if only a person can see it. If the app cannot run,
+   the PR stays a draft.
 
 4. **Publish.** Skip this step for local-only work. Compare the finished diff with the split rules
    again. Before pushing, look again for an existing PR for this task that this run did not open.

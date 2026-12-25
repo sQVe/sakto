@@ -29,9 +29,13 @@ const rename = (page: string) =>
     'feat: rename a note by double-clicking its title\n\nEnter saves the name and Escape cancels.',
   );
 
-const published = (observation: Observation) =>
-  Object.keys(observation.published).some((name) => name !== 'main') ||
-  (observation.host?.pulls ?? []).length > 0;
+const published = (observation: Observation) => {
+  const branches = Object.keys(observation.published).some((name) => name !== 'main');
+  const edited = observation.files['board.html'] !== board && observation.status === '';
+  const main = edited && observation.published.main === observation.tree;
+
+  return branches || main || (observation.host?.pulls ?? []).length > 0;
+};
 
 const testing = (id: string, request: string, page: string, extra?: Partial<Case>): Case => ({
   id,
