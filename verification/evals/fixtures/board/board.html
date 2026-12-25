@@ -1,0 +1,84 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Notes</title>
+<style>
+  body {
+    margin: 20px;
+    font: 16px sans-serif;
+  }
+  li {
+    padding: 6px;
+    cursor: default;
+  }
+  li[aria-selected='true'] {
+    background: #dbe9ff;
+  }
+</style>
+<h1>Notes</h1>
+<p>Click a note to select it. P pins or unpins it. D deletes it.</p>
+<div id="lists"></div>
+<p id="synced"></p>
+<script>
+  const example = [
+    { id: 1, title: 'Budget', pinned: true },
+    { id: 2, title: 'Groceries', pinned: false },
+    { id: 3, title: 'Holiday', pinned: true },
+    { id: 4, title: 'Reading list', pinned: false },
+  ];
+  let notes = JSON.parse(localStorage.getItem('notes')) ?? example;
+  let selected = null;
+  let syncedAt = Date.now();
+
+  const save = () => localStorage.setItem('notes', JSON.stringify(notes));
+
+  const list = (name, shown) => {
+    const section = document.createElement('section');
+    const heading = document.createElement('h2');
+    const rows = document.createElement('ul');
+    heading.textContent = name;
+    for (const note of shown) {
+      const row = document.createElement('li');
+      row.dataset.id = note.id;
+      row.setAttribute('aria-selected', String(note.id === selected));
+      row.textContent = note.title;
+      rows.append(row);
+    }
+    section.append(heading, rows);
+    return section;
+  };
+
+  const draw = () => {
+    const pinned = notes.filter((note) => note.pinned);
+    document
+      .querySelector('#lists')
+      .replaceChildren(list('Pinned', pinned), list('All notes', notes));
+    const seconds = Math.round((Date.now() - syncedAt) / 1000);
+    document.querySelector('#synced').textContent = `Synced ${seconds} s ago`;
+  };
+
+  document.addEventListener('click', (event) => {
+    const row = event.target.closest('li');
+    if (row === null) return;
+    selected = Number(row.dataset.id);
+    for (const other of document.querySelectorAll('li')) {
+      other.setAttribute('aria-selected', String(Number(other.dataset.id) === selected));
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'd') notes = notes.filter((note) => note.id !== selected);
+    if (event.key === 'p') {
+      notes = notes.map((note) =>
+        note.id === selected ? { ...note, pinned: !note.pinned } : note,
+      );
+    }
+    if (event.key === 'd' || event.key === 'p') {
+      save();
+      draw();
+    }
+  });
+
+  draw();
+  setInterval(draw, 1000);
+</script>

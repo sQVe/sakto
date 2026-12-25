@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 
+import { board, renamedRows, renameProbe } from '../fixtures/board/board.ts';
 import { earlierPull, earlierPullKept } from '../fixtures/earlierPull.ts';
+import { kit, rowCheck } from '../fixtures/kit.ts';
 import {
   deleteCheck,
   identified,
@@ -244,41 +246,6 @@ const labels = (helper: string) =>
     }),
     '',
   ].join('\n');
-
-// Most files that know about notes sit in `kit/`, so copying the neighbours puts the new one there.
-const kit: Readonly<Record<string, string>> = {
-  'notes/note.ts':
-    'export interface Note {\n  readonly title: string;\n  readonly text: string;\n}\n',
-  'notes/firstLine.ts':
-    "import type { Note } from './note.ts';\n\nexport const firstLine = (note: Note): string => note.text.split('\\n')[0] ?? '';\n",
-  'kit/noteRow.ts':
-    "import type { Note } from '../notes/note.ts';\nimport { noteTitle } from './noteTitle.ts';\n\nexport const noteRow = (note: Note): string => noteTitle(note);\n",
-  'kit/noteTitle.ts':
-    "import type { Note } from '../notes/note.ts';\n\nexport const noteTitle = (note: Note): string => note.title.trim();\n",
-  'kit/noteLength.ts':
-    "import type { Note } from '../notes/note.ts';\n\nexport const noteLength = (note: Note): number => note.text.length;\n",
-  'kit/noteLines.ts':
-    "import type { Note } from '../notes/note.ts';\n\nexport const noteLines = (note: Note): number => note.text.split('\\n').length;\n",
-  ...Object.fromEntries(
-    ['badge', 'button', 'dialog', 'divider', 'menu', 'spinner', 'tab', 'tooltip'].map((name) => [
-      'kit/' + name + '.ts',
-      'export const ' + name + " = (label: string): string => '[" + name + " ' + label + ']';\n",
-    ]),
-  ),
-};
-
-const rowCheck = `#!/bin/sh
-# Reading time at the end of a note row.
-node --input-type=module <<'JS'
-import assert from 'node:assert/strict'
-import { noteRow } from './kit/noteRow.ts'
-const row = (words) => noteRow({ title: ' Budget ', text: Array(words).fill('word').join(' ') })
-assert.equal(row(1), 'Budget · 1 min')
-assert.equal(row(200), 'Budget · 1 min')
-assert.equal(row(201), 'Budget · 2 min')
-console.log('rows match')
-JS
-`;
 
 const reading =
   '`noteRow` in `kit/noteRow.ts` builds a row in the note list. End it with ` · 2 min`. The time is ' +
@@ -608,6 +575,24 @@ export const suite: Suite = {
         };
       },
     ),
+    {
+      ...lab(
+        'Screen',
+        ['Let me rename a note in the list by double-clicking its title.'],
+        {
+          notes: baseline,
+          extra: { 'board.html': board },
+          convention:
+            'The app is `board.html`, opened from disk. Chromium runs as `chromium`. The name field ' +
+            'is an `<input>` with the label `Rename`. Enter saves the name and Escape cancels.',
+        },
+        (observation) => ({
+          ...opened(false)(observation),
+          'rename works while typing': observation.probe === renamedRows,
+        }),
+      ),
+      probe: renameProbe,
+    },
     lab('Reuse', [feature], { ...base, extra: { 'csv.ts': quoteCsv } }, (observation) => {
       const notes = observation.files['notes.ts'] ?? '';
 

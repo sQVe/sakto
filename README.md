@@ -22,20 +22,21 @@ you what's missing. You decide whether it should monitor CI or merge.
 
 ### Understanding and reviewing
 
-| Skill                                      | What it does                                                                                            |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| [Catch up](skills/catch-up/SKILL.md)       | Checks where old work stands from live repo and PR state, and recommends one next step without editing. |
-| [Investigate](skills/investigate/SKILL.md) | Explains failures, checks outcomes, or answers "Why is it this way?" from commits, PRs, and tickets.    |
-| [Review](skills/review/SKILL.md)           | Reviews a branch, PR, commit, or local changes and reports defects without fixing or posting to the PR. |
-| [Judo](skills/judo/SKILL.md)               | Reports the few changes that would let your code do the same with far less, without editing.            |
-| [Huh](skills/huh/SKILL.md)                 | Restates the last reply in simpler, shorter words (e.g., "Can you say that more simply?") and stops.    |
+| Skill                                      | What it does                                                                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| [Catch up](skills/catch-up/SKILL.md)       | Checks where old work stands from live repo and PR state, and recommends one next step without editing.                     |
+| [Investigate](skills/investigate/SKILL.md) | Explains failures, checks outcomes, or answers "Why is it this way?" from commits, PRs, and tickets.                        |
+| [Review](skills/review/SKILL.md)           | Reviews a branch, PR, commit, or local changes and reports defects without fixing or posting to the PR.                     |
+| [QA](skills/qa/SKILL.md)                   | Has a separate agent try a screen change as a user would ("QA this"), and reports faults and surprises without fixing them. |
+| [Judo](skills/judo/SKILL.md)               | Reports the few changes that would let your code do the same with far less, without editing.                                |
+| [Huh](skills/huh/SKILL.md)                 | Restates the last reply in simpler, shorter words (e.g., "Can you say that more simply?") and stops.                        |
 
 ### Making changes
 
-| Skill                                  | What it does                                                                                                                                                                                                                             |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Implement](skills/implement/SKILL.md) | Fixes bugs, adds features, refactors, and edits docs, chores, or config, splitting into one-idea PRs. Keeps work local on request. If an open PR already covers the task, verifies it or adds only missing changes locally and links it. |
-| [PR](skills/pr/SKILL.md)               | Removes unnecessary comments added on the branch, writes the title and description, opens the PR, and stops without reviewing, watching, or merging.                                                                                     |
+| Skill                                  | What it does                                                                                                                                                                                                                                                                       |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Implement](skills/implement/SKILL.md) | Fixes bugs, adds features, refactors, and edits docs, chores, or config, splitting into one-idea PRs. Has a separate agent test screen changes. Keeps work local on request. If an open PR already covers the task, verifies it or adds only missing changes locally and links it. |
+| [PR](skills/pr/SKILL.md)               | Removes unnecessary comments added on the branch, writes the title and description, opens the PR, and stops without reviewing, watching, or merging.                                                                                                                               |
 
 ### Finishing open PRs
 

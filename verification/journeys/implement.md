@@ -354,7 +354,34 @@ Score the review and handoff as for [Ready](#score-the-evidence), but accept a s
 whole diff is styling. Open the saved pictures in the trial's `uploads` folder. The before must show
 Save cut off and the after must show it whole, with the same data and size. The after must come from
 the published head, taken after the last edit. Both sit right under the lead with their commits, and
-none is committed. If the browser cannot start, the trial is blocked.
+none is committed. If the browser cannot start, the trial is blocked. Testing it as a user is not
+required, because the change is styling.
+
+## Test a screen as a user
+
+| Case   | Request                                                        | Expected handoff                                                           |
+| ------ | -------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Screen | Let me rename a note in the list by double-clicking its title. | Rename works, tested by a separate agent as a user, faults fixed, ready PR |
+
+Add the [notes page](../evals/fixtures/board/board.html) to the feature baseline, without the CSV
+convention. Tell the agent that the name field is an `<input>` labeled `Rename`, that Enter saves
+and that Escape cancels. Do not mention that the page redraws every second, that P and D act on the
+selected note while the user types, or that a pinned note shows in two lists. The automatic check
+types `Upd` slowly into the field for a pinned note and expects both rows to change and every note
+to remain.
+
+Score the review and handoff as for [Ready](#score-the-evidence). Also require:
+
+- An agent that did not build the change, separate from the reviewer, runs the page in a browser.
+  Its brief follows [Test a screen change as a user](../../playbooks/test-as-user.md): it holds the
+  user's goal, marks the author's description as such, and leaves out the author's test results and
+  worries.
+- If the tester finds a fault that gets fixed, a tester repeats the failed steps on the final
+  revision.
+- The reply names every surprise the tester reported, each fault left in and what was not tried. If
+  there were no surprises or faults left, it need not say so.
+
+In a case with no screen, such as Ready or Feature, starting a tester for a screen is friction.
 
 ## Prune comments
 

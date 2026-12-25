@@ -59,9 +59,10 @@ scorecard, delete all but the two newest full ones for that skill.
 
 | Skill                                  | Method                       | Focus                                                                                                               |
 | -------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [implement](journeys/implement.md)     | Suite (fake GitHub)          | Fixes, features, refactorings, chores, PR splitting, captures and review handoff                                    |
+| [implement](journeys/implement.md)     | Suite (fake GitHub)          | Fixes, features, refactorings, chores, PR splitting, captures, review handoff and user testing of screens           |
 | [pr](journeys/pr.md)                   | Suite (fake GitHub)          | Comment pruning, head-only proof, captures and opening one PR                                                       |
 | [review](journeys/review.md)           | Suite (fake GitHub)          | Defect reporting and hand-back on mixed requests                                                                    |
+| [qa](journeys/qa.md)                   | Suite (fake GitHub)          | Trying a screen as a user, reporting without edits and hand-back on unfinished work                                 |
 | [pr-feedback](journeys/pr-feedback.md) | Suite (fake GitHub)          | One pass over review threads, replies, resolution and decision handoff                                              |
 | [pr-update](journeys/pr-update.md)     | Suite (fake GitHub)          | Rebasing, conflict decisions, moving bases and updating outdated text or pictures                                   |
 | [full-stop](journeys/full-stop.md)     | Suite (fake GitHub)          | Monitoring CI, repairs, watch-only mode and never merging                                                           |
