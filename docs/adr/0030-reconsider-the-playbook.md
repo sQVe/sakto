@@ -14,8 +14,8 @@ original goal and permissions.
 
 ## Consequences
 
-An agent investigating a timeout can follow the performance playbook to measure the query. A request
-for an explanation still ends without edits.
+If a performance playbook is added, an agent investigating a timeout can switch to it to measure the
+query. A request for an explanation still ends without edits.
 
 ## Alternatives considered
 

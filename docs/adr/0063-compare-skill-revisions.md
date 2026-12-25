@@ -20,9 +20,9 @@ To test a revision, pair the same case and harness settings, including model, ef
 launch instructions. Keep them fixed on retries. Change only the skill bundle, including linked
 guidance. Reverse the order on successive repeats to reduce order effects.
 
-Include a run without the skill in [fresh comparisons](0068-test-unfamiliar-requests.md) to measure
-what installation adds. Pair it with the same harness settings. Compare the candidate directly with
-the current version to measure the effect of an edit.
+Include a run without the skill in [fresh comparisons](./0068-test-unfamiliar-requests.md) to
+measure what installation adds. Pair it with the same harness settings. Compare the candidate
+directly with the current version to measure the effect of an edit.
 
 ## Consequences
 

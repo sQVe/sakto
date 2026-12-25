@@ -14,9 +14,8 @@ skill from its closest alternative. Keep steps in the skill body.
 
 ## Consequences
 
-For `full-stop`, write "Use when the user asks for full stop, or to get a PR they name ready for
-them to merge by fixing its checks and review feedback. Never merges." A question like "What does
-full stop mean?" asks for an explanation.
+For `full-stop`, the description names watching or getting a PR ready for the user to merge and
+states that it never merges. A question like "What does full stop mean?" asks for an explanation.
 
 ## Alternatives considered
 

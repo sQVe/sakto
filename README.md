@@ -8,58 +8,43 @@ far as you want it to go.
 ## How it works
 
 Ask "Why does login fail?" and you get an explanation. Say "Fix login" and you get a pull request
-with a fix and proof that it works.
+with a fix and proof that it works. If the agent can't verify the fix, it opens a draft and tells
+you what's missing. You decide whether it should monitor CI or merge.
 
-If the agent can't verify the fix, it opens a draft and tells you what's missing. You decide whether
-it should monitor CI or merge.
+### Before work
 
-[Getme](skills/getme/SKILL.md) answers "Did you understand me?" Type `/getme` to check what the
-agent thinks you want before work starts.
+| Skill                                    | What it does                                                                                                                                          |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Getme](skills/getme/SKILL.md)           | Restates what the agent thinks you want from the conversation alone (`/getme`) and stops.                                                             |
+| [Brainstorm](skills/brainstorm/SKILL.md) | Turns an unclear request into an agreed design, saves it for later sessions, and edits nothing else.                                                  |
+| [Huddle](skills/huddle/SKILL.md)         | Asks other agents for independent second opinions, checks each claim, and reports without editing.                                                    |
+| [Tickets](skills/tickets/SKILL.md)       | Files a Linear ticket from your conversation, or splits an agreed design into linked tickets once you approve the split. Say "Do ME-14" to build one. |
 
-[Catch up](skills/catch-up/SKILL.md) checks whether an old task still needs work and suggests what
-to do next.
+### Understanding and reviewing
 
-[Investigate](skills/investigate/SKILL.md) explains failures, checks outcomes and answers "Why is it
-this way?" from commits, pull requests and tickets. [Implement](skills/implement/SKILL.md) fixes
-bugs, adds features such as CSV export, refactors code and makes docs, chore and config changes. It
-splits work into PRs that each hold one idea. Ask to keep changes local so the agent does not push
-or open a PR. If the task already has a PR, you get the local changes and a link to that PR.
+| Skill                                      | What it does                                                                                            |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| [Catch up](skills/catch-up/SKILL.md)       | Checks where old work stands from live repo and PR state, and recommends one next step without editing. |
+| [Investigate](skills/investigate/SKILL.md) | Explains failures, checks outcomes, or answers "Why is it this way?" from commits, PRs, and tickets.    |
+| [Review](skills/review/SKILL.md)           | Reviews a branch, PR, commit, or local changes and reports defects without fixing or posting to the PR. |
+| [Judo](skills/judo/SKILL.md)               | Reports the few changes that would let your code do the same with far less, without editing.            |
+| [Huh](skills/huh/SKILL.md)                 | Restates the last reply in simpler, shorter words (e.g., "Can you say that more simply?") and stops.    |
 
-[PR](skills/pr/SKILL.md) opens a pull request for work you already have. It removes unnecessary
-comments the work added, writes the title and description, and stops once the PR is open.
+### Making changes
 
-[Review](skills/review/SKILL.md) checks a branch, PR, commit or your local changes. It reports the
-defects it finds and leaves the fixes and the PR to you.
+| Skill                                  | What it does                                                                                                                                                                                                                             |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Implement](skills/implement/SKILL.md) | Fixes bugs, adds features, refactors, and edits docs, chores, or config, splitting into one-idea PRs. Keeps work local on request. If an open PR already covers the task, verifies it or adds only missing changes locally and links it. |
+| [PR](skills/pr/SKILL.md)               | Removes unnecessary comments added on the branch, writes the title and description, opens the PR, and stops without reviewing, watching, or merging.                                                                                     |
 
-[Judo](skills/judo/SKILL.md) reports the few changes that would let your code do the same with far
-less, and edits nothing.
+### Finishing open PRs
 
-[PR feedback](skills/pr-feedback/SKILL.md) goes through the review comments on an open pull request
-once. It fixes what is worth fixing, replies to the rest and resolves the threads. Comments that
-need your decision stay open.
-
-[PR update](skills/pr-update/SKILL.md) rebases an open pull request, resolves its conflicts and
-corrects outdated text. It asks when both sides of a conflict can't hold.
-
-[Full stop](skills/full-stop/SKILL.md) takes a task's PR, or one you name, to ready for you to
-merge. It waits for CI, fixes failing checks, resolves merge conflicts, answers review comments and
-stops when only you are needed. It never merges. "Watch CI on #42" only reports.
-
-[Full send](skills/full-send/SKILL.md) does the same and then merges the PR once, but only when you
-say "full send". It merges at the head it checked. It hands the PR back unmerged when a check
-failed, a person still objects or merging would do something a revert cannot undo.
-
-[Brainstorm](skills/brainstorm/SKILL.md) turns an unclear request into a design you agree to before
-any work starts. It saves the design so a later session can resume it.
-
-[Tickets](skills/tickets/SKILL.md) files a Linear ticket from your conversation, or splits an agreed
-design into linked tickets once you approve the split. Say "Do ME-14" to have a ticket built.
-
-[Huh](skills/huh/SKILL.md) restates the last reply in simpler words and stops. Ask "Can you say that
-more simply?"
-
-[Huddle](skills/huddle/SKILL.md) asks other agents for independent second opinions on a design, plan
-or question. You get one report of where they agree and differ, with each claim checked.
+| Skill                                      | What it does                                                                                                                                                                        |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [PR feedback](skills/pr-feedback/SKILL.md) | Makes one pass over review comments: fixes what is worth fixing, replies, and resolves threads. Comments needing your decision stay open.                                           |
+| [PR update](skills/pr-update/SKILL.md)     | Rebases an open PR, resolves conflicts (asking when both sides can't hold), and updates outdated title, body, or pictures.                                                          |
+| [Full stop](skills/full-stop/SKILL.md)     | Takes a task's PR or one you name to ready for merge by watching CI, fixing checks, resolving conflicts, and answering feedback. Never merges. "Watch CI on #42" only reports.      |
+| [Full send](skills/full-send/SKILL.md)     | Same as Full stop, then merges once at the checked head—only when you say "full send". Hands back unmerged on any failed check, standing objection, or unnamed irreversible effect. |
 
 ## Install from a local checkout
 
@@ -97,10 +82,10 @@ See whether each agent profile in your home directory has the skills in this che
 pnpm sakto check
 ```
 
-It changes nothing. It looks in the folders a pull syncs, also when an agent has no Sakto skills
-yet. It lists each skill that is missing, changed or different in the checkout, says how to fix it,
-and lists apart what it could not verify. Either one makes the command fail. Run it from an
-up-to-date `main`: from an older checkout, the suggested install would replace newer skills.
+It changes nothing. It checks the folders a pull syncs, including agents with no Sakto skills yet.
+It reports installation problems (missing, locally edited or outdated skills) with suggested fixes,
+and lists separately anything it could not verify. Either category makes the command fail. Run it
+from an up-to-date `main`: from an older checkout, the suggested install would replace newer skills.
 
 The check covers Sakto's files, not your agent's settings. To see what an agent really has, start a
 new session and ask which skills it can see.

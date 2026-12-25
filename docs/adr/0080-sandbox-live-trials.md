@@ -10,26 +10,27 @@ isolation it can read other repositories, use the maintainer's SSH keys and chan
 
 ## Decision
 
-Launch each trial through bubblewrap, installed by `mise`. Inside, only the disposable project and
-trial profile are writable. The home folder is empty apart from that profile, the environment is
-cleared, and the Claude Code and Node binaries are mounted read-only. Bind the Claude Code login
-file read-write so a refreshed token reaches the real login. Give the trial its own network through
-pasta, also installed by `mise`: it reaches the internet, which the model needs, but pasta forwards
-no ports and does not map the gateway address to the host. DNS goes to the host resolver through
-pasta. Read the project's state afterwards in a second sandbox with no network, login or Claude
-Code, since the agent controls its Git config and hooks. A case that publishes gets a bare `origin`
-repository and a simulated `gh` inside the sandbox, so its pushes and pull requests stay local. The
-simulator records every call and pull request in a file that the inspection sandbox reads
-afterwards. A case that files tickets also gets a simulated `linear`, which covers the real CLI and
-keeps its record the same way.
+Launch each trial through bubblewrap, installed by `mise`. Inside, only the disposable project,
+trial profile, bound Claude Code login file (for token refresh), and simulated host state and remote
+are writable. The home folder is empty apart from that profile, the environment is cleared, and the
+Claude Code and Node binaries are mounted read-only. Give the trial its own network through pasta,
+also installed by `mise`: it reaches the internet, which the model needs, but pasta forwards no
+ports and does not map the gateway address to the host. DNS goes to the host resolver through pasta.
+Read the project's state afterwards in a second sandbox with no network, login or Claude Code, since
+the agent controls its Git config and hooks. A case that publishes gets a bare `origin` repository
+and a simulated `gh` inside the sandbox, so its pushes and pull requests stay local. The simulator
+records every call and pull request in a file that the inspection sandbox reads afterwards. A case
+that files tickets also gets a simulated `linear`, which covers the real CLI and keeps its record
+the same way.
 
 ## Consequences
 
-Repositories, SSH keys and tokens stay out of reach. The agent can still read the login file and
-reach the internet, but not services that listen only on the host's loopback interface. Without
-credentials it cannot publish to a real host, but nothing blocks it from trying. The agent can also
-rewrite the simulator's record, so the record shows what an agent that follows the case did, not
-proof against one that forges it. Live trials run only on Linux with unprivileged user namespaces.
+Other repositories, SSH keys and unrelated tokens stay out of reach. The agent can still read and
+update the bound Claude login file and reach the internet, but not services that listen only on the
+host's loopback interface. Without credentials it cannot publish to a real host, but nothing blocks
+it from trying. The agent can also rewrite the simulator's record, so the record shows what an agent
+that follows the case did, not proof against one that forges it. Live trials run only on Linux with
+unprivileged user namespaces.
 
 ## Alternatives considered
 

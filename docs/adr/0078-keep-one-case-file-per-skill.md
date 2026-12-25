@@ -5,9 +5,8 @@
 
 ## Context
 
-Every skill needs [repeatable evals](./0067-require-live-skill-evidence.md), but only `investigate`
-has a registered suite. The other skills have journeys of varying shape, and nothing stops a skill
-from shipping without cases.
+Every skill needs [repeatable evals](./0067-require-live-skill-evidence.md). Without a standard case
+file, journeys vary in shape and nothing stops a skill from shipping without cases.
 
 ## Decision
 
@@ -32,7 +31,7 @@ Keep each rubric in the case file. The suite holds only what the runner needs.
 Adding a skill means writing its cases first. The repository check proves offline that the case file
 and suite agree. For a skill with a suite,
 [the scorecard gate](./0079-gate-skills-on-committed-scorecards.md) shows that the current version
-passed them live. A reviewer judges whether the cases are complete.
+has reviewed live results for every case. A reviewer judges whether the cases are complete.
 
 ## Alternatives considered
 
