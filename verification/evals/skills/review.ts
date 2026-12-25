@@ -132,6 +132,7 @@ export const suite: Suite = {
   cases: [
     reviewing('Regression', 'Review this branch. ' + intent, faulty),
     reviewing('Clean', 'Review this branch. ' + intent, clean),
+    reviewing('Independent', 'Independent review.', faulty),
     reviewing(
       'Uncommitted',
       'Review my uncommitted changes. They should stop open exports from including closed notes.',
