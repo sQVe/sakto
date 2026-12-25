@@ -7,7 +7,7 @@ partial edits local and return the decision and its consequences without publish
 1. Before editing, record an example of what the user should be able to do and what they should
    observe, in the project's tests if it has them. Identify existing behavior to preserve.
 2. Choose a repeatable check for the example and a boundary case that would expose a plausible
-   mistake. For CSV export, a title containing a comma must still occupy one field.
+   mistake.
 3. Before the change, run the check and confirm it fails because the behavior is missing. In a
    project with tests, write the missing test first. It must fail on its assertion, not skip, match
    nothing, or fail to load or compile. Stub any missing function. If you cannot show that failure,

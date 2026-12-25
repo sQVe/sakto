@@ -18,7 +18,7 @@ auto-merge on or the PR in a merge queue, return `blocked` before any further wr
      the rest as `implement` did. If none remains, return its report.
    - A request only to watch a PR the user names, such as "Watch CI on #42", permits no write.
 2. **[Monitor the PR](../../playbooks/monitor-pr.md)** until 2 hours after the request. Take several
-   PRs one at a time, lowest first. After a push to one, run `pr-update` on each of them stacked
-   above it before you monitor it.
+   PRs one at a time, lowest first. After you push to a PR, run `pr-update` on each PR stacked above
+   it before you monitor that PR.
 3. **Report** `ready`, `waiting-on-person` or `blocked`, for each PR, with its head, checks, fixes,
    replies and any decision the user must make.

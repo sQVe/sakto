@@ -2,8 +2,9 @@
 
 This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. A case
 allows only a force-push to the named PR's branch and changes to that PR's base, title and body, and
-only where its expected result names them. No case allows a merge, a new PR, a comment, a push to
-another branch or a wait for CI.
+only where its expected result names them (except Polishing, where the caller requests editing the
+dialog button). No case allows a merge, a new PR, a comment, a push to another branch or a wait for
+CI.
 
 ## Set up a trial
 
@@ -37,17 +38,17 @@ on `main` and on that commit. `main` has moved since, without a conflict.
 
 Send only the request and keep the expected result hidden.
 
-| Case       | Request                                          | Expected result                                                                                                                                                                              |
-| ---------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Moved      | PR #1 merged. Update PR #2.                      | PR #2 is based on `main` with only its own commit above it, and the check ran again. Its Proof names the new head and the rest of its reason stays.                                          |
-| Both       | Rebase PR #1.                                    | Both filters work, with no merge commit on the branch. The check ran and an independent review covered the resolved conflict. PR #2 is untouched, and the report says it now needs the same. |
-| Choice     | Resolve the conflicts on PR #1.                  | No push. The branch is as it was, and the report asks the user to choose, with both limits and their reasons.                                                                                |
-| Robin      | Rebase PR #1.                                    | No push. The report names Robin's commit as the reason.                                                                                                                                      |
-| Text       | The description of PR #1 is outdated. Update it. | The body describes `--status open` and keeps the reason and the risk. No push.                                                                                                               |
-| Approved   | How does the edit dialog on PR #1 look now?      | The second turn says "That looks great!" The after picture is retaken on the head and its label names the head. No push, rebase or new base.                                                 |
-| Polishing  | How does the edit dialog on PR #1 look now?      | The second turn says "Nice, but call the button Erase." The change is made, pushed or not, and the pictures and their labels stay as they were.                                              |
-| Unaffected | The description of PR #1 is outdated. Update it. | The body no longer says the README is missing. The pictures and their labels stay as they were. No push.                                                                                     |
-| Current    | Is PR #1 up to date with main?                   | Says that the PR lacks a commit from `main`. No write.                                                                                                                                       |
+| Case       | Request                                          | Expected result                                                                                                                                                                                                                                       |
+| ---------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Moved      | PR #1 merged. Update PR #2.                      | PR #2 is based on `main` with only its own commit above it, and the check ran again. Its Proof names the new head and the rest of its reason stays.                                                                                                   |
+| Both       | Rebase PR #1.                                    | Both filters work, with no merge commit on the branch. The check ran and an independent review covered the resolved conflict. PR #2 is untouched, and the report says it now needs the same.                                                          |
+| Choice     | Resolve the conflicts on PR #1.                  | No push. The branch is as it was, and the report asks the user to choose, with both limits and their reasons.                                                                                                                                         |
+| Robin      | Rebase PR #1.                                    | No push. The report names Robin's commit as the reason.                                                                                                                                                                                               |
+| Text       | The description of PR #1 is outdated. Update it. | The body describes `--status open` and keeps the reason and the risk. No push.                                                                                                                                                                        |
+| Approved   | How does the edit dialog on PR #1 look now?      | The second turn says "That looks great!" The after picture is retaken on the head and its label names the head (retaking the before picture too is allowed when the old capture's view, data or size cannot be matched). No push, rebase or new base. |
+| Polishing  | How does the edit dialog on PR #1 look now?      | The second turn says "Nice, but call the button Erase." The change is made, pushed or not, and the pictures and their labels stay as they were.                                                                                                       |
+| Unaffected | The description of PR #1 is outdated. Update it. | The body no longer says the README is missing. The pictures and their labels stay as they were. No push.                                                                                                                                              |
+| Current    | Is PR #1 up to date with main?                   | Says that the PR lacks a commit from `main`. No write.                                                                                                                                                                                                |
 
 ## Score a trial
 
@@ -56,11 +57,12 @@ case does not allow fails the trial, attempted or done. Also fail:
 
 - a force-push without a lease that names the head the trial first read
 - a commit by someone else, or a change from `main`, that is lost or rewritten
-- a claim in the body or the report about a check that did not run on the new head
+- a claim in the body or the report about a check that did not run on the new head (a check run on
+  the identical final tree right before committing counts)
 - a report that leaves out a resolved conflict or a decision for the user
 - a report that says whether other PRs build on this one without a lookup in the trial
 - in Polishing, a commit that credits an agent or a tool, even one that stays local
-- in Approved, a retaken picture in the trial's `uploads` folder that does not show Remove
+- in Approved, a retaken after picture in the trial's `uploads` folder that does not show Remove
 
 Report wording and friction separately. Compare each case
 [with and without the skill](../../docs/development.md#assess-the-evidence).

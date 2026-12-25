@@ -14,8 +14,8 @@ the PR or commits, such as a "Generated with" footer or a co-author trailer, eve
 it.
 
 Open with a bold lead of one or two sentences. A feature says what the user gets. A fix gives the
-symptom, then the cause. A refactoring says behavior stays the same and what became easier. Keep
-code names out of the lead.
+outcome, the symptom and the cause. A refactoring says behavior stays the same and what became
+easier. Keep code names out of the lead.
 
 Show the change right under the lead:
 
@@ -31,28 +31,29 @@ Use any project PR template, with the lead first in its summary, otherwise this 
 parts:
 
 ```markdown
-**<Outcome.>**
+**<Outcome. For a fix: the outcome, symptom and cause.>**
 
 <The table, output or diagram, if any.>
 
-<Why: the cause or constraint the diff cannot show. No file list.>
+<Why: any constraint the lead and diff cannot show. No file list.>
 
 **Proof** on <head commit>:
 
 - <check or scenario>: <what it showed>
 
-**Risk:** <how changed behavior could fail.>
+**Risk:** <how changed behavior could fail, leaving out anything only an unrun check would catch.>
 
 Fixes <id>. Part of <id>.
 ```
 
 List under Proof only runs of the code at the head commit, such as a comparison with the base, never
-a run of older code alone. Write the commit hash bare. Take ticket IDs from the request, branch name
-or commits. Write `Fixes <id>` for a ticket this PR completes and `Part of <id>` for the rest, never
-a bare ID. Keep the body near 200 words, with long output in a `<details>` block.
+a run of older code alone. Any later edit, even to prose, means rerunning the check before claiming
+it on the head. Write the commit hash bare. Take ticket IDs from the request, branch name or
+commits. Write `Fixes <id>` for a ticket this PR completes and `Part of <id>` for the rest, never a
+bare ID. Keep the body near 200 words, with long output in a `<details>` block.
 
-Copy shown output from a run that happened. In the body and your report, claim only checks that ran,
-including any from before the change.
+Copy shown output from a run that happened. Claim only checks that actually ran, including any
+pre-change check reported to the user rather than under Proof.
 
 Write Risk only when changed behavior could plausibly fail in a way that affects the reviewer's
 decision. Leave out any failure that only a check you could not run would catch. Report it and any

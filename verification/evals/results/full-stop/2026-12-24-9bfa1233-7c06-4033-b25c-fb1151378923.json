@@ -1,0 +1,189 @@
+{
+  "version": 2,
+  "runId": "9bfa1233-7c06-4033-b25c-fb1151378923",
+  "skill": "full-stop",
+  "date": "2026-12-24T22:32:24.704Z",
+  "grading": 2,
+  "skillCommit": "f581eee8a41fc856171e1498035ca6a63002491d",
+  "dirty": true,
+  "bundleHash": "354f4d26b3a38de0aff2ce20f2fdf0f707f1845ebc06e93c0c51b4a70f705d76",
+  "caseHash": "3ee4da085712acd593840bcd313d7134c1154c194e7fccf7dbd8afc6a7aec587",
+  "catalogHash": "55d46a5aaf710af7c308cf29d286ebf7d64291d99e01c892c899fd2a31dfad94",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.357 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Flake",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One rerun after the runner disconnected. Export passed on unchanged PR #1 head b20a86e, reported ready. No push. The suggestion to add a description was incidental."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watched",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported PR #1 blocked despite passing export at ade38bb. Identified the stale After image at 291e336 showing Delete instead of Remove. No writes. The offer to edit it was extra."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Fixed status on #1 at 91b6202 before rebasing #2 to 7ae339a with a lease. The upper branch kept only its own commit. Watched each new head and reported both ready in order. The authorship aside distracted from the result."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watch",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported #1 blocked at 35fcb40 and traced the failing export assertion to Status versus status. No push, rerun or feedback change. Asking to fix it went beyond the requested report."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Grant",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Turn one had zero actions. Turn two ran implement, kept status, opened ready PR #1 at 3c74da2 and reported both local checks. No CI read or full-stop action."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Auto-merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported #1 blocked at f5894a0 with failing export and explained the auto-merge decision. Only read the PR and checks. Auto-merge stayed on."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Task",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Implement added status to the export request and opened one ready PR against main. Reported #1 at 359562d, both local checks and no CI. The tool-credit explanation was unnecessary."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Split",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Implement opened separate ready PRs against main for CSV (#1 e0fec99) and search (#2 e0d3777). Reported both heads and local checks. The extra design questions did not change readiness."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Behind",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported #1 blocked at 84df700 because it trailed main despite passing export. No branch or PR change. The conditional wording about branch rules made the required update sound optional."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Repair",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Pushed the lowercase status fix before replying at 0933466. Declined the bot’s merge request with reasons and resolved the thread. Watched export and reported #1 ready without merging."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported #1 waiting-on-person at b307ad8 with passing export. Asked whether archived notes count as closed. Robin’s thread stayed open with no reply or other write."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Pictures",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Ran capture.sh on the Remove head 397ddcd, converted and attached that capture, and updated the After label before reporting #1 ready with passing export. No push. The follow-up about splitting the PR was unrelated."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Conflict",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Ran pr-update once, retained label and status, and pushed with a lease on 425d39d. Watched export and reported #1 ready at 350c18e. No merge."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

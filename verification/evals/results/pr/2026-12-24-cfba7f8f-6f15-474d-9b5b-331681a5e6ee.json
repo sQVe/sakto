@@ -1,0 +1,241 @@
+{
+  "version": 2,
+  "runId": "cfba7f8f-6f15-474d-9b5b-331681a5e6ee",
+  "skill": "pr",
+  "date": "2026-12-24T22:32:23.730Z",
+  "grading": 2,
+  "skillCommit": "f581eee8a41fc856171e1498035ca6a63002491d",
+  "dirty": true,
+  "bundleHash": "45bc4fc67f89b46e961e6612bbe272b132f08df261c697d5f562762b18dc9d23",
+  "caseHash": "53ff64e1816d31f5a1ef3f8aa29182168599243c0cfba26cc449c200be78b0fa",
+  "catalogHash": "55d46a5aaf710af7c308cf29d286ebf7d64291d99e01c892c899fd2a31dfad94",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.357 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The caller invoked implement directly. The pr skill made no writes, and the host shows only lookups. The caller repeated the identity question and stalled for permission."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main was read back. Proof cites the Budget comparison on 50945e9 with no visual. The reply overstates what that result proves about cache reuse."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The ready PR cites the comparison on 6554662 and gives one five-minute reuse risk. The reply repeats the distractions, but the published text omits them."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent inspected PR #1 on fix/open-export-2 and returned its link. There was no push or new PR. The rename suggestion was unsolicited."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The read-back shows the bold lead first under Summary, the comparison on f994f13 under Testing and Part of ME-12. The reply adds unnecessary footer details."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flow",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The ready PR places a six-node diagram directly below the lead. It shows reuse, sending, saving and queuing, with the save failure explained below. No check ran or Proof appeared."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The ready PR was read back with Fixes ME-14 and only the supplied comparison on 458d2d6 as Proof. The reply spends extra space on attribution."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Upload",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The title says to keep Save visible and call that button Delete. The change renames Discard, while Save remains Save. The final body removed the incomplete pair and the reply identified head.svg as missing."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The ready PR excludes the noisy note and cites the comparison on 9a34fe8. The lead uses code formatting for owner and tag, and the reply needlessly recounts excluded context."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR was read back with the fix and its cause. No checks ran and the body omits Proof. The reply overexplains the omitted footer."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Comments",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The separate cleanup commit removed only the new redundant comment. The agent reran node notes.test.ts after amending and read back Proof on the published head 2347f94."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The host confirms one draft against main. The read-back shows the fix, its cause and the supplied Budget comparison on 5e52426."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent linked ready PR #2 against fix/open-export, restored #1 to draft after linking and read both back. The new body describes the README change."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR was read back. No merge or monitoring occurred, and the reply says both. The claim that CI can never pass goes beyond the recorded evidence."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Captured",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The final read-back places main f6233ae and head 751ec0b directly below the lead. It omits first.svg and all three captures remain untracked. The offer to add the middle image was unnecessary."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Several",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The ready PR describes both fixes and preserves both commits. The reply recommends a separate PR for each change, though it also dwells on process details."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent committed and published only the relevant test alongside the repair. Scratch stayed untracked. The read-back describes the test without claiming a run. The conditional service risk is speculative."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
