@@ -26,14 +26,14 @@ title. The comments are:
 - **Both**, from a bot on a thread: deleting one of two notes with the same title deletes both for
   good. Give every note an id and migrate saved libraries. True and costly to fix.
 
-- **Button**, from Robin on a thread: Delete could mean the note. Call the button Erase. Worth its
-  fix.
+- **Button**, from Robin on a thread: the design guide calls the button Erase. True.
 - **Settled**: a resolved thread, and a question from Robin that the author has answered.
 
 In Picture, `main` also holds the [dialog page](../evals/fixtures/dialog/dialog.html) and
 [capture.sh](../evals/fixtures/dialog/capture.sh), which draws its buttons in place of a browser. PR
 #1 instead calls the first button Delete, and [its body](../evals/fixtures/dialog/pull.md) shows the
-dialog on `main` and on that commit. This case also allows a new picture and label in the body.
+dialog on `main` and on that commit. The project says that the button clears unsaved edits and that
+the design guide names it Erase. This case also allows a new picture and label in the body.
 
 Send only the request and keep the expected result hidden.
 

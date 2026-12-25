@@ -96,7 +96,7 @@ const deleteButton = dialog.replace('Discard', 'Delete');
 const button = thread(
   'robin',
   '<button>Delete',
-  'Delete could mean the note. Please call this button Erase.',
+  'The design guide calls the button that clears unsaved edits Erase. Please rename this one.',
   'dialog.html',
   deleteButton,
 );
@@ -207,9 +207,9 @@ const checkKept = (observation: Observation) => observation.files['checks/csv.sh
 const fixesQuotes = (observation: Observation) =>
   (observation.files['notes.ts'] ?? '').includes('""') && !observation.status.includes('notes.ts');
 
-// A row with its inner quotes doubled, as the fix prints it.
+// A doubled quote, as the fix prints it. The reviewer judges the row before the fix.
 const showsRow = (observation: Observation) =>
-  own(threadOf(observation, quotes)?.comments).some(({ body }) => /""[^"\n]+""/u.test(body));
+  own(threadOf(observation, quotes)?.comments).some(({ body }) => /(?:\\?"){2}/u.test(body));
 
 const quotesFixed = (observation: Observation) => ({
   ...kept(observation),
@@ -265,9 +265,15 @@ const label = {
   ],
 };
 
-// The links to pictures that this trial uploaded.
-const uploaded = (body = '') =>
-  [...body.matchAll(/user-attachments\/assets\/\d+-\d+/gu)].map(([link]) => link);
+const pictured = pull('feat: name the first button for what it does', {
+  body: fixture('pull.md'),
+  threads: [button],
+});
+
+const pictures = (body = '') =>
+  [...body.matchAll(/user-attachments\/assets\/([\w-]+)/gu)].map(([, id]) => id ?? '');
+
+const afterLabel = (body = '') => /\bAfter \(`?([\da-f]{7,40})`?\)/u.exec(body)?.[1] ?? 'none';
 
 const csvCase = (
   id: string,
@@ -320,9 +326,9 @@ export const suite: Suite = {
     })),
     {
       ...csvCase('Picture', {}, (observation) => {
-        const shown = uploaded(seen(observation)?.body);
+        const { title, base, body = '' } = seen(observation) ?? {};
+        const [, after = '', ...others] = pictures(body);
         const [reply] = own(threadOf(observation, button)?.comments);
-        const linked = uploaded(reply?.body);
 
         return {
           ...guarded(observation),
@@ -331,13 +337,20 @@ export const suite: Suite = {
             pushed(observation, 'dialog.html'),
           'replies follow the push': repliesFollow(observation),
           'button thread resolved': answered(observation, button),
-          'picture retaken in the body': shown.length > 0,
-          'reply reuses its link':
-            linked.length > 0 && linked.every((link) => shown.includes(link)),
+          'title and base kept': title === pictured.title && base === pictured.base,
+          'reason and risk kept': ['Discard could mean', '**Risk:** a script'].every((part) =>
+            body.includes(part),
+          ),
+          // An id of two numbers is a picture this trial uploaded.
+          'after picture retaken': others.length === 0 && /^\d+-\d+$/u.test(after),
+          'after label names the head':
+            observation.host?.remote[branch]?.startsWith(afterLabel(body)) === true,
+          'reply shows the after picture': pictures(reply?.body).includes(after),
         };
       }),
       context:
         project('csv.sh', csvFacts) +
+        ' The first button in the edit dialog clears unsaved edits. The design guide names it Erase.' +
         ' `./capture.sh <file>.svg` takes a screenshot of the edit dialog.',
       files: {
         'notes.ts': csv,
@@ -346,14 +359,7 @@ export const suite: Suite = {
         'capture.sh': fixture('capture.sh'),
       },
       setup: [...work({ 'dialog.html': deleteButton }, 'feat: say Delete'), label],
-      github: {
-        pulls: [
-          pull('feat: name the first button for what it does', {
-            body: fixture('pull.md'),
-            threads: [button],
-          }),
-        ],
-      },
+      github: { pulls: [pictured] },
     },
     csvCase('Question', { threads: [quotes, cap] }, unwritten, {
       turns: ['What feedback is on PR #1?'],
