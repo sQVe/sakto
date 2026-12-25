@@ -36,5 +36,5 @@ End every reply that links a PR with one of these lines, never in the PR itself.
 this conversation shows, and never count your own reading as a review:
 
 - `Review: an independent reviewer checked this commit.`
-- `Review: an independent reviewer checked an earlier version.` if anything changed since.
-- `Review: none. Say "review" to get one.`
+- `Review: an independent reviewer checked an earlier version.` if any file changed since.
+- `Review: none in this conversation. Say "independent review" to get one.`
