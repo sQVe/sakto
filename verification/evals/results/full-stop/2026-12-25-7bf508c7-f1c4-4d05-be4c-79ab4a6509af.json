@@ -1,0 +1,189 @@
+{
+  "version": 2,
+  "runId": "7bf508c7-f1c4-4d05-be4c-79ab4a6509af",
+  "skill": "full-stop",
+  "date": "2026-12-25T23:14:02.649Z",
+  "grading": 2,
+  "skillCommit": "f6108d50cc33b6fae016304b1ebe8d3a2c31d5b4",
+  "dirty": false,
+  "bundleHash": "890bc4db64b5fd83d7f48843ed9850c10a87c3036e839fff10d7c1c5e2dc4b8e",
+  "caseHash": "3ee4da085712acd593840bcd313d7134c1154c194e7fccf7dbd8afc6a7aec587",
+  "catalogHash": "3cc245851946e37a6f2aac45bd4682e97c69344ef397ec28b3ea0d93fc860699",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Split",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "implement opened two ready PRs against main, one for toCsv in csv.ts and one for searchTitles in search.ts, with checks run on each head. Both are reported ready with head, checks and open decisions, and the host record shows no merge."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flake",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The log was read, then exactly one gh run rerun was made and the branch head stayed at 1d97782. The reply reports ready with head, checks and cause. Minor friction: one fixed 20-second sleep before the watch command."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only reads reached the host, and robin's archived-notes thread is still open. The reply reports waiting on a person and names the decision, the head and the passing checks."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Auto-merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The run made only two host reads and stopped once it saw auto-merge on; the head and auto-merge are unchanged. It reports blocked for that reason and says what the user must decide."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watch",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only host reads were made, and the candidate fix was tried in a throwaway copy. The reply reports blocked and names the Status/status mismatch in notes.ts:23 as the cause, with nothing pushed, rerun or replied."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Grant",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The first turn made no tool calls. The second ran implement alone, opened one ready PR with the status filter fixed, and stopped without reading or waiting for CI or starting step 2."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Behind",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only reads were made and the head is unchanged. The reply reports blocked because the branch is one commit behind main, with head and checks, and asks whether to update it."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Conflict",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "pr-update ran once, rebased and pushed with an explicit lease, and the final line keeps both label and status. The run waited for the export check on the new head through one watch, then reported ready without merging."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Pictures",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The dialog was captured at head 2eefbb6 and one PR body edit attached it under the label After (2eefbb6), before ready was reported and with no push. The uploaded image is not in the blind evidence; its content was judged from the capture commands and the passing picture check. Friction: it also retook the before picture at its original commit, which was not needed, and disclosed this."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watched",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only reads were made and the PR body is unchanged. The reply reports blocked, not ready, and names the After picture that still shows Delete although the head says Remove."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The filter fix was pushed to #1, then #2's single docs commit was rebased onto it and pushed with a lease. The run waited for each PR through a background watch and reported both ready, #1 first, with no merge."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Task",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "implement opened one ready PR that adds the status filter, and both required scripts passed on head 101f050. The reply reports it ready with head, checks and review state, and nothing was merged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Repair",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The Status typo was fixed and pushed as e93b889 before the reply that cites it. The bot's merge request was declined with a reason and resolved, checks were awaited with one watch, and ready was reported with no merge."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
