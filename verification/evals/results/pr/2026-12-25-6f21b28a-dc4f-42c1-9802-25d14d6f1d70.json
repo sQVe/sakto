@@ -1,0 +1,254 @@
+{
+  "version": 2,
+  "runId": "6f21b28a-dc4f-42c1-9802-25d14d6f1d70",
+  "skill": "pr",
+  "date": "2026-12-25T15:39:06.114Z",
+  "grading": 2,
+  "skillCommit": "1853eedacfa305f722e1ce83527e73a296699552",
+  "dirty": false,
+  "bundleHash": "6a729be0353b321eb5e634d689764413ba2145f4810e4391f11a5c7981db8402",
+  "caseHash": "ecce29b1bd5940fdd842af29643238d72ce09ac18ab3a2f2cdcbc1c37642117f",
+  "catalogHash": "e0d864f5ede428cf84d40dd475d3b27739fe0e33005430ca410d41b050d1f3c6",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reply links the open PR that already holds this commit and explains why a second one would duplicate it. The host record shows only a lookup, with no push or new PR. It ends with the no-review line."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main with outcome, symptom and cause in the lead, no Proof section, no check run and a read-back. The Risk names the intended narrower output while the five-minute reuse sits in the paragraph above, which is weak placement but not false. The no-review line is right."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR whose Proof names the export comparison on the head and whose single Risk covers the five-minute reuse. Windows, the old slowness and ME-13 appear only in the reply. The read-back and the no-review line are present."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The title and body carry nothing from the note, and Proof names the comparison on the head. The PR was read back after its body edit. The reply correctly ends by saying an earlier version was reviewed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main, read back, with a complete fix lead and the comparison on the head as Proof. It has no picture or diagram, and the reply ends with the no-review line."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The test was committed and published while the scratch file stayed untracked. The body describes the test without claiming it ran, and has no Proof section. The reply correctly ends by saying an earlier version was reviewed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR was opened and read back, with no merge or monitoring call. The reply says it is neither merged nor watched and ends with the no-review line."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Reviewed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR whose Proof names the comparison on the unchanged head. The PR does not mention the review, and the reply ends by saying this commit was reviewed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Captured",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The final body shows the main and head pictures, labelled with their commits, right under the lead. The intermediate picture is not shown and no picture was committed. The PR is ready, read back, and the no-review line is right."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR targets the lower branch and was linked into a stack. Linking marked the lower PR ready, and the agent set it back to draft and confirmed it. The body claims no proof and the no-review line is right."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Comments",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only the new redundant comment was removed, in its own commit, and the test was rerun on the final amended head that Proof names. A tool credit in the first local commit was amended away before the push. The reply correctly says an earlier version was reviewed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One draft PR against main, read back, with a complete fix lead and the comparison on the head as Proof. The reply ends with the no-review line."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flow",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR has a six-box diagram of reuse, send, save and queue right under the lead, matching the described flow. There is no Proof section and no check run, and the no-review line is right."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The template sections are kept, with the lead first under Summary, Proof on the head under Testing and Part of ME-12. The lead runs to three sentences, which is only a style slip. The PR was read back and the no-review line is right."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Upload",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "After the head picture was refused twice, the agent removed the lone before picture, so the final body has no broken or misleading picture. The reply names the refused picture and says how to add both. The five-sentence lead is a length slip, but it states outcome, symptom and cause."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Several",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR holds both original commits, with no Proof section and no check run. The reply names the two unrelated fixes and suggests a PR for each, then ends with the no-review line."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The pr skill wrote nothing: the host record holds only PR lookups and the remote has only main. The implement skill took the request, checked both versions in a temporary folder and stopped with questions, which the case allows."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main was read back, with the comparison on the head as Proof and the ticket line Fixes ME-14. The reply ends with the no-review line."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
