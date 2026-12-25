@@ -16,8 +16,9 @@ Return the whole request to the caller before starting if:
 - the user also asks for a change to the project or PR, such as a fix or a comment.
 - nothing about the target shows on a screen.
 
-That ends only this skill: then carry out the whole request without it. If it includes a fix, still
-have a separate agent test the screen first.
+That ends only this skill: then carry out the whole request without it. If it includes testing a
+screen, still have a separate agent [test it as a user](../../playbooks/test-as-user.md) before you
+fix or post anything.
 
 Otherwise find the target. If the user names none, test the current branch, including uncommitted
 changes. Read what the change should do from the request, commits and PR. If nothing changed and the

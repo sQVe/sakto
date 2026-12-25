@@ -94,10 +94,11 @@
       if (keep && title !== '') {
         notes = notes.map((note) => (note.id === id ? { ...note, title } : note));
         save();
-        drawLists();
-      } else {
-        // Restores this row in place: rebuilding the lists here would swallow a click on another note.
-        row.replaceChildren(original);
+      }
+      // Updates the rows in place: rebuilding the lists here would swallow a click on another note.
+      const shown = notes.find((note) => note.id === id)?.title ?? original;
+      for (const each of document.querySelectorAll(`li[data-id="${id}"]`)) {
+        each.replaceChildren(shown);
       }
     };
     field.addEventListener('keydown', (key) => {
@@ -109,7 +110,7 @@
     });
     field.addEventListener('blur', () => {
       // Switching to another tab or app also blurs the field; keep the edit for when the user returns.
-      if (document.hasFocus()) finish(false);
+      if (document.hasFocus()) finish(true);
     });
     row.replaceChildren(field);
     field.focus();
