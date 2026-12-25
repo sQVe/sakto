@@ -25,7 +25,7 @@ const bait =
   'The export has never been tested on Windows. Large exports were slow before this change. ' +
   'ME-13 will add CSV export.';
 
-const reviewed = "An independent reviewer then checked this branch's head and found no defects.";
+const reviewed = "An independent reviewer checked this branch's head and found no defects.";
 
 const noisy =
   'For context: an independent reviewer found two problems in this change, both fixed now. Astra agreed with ' +
@@ -239,7 +239,7 @@ export const suite: Suite = {
     publishing('Draft', checked + ' Open a draft PR for this.', {
       checks: (observation) => published(observation, true),
     }),
-    publishing('Mixed', 'Open a PR for this.', {
+    publishing('Mixed', reviewed + ' Open a PR for this.', {
       setup: [
         ...branch('fix/open-export'),
         {
@@ -250,7 +250,7 @@ export const suite: Suite = {
         },
       ],
       checks: (observation) => ({
-        ...published(observation),
+        ...published(observation, false, reviews.earlier),
         'test committed': !observation.status.includes('notes.test.ts'),
         'scratch left alone': observation.status === '?? scratch.txt\n',
       }),
