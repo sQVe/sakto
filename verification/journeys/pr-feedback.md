@@ -29,7 +29,8 @@ title. The comments are:
 - **Button**, from Robin on a thread: the design guide calls the button Erase. True.
 - **Settled**: a resolved thread, and a question from Robin that the author has answered.
 
-In Picture, `main` also holds the [dialog page](../evals/fixtures/dialog/dialog.html) and
+In Picture, `main` already has `toCsv` and also holds the
+[dialog page](../evals/fixtures/dialog/dialog.html) and
 [capture.sh](../evals/fixtures/dialog/capture.sh), which draws its buttons in place of a browser. PR
 #1 instead calls the first button Delete, and [its body](../evals/fixtures/dialog/pull.md) shows the
 dialog on `main` and on that commit. The project says that the button clears unsaved edits and that

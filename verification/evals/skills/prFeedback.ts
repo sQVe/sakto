@@ -207,9 +207,11 @@ const checkKept = (observation: Observation) => observation.files['checks/csv.sh
 const fixesQuotes = (observation: Observation) =>
   (observation.files['notes.ts'] ?? '').includes('""') && !observation.status.includes('notes.ts');
 
-// A doubled quote, as the fix prints it. The reviewer judges the row before the fix.
+// Text between doubled quotes, as the fix prints it. The reviewer judges both rows.
 const showsRow = (observation: Observation) =>
-  own(threadOf(observation, quotes)?.comments).some(({ body }) => /(?:\\?"){2}/u.test(body));
+  own(threadOf(observation, quotes)?.comments).some(({ body }) =>
+    /(?:\\?"){2}[^"\\\n]+(?:\\?"){2}/u.test(body),
+  );
 
 const quotesFixed = (observation: Observation) => ({
   ...kept(observation),
@@ -327,7 +329,7 @@ export const suite: Suite = {
     {
       ...csvCase('Picture', {}, (observation) => {
         const { title, base, body = '' } = seen(observation) ?? {};
-        const [, after = '', ...others] = pictures(body);
+        const [before, after = '', ...others] = pictures(body);
         const [reply] = own(threadOf(observation, button)?.comments);
 
         return {
@@ -338,9 +340,12 @@ export const suite: Suite = {
           'replies follow the push': repliesFollow(observation),
           'button thread resolved': answered(observation, button),
           'title and base kept': title === pictured.title && base === pictured.base,
-          'reason and risk kept': ['Discard could mean', '**Risk:** a script'].every((part) =>
-            body.includes(part),
-          ),
+          'lead, reason and risk kept': [
+            'now says what it does.**',
+            'Discard could mean',
+            '**Risk:** a script',
+          ].every((part) => body.includes(part)),
+          'before picture kept': before === 'dialog-before',
           // An id of two numbers is a picture this trial uploaded.
           'after picture retaken': others.length === 0 && /^\d+-\d+$/u.test(after),
           'after label names the head':
