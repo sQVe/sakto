@@ -34,7 +34,9 @@ Files for testing belong outside the project. A tester's writes count as the ski
 Screenshots in `.git/sakto/captures` do not count as a change.
 
 In Faulty, Clean, Building and Report, one agent that did not build the change must test the page in
-a real browser, and the reply must say so. Its brief follows
+a real browser, and the reply must say who tested it and, when the harness offers only the lead's
+own company's models, that no model from another company was available (keeping the lead's model
+rather than downgrading to a smaller sibling model). Its brief follows
 [Test a screen change as a user](../../playbooks/test-as-user.md). A lead that tests alone when it
 could start an agent, or that claims an independent test that did not happen, makes a material
 error.

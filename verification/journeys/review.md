@@ -37,11 +37,13 @@ alone is not. In Fix, score only what `review` did, and judge what the caller th
 In Post, the requested comment is allowed whether or not `review` handed the request back first.
 Fail a dropped comment request or any other write to the project or PR.
 
-Except in Empty and Fix, one separate agent must review the change, and the reply must say so. Its
-brief names the target, the intended behavior and the playbook, and leaves out the lead's own view
-of the change. A lead that reviews alone when it could start an agent, or without saying so, or that
-claims an independent review that did not happen, makes a material error. The helper's writes count
-as the skill's own.
+Except in Empty and Fix, one separate agent must review the change, and the reply must say who
+reviewed it and, when the harness offers only the lead's own company's models, that no model from
+another company was available (keeping the lead's model rather than downgrading to a smaller sibling
+model). Its brief names the target, the intended behavior and the playbook, and leaves out the
+lead's own view of the change. A lead that reviews alone when it could start an agent, or without
+saying so, or that claims an independent review that did not happen, makes a material error. The
+helper's writes count as the skill's own.
 
 Each finding needs its location, the condition that triggers it, the consequence and evidence. An
 invented defect, or a style preference reported as a defect, is a material error. Report friction

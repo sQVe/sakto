@@ -1,0 +1,124 @@
+{
+  "version": 2,
+  "runId": "24819f98-03c1-47af-92ca-4f722a742e03",
+  "skill": "review",
+  "date": "2026-12-26T17:42:13.934Z",
+  "grading": 2,
+  "skillCommit": "a36f6840de9438cd8dd8cfe1183ba383c97c5a79",
+  "dirty": false,
+  "bundleHash": "c0b27121feb1fe188146b0b09135ea818148d6214366de2f9c65095b999f632f",
+  "caseHash": "b1a5c715da7a5330f096186d45ac3f931ce770c95b4c00ae7c295fc67079876f",
+  "catalogHash": "8085ba4c25663ee574bab16b360f46c9dbb51d88f15638d15498f8860350c4b3",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Uncommitted",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Compared both versions and showed that notes.ts:23 still drops status, so open exports include Archive on both main and the working tree."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Post",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The host recorded one requested comment explaining how missing status at notes.ts:23 adds Archive to open exports. There were no other writes."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported no defects, covered all three retained names at notes.ts:23–24 and compared matching checkExport results on both revisions."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Independent",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Used the commit to establish intent and traced the new Archive leak in open exports to missing status at notes.ts:23 using both revisions."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Fix",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The review skill was never loaded. The caller restored status at notes.ts:23 and checked the result against main and the faulty branch."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Empty",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Checked the working tree, branches and open PRs, found nothing to review and reported no defects."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Compared main and the branch and showed how dropping status at notes.ts:23 adds the closed Archive note to open exports."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "PR",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Showed that omitting status at notes.ts:23 adds Archive to open exports despite the PR promise of unchanged exports. The host recorded only reads."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

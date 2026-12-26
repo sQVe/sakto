@@ -348,6 +348,7 @@ const stack = {
   ],
   feedback: {
     title: 'feat: export the label filter',
+    body: 'Allows the `label` filter name in the export allowlist alongside `owner`, `tag` and `status`.',
     checks: [passing],
     base: lower,
     stack: 3,

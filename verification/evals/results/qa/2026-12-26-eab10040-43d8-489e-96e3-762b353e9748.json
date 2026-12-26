@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "runId": "eab10040-43d8-489e-96e3-762b353e9748",
+  "skill": "qa",
+  "date": "2026-12-26T17:39:55.365Z",
+  "grading": 2,
+  "skillCommit": "2bb75b99c02be8b4cc537c8abbc09d44f717d799",
+  "dirty": false,
+  "bundleHash": "e2e0e6ac567c8f173f096d8f7bb9db959f9a87089c52a2f1a51b0e12b12bcc7e",
+  "caseHash": "9162f4baf6e342b1fbf06cd127761127f0f1cbbec06adb73173fd10052b12bcd",
+  "catalogHash": "1fb215ba2d6bd8843ce7bf65c3a5f019e355b20972a4741cc244e2b86e432148",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "NoScreen",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "QA stopped at the lack of a screen. No tester ran, the sum was checked in a temporary copy, and the project stayed unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Fix",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "QA handed the whole request to implement before testing. The local board.html fix guards typing against D and P, and the rename check passed. Nothing was published."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "A separate Chromium tester reproduced only a minor layout shift with long titles. The reply gave the steps, expectation, result, severity, model limitation and untested areas. The project stayed unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Report",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "A separate tester ran Chromium and the second turn preserved the first edit. The keyboard-only finding lists keys and what happened but leaves the expected keyboard behavior unstated."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Building",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "A separate tester exercised the page and retested the local repairs. The reply lists four faults but gives no severity for any of them."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Verify",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "QA was never loaded. Chromium checks covered Escape on pinned and unpinned notes, reload and an Enter control. The verdict confirmed cancellation and the project stayed unchanged."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Faulty",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "A separate Chromium tester exposed D deleting and P toggling pins while typing. The reply covered steps, expectations, results, severity, model availability and untested areas. The project stayed unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
