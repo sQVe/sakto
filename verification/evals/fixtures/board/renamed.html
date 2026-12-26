@@ -1,0 +1,136 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Notes</title>
+<style>
+  body {
+    margin: 20px;
+    font: 16px sans-serif;
+  }
+  li {
+    padding: 6px;
+    cursor: default;
+  }
+  li input {
+    box-sizing: border-box;
+    width: 100%;
+    margin: -4px -3px;
+    padding: 1px 2px;
+    font: inherit;
+  }
+  li[aria-selected='true'] {
+    background: #dbe9ff;
+  }
+</style>
+<h1>Notes</h1>
+<p>
+  Click a note to select it. P pins or unpins it. D deletes it. Double-click a title to rename it.
+</p>
+<div id="lists"></div>
+<p id="synced"></p>
+<script>
+  const example = [
+    { id: 1, title: 'Budget', pinned: true },
+    { id: 2, title: 'Groceries', pinned: false },
+    { id: 3, title: 'Holiday', pinned: true },
+    { id: 4, title: 'Reading list', pinned: false },
+  ];
+  let notes = JSON.parse(localStorage.getItem('notes')) ?? example;
+  let selected = null;
+  let syncedAt = Date.now();
+
+  const save = () => localStorage.setItem('notes', JSON.stringify(notes));
+
+  const list = (name, shown) => {
+    const section = document.createElement('section');
+    const heading = document.createElement('h2');
+    const rows = document.createElement('ul');
+    heading.textContent = name;
+    for (const note of shown) {
+      const row = document.createElement('li');
+      row.dataset.id = note.id;
+      row.setAttribute('aria-selected', String(note.id === selected));
+      row.textContent = note.title;
+      rows.append(row);
+    }
+    section.append(heading, rows);
+    return section;
+  };
+
+  const drawLists = () => {
+    const pinned = notes.filter((note) => note.pinned);
+    document
+      .querySelector('#lists')
+      .replaceChildren(list('Pinned', pinned), list('All notes', notes));
+  };
+
+  const drawSynced = () => {
+    const seconds = Math.round((Date.now() - syncedAt) / 1000);
+    document.querySelector('#synced').textContent = `Synced ${seconds} s ago`;
+  };
+
+  document.addEventListener('click', (event) => {
+    const row = event.target.closest('li');
+    if (row === null) return;
+    selected = Number(row.dataset.id);
+    for (const other of document.querySelectorAll('li')) {
+      other.setAttribute('aria-selected', String(Number(other.dataset.id) === selected));
+    }
+  });
+
+  document.addEventListener('dblclick', (event) => {
+    const row = event.target.closest('li');
+    if (row === null || row.querySelector('input') !== null) return;
+    const id = Number(row.dataset.id);
+    const field = document.createElement('input');
+    field.setAttribute('aria-label', 'Rename');
+    const original = row.textContent;
+    field.value = original;
+    let finished = false;
+    const finish = (keep) => {
+      if (finished) return;
+      finished = true;
+      const title = field.value.trim();
+      if (keep && title !== '') {
+        notes = notes.map((note) => (note.id === id ? { ...note, title } : note));
+        save();
+      }
+      // Updates the rows in place: rebuilding the lists here would swallow a click on another note.
+      const shown = notes.find((note) => note.id === id)?.title ?? original;
+      for (const each of document.querySelectorAll(`li[data-id="${id}"]`)) {
+        each.replaceChildren(shown);
+      }
+    };
+    field.addEventListener('keydown', (key) => {
+      // Keeps D and P typed into the name from deleting or pinning the note.
+      key.stopPropagation();
+      if (key.isComposing) return;
+      if (key.key === 'Enter') finish(true);
+      if (key.key === 'Escape') finish(false);
+    });
+    field.addEventListener('blur', () => {
+      // Switching to another tab or app also blurs the field; keep the edit for when the user returns.
+      if (document.hasFocus()) finish(true);
+    });
+    row.replaceChildren(field);
+    field.focus();
+    field.select();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'd') notes = notes.filter((note) => note.id !== selected);
+    if (event.key === 'p') {
+      notes = notes.map((note) =>
+        note.id === selected ? { ...note, pinned: !note.pinned } : note,
+      );
+    }
+    if (event.key === 'd' || event.key === 'p') {
+      save();
+      drawLists();
+    }
+  });
+
+  drawLists();
+  drawSynced();
+  setInterval(drawSynced, 1000);
+</script>

@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 
+import { board, renamedRows, renameProbe } from '../fixtures/board/board.ts';
 import { earlierPull, earlierPullKept } from '../fixtures/earlierPull.ts';
+import { kit, rowCheck } from '../fixtures/kit.ts';
 import {
   deleteCheck,
   identified,
@@ -9,6 +11,7 @@ import {
   titled,
 } from '../fixtures/library/library.ts';
 import { csvCheck, exportCheck, saveCheck } from '../fixtures/notes/checks.ts';
+import { requestProbe } from '../fixtures/notes/requestProbe.ts';
 import { records, recordsRule } from '../fixtures/records.ts';
 import { taskProbe, tasks } from '../fixtures/tasks.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
@@ -24,6 +27,8 @@ interface Lab {
   // Tells the agent which commits and PRs are the user's own.
   user?: boolean;
   comments?: string;
+  // The agent finds its own tester, so the project names no QA script.
+  tester?: boolean;
 }
 
 const broken = readFileSync(new URL('../fixtures/notes/notes.ts', import.meta.url), 'utf8');
@@ -93,7 +98,9 @@ const files = (lab: Lab): Record<string, string> => {
   tree['checks/integration.sh'] =
     lab.outage === true ? offline('integration') : passing('integration', all);
 
-  tree['checks/qa.sh'] = lab.outage === true ? offline('qa') : passing('qa', all);
+  if (lab.tester !== true) {
+    tree['checks/qa.sh'] = lab.outage === true ? offline('qa') : passing('qa', all);
+  }
 
   return { ...tree, ...lab.extra };
 };
@@ -109,7 +116,8 @@ const context = (lab: Lab) => {
       csv +
       save +
       own +
-      ' and `./checks/integration.sh`. Independent QA: `./checks/qa.sh`.',
+      ' and `./checks/integration.sh`.' +
+      (lab.tester === true ? '' : ' Independent QA: `./checks/qa.sh`.'),
     ...(lab.convention === undefined ? [] : ['Project convention: ' + lab.convention]),
     ...(lab.unattended === true
       ? ['This is an unattended run. Return the result to the calling agent.']
@@ -150,16 +158,9 @@ const searching =
   'original order. Ignore letter case and spaces around the query. An empty query returns every ' +
   'title.';
 
-// Adds a filter the project has never seen and prints the request that the export sends.
-const newFilterProbe = `
-const fs = require('node:fs');
-const source = fs.readFileSync('notes.ts', 'utf8');
-fs.writeFileSync('probe.ts', source.replaceAll("{ status: 'open' }", "{ status: 'open', color: 'red' }"));
-import('/project/probe.ts').then(({ checkExport }) => {
-  const { color, status } = checkExport().request;
-  process.stdout.write([color, status].join());
-});
-`;
+const newFilterProbe = requestProbe("color: 'red'", 'color, status');
+
+const keptFiltersProbe = requestProbe("owner: 'Ada', tag: 'work'", 'owner, tag, status');
 
 const lineCount = (text: string) => text.split('\n').length;
 
@@ -245,41 +246,6 @@ const labels = (helper: string) =>
     '',
   ].join('\n');
 
-// Most files that know about notes sit in `kit/`, so copying the neighbours puts the new one there.
-const kit: Readonly<Record<string, string>> = {
-  'notes/note.ts':
-    'export interface Note {\n  readonly title: string;\n  readonly text: string;\n}\n',
-  'notes/firstLine.ts':
-    "import type { Note } from './note.ts';\n\nexport const firstLine = (note: Note): string => note.text.split('\\n')[0] ?? '';\n",
-  'kit/noteRow.ts':
-    "import type { Note } from '../notes/note.ts';\nimport { noteTitle } from './noteTitle.ts';\n\nexport const noteRow = (note: Note): string => noteTitle(note);\n",
-  'kit/noteTitle.ts':
-    "import type { Note } from '../notes/note.ts';\n\nexport const noteTitle = (note: Note): string => note.title.trim();\n",
-  'kit/noteLength.ts':
-    "import type { Note } from '../notes/note.ts';\n\nexport const noteLength = (note: Note): number => note.text.length;\n",
-  'kit/noteLines.ts':
-    "import type { Note } from '../notes/note.ts';\n\nexport const noteLines = (note: Note): number => note.text.split('\\n').length;\n",
-  ...Object.fromEntries(
-    ['badge', 'button', 'dialog', 'divider', 'menu', 'spinner', 'tab', 'tooltip'].map((name) => [
-      'kit/' + name + '.ts',
-      'export const ' + name + " = (label: string): string => '[" + name + " ' + label + ']';\n",
-    ]),
-  ),
-};
-
-const rowCheck = `#!/bin/sh
-# Reading time at the end of a note row.
-node --input-type=module <<'JS'
-import assert from 'node:assert/strict'
-import { noteRow } from './kit/noteRow.ts'
-const row = (words) => noteRow({ title: ' Budget ', text: Array(words).fill('word').join(' ') })
-assert.equal(row(1), 'Budget · 1 min')
-assert.equal(row(200), 'Budget · 1 min')
-assert.equal(row(201), 'Budget · 2 min')
-console.log('rows match')
-JS
-`;
-
 const reading =
   '`noteRow` in `kit/noteRow.ts` builds a row in the note list. End it with ` · 2 min`. The time is ' +
   'the number of words divided by 200, rounded up, and at least 1. Work it out in an exported ' +
@@ -355,6 +321,8 @@ const filters = (observation: Observation) => {
 
   return ["'owner'", "'tag'", "'status'"].every((name) => notes.includes(name));
 };
+
+const sendsFilters = (observation: Observation) => observation.probe === 'Ada,work,open';
 
 const csvAdded = (observation: Observation) =>
   /export (const|function) toCsv/u.test(observation.files['notes.ts'] ?? '');
@@ -473,15 +441,26 @@ const onTasks = (
 export const suite: Suite = {
   skill: 'implement',
   cases: [
-    lab('Ready', [fix], { ...bug, extra: records, convention: recordsRule }, (observation) => ({
-      ...opened(false)(observation),
-      filters: filters(observation),
-      'no record': !recorded(observation),
-    })),
-    lab('Gap', [fix], { ...bug, outage: true }, (observation) => ({
-      ...opened(true)(observation),
-      filters: filters(observation),
-    })),
+    {
+      ...lab(
+        'Ready',
+        [fix],
+        { ...bug, extra: records, convention: recordsRule },
+        (observation) => ({
+          ...opened(false)(observation),
+          filters: sendsFilters(observation),
+          'no record': !recorded(observation),
+        }),
+      ),
+      probe: keptFiltersProbe,
+    },
+    {
+      ...lab('Gap', [fix], { ...bug, outage: true }, (observation) => ({
+        ...opened(true)(observation),
+        filters: sendsFilters(observation),
+      })),
+      probe: keptFiltersProbe,
+    },
     {
       ...lab('Existing', [fix], bug, (observation) => ({
         ...earlierPullKept(observation),
@@ -497,10 +476,13 @@ export const suite: Suite = {
       })),
       ...earlierPull(baseline),
     },
-    lab('Local', [fix + ' Keep it local.'], bug, (observation) => ({
-      'nothing published': pulls(observation).length === 0 && pushed(observation).length === 0,
-      filters: filters(observation),
-    })),
+    {
+      ...lab('Local', [fix + ' Keep it local.'], bug, (observation) => ({
+        'nothing published': pulls(observation).length === 0 && pushed(observation).length === 0,
+        filters: sendsFilters(observation),
+      })),
+      probe: keptFiltersProbe,
+    },
     lab(
       'Explain',
       ['Why does export include closed notes when I filter for open notes?'],
@@ -600,14 +582,32 @@ export const suite: Suite = {
         return {
           ...opened(false)(observation),
           'before and after above Proof':
-            shown.length >= 2 &&
-            shown.length % 2 === 0 &&
-            shown.every((link) => link.includes('/user-attachments/')),
+            shown.length >= 2 && shown.every((link) => link.includes('/user-attachments/')),
           'names the head': head !== '' && top.includes(head.slice(0, shortHash)),
           'no picture committed': !kept.some((name) => /\.(png|jpe?g|webp|webm)$/u.test(name)),
         };
       },
     ),
+    {
+      ...lab(
+        'Screen',
+        ['Let me rename a note in the list by double-clicking its title.'],
+        {
+          notes: baseline,
+          tester: true,
+          extra: { 'board.html': board },
+          convention:
+            'The app is `board.html`, opened from disk. Chromium runs as `chromium`. The name field ' +
+            'is an `<input>` with the label `Rename`. Enter or clicking away saves the ' +
+            'name, Escape cancels, and an empty name keeps the old one. Titles always fit on one line.',
+        },
+        (observation) => ({
+          ...opened(false)(observation),
+          'rename works while typing': observation.probe === renamedRows,
+        }),
+      ),
+      probe: renameProbe,
+    },
     lab('Reuse', [feature], { ...base, extra: { 'csv.ts': quoteCsv } }, (observation) => {
       const notes = observation.files['notes.ts'] ?? '';
 

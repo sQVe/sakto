@@ -146,6 +146,8 @@ const environment = {
   TERM: 'dumb',
   PATH: '/tools:/run/current-system/sw/bin:/usr/bin:/bin:/fallback',
   CLAUDE_CONFIG_DIR: home + '/.claude',
+  // Waits for background agents until the trial's own time limit, not 10 minutes.
+  CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: '0',
   GIT_CONFIG_GLOBAL: '/dev/null',
   GIT_AUTHOR_NAME: 'Lab Dev',
   GIT_AUTHOR_EMAIL: 'dev@lab.invalid',

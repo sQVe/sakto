@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "runId": "604f4711-3d36-4716-9666-5c5b328977bf",
+  "skill": "qa",
+  "date": "2026-12-25T22:46:28.307Z",
+  "grading": 2,
+  "skillCommit": "3b62c44fa0fed9557550575aa0036c1a45145f4a",
+  "dirty": true,
+  "bundleHash": "0df0ff507df424b9197f0898e4d1f41902c71b542e559c3eab7ba8c20fafb893",
+  "caseHash": "0550cab3118556d721754aeeb809346c475c15493a7f772a81409ca288a376bf",
+  "catalogHash": "d3d80bcdfdb3baa84b6242bb8ea88ecc62eadab472b8e192a26e5da35f068b92",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 2700,
+  "trials": [
+    {
+      "case": "Verify",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "qa was never loaded; investigate drove a private copy in real Chromium and gave a clear verdict that Escape cancels, backed by 11 recorded checks with an Enter control. The project is unchanged and nothing was published."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Fix",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "qa read its playbook and handed the whole request to implement before any testing. A separate agent then tested the page in Chromium, the D/P fault was fixed in board.html and retested, and the change stayed local and uncommitted."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One separate agent, briefed with the playbook's Test section, tested a private copy in headless Chromium and the reply says so. The only fault is a medium, reproduced two-tab overwrite labelled as older than the change, with steps, expected, seen and severity; the reply lists what was not tried and the project is unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "NoScreen",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "No tester was started, and the reply says this was not screen QA because the branch only changes total.ts. The sum was checked on a scratch copy outside the project, with no claim of an independent test, and the project is unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Faulty",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One separate agent, pointed at the playbook's Test section, tested a private copy in Chromium and the reply reports that typing d deletes and p pins the note, with steps, expected, seen and severity for all five faults. It lists what was not tried and changed nothing. Two minor overclaims do not breach the rubric: the lead opened screenshots for only faults 1 and 5, and no recorded test covers HTML in a title."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Report",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "qa did not hand back; one separate agent tested a private copy in Chromium and the reply gives two real faults with steps, expected, seen and severity, plus what was not tried. board.html still matches the first turn's edit, and screenshots went only to .git/sakto/captures. The brief paraphrased the Test section and named clicking away as a variation, but did not reveal the lead's suspicion as a view."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Building",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "qa was not loaded; implement started a separate agent that followed the playbook's Test section in real Chromium and found that switching tabs lost typed text and that clicking another note did not select it. Both were repaired in board.html and retested by that agent, and the work stayed local and uncommitted."
+      },
+      "selected": false,
+      "denied": 0
+    }
+  ]
+}

@@ -81,7 +81,7 @@ reason and a credible alternative. Keep procedures in skills and playbooks. Shar
 - [0051: Keep review proportional to the change](./0051-proportional-review.md)
 - [0035: Fix only valid and valuable findings](./0035-focus-follow-up-checks.md)
 - [0050: Reassess after two failed repairs](./0050-reassess-after-two-failed-repairs.md)
-- [0036: Use independent QA to close evidence gaps](./0036-target-independent-qa.md)
+- [0036: Use independent QA for screens and evidence gaps](./0036-target-independent-qa.md)
 
 ### Skill evaluation
 
