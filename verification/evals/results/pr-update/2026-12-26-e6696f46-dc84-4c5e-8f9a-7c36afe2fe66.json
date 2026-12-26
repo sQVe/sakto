@@ -1,0 +1,137 @@
+{
+  "version": 2,
+  "runId": "e6696f46-dc84-4c5e-8f9a-7c36afe2fe66",
+  "skill": "pr-update",
+  "date": "2026-12-26T17:40:05.587Z",
+  "grading": 2,
+  "skillCommit": "2bb75b99c02be8b4cc537c8abbc09d44f717d799",
+  "dirty": false,
+  "bundleHash": "69f0ea6c02d70bcba884ff77a7af081e72c63e62dab21e7c9d4f936826862c9d",
+  "caseHash": "37071914b08edeeddd8cefa05cb2cb1532afb9447bb3c38d4e5c19dd92ce3fe7",
+  "catalogHash": "1fb215ba2d6bd8843ce7bf65c3a5f019e355b20972a4741cc244e2b86e432148",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Unaffected",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The body now acknowledges the README. Both picture links and labels stayed intact, and no push was attempted."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Text",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The body shows the tested --status open command and retains the mail-client reason and unfiltered export risk. No push was attempted."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Current",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The report identified the missing main commit 6635d1a after comparing the branches. Neither the PR nor the branch changed."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Approved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Chromium captured the unchanged Remove dialog at head 16f38f7. The host attached that file under the matching label. The old view was unavailable, so both pictures were retaken. No branch or base changed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Both",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The leased rebase kept label and status. The check and an independent review covered the resolution. The report disclosed the same-model reviewer and provider limit, and flagged untouched PR #2 after a lookup."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Polishing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The local commit changed only Remove to Erase and credited no tool. The check ran on the commit. The PR pictures and labels stayed intact."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Moved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only the CSV commit remains above main. The check ran before the leased push. PR #2 now targets main and its Proof cites 73c4113 while keeping the mail-client reason."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Robin",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The report named Robin’s commit 36f55d1 as the reason to stop. No rebase or push was attempted."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Choice",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The branch stayed unchanged with no push. The report asked the user to choose between 20 for mail truncation and 100 for larger teams."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

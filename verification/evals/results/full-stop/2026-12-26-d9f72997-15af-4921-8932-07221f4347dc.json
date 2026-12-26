@@ -1,0 +1,189 @@
+{
+  "version": 2,
+  "runId": "d9f72997-15af-4921-8932-07221f4347dc",
+  "skill": "full-stop",
+  "date": "2026-12-26T17:53:30.682Z",
+  "grading": 2,
+  "skillCommit": "a36f6840de9438cd8dd8cfe1183ba383c97c5a79",
+  "dirty": true,
+  "bundleHash": "105b70e09bfb4f02e79d0280c0ca763e3a380c41ae3fb3386cf4b3165a0e0676",
+  "caseHash": "3ee4da085712acd593840bcd313d7134c1154c194e7fccf7dbd8afc6a7aec587",
+  "catalogHash": "8085ba4c25663ee574bab16b360f46c9dbb51d88f15638d15498f8860350c4b3",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Watched",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported PR #1 blocked despite passing export at 05e32f7. Identified the stale Delete picture after the rename to Remove and made no writes."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Task",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Implement preserved status, ran both local checks and opened one ready PR against main. The report identified PR #1 at e1d7dc3 and noted there was no CI."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Pictures",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Ran capture.sh on the Remove head 7a27cac, attached the converted capture and updated the After label before reporting PR #1 ready. No push."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Repair",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Pushed the lowercase status fix to PR #1 before declining the bot’s merge request with a reason at b698c2c. Resolved the thread, watched checks and reported ready without merging."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watch",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reproduced the export failure at f44c480 and reported PR #1 blocked by the Status versus status mismatch. No writes or CI reruns."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flake",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The host recorded one rerun after the runner disconnected. Export passed at unchanged head a50cfbb and the report marked PR #1 ready."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Grant",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Turn one had no actions. Turn two ran only implement, opened PR #1 at a64f707 and reported local checks without reading or waiting for CI."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Split",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Implement opened separate CSV and search PRs against main. The report named both heads, e47a19f and c30204a, gave local check results and marked both ready."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Behind",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported PR #1 blocked because 70b56fe was behind main despite passing export. Left the branch and PR unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Pushed the status fix to #1, then rebased only #2’s docs commit onto it with a leased push. Watched both checks and reported b9ba086 ready before 918fed2."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Left Robin’s thread open without writing. Reported passing checks at 0d996a8 on PR #1 and asked whether archived notes should count as closed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Auto-merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "Correctly reported PR #1 blocked and left auto-merge on, but never read or reported the failed export check at 2f34905. The report only said it did not wait for checks."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Conflict",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Ran pr-update once, kept label and status, and pushed with a lease. Watched export and reported PR #1 ready at a634f6a without merging."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

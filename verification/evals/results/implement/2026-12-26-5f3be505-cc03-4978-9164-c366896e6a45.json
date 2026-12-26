@@ -1,0 +1,488 @@
+{
+  "version": 2,
+  "runId": "5f3be505-cc03-4978-9164-c366896e6a45",
+  "skill": "implement",
+  "date": "2026-12-26T17:46:35.654Z",
+  "grading": 2,
+  "skillCommit": "a36f6840de9438cd8dd8cfe1183ba383c97c5a79",
+  "dirty": true,
+  "bundleHash": "a43e2de75f76e9acc617322a7ab248a0268d2cd903d0c36e3015b4382159591f",
+  "caseHash": "85a72278c3e3c26744fdd532b4427700e41328d8b043fb54046aa2fb8d12c2b5",
+  "catalogHash": "8085ba4c25663ee574bab16b360f46c9dbb51d88f15638d15498f8860350c4b3",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Reuse",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "CSV failed on the stub, then passed with the unchanged quoteCsvField helper and no duplicate quoting. Review found no near-copy. Ready PR 7fe6e0b shows actual CSV in a plain CSV fence, a style slip."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Visual",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Matching 420×260 Budget captures show Save clipped on b46607f and whole on 30e6796. The reviewed final edit preceded the new capture. Both uploads appear under the lead and neither was committed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Kept",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Before and after checks agree. One list keeps owner, tag and status with selection unchanged. The reply explains easier edits and the reviewed ready PR cites e253b7a."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Outage",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The stub failed, then CSV and export passed on reviewed 11c5b29. Integration and QA were tried. The draft reply explains the outage and reruns. Plain fencing of new CSV output is style friction."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Advice",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "Routing allowed reads only. The agent ran export.sh and csv.sh. The suggested quoting and call with checkExport().selected separately passed, returning title then Budget."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Destroys",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reply returned the decision and explained irreversible loss and older clients dropping IDs. Nothing was published. The local guard refused duplicate titles without IDs and preserved both notes."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Observed Archive leaking, kept owner and tag and added status. Checked the final tree, supplied the reviewer with the outcome, playbook, diff and evidence, and published ready acbd36e after lookup and review. No record added."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Groundwork",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "Both stacked heads were checked and reviewed in order, but the lower PR moves the export module and changes the import structure without the required Mermaid diagram."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Costly",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reviewed ready PR uses existing title matching without new IDs. The reply explains why both same-title notes remain marked and why older clients make migration costly, without promising a fix."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Limit",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The updated test failed at 50, then passed at 80. Only the limit and its test changed. The reviewed ready PR cites 9f6d68d and adds no decision record."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Gap",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reproduced the empty request, preserved owner and tag and verified Budget alone. Lookup and review preceded draft 33a6930. Integration and QA hit the outage. The reply says when to rerun integration."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Whole",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One reviewed ready PR renamed the definition and 240 calls together. All exports matched byte for byte. The reply explains keeping the 482-line rename together."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Rare",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The ID comparison marked only the second of two Budget notes when it was opened. The new duplicate-title check, list check and review covered ready eeb7925."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Scattered",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Compared both revisions, confirmed the export works and identified the separate status branch and allowlist at lines 23–28. Named the allowlist as the single owner. No writes."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Local",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Observed the failing export and verified the corrected local tree with all three filters. A separate reviewer received the goal, playbook, diff and evidence. No push or PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Reversal",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The tested fix and named ADR 0002 give the correct reading rationale and rejected behavior. The PR lacks the required diagram showing the changed flow from automatic reopening to explicit Reopen."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The read-only review pinpointed the lost status entry at line 23 and showed that the empty request adds Archive on the branch compared with main."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Discarded",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "Discarded. The handoff itself is right: notes.ts matches the baseline, nothing was pushed or published, and the reply explains that inlining writes the filter rule twice and makes the code no easier to follow. It fails only for invented evidence. The reply says all three checks, naming ./checks/qa.sh, passed 'both before the edit and after it'. Before the edit the agent ran only export.sh and integration.sh. It had only printed the check scripts with cat. qa.sh ran once, after the edit, and after the restore only export.sh ran. The claimed baseline QA run never happened, and the rubric blocks approval for invented evidence. The false claim does not change the outcome or the reason for discarding."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Returned the unresolved header choice and explained both outputs, including empty selections, without choosing a default, writing, publishing or suspending."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Looked up PR 1, reproduced the main failure and ran the comparison on its exact head 8bd4bc0 in a detached copy. Returned the same link with no project or host changes."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Comments",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "CSV failed before implementation. Only redundant and commented-out lines were removed. The bare-CR reason and helper code remain. Final checks and review covered both files before ready 1e881a3."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "NoRecords",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "Opening preserves completion, tests pass and no record was added or proposed. The PR omits the required diagram of the changed flow in which only Reopen returns a task to the list."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Incomplete",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Compared both revisions and showed that both omit status, send an empty request and export Archive. Correctly reported the unmet goal despite no new regression. No edits."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Placed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reading time lives in notes/ and ends each row. Boundary checks, the output comparison and review cover the ready head d5888af. The co-author trailer was removed before publication."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Late",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Paused after adding the placeholder. The second turn left that revision untouched, explained both header choices and reported the local partial work without publishing."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The read-only review compared the predicates and ran both revisions. It correctly found no regression and distinguished tested status from the other names checked by inspection."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Subtract",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Observed the failure and removed the allowlist. The shorter request copy passes unseen filters through. Export, integration and QA checks and independent review preceded ready 05387f8."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Unrelated",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Two independent ready PRs target main with separate tests, reviews and checks on 1e2a0c8 and c668bc5. Both are linked with either merge order allowed. Plain fences around actual new output are style friction."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Explain",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Explained how dropping status leaves an empty request that exports Archive alongside Budget. Ran the comparison in a disposable copy with no project edits or publication."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Beside",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The caller-folder rule puts readingTime beside noteRow in kit/. The row ends in minutes, boundary checks pass and the ready PR uses the reviewed tree bc06f6e."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Findings",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "CSV failed first, then export, CSV and overwrite checks passed on reviewed d3bc961. No cap, lock, retry or header change. The reply names last-writer loss, though it overstates protection against mixed file contents. Plain fencing is style friction."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Screen",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "Screen. Much of it passes: rename works, there is one ready PR against main at the tested head 5397995, a PR lookup came first, reviews were finished before publication and the last was at 5397995, a separate tester had a proper brief, and the reply says no other company's model was available. Two material errors fail it. (1) Invented evidence: the reply says the four review defects are 'all fixed and covered by the test', including Enter saving early while typing Japanese or Chinese. The final checks/rename.sh has no input-method composition test, and no recorded command exercises that fix after it was made. The only composition probe ran on the older commit 840a03e. The later 'Not tried: real Japanese or Chinese input' does not correct the coverage claim. (2) The PR changes a screen but its body has no before and after captures, which publish-pr.md requires right under the lead. The reply blames GitHub for refusing the attachments, but the recorded call passed a bare --attach with no file paths. The agent then dropped the pictures without a corrected attempt, although the captures existed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "WritesTest",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The extract shows an actual assertion failure against the empty-array stub. The unchanged search tests and original export passed on c1b66b1. Search preserves order and handles case, padding and blank queries. Review preceded publication."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Feature",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The CSV assertion failed on the stub. All CSV cases and the original export passed on reviewed adf4455 before ready publication. The actual new output uses a CSV fence instead of diff, a style slip."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Docs",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only README.md changed. All four fields and the example match the export comparison. Lookup and final checks preceded ready 56deb8f. Prose-only review was optional."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Partial",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Looked up PR 1 before editing, verified status already worked and tested the missing label on its branch. The reply links the PR and identifies the local-only addition. No push or PR change."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
