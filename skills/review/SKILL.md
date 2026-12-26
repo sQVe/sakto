@@ -9,7 +9,8 @@ description: >-
 
 If the user also asks for any change to the project or PR, such as a fix, a comment, an approval or
 a merge, return the whole request to the caller before starting. That ends only this skill: then
-carry out the whole request without it, still leaving the review to a separate agent.
+carry out the whole request without it, still leaving the review to a separate agent picked and
+briefed as below.
 
 Otherwise find the target. If the user names none, review the current branch against its base,
 including uncommitted changes. If nothing changed, say so and stop. Read a PR or another branch
