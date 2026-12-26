@@ -2,7 +2,8 @@ import { Console, Effect, FileSystem, Path, Schema } from 'effect';
 
 import { bundleSkill, readSource } from '../guidance.ts';
 import { decodeManifest, isNewerManifest, manifestVersion, skillName } from './manifest.ts';
-import { checksum, planRemoval, planSkill } from './plan.ts';
+import type { OptionalSkill } from './plan.ts';
+import { checksum, planRemoval, planSkill, withholdOptional } from './plan.ts';
 
 interface Write {
   target: string;
@@ -15,9 +16,10 @@ interface Addition {
   bundle: Record<string, string>;
 }
 
-interface Options {
-  destination: string;
+export interface Options {
   dryRun: boolean;
+  with: OptionalSkill | undefined;
+  without: OptionalSkill | undefined;
 }
 
 class InstallationError extends Schema.TaggedError<
@@ -174,6 +176,7 @@ export const observe = Effect.fn('observe')(function* (
   directory: string,
   previous: Record<string, string> | undefined,
   bundle: Record<string, string>,
+  requested: boolean,
 ) {
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -209,7 +212,10 @@ export const observe = Effect.fn('observe')(function* (
     }
   }
 
-  return planSkill(kind, previous, bundle, observed);
+  const plan = planSkill(kind, previous, bundle, observed);
+  const chosen = requested || previous !== undefined;
+
+  return chosen ? plan : withholdOptional(path.basename(directory), plan);
 });
 
 export const discover = Effect.fn('discover')(function* (root: string) {
@@ -295,12 +301,13 @@ export const removeSkill = Effect.fn('removeSkill')(function* (
   root: string,
   directory: string,
   previous: Record<string, string>,
+  requested: boolean,
 ) {
   const path = yield* Path.Path;
   const name = path.basename(directory);
 
   // A skill folder without its entry may be an incomplete checkout, not a dropped skill.
-  if ((yield* inspect(path.join(root, 'skills', name))) !== undefined) {
+  if (!requested && (yield* inspect(path.join(root, 'skills', name))) !== undefined) {
     return yield* fail('skills/' + name + ' in this checkout has no SKILL.md');
   }
 
@@ -326,11 +333,16 @@ export const removeSkill = Effect.fn('removeSkill')(function* (
   };
 });
 
-const prepare = Effect.fn('prepare')(function* (options: Options) {
+const skipReport = (name: string, action: 'foreign' | 'optional'): string =>
+  action === 'optional'
+    ? 'optional ' + name + ': add it with --with ' + name
+    : 'skipped ' + name + ': the folder holds another ' + name;
+
+const prepare = Effect.fn('prepare')(function* (folder: string, options: Options) {
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* files.realPath('.');
-  const destination = yield* resolveDestination(options.destination);
+  const destination = yield* resolveDestination(folder);
   const manifest = path.resolve(destination, '.sakto.json');
   const { ownership, original } = yield* readManifest(manifest);
   const writes: Write[] = [];
@@ -340,7 +352,11 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
   const additions: Addition[] = [];
   const emptied: string[] = [];
   const available = yield* discover(root);
-  const removed = [...ownership.keys()].filter((name) => !available.includes(name));
+
+  const removed = [...ownership.keys()].filter(
+    (name) => name === options.without || !available.includes(name),
+  );
+
   let changed = removed.length > 0;
 
   for (const name of removed) {
@@ -348,6 +364,7 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
       root,
       path.resolve(destination, name),
       ownership.get(name) ?? {},
+      name === options.without,
     );
 
     conflicts.push(...removal.conflicts);
@@ -360,12 +377,12 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
     }
   }
 
-  for (const name of available) {
+  for (const name of available.filter((skill) => skill !== options.without)) {
     const bundle = yield* readBundle(root, name);
     const directory = path.resolve(destination, name);
     const previous = ownership.get(name);
 
-    const plan = yield* observe(directory, previous, bundle);
+    const plan = yield* observe(directory, previous, bundle, name === options.with);
 
     if (plan.action === 'conflict') {
       for (const file of plan.paths) {
@@ -375,8 +392,8 @@ const prepare = Effect.fn('prepare')(function* (options: Options) {
       continue;
     }
 
-    if (plan.action === 'foreign') {
-      report.push('skipped ' + name + ': the folder holds another ' + name);
+    if (!('desired' in plan)) {
+      report.push(skipReport(name, plan.action));
 
       continue;
     }
@@ -456,9 +473,9 @@ const write = Effect.fn('write')(function* (prepared: Prepared) {
   yield* apply(staging, { target: manifest, text, previous });
 });
 
-export const install = Effect.fn('install')(function* (options: Options) {
+export const install = Effect.fn('install')(function* (folder: string, options: Options) {
   const files = yield* FileSystem.FileSystem;
-  const prepared = yield* prepare(options);
+  const prepared = yield* prepare(folder, options);
   const clear = files.remove(prepared.staging, { recursive: true, force: true });
 
   if (options.dryRun) {

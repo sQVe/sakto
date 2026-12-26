@@ -13,6 +13,11 @@ type Plan =
       writes: { file: string; previous: string | undefined; text: string | undefined }[];
     };
 
+// Skills that need a service most people lack, so an install adds them only on request.
+export const optionalSkills = ['tickets'] as const;
+
+export type OptionalSkill = (typeof optionalSkills)[number];
+
 export const checksum = (contents: string | Uint8Array): string =>
   createHash('sha256').update(contents).digest('hex');
 
@@ -109,6 +114,12 @@ export const planSkill = (
 
   return { action: changes(owned, desired).length === 0 ? 'unchanged' : 'record', desired };
 };
+
+// Decides for a skill nobody chose. One that already matches counts as installed, like any other.
+export const withholdOptional = (name: string, plan: Plan): Plan | { action: 'optional' } =>
+  optionalSkills.some((optional) => optional === name) && plan.action !== 'record'
+    ? { action: 'optional' }
+    : plan;
 
 // A skill the checkout dropped. A missing file needs no removal, so an interrupted removal can resume.
 export const planRemoval = (

@@ -1,4 +1,9 @@
-import { Effect, FileSystem, Path } from 'effect';
+import { Effect, FileSystem, Path, Schema } from 'effect';
+
+class NoProfiles extends Schema.TaggedError<NoProfiles, { readonly brand: unique symbol }>()(
+  'NoProfiles',
+  { message: Schema.String },
+) {}
 
 // Other tools also use names such as `~/.claude-notes`. The harness creates these files on first use.
 const markers: Record<string, readonly string[]> = {
@@ -69,6 +74,18 @@ const listTargets = Effect.fn('listTargets')(function* (home: string) {
   return targets;
 });
 
+// The installer rejects a destination reached through a link, also one it would create.
+export const resolveFolder = Effect.fn('resolveFolder')(function* (folder: string) {
+  const files = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const parent = files.realPath(path.dirname(folder));
+
+  return yield* files.realPath(folder).pipe(
+    Effect.catch(() => parent.pipe(Effect.map((real) => path.join(real, path.basename(folder))))),
+    Effect.orElseSucceed(() => folder),
+  );
+});
+
 // Maps each skill folder to the profiles that read it from elsewhere.
 export const findSkillFolders = Effect.fn('findSkillFolders')(function* (home: string) {
   const path = yield* Path.Path;
@@ -88,6 +105,15 @@ export const findSkillFolders = Effect.fn('findSkillFolders')(function* (home: s
 
       folders.set(folder, [...(folders.get(folder) ?? []), ...users]);
     }
+  }
+
+  if (folders.size === 0) {
+    return yield* new NoProfiles({
+      message:
+        'No agent profiles in ' +
+        home +
+        '. Start your agent once, or install with -d <folder>, the folder it reads skills from.',
+    });
   }
 
   return folders;

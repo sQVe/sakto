@@ -2,7 +2,7 @@ import { Config, Console, Effect, FileSystem, Path, Schema } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
 import { discover, observe, readBundle, readManifest, removeSkill } from './install.ts';
-import { findSkillFolders } from './profiles.ts';
+import { findSkillFolders, resolveFolder } from './profiles.ts';
 
 type Bundles = ReadonlyMap<string, Record<string, string>>;
 
@@ -38,18 +38,6 @@ const readCheckout = Effect.fn('readCheckout')(function* () {
   return { root, bundles };
 });
 
-// The installer rejects a destination reached through a link, also one it would create.
-const resolveFolder = Effect.fn('resolveFolder')(function* (folder: string) {
-  const files = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const parent = files.realPath(path.dirname(folder));
-
-  return yield* files.realPath(folder).pipe(
-    Effect.catch(() => parent.pipe(Effect.map((real) => path.join(real, path.basename(folder))))),
-    Effect.orElseSucceed(() => folder),
-  );
-});
-
 // Returns lines for what `install` refuses, a note for what it skips and a group for what it repairs.
 const checkSkill = Effect.fn('checkSkill')(function* (
   root: string,
@@ -61,7 +49,7 @@ const checkSkill = Effect.fn('checkSkill')(function* (
   const name = path.basename(directory);
 
   if (bundle === undefined) {
-    const { conflicts } = yield* removeSkill(root, directory, previous ?? {});
+    const { conflicts } = yield* removeSkill(root, directory, previous ?? {}, false);
 
     return conflicts.length === 0
       ? { group: 'no longer in this checkout' }
@@ -73,7 +61,18 @@ const checkSkill = Effect.fn('checkSkill')(function* (
         };
   }
 
-  const plan = yield* observe(directory, previous, bundle);
+  const plan = yield* observe(directory, previous, bundle, false);
+
+  if (plan.action === 'optional') {
+    return {
+      note:
+        'optional: ' +
+        name +
+        ' is not installed (add it with pnpm sakto install --with ' +
+        name +
+        ')',
+    };
+  }
 
   if (plan.action === 'foreign') {
     return { note: 'skipped: ' + name + ' (the folder holds another ' + name + ')' };
@@ -156,10 +155,6 @@ export const check = Effect.fn('check')(function* () {
   const { root, bundles } = yield* readCheckout();
   const folders = yield* findSkillFolders(home);
   let failed = false;
-
-  if (folders.size === 0) {
-    return yield* new CheckFailed({ message: 'No agent profiles in ' + home });
-  }
 
   for (const [folder, users] of folders) {
     const used = users.length > 0 ? ', used by ' + users.join(', ') : '';
