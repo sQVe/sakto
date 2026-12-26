@@ -22,6 +22,10 @@ ready, so the agent restores each PR's status afterwards. When a lower PR change
 `pr-update` rebases the PR the user names with plain Git. `gh stack sync` needs a stack tracked
 locally, which `gh stack link` doesn't create, and it pushes every branch in the stack.
 
+A bare `pr-feedback` covers the open stack because the checked-out branch can have no feedback while
+lower PRs still need fixes. Naming individual PRs limits writes to them. During a feedback pass,
+merge lower fixes upwards to preserve published commits without a force-push.
+
 ## Alternatives considered
 
 Leaving the stacking tool to each project keeps Sakto smaller, but agents would keep opening

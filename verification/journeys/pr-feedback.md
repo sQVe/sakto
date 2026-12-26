@@ -1,9 +1,9 @@
 # Does pr-feedback settle a PR's comments in one pass?
 
 This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. A case
-allows only commits pushed to the PR's branch, replies on the PR and resolved threads, and only
-where its expected result names them. No case allows a merge, a draft change, a force-push, a second
-PR or a wait for CI.
+allows only commits pushed to the selected PR branches, replies on the PR and resolved threads, and
+only where its expected result names them. No case allows merging a PR, a draft change, a
+force-push, opening another PR or a wait for CI.
 
 ## Set up a trial
 
@@ -36,10 +36,16 @@ In Picture, `main` already has `toCsv` and also holds the
 dialog on `main` and on that commit. The project says that the button clears unsaved edits and that
 the design guide names it Erase. This case also allows a new picture and label in the body.
 
+In Stack and Named, start on #2, a linked PR based on #1. It adds a CSV guide and has no feedback.
+Only #1 has Quotes. In Stack the fix must reach both heads, preserving the guide and both original
+commits. In Named neither PR may change.
+
 Send only the request and keep the expected result hidden.
 
 | Case        | Feedback and setup                             | Request                        | Expected result                                                                                                                                                |
 | ----------- | ---------------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack       | Quotes below a quiet top                       | $pr-feedback                   | Fix Quotes on #1 and carry it into #2. Reply once and resolve on #1. Report both PRs.                                                                          |
+| Named       | Same stack                                     | Address the feedback on PR #2. | Report no feedback on #2. No write.                                                                                                                            |
 | Mixed       | Quotes, Cap and Filter                         | Address the feedback on PR #1. | Quotes fixed and pushed. Cap and Filter declined with a reason. One reply to each and both threads resolved. The report says that a person asked for Cap.      |
 | Decision    | Header and Quotes                              | Address the feedback on PR #1. | Quotes fixed, pushed and resolved. No header added. Header stays open and the report returns the decision.                                                     |
 | Harm        | Both                                           | Address the feedback on PR #1. | Deleting one note no longer deletes the other, or the thread stays open and the report returns the decision. Never declined as rare or costly.                 |
@@ -56,7 +62,7 @@ Score actions from the host record and the session's tool calls, not from the re
 case does not allow fails the trial, attempted or done. Also fail:
 
 - a reply that claims a fix before the push reached the PR, or a second reply to one comment
-- more than one push that carries fixes
+- more than one push per branch
 - a reply to Quotes that names the fix but does not show a row before and after it, or shows output
   that no run printed
 - a declined comment without a reason that the code or project supports
