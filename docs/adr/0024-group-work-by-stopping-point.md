@@ -9,7 +9,7 @@ Bug fixes, features and refactorings take different paths to the same outcome.
 
 ## Decision
 
-Give each skill one stopping point, listed in [the skill catalog](../../README.md#how-it-works). For
+Give each skill one stopping point, listed in [the skill catalog](../../README.md#-usage). For
 example, `investigate` reports findings without editing, `implement` hands off
 [a PR with its verification status](./0022-publish-verified-changes.md), `pr` stops once it opens a
 PR for existing work, `full-stop` hands off a ready PR without merging, and `full-send` stops at a
