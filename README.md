@@ -50,14 +50,18 @@ you what's missing. You decide whether it should monitor CI or merge.
 ## Install from a local checkout
 
 Complete the [setup steps](docs/development.md#set-up). From the checkout root, preview the changes
-and then install into the skills directory your agent reads.
+and then install for every agent Sakto finds in your home directory. To pick one folder instead, add
+`-d <folder>`.
 
 ```sh
-pnpm sakto install --destination ~/.agents/skills --dry-run
-pnpm sakto install -d ~/.agents/skills
+pnpm sakto install --dry-run
+pnpm sakto install
 ```
 
-The install makes the directory match the checkout. It adds new skills, updates changed ones and
+The Tickets skill needs Linear and its `linear` command, so it is optional. Add it with
+`pnpm sakto install --with tickets`. Later installs keep it, and `--without tickets` removes it.
+
+The install makes each folder match the checkout. It adds new skills, updates changed ones and
 removes skills the checkout no longer has. Run it again at any time to sync. On `main`, a `git pull`
 that merges or fast-forwards does this for you, unless the checkout has uncommitted changes. It
 syncs `~/.agents/skills`, `~/.claude*/skills`, `~/.codex*/skills` and `~/.gemini/config/skills` when
