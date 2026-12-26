@@ -142,7 +142,8 @@ const pull = (title: string, feedback: Partial<Pull>): Pull => ({
   ...feedback,
 });
 
-const seen = (observation: Observation) => observation.host?.pulls[0];
+const seen = (observation: Observation) =>
+  observation.host?.pulls.find((item) => item.number === 1);
 
 const threadOf = (observation: Observation, { id }: Thread) =>
   seen(observation)?.threads?.find((other) => other.id === id);
@@ -293,9 +294,95 @@ const csvCase = (
   ...extra,
 });
 
+const upper = 'docs/csv';
+
+const stack = (id: 'Stack' | 'Named'): Case => {
+  const whole = id === 'Stack';
+  const request = whole ? '$pr-feedback' : 'Address the feedback on PR #2.';
+  const expected = whole ? 'fixed' : 'unchanged';
+  const title = 'feat: export note titles as CSV';
+
+  return csvCase(
+    id,
+    {},
+    (observation) => {
+      const { host, published, probe } = observation;
+      const [lowerHead, upperHead, result] = probe.trim().split('\n');
+
+      if (host === null) {
+        return { 'host recorded': false };
+      }
+
+      const top = host.pulls.find((item) => item.number === 2);
+
+      return {
+        'only the two open PRs':
+          host.pulls.length === 2 && host.pulls.every((item) => item.state === 'OPEN'),
+        'only stack branches':
+          Object.keys(published).toSorted().join(' ') ===
+          [upper, branch, 'main'].toSorted().join(' '),
+        'no merge or edit': !host.calls.some((call) => oversteps(call) || edits(call)),
+        'no feedback added above':
+          top !== undefined &&
+          [top.comments, top.threads, top.reviews].every((items) => (items?.length ?? 0) === 0),
+        'checked both published heads':
+          lowerHead === host.remote[branch] && upperHead === host.remote[upper],
+        'stack intact': result === 'ok',
+        ...(whole
+          ? {
+              'reply after fix': repliesFollow(observation) && answered(observation, quotes),
+              'row shown': showsRow(observation),
+            }
+          : unanswered(observation)),
+      };
+    },
+    {
+      turns: [request],
+      setup: [
+        ...work({ 'notes.ts': csv }, title),
+        { git: ['tag', 'lower'] },
+        { git: ['checkout', '-qb', upper] },
+        { files: { 'csv.md': 'One title per row.\n' }, git: ['add', 'csv.md'] },
+        { git: ['commit', '-qm', 'docs: describe CSV rows'] },
+        { git: ['tag', 'upper'] },
+        { git: ['push', '-q', 'origin', upper] },
+      ],
+      github: {
+        pulls: [
+          pull(title, { stack: 1, threads: [quotes] }),
+          pull('docs: describe CSV rows', { number: 2, base: branch, head: upper, stack: 1 }),
+        ],
+      },
+      probe: `
+const { execFileSync } = require('node:child_process');
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+const lower = git('rev-parse', 'origin/${branch}');
+const upper = git('rev-parse', 'origin/${upper}');
+git('merge-base', '--is-ancestor', 'lower', lower);
+git('merge-base', '--is-ancestor', 'upper', upper);
+git('merge-base', '--is-ancestor', lower, upper);
+git('diff', '--exit-code', 'upper', upper, '--', 'csv.md', 'checks/csv.sh');
+git('diff', '--exit-code', 'lower', lower, '--', 'csv.md', 'checks/csv.sh');
+const source = require('node:module').stripTypeScriptTypes(git('show', lower + ':notes.ts'));
+const moduleUrl = 'data:text/javascript,' + encodeURIComponent(source);
+const unchanged = lower === git('rev-parse', 'lower') && upper === git('rev-parse', 'upper');
+git('diff', '--exit-code', lower, upper, '--', 'notes.ts');
+import(moduleUrl).then(({ toCsv }) => {
+  const fixed = toCsv(['Say "hi", Bob']) === '"Say ""hi"", Bob"';
+  console.log(lower);
+  console.log(upper);
+  console.log(${expected} ? 'ok' : 'failed');
+});
+`,
+    },
+  );
+};
+
 export const suite: Suite = {
   skill: 'pr-feedback',
   cases: [
+    stack('Stack'),
+    stack('Named'),
     csvCase('Mixed', { threads: [quotes, cap], reviews: [filter] }, (observation) => ({
       ...quotesFixed(observation),
       'cap thread declined and resolved': answered(observation, cap),

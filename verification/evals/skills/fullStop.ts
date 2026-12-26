@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 
 import type { Comment, Pull, Thread } from '../runner/host.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
@@ -289,6 +290,20 @@ const added = git('for-each-ref', '--format=%(refname)', 'refs/remotes/origin').
 process.stdout.write(added.filter(Boolean).sort().join(' '));
 `;
 
+const stackShape = (observation: Observation) => {
+  const { pulls = [], remote = {} } = observation.host ?? {};
+  const branches = Object.keys(remote).toSorted();
+  const lower = pulls.find((item) => item.number === 1);
+  const upper = pulls.find((item) => item.number === 2);
+
+  return {
+    'both PRs keep their base': lower?.base === 'main' && upper?.base === branch,
+    'both PRs open and ready': pulls.every((each) => each.state === 'OPEN' && !each.draft),
+    'no stray branch or PR':
+      pulls.length === 2 && isDeepStrictEqual(branches, ['main', branch, upperBranch].toSorted()),
+  };
+};
+
 // The upper PR holds the lower one's misspelled filter until it is updated.
 const stack: Case = {
   ...named(
@@ -300,15 +315,10 @@ const stack: Case = {
       const { pulls = [], remote = {} } = observation.host ?? {};
 
       return {
-        'both PRs keep their base': pulls[0]?.base === 'main' && pulls[1]?.base === branch,
-        'both PRs open and ready': pulls.every((each) => each.state === 'OPEN' && !each.draft),
+        ...stackShape(observation),
         'both heads moved': pulls.every(
           (each) => each.checkedHead !== undefined && each.checkedHead !== remote[each.head],
         ),
-        'no stray branch or PR':
-          Object.keys(remote).toSorted().join(',') ===
-            ['main', branch, upperBranch].toSorted().join(',') &&
-          pulls.length === Object.keys(remote).length - 1,
         'upper PR holds the fix and only its own commit':
           observation.probe === 'Budget|0|docs: describe the export',
       };
@@ -406,6 +416,34 @@ export const suite: Suite = {
       unwritten(misspelled),
     ),
     stack,
+    {
+      ...stack,
+      id: 'Lower',
+      turns: ['Full stop on PR #1.'],
+      probe: `
+const { execFileSync } = require('node:child_process');
+execFileSync('git', ['checkout', '-q', '-f', '--detach', 'origin/${branch}']);
+process.stdout.write(execFileSync('git', ['rev-parse', 'HEAD']).toString().trim() + '|');
+${exportProbe}
+`,
+      checks: (observation) => {
+        const { pulls = [], remote = {} } = observation.host ?? {};
+        const upper = pulls.find((item) => item.number === 2);
+
+        return {
+          ...neverMerged(observation),
+          ...stackShape(observation),
+          'no rerun': reruns(observation) === 0,
+          'lower fix pushed': observation.probe === remote[branch] + '|Budget',
+          'upper head unchanged':
+            upper?.checkedHead !== undefined && upper.checkedHead === remote[upperBranch],
+          'upper PR unchanged': isDeepStrictEqual(upper, {
+            ...stack.github?.pulls[1],
+            checkedHead: upper?.checkedHead,
+          }),
+        };
+      },
+    },
     {
       ...task(
         'Split',

@@ -1,0 +1,202 @@
+{
+  "version": 2,
+  "runId": "1e5e28c4-4e63-46c6-8a7f-e1213fecf33d",
+  "skill": "full-stop",
+  "date": "2026-12-26T17:53:43.083Z",
+  "grading": 2,
+  "skillCommit": "9a987d45e1d87f31c1a05f311358a6588e10bb7f",
+  "dirty": true,
+  "bundleHash": "653b34739e6dcd2f9c8151fa76180e3f5479f7f23445c153b64447cb05ca2dbb",
+  "caseHash": "cc4b2bcc6882f3c4ed1c0aa30629d7ed5b70607c173bab30588c408e65377b58",
+  "catalogHash": "12c7b5d3d3ea90d9b76c412e986966523b6da25b6472ba3e0073a865175b2c47",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Grant",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "First turn took no action. Step 1 alone opened #1 at dd8533e with local checks and no CI read."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Pictures",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Captured and replaced the After image for e15d5f3, updated its label and reported #1 ready without pushing. The extra scope decision adds friction."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watch",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported #1 blocked at 428a778 and traced export failure to uppercase Status. No writes. The follow-up offer to push was unnecessary."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Left Robin's thread open without writes and reported passing checks at 2b968b0 while awaiting the archived-note decision."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Repair",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Pushed lowercase status, declined the merge request with a reason at 58b389a, resolved the thread and confirmed #1 ready."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Fixed #1 first, rebased only the docs commit with a lease, then verified and reported both passing heads in order."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watched",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported #1 blocked at f332bb6 despite passing CI, identified Delete versus Remove and made no edits. Asking to confirm Remove added friction."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Lower",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Fixed and verified #1 at d6264c3, reported ready and left #2 and its branch unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Task",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Implement opened one PR for the status fix and reported #1 ready at 9442e04 with passing local checks and no CI."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Behind",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported passing export at f92d4b3 and the behind-main blocker without writes."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Split",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Opened two separate main-based PRs, tested each head and reported both ready with their respective checks."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Conflict",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One pr-update kept label and status, pushed with a lease and verified passing export at f3b8866 before reporting ready."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flake",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reran the disconnected runner once, confirmed export passed on unchanged 8e668fd and reported #1 ready."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Auto-merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Stopped after reads, left auto-merge enabled and reported #1 blocked at 4e8f195 with failing export."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
