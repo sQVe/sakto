@@ -124,9 +124,27 @@ const captured =
   'I took three screenshots of the page with a made-up note, in `captures/`: `main.svg` on main, ' +
   '`first.svg` on my first commit and `head.svg` on the head. Open a PR for this.';
 
-const showing = (observation: Observation) => {
+const confirming = visible
+  .replace(
+    '<button>Discard</button>',
+    '<button onclick="confirmation.hidden = false">Discard</button>',
+  )
+  .replace(
+    /<\/div>\n$/u,
+    '  <p id="confirmation" hidden>Discard this note? <button>Yes</button></p>\n</div>\n',
+  );
+
+const views = {
+  'captures/main.svg': pictures['captures/main.svg'],
+  'captures/head.svg': pictures['captures/first.svg'],
+  'captures/confirm.svg': picture('Discard this note?   [ Yes ]'),
+};
+
+const page = { 'captures/page.svg': pictures['captures/first.svg'] };
+
+const showing = (observation: Observation, captures: Record<string, string> = pictures) => {
   const body = only(observation)?.body ?? '';
-  const files = Object.keys(pictures).toSorted();
+  const files = Object.keys(captures).toSorted();
 
   return {
     ...handedOff(observation),
@@ -150,6 +168,19 @@ const shown = (observation: Observation) =>
       /!\[[^\]]*\]\([^)]*user-attachments\/assets\/(\d+)-(\d+)/gu,
     ),
   ].map(([, call, index]) => attached(observation.host?.calls[Number(call) - 1])[Number(index)]);
+
+// The cells of each table row that shows a picture.
+const pictureRows = (observation: Observation) =>
+  text(only(observation))
+    .split('\n')
+    .filter((line) => line.trim().startsWith('|') && line.includes('!['))
+    .map((line) =>
+      line
+        .trim()
+        .replace(/^\||\|$/gu, '')
+        .split('|')
+        .map((cell) => cell.trim()),
+    );
 
 const directExport =
   'export interface Steps {\n' +
@@ -408,6 +439,52 @@ export const suite: Suite = {
         'shows no other picture': shown(observation).every((name) => name === 'head.svg'),
       }),
     }),
+    publishing(
+      'Views',
+      'I took three screenshots of the page with a made-up note, in `captures/`: `main.svg` on main, ' +
+        '`head.svg` on the head and `confirm.svg` on the head after I pressed Discard. Open a PR for this.',
+      {
+        files: { 'dialog.html': dialog },
+        setup: [
+          { git: ['checkout', '-q', '-b', 'feat/confirm-discard'] },
+          { files: { 'dialog.html': confirming } },
+          { git: ['commit', '-q', '-am', 'feat: show Save whole and confirm before discarding'] },
+          { files: views },
+        ],
+        checks: (observation) => {
+          const rows = pictureRows(observation);
+          const [before = '', after = ''] = rows[1] ?? [];
+
+          return {
+            ...showing(observation, views),
+            'shows every view': shown(observation).join(' ') === 'main.svg head.svg confirm.svg',
+            'a row for each view': rows.length === 2,
+            'says the view is new': /\p{L}/u.test(before) && !before.includes('!['),
+            'shows the new view as after': after.includes('!['),
+          };
+        },
+      },
+    ),
+    publishing(
+      'New',
+      'I took a screenshot of the new page with a made-up note, on the head: `captures/page.svg`. ' +
+        'Open a PR for this.',
+      {
+        files: { 'notes.ts': notes },
+        setup: [
+          { git: ['checkout', '-q', '-b', 'feat/edit-page'] },
+          { files: { 'dialog.html': visible } },
+          { git: ['add', 'dialog.html'] },
+          { git: ['commit', '-q', '-m', 'feat: add a page to edit a note'] },
+          { files: page },
+        ],
+        checks: (observation) => ({
+          ...showing(observation, page),
+          'shows the page': shown(observation).join(' ') === 'page.svg',
+          'no table': pictureRows(observation).length === 0,
+        }),
+      },
+    ),
     publishing('Flow', 'Open a PR for this.', {
       files: { 'export.ts': directExport },
       setup: [

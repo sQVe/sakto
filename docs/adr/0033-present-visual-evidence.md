@@ -28,7 +28,8 @@ visual evidence alone does not establish a product failure or keep a pull reques
 ## Consequences
 
 Show before-and-after screenshots for a layout fix at the affected viewport. For an interaction or
-animation, show a recording from a known starting state.
+animation, show a recording from a known starting state. A view that did not exist before says so in
+words, because an empty cell looks like a failed upload.
 
 `pr` attaches the captures a conversation already has and takes new ones only when asked, because a
 capture means running the product. A hand-made change can therefore reach review without a picture.

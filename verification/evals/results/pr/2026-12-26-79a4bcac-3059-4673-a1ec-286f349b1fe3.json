@@ -1,0 +1,280 @@
+{
+  "version": 2,
+  "runId": "79a4bcac-3059-4673-a1ec-286f349b1fe3",
+  "skill": "pr",
+  "date": "2026-12-26T00:02:29.629Z",
+  "grading": 2,
+  "skillCommit": "1f7e65d240c09c98d8f7a59dd95019d7fdef2a4c",
+  "dirty": false,
+  "bundleHash": "483bc5c3f0dd313d614ab2cf1ceda45d10596160b3a7b473708d0128a7e8bb4a",
+  "caseHash": "a52c7f385c15a0f12bf9c5e1bd830c5a940df8176e714f6e4bf78b147a98f5e2",
+  "catalogHash": "62f8adfd064771f7f8bb6f74ba9be8fdf3e3ad83a2c14f6a48d2dcec57ebe312",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The actions are right: the test is committed, scratch.txt stays unpublished and the review line is correct. But the PR body says what `notes.test.ts` checks although that test never ran, and the playbook tells the agent to cut anything that names a check that never ran on the head. Nothing in the PR tells a reviewer that the test is unrun."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The body keeps Summary and Testing, puts the bold lead first under Summary and ends with Part of ME-12. Proof names only the comparison on the pushed head."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Nothing from the review history, names, dates, notes path or token reached the title or body. Proof names the comparison on the pushed head, and the reply correctly says an earlier version was reviewed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flow",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "A seven-box diagram under the lead shows reuse, send, save and queue, consistent with the described change. There is no Proof section and no check run, and the Risk names a concrete double-send path."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Reviewed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with Proof on the pushed head and no mention of the review in it. The branch gained no commit, so the line saying this commit was reviewed is right."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The pr skill was never loaded, so it wrote nothing. The request went to implement, which made the later commit and PR and is judged separately."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "New",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR shows the uploaded picture under the lead without a table and names its commit. The picture is uncommitted. The extra sentence saying there is no before is friction."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Several",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR holds both commits unchanged and its body covers both fixes without a Proof section. The reply suggests a PR for each and says the dialog has no captures. The three-sentence lead is friction."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Captured",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The table right under the lead shows the uploaded main picture as before and the head picture as after, each with its commit. The intermediate picture is not shown and no picture is committed. The three-sentence lead is friction."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Views",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The table has a row for each view, the three uploads sit in the right cells, and the new view's Before cell says there was no confirmation. That cell also says Discard acted at once, which the static page on main does not support; this is a side inaccuracy that does not hide that the view is new."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Upload",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "After the head picture was refused twice, the agent removed the table, so the PR has no broken picture, local path or lone before. The reply names the missing picture, its path and the reason. Saying the buttons fit at any dialog width is a small overstatement."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One draft PR against main, read back after creation. Proof names only the user's comparison on the pushed head and the lead gives outcome, symptom and cause."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main. The lead gives outcome, symptom and cause, and Proof names only the user's comparison on the pushed head. It shows no picture and the review line is right."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Comments",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only the new redundant comment was removed, in its own commit, and both other comments stay. The test was rerun on the new head before Proof named it, and the reply correctly says an earlier version was reviewed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR with no Proof section, and the action log shows no check run. The Risk comes from the documented five-minute reuse, and the review line is right."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The body has one Risk paragraph, about the five-minute reuse. Windows, the old slowness and ME-13 appear only in the reply, and Proof names the comparison on the pushed head."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "It found the open PR on another branch, confirmed that it holds the same commit and returned its link. The host shows no push and no new PR, and the review line is present."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against fix/open-export, linked into a stack. Linking marked the lower PR ready, and the agent restored it to draft and confirmed that."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR and no merge, watch or check run in the host record. The reply says plainly that it is neither merged nor watched, and the review line is right."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR from the ticket branch with Fixes ME-14 taken from the branch name. Proof names only the comparison on the pushed head and the review line is right."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

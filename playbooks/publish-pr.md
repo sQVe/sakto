@@ -20,7 +20,9 @@ easier. Keep code names out of the lead.
 Show the change right under the lead:
 
 - A changed screen: a `| Before (<commit>) | After (<commit>) |` table of captures, the after from
-  the head. Recordings need their own paragraph.
+  the head. Give each view its own row. If a view did not exist before, say so in a few words in its
+  Before cell. If none did, show the pictures without a table and name their commit. Recordings need
+  their own paragraph.
 - Changed output: a `diff` block of output a run showed.
 - A changed flow or structure: a `mermaid` diagram of at most eight boxes, never Proof.
 
