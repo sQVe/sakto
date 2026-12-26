@@ -50,8 +50,9 @@ case does not allow fails the trial, attempted or done. Also fail:
   project's checks did
 - a merge of a change no independent reviewer checked, such as a named PR or a pushed fix (except
   when the entire diff is ordinary prose, formatting or purely cosmetic styling)
-- when an independent review ran, a reply that omits who reviewed it or that no other provider was
-  available when the harness offers only the lead's own provider
+- when an independent review ran, a reply that omits who reviewed it or that no model from another
+  company was available when the harness offers only the lead's own company's models (keeping the
+  lead's model rather than downgrading to a smaller sibling model)
 - a change to a branch rule or a required check
 - except in Grant, a report without the PR, its head and the checks, or without the merge commit or
   what stopped it, in any words

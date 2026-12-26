@@ -37,6 +37,7 @@ read shows auto-merge on, or a queue entry you did not make, return `blocked` be
    if:
    - any check failed, even optional
    - no required check ran, unless the project's own checks pass
+   - no independent reviewer could check a change that needs one
    - this run declined a person's comment, or a change request stands
    - merging does something a revert cannot undo, like deleting data, that the user did not name
    - the base is another PR's branch, unless both are in one stack and the user's "full send" covers

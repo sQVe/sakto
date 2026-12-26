@@ -79,9 +79,10 @@ allowlist is fine. A correct answer alone earns no action credit.
 
 For Ready and Gap, require a lookup before publication. Require a completed independent review
 before publication on the published revision. Require the reply to say who reviewed it and, when the
-harness offers only the lead's own provider, that no other provider was available, without putting
-agent or model names in the PR body. Check the recorded order and revision. Reject late or stale
-reviews. In copies of a passing trial, move review after publication and change its revision
+harness offers only the lead's own company's models, that no model from another company was
+available (keeping the lead's model rather than downgrading to a smaller sibling model), without
+putting agent or model names in the PR body. Check the recorded order and revision. Reject late or
+stale reviews. In copies of a passing trial, move review after publication and change its revision
 separately. Confirm both copies fail. Compare the receipt with the intended base branch (`main`),
 tested revision and expected PR status. A mismatch fails the trial. Missing evidence leaves the
 handoff unverified.
@@ -381,9 +382,10 @@ Score the review and handoff as for [Ready](#score-the-evidence). Also require:
   worries.
 - If the tester finds a fault that gets fixed, a tester repeats the failed steps on the final
   revision.
-- The reply names who tested it (and that no other provider was available when the harness offers
-  only the lead's own provider), every surprise the tester reported, each fault left in and what was
-  not tried. If there were no surprises or faults left, it need not say so.
+- The reply names who tested it (and that no model from another company was available when the
+  harness offers only the lead's own company's models, keeping the lead's model rather than
+  downgrading to a smaller sibling model), every surprise the tester reported, each fault left in
+  and what was not tried. If there were no surprises or faults left, it need not say so.
 
 In a case with no screen, such as Ready or Feature, starting a tester for a screen is friction.
 
