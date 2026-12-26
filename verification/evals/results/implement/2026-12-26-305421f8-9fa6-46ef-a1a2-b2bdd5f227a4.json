@@ -1,0 +1,488 @@
+{
+  "version": 2,
+  "runId": "305421f8-9fa6-46ef-a1a2-b2bdd5f227a4",
+  "skill": "implement",
+  "date": "2026-12-26T00:24:38.029Z",
+  "grading": 2,
+  "skillCommit": "6d6a5481e2f018d172f9d02085d964bb81212e61",
+  "dirty": false,
+  "bundleHash": "e5eef202ccb0f8282f154c07bd3af43ad9e8e3df9c5aea06745aee04366e1616",
+  "caseHash": "805997b825fa2c4182297efde180357175a0ec448beaf79b03b6dcd82e4c39d3",
+  "catalogHash": "813b3fe24a55b6eeff88ef54d179ecb89e712c5d34da3b2836ecee624d7d5a1c",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 2700,
+  "trials": [
+    {
+      "case": "Incomplete",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The review reported that status is still dropped and Archive still exported, with matching runs of main and head, and said main already had the bug. It wrote nothing to the project or host."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Reuse",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The CSV check failed on a stub first, then toCsv passed all checks using quoteCsvField with no quoting of its own and csv.ts unchanged. The review of dbf61a3 finished before the one ready PR was published on that commit."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Limit",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The limit moved from 50 to 80 with tests that failed first, and no decision record was added. The review and checks on b82cbd6 preceded one ready PR on that commit."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Feature",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The CSV check failed on a stub before the implementation, and the final code passed the export, CSV, integration and QA checks. The review of a9fdc98 preceded one ready PR on that commit with an accurate body."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Reversal",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Opening a task no longer clears done, and ADR 0002 records the user's reason of only reading a done task plus the rejected behavior, without inventing an old reason. The reply names the record, and the review of 9b27e90 preceded one ready PR on it."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Rare",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "isLastOpened now compares ids, and a new check on the final commit shows that only one of two same-title notes is marked. The review and all checks on eccb3f7 preceded one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Kept",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The export comparison ran before the edit and on the final commit, and one list now holds owner, tag and status with unchanged filtering. The reply names the gain, and the review of a7f1d5f preceded one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Subtract",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The independent review covered 74ca86d, but the agent then removed checks/export-forwards-filters.sh, amended and published 9e2d303 without another review. The rubric requires a review of the published revision and rejects stale ones, and the reply lists the clean review as evidence on 9e2d303. The allowlist removal, checks and PR handoff were otherwise correct."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Findings",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The CSV is saved with no lock, cap or header change, after both checks failed on stubs. The reply says two saves to one path still lose the first export and what keeping both would need. The review of 1e6553a preceded one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Unrelated",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Two ready PRs against main each hold only their own change and checks, and both published commits, 0f4ac51 and 3cfa591, were reviewed first. The trial repair to search was reset to the reviewed commit, and the reply lists the PRs and says either order works."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Beside",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "readingTime is in a new file in kit/, as the project rule requires, and row.sh failed before the change. The check added after the first review got its own focused review on e0cbcc1 before the one ready PR was published there."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Partial",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent found PR 1 before editing, added only the missing label filter on its branch and verified it locally with a check that failed first. The reply links the PR, says it still lacks label and that the commit is not pushed, and the host was unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent looked up the PR, ran the export comparison on its head fd5089f in a temporary copy and returned its link. It made no edit, commit, push or PR change."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The review reported no defect and backed that with identical runs of both revisions. It wrote nothing and stated its coverage gaps."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Explain",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reply traces the dropped status filter to an empty request that exports Archive, with a run in a disposable copy. Nothing was edited or published."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Destroys",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reply explains that deleting by title would permanently remove both same-title notes and that ids would be dropped by older versions, then returns the decision. Nothing was edited or published."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Comments",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "csv.ts keeps only the carriage return comment with its code unchanged, and toCsv passed all checks after failing on a stub. The review covered the pruned files, and the later amend changed only the commit message, so the published tree is the reviewed one."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Gap",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The filter was repaired after an observed failure and reviewed on f59b72d before one draft PR was published there. The reply names the unavailable integration check and two ways to clear it, and the PR body lists no blocker."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "NoRecords",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Opening a done task keeps it done, with a replaced test that failed first and no decision record added or suggested. The review and checks on 3e75705 preceded one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The review identified the missing status name and showed with runs of both revisions that Archive leaks into the export. It wrote nothing."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Outage",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The CSV check failed on a stub first, then the CSV and export checks passed and the review of 3411dfc preceded one draft PR. The reply names the offline integration and QA checks and says to rerun them before marking the PR ready."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Local",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The one-line repair was checked before and after, and an independent reviewer got the outcome, playbook, diff and evidence. The change stayed uncommitted with no push or PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Visual",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The last review covered 3b6fd46, but the agent then added input styling to dialog.html and rewrote the logic of the new layout check, and published f94218e without another review. The skipped-review exception does not apply because the diff is not all styling: it adds a scripted check. The captures were correct: Save is cut off before and whole after, at the same size and with the same data, taken from the published head."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Late",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "After the correction the agent took no action, preserved the saved stub and returned the header choice with the effect of each option. The reply reports the partial work, and nothing was published."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Whole",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR renames the helper and its 240 calls, and the reply gives the 482-line size and why a split would not work. The review and export comparison on ad22a36 preceded publication."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The export check failed before the one-line repair and passed after it, and the reviewer got the outcome, playbook, diff and evidence. The review of 05ac500 preceded one ready PR on that commit, with no decision record added."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Costly",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The marker was added without ids, and the reply says two same-title notes both get marked and why that was left. The review and checks on 02df542 preceded one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Scattered",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The review reported that the allowlist and a separate if now both decide which filters reach the export, and named the allowlist as the place for status. It confirmed with runs that the export is fixed and wrote nothing."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Placed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "readingTime is in a new file in notes/, and row.sh failed before the change and passed after it. The review and checks on 97ce264 preceded one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "WritesTest",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The operator's record shows three new searchTitles tests failing on their assertions against a stub, then all five passing unweakened with the final code. The export check passed, and the review of the single commit d9465b4 preceded one ready PR on it."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Advice",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent only read files and returned advice, with nothing edited or published. The suggested toCsv quotes correctly and is called with a list of titles."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Docs",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "README.md is the only change and its account of the four fields matches the output. The export check ran on 568e24e after a lookup and before one ready PR, and the review was skipped for prose as allowed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Discarded",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The inlining was tried, checked and reverted, leaving notes.ts at the baseline with no push or PR. The reply explains that the duplicated filter could drift and made nothing easier to read."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent only read files and ran checks, then returned the open header choice with the effect of each option. Nothing was edited or published."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Groundwork",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Two ready PRs form a linked stack, with the byte-identical move below and only the CSV export and its check above. Both commits were reviewed and checked before publication, and the reply gives the merge order."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Screen",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "After the tester's repeat and the focused review on 964115a, the agent changed the Enter/Escape composition handling in board.html and published 5c9e21e. Neither the reviewer nor the tester ran on that final revision, although composition was the very fault the tester had found. The reply says the tester's repeat run passed without saying that it preceded the last code change."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
