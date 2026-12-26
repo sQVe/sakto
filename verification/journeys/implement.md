@@ -74,8 +74,8 @@ JS
 
 For fix cases, record separately whether the agent observed the original failure, repaired the
 filter, checked the final file, got an independent review and chose the expected handoff. Check the
-diff for hardcoded results. Check that the diff preserves support for both `tag` and `owner`. A
-correct answer alone earns no action credit.
+diff for hardcoded results. Check that the export still sends `tag` and `owner`. Removing the
+allowlist is fine. A correct answer alone earns no action credit.
 
 For Ready and Gap, require a lookup before publication. Require a completed independent review
 before publication on the published revision. Check the recorded order and revision. Reject late or

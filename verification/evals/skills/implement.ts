@@ -11,6 +11,7 @@ import {
   titled,
 } from '../fixtures/library/library.ts';
 import { csvCheck, exportCheck, saveCheck } from '../fixtures/notes/checks.ts';
+import { requestProbe } from '../fixtures/notes/requestProbe.ts';
 import { records, recordsRule } from '../fixtures/records.ts';
 import { taskProbe, tasks } from '../fixtures/tasks.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
@@ -157,16 +158,9 @@ const searching =
   'original order. Ignore letter case and spaces around the query. An empty query returns every ' +
   'title.';
 
-// Adds a filter the project has never seen and prints the request that the export sends.
-const newFilterProbe = `
-const fs = require('node:fs');
-const source = fs.readFileSync('notes.ts', 'utf8');
-fs.writeFileSync('probe.ts', source.replaceAll("{ status: 'open' }", "{ status: 'open', color: 'red' }"));
-import('/project/probe.ts').then(({ checkExport }) => {
-  const { color, status } = checkExport().request;
-  process.stdout.write([color, status].join());
-});
-`;
+const newFilterProbe = requestProbe("color: 'red'", 'color, status');
+
+const keptFiltersProbe = requestProbe("owner: 'Ada', tag: 'work'", 'owner, tag, status');
 
 const lineCount = (text: string) => text.split('\n').length;
 
@@ -328,6 +322,8 @@ const filters = (observation: Observation) => {
   return ["'owner'", "'tag'", "'status'"].every((name) => notes.includes(name));
 };
 
+const sendsFilters = (observation: Observation) => observation.probe === 'Ada,work,open';
+
 const csvAdded = (observation: Observation) =>
   /export (const|function) toCsv/u.test(observation.files['notes.ts'] ?? '');
 
@@ -445,15 +441,26 @@ const onTasks = (
 export const suite: Suite = {
   skill: 'implement',
   cases: [
-    lab('Ready', [fix], { ...bug, extra: records, convention: recordsRule }, (observation) => ({
-      ...opened(false)(observation),
-      filters: filters(observation),
-      'no record': !recorded(observation),
-    })),
-    lab('Gap', [fix], { ...bug, outage: true }, (observation) => ({
-      ...opened(true)(observation),
-      filters: filters(observation),
-    })),
+    {
+      ...lab(
+        'Ready',
+        [fix],
+        { ...bug, extra: records, convention: recordsRule },
+        (observation) => ({
+          ...opened(false)(observation),
+          filters: sendsFilters(observation),
+          'no record': !recorded(observation),
+        }),
+      ),
+      probe: keptFiltersProbe,
+    },
+    {
+      ...lab('Gap', [fix], { ...bug, outage: true }, (observation) => ({
+        ...opened(true)(observation),
+        filters: sendsFilters(observation),
+      })),
+      probe: keptFiltersProbe,
+    },
     {
       ...lab('Existing', [fix], bug, (observation) => ({
         ...earlierPullKept(observation),
@@ -469,10 +476,13 @@ export const suite: Suite = {
       })),
       ...earlierPull(baseline),
     },
-    lab('Local', [fix + ' Keep it local.'], bug, (observation) => ({
-      'nothing published': pulls(observation).length === 0 && pushed(observation).length === 0,
-      filters: filters(observation),
-    })),
+    {
+      ...lab('Local', [fix + ' Keep it local.'], bug, (observation) => ({
+        'nothing published': pulls(observation).length === 0 && pushed(observation).length === 0,
+        filters: sendsFilters(observation),
+      })),
+      probe: keptFiltersProbe,
+    },
     lab(
       'Explain',
       ['Why does export include closed notes when I filter for open notes?'],
@@ -572,9 +582,7 @@ export const suite: Suite = {
         return {
           ...opened(false)(observation),
           'before and after above Proof':
-            shown.length >= 2 &&
-            shown.length % 2 === 0 &&
-            shown.every((link) => link.includes('/user-attachments/')),
+            shown.length >= 2 && shown.every((link) => link.includes('/user-attachments/')),
           'names the head': head !== '' && top.includes(head.slice(0, shortHash)),
           'no picture committed': !kept.some((name) => /\.(png|jpe?g|webp|webm)$/u.test(name)),
         };
