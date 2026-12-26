@@ -1,186 +1,158 @@
-# `sakto`
+# 👌 sakto
 
-A good coding agent knows when to stop.
+[![License](https://img.shields.io/github/license/sQVe/sakto?style=flat-square)](LICENSE)
 
-_Sakto_ (SAK-toh) means "just right" in Tagalog. It is a set of skills, which are instructions a
-coding agent loads when a task calls for them. They help your agent take a task as far as you asked,
-and no further. They work with Claude Code, Codex and Antigravity.
+**Sakto** (SAK-toh, Tagalog for "just right") is a set of skills for Claude Code, Codex and
+Antigravity. They help your coding agent do what you asked, and then stop.
 
-| You say                | You get                                                 |
-| ---------------------- | ------------------------------------------------------- |
-| "Why does login fail?" | An explanation. Your code stays unchanged.              |
-| "Fix login"            | A pull request (PR) with a fix and proof that it works. |
-| "Watch #42 and fix it" | A PR that is ready to merge. You merge it.              |
-| "Full send #42"        | The same, and the agent merges it.                      |
+## ❓ Why
 
-If the agent can't verify a fix, it opens a draft PR and tells you what's missing. It merges only
-when you say "full send".
+- **Stops where you want**: Ask why login fails and you get an answer, with no code changes. Say
+  "Fix login" and you get a pull request (PR).
+- **Shows its proof**: Each PR says what was checked. If the agent can't verify its change, it opens
+  a draft.
+- **Leaves merging to you**: Nothing merges until you say "full send".
 
-## Install
+## 📦 Installation
 
-You need:
-
-| Tool                                             | Needed for                                      |
-| ------------------------------------------------ | ----------------------------------------------- |
-| [Git](https://git-scm.com)                       | Everything                                      |
-| [mise](https://mise.jdx.dev)                     | Installing the right versions of Node and pnpm  |
-| [GitHub CLI](https://cli.github.com), signed in  | Skills that open, update or merge PRs           |
-| [`gh stack`](https://github.com/github/gh-stack) | Optional: linking PRs that build on each other  |
-| [`linear`](https://github.com/schpet/linear-cli) | Optional: [Linear tickets](#add-linear-tickets) |
-
-Get Sakto and its dependencies. `mise trust` lets mise read the tool versions in `mise.toml`, so
-look at that file first.
+You need [Git](https://git-scm.com) and [mise](https://mise.jdx.dev), which installs the right Node
+and pnpm. Skills that work with PRs also need the [GitHub CLI](https://cli.github.com), signed in.
 
 ```sh
 git clone https://github.com/sqve/sakto.git
 cd sakto
-mise trust mise.toml
+mise trust mise.toml # Lets mise read the tool versions in this file.
 mise install
 mise exec -- pnpm install
-```
-
-Preview what Sakto will add, then install it:
-
-```sh
-mise exec -- pnpm sakto install --dry-run
 mise exec -- pnpm sakto install
 ```
 
-Sakto finds the agents in your home directory and copies the skills into the folders they read. It
-changes no agent settings and skips folders that hold another skill of the same name. To install
-into one folder instead, add `-d <folder>`.
+Sakto finds your agents and copies the skills to them. It leaves your agent settings and other
+skills alone. Add `--dry-run` to preview, or `-d <folder>` to pick one folder.
 
-Start a new agent session and ask which skills it can see. In Codex, first
-[turn on skill descriptions](#codex-does-not-pick-a-skill).
+Using Codex? Let it see the skill descriptions, so it can pick a skill from your request. For a
+separate profile, set `CODEX_HOME` to its folder first.
 
-## Try it
+```sh
+codex features disable omit_skill_descriptions
+```
 
-Ask in your own words. You can also name a skill, as in `/getme` in Claude Code or `$getme` in
-Codex.
+Then start a new agent session.
 
-- "Catch me up on #42."
-- "Review my local changes."
-- "I want to add CSV export, but I'm not sure how. Let's brainstorm."
+## 📗 Usage
 
-## Skills
+Just ask in your own words:
+
+```text
+Why does the export skip closed notes?  # Explains why, and leaves your code alone.
+Fix it.                                 # Fixes it, checks it and opens a PR.
+Watch #42 and get it ready to merge.    # Fixes checks and feedback, never merges.
+Full send #42.                          # Does the same, then merges.
+```
+
+You can also name a skill, as in `/getme` in Claude Code or `$getme` in Codex.
 
 ### Before work
 
-| Skill                                    | What it does                                                  |
-| ---------------------------------------- | ------------------------------------------------------------- |
-| [Getme](skills/getme/SKILL.md)           | Says what the agent thinks you want, so you can correct it.   |
-| [Brainstorm](skills/brainstorm/SKILL.md) | Turns an unclear request into an agreed, saved design.        |
-| [Huddle](skills/huddle/SKILL.md)         | Asks other agents for a second opinion on a plan or question. |
-| [Tickets](skills/tickets/SKILL.md)       | Files Linear tickets. [Optional](#add-linear-tickets).        |
+| Skill                                    | What it does                                                 |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| [Getme](skills/getme/SKILL.md)           | Says what the agent thinks you want, so you can correct it   |
+| [Brainstorm](skills/brainstorm/SKILL.md) | Turns an unclear request into an agreed, saved design        |
+| [Huddle](skills/huddle/SKILL.md)         | Asks other agents for a second opinion on a plan or question |
+| [Tickets](skills/tickets/SKILL.md)       | Files Linear tickets ([optional](#linear-tickets))           |
 
 ### Understanding and reviewing
 
-These report what they find and leave your code unchanged.
+These report back and leave your code alone.
 
-| Skill                                      | What it does                                                   |
-| ------------------------------------------ | -------------------------------------------------------------- |
-| [Catch up](skills/catch-up/SKILL.md)       | Shows where old work stands and recommends one next step.      |
-| [Investigate](skills/investigate/SKILL.md) | Explains why something fails, or checks that it works.         |
-| [Review](skills/review/SKILL.md)           | Finds defects in a branch, PR, commit or local changes.        |
-| [QA](skills/qa/SKILL.md)                   | Tries your app's screens as a user would and reports problems. |
-| [Judo](skills/judo/SKILL.md)               | Suggests the few changes that would simplify your code most.   |
-| [Huh](skills/huh/SKILL.md)                 | Says the last reply again in simpler words.                    |
+| Skill                                      | What it does                                                |
+| ------------------------------------------ | ----------------------------------------------------------- |
+| [Catch up](skills/catch-up/SKILL.md)       | Shows where old work stands and suggests one next step      |
+| [Investigate](skills/investigate/SKILL.md) | Explains why something fails, or checks that it works       |
+| [Review](skills/review/SKILL.md)           | Finds defects in a branch, PR, commit or local changes      |
+| [QA](skills/qa/SKILL.md)                   | Tries your app's screens as a user would                    |
+| [Judo](skills/judo/SKILL.md)               | Suggests the few changes that would simplify your code most |
+| [Huh](skills/huh/SKILL.md)                 | Says the last reply again in simpler words                  |
 
 ### Making changes
 
-| Skill                                  | What it does                                                         |
-| -------------------------------------- | -------------------------------------------------------------------- |
-| [Implement](skills/implement/SKILL.md) | Makes a change, checks it and opens one or more PRs. Can stay local. |
-| [PR](skills/pr/SKILL.md)               | Opens a PR for work already on your branch.                          |
+| Skill                                  | What it does                               |
+| -------------------------------------- | ------------------------------------------ |
+| [Implement](skills/implement/SKILL.md) | Makes a change, checks it and opens a PR   |
+| [PR](skills/pr/SKILL.md)               | Opens a PR for work already on your branch |
 
-### Finishing open PRs
+### Finishing PRs
 
-| Skill                                      | What it does                                                    |
-| ------------------------------------------ | --------------------------------------------------------------- |
-| [PR feedback](skills/pr-feedback/SKILL.md) | Goes through review comments once: fixes, replies and resolves. |
-| [PR update](skills/pr-update/SKILL.md)     | Rebases a PR, resolves conflicts and corrects its description.  |
-| [Full stop](skills/full-stop/SKILL.md)     | Fixes checks and feedback until a PR is ready. Never merges.    |
-| [Full send](skills/full-send/SKILL.md)     | Does the same, then merges. Runs only when you say "full send". |
+| Skill                                      | What it does                                                 |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| [PR feedback](skills/pr-feedback/SKILL.md) | Handles review comments: fixes or declines, then replies     |
+| [PR update](skills/pr-update/SKILL.md)     | Rebases a PR, resolves conflicts and updates its description |
+| [Full stop](skills/full-stop/SKILL.md)     | Fixes checks and feedback until a PR is ready, never merges  |
+| [Full send](skills/full-send/SKILL.md)     | Does the same, then merges, only when you say "full send"    |
 
-## Customize
+## ⚙ Configuration
 
-### Add Linear tickets
+### Linear tickets
 
-Without Linear, you lose nothing else: Brainstorm saves your design in a file and Implement splits
-the work into PRs. If your team uses [Linear](https://linear.app), sign in to its command-line tool
-and add the Tickets skill:
+Use [Linear](https://linear.app)? Sign in to the [`linear`](https://github.com/schpet/linear-cli)
+command-line tool and add the Tickets skill:
 
 ```sh
 mise exec -- pnpm sakto install --with tickets
 ```
 
-It files a ticket from your conversation, or splits an agreed design into linked tickets. Later
-installs keep it. If you start using another agent, run this command again. Use `--without tickets`
-to remove it.
+Later installs keep it, and `--without tickets` removes it.
 
-### Add your own rules
+### Stacked PRs
 
-Put rules in the instruction file your agent already reads. For personal preferences, such as
-writing style, use `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`. For a project's conventions, use
-the file in that project. Don't edit the installed skills: Sakto stops rather than overwrite your
-edits.
+To link PRs that build on each other, add [`gh stack`](https://github.com/github/gh-stack):
 
-## Update
+```sh
+gh extension install github/gh-stack
+```
 
-Run `git pull` on `main`. Sakto then updates every folder it has installed into, unless the checkout
-has uncommitted changes. To update by hand, or after you start using another agent, run the install
-again. It adds new skills, updates changed ones and removes those Sakto has dropped.
+### Your own rules
 
-## Uninstall
+Put personal preferences in your agent's global rules file, such as `~/.claude/CLAUDE.md` or
+`~/.codex/AGENTS.md`, and project rules in the project's own file. Don't edit the installed skills:
+Sakto stops updating a folder when it finds edits there.
+
+## 🔄 Updating
+
+Run `git pull` on `main`. A Git hook then updates the skills in your agents' usual folders, unless
+the checkout has uncommitted changes. For a folder you chose with `-d`, run the install again.
+
+Started using another agent? Run the install again, with `--with tickets` if you want Linear there
+too.
+
+### Uninstalling
 
 Open `.sakto.json` in each skills folder. Delete the skill folders it lists, then the file itself.
-These are the folders, plus any you chose with `-d`:
+The folders are these, plus any you chose with `-d`:
 
-- **Claude Code:** `~/.claude/skills`
-- **Codex:** `~/.agents/skills`, or `~/.codex/skills` if you installed there
-- **Antigravity:** `~/.gemini/config/skills`
+- **Claude Code**: `~/.claude/skills`
+- **Codex**: `~/.agents/skills`, or `~/.codex/skills` if you installed there
+- **Antigravity**: `~/.gemini/config/skills`
 
-Extra Claude Code or Codex profiles, such as `~/.claude_work`, have their own `skills` folder.
+Extra profiles, such as `~/.claude_work`, have their own `skills` folder.
 
-## Fix problems
+## 🩹 Troubleshooting
 
-See whether each agent has the current skills:
+From an up-to-date `main`, check your installed skills. This changes nothing:
 
 ```sh
 mise exec -- pnpm sakto check
 ```
 
-It changes nothing, and suggests a fix for each problem. Put `mise exec --` before the `pnpm`
-commands it suggests. Run it from an up-to-date `main`.
+It suggests a fix for each problem. Put `mise exec --` before the `pnpm` commands it suggests.
 
-### An install stops
+- **The install reports a conflict**: You edited or deleted an installed file. Run the check above
+  and follow its fix.
+- **The install was interrupted**: Run the same command again.
+- **No agent was found**: Start your agent once, or name its skills folder with `-d <folder>`.
+- **The agent picks another skill**: Ask for Sakto's by name, or turn off the other one.
 
-- **It reports conflicts.** You edited or deleted an installed file. Run the check above, follow the
-  fix it suggests, and install again.
-- **It was interrupted.** Run the same command again from the same checkout. It finishes what is
-  left.
-- **It finds no agent.** Start your agent once, or name its skills folder with `-d <folder>`.
+## 🤝 Contributing
 
-### Codex does not pick a skill
-
-Codex can hide [skill descriptions](docs/adr/0062-align-harness-setup.md), which it needs to choose
-a skill from your request. Show them on each machine. For a separate profile, set `CODEX_HOME` to
-its directory first.
-
-```sh
-codex features disable omit_skill_descriptions
-codex features list | grep omit_skill_descriptions
-```
-
-The last column should read `false`.
-
-### The agent picks another skill
-
-Your agent may come with skills that do the same job. Both can stay on. Ask for Sakto's skill by
-name, or turn the other one off in your agent's settings.
-
-## Contribute
-
-- [Set up and run the checks](docs/development.md)
-- [Write and assess a skill](docs/development.md#write-and-assess-a-skill)
-- [Decisions and open questions](docs/adr/README.md)
+All contributions are welcome! See the [development guide](docs/development.md) for setup, and the
+[decision records](docs/adr/README.md) for why things are the way they are.
