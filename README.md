@@ -63,8 +63,8 @@ Ask in your own words, or name a skill, as in `/getme` in Claude Code or `$getme
 - **Linear tickets**: Sign in to the [`linear`](https://github.com/schpet/linear-cli) command-line
   tool, then install with `--with tickets`. `--without tickets` removes the skill.
 - **Stacked PRs**: To link PRs that build on each other, run `gh extension install github/gh-stack`.
-- **Your own rules**: Put them in your agent's rules file, such as `~/.claude/CLAUDE.md`. Sakto
-  stops updating a skill you edit.
+- **Your own rules**: Put them in your agent's rules file, such as `~/.claude/CLAUDE.md`. Don't edit
+  the installed skills: one edit stops updates for every skill in that folder.
 
 <br />
 
