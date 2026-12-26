@@ -29,8 +29,10 @@ read shows auto-merge on, or a queue entry you did not make, return `blocked` be
 2. **[Monitor each PR](../../playbooks/monitor-pr.md)**, lowest first, until 2 hours after the
    request. After a push to one, run `pr-update` on each named PR above it. Continue only when all
    are `ready` with no push since.
-3. **[Find defects](../../playbooks/find-defects.md)** in every change this conversation has not
-   reviewed, fixes included. Take defects to step 2 as comments.
+3. **Have one independent reviewer [find defects](../../playbooks/find-defects.md)** in every change
+   this conversation has not reviewed, fixes included, as
+   [Review and repair](../../playbooks/review-and-repair.md) describes. Take defects to step 2 as
+   comments.
 4. **Reread each PR and its inline threads.** New feedback or a moved head returns to step 2. Stop
    if:
    - any check failed, even optional

@@ -16,11 +16,14 @@ including uncommitted changes. If nothing changed, say so and stop. Read a PR or
 without checking it out or creating a local branch.
 
 If another agent started you to review this change, follow the
-[review playbook](../../playbooks/find-defects.md) yourself. Otherwise give the playbook, target,
-base and intended behavior to one separate agent that starts without this conversation. Leave out
-your own view of the change. Tell it to do the review itself, and never to write to the project or
-run Git commands that change it, such as `git stash` or `git checkout`. If you cannot start one that
-way, follow the playbook yourself and say that the review is not independent.
+[review playbook](../../playbooks/find-defects.md) yourself. Otherwise start one separate agent
+without this conversation: the agent the user names, else what their settings name, else a model
+family other than your own where the harness offers one. If the harness offers only your own family,
+use it and say in your reply that no other model family was available. Give it the playbook, target,
+base and intended behavior, and leave out your own view of the change. Tell it to do the review
+itself, start no other agent, and never write to the project or run Git commands that change it,
+such as `git stash` or `git checkout`. If you cannot start one that way, follow the playbook
+yourself and say that the review is not independent.
 
 Check each finding against the code. Return the findings, any you rejected and why, what was
 reviewed, the gaps and who reviewed it. Then stop.

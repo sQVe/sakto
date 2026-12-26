@@ -13,10 +13,13 @@ Fresh testers found faults of that kind within minutes.
 ## Decision
 
 Have an agent who did not implement the change test every change to what a user sees or does on a
-screen, unless it is only wording or cosmetic styling. The tester judges the user's goal and treats
-the author's description as a claim. Told that a key works a certain way, a tester does not question
-it. The tester also reports surprises that match the description, because the user decides on
-design.
+screen, unless it is only wording or cosmetic styling. Pick the tester with the same model-family
+rule as independent review ([ADR 0034](./0034-review-behavior-changes.md)): user-named, else user
+settings ([ADR 0052](./0052-personal-preferences.md)), else another model family where the harness
+offers one, falling back to a fresh agent on the same family with disclosure in the reply. The
+tester judges the user's goal and treats the author's description as a claim. Told that a key works
+a certain way, a tester does not question it. The tester also reports surprises that match the
+description, because the user decides on design.
 
 Elsewhere, name the required behavior the evidence leaves unverified and ask such an agent to
 exercise only that.
