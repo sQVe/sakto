@@ -18,12 +18,13 @@ without checking it out or creating a local branch.
 If another agent started you to review this change, follow the
 [review playbook](../../playbooks/find-defects.md) yourself. Otherwise start one separate agent
 without this conversation: the agent the user names, else what their settings name, else a model
-family other than your own where the harness offers one. If the harness offers only your own family,
-use it and say in your reply that no other model family was available. Give it the playbook, target,
-base and intended behavior, and leave out your own view of the change. Tell it to do the review
-itself, start no other agent, and never write to the project or run Git commands that change it,
-such as `git stash` or `git checkout`. If you cannot start one that way, follow the playbook
-yourself and say that the review is not independent.
+from another provider where the harness offers one (not another size or tier of your own provider).
+If no other provider is offered or can start, use a fresh agent on your own model and say in your
+reply that no other provider was available (with the error if one failed to start). Give it the
+playbook, target, base and intended behavior, and leave out your own view of the change. Tell it to
+do the review itself, start no other agent, and never write to the project or run Git commands that
+change it, such as `git stash` or `git checkout`. If you cannot start one that way, follow the
+playbook yourself and say that the review is not independent.
 
 Check each finding against the code. Return the findings, any you rejected and why, what was
 reviewed, the gaps and who reviewed it. Then stop.

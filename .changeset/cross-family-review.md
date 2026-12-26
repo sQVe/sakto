@@ -2,7 +2,8 @@
 sakto: minor
 ---
 
-Independent reviewers and screen testers now use a model family other than the lead's when the
-harness offers one, honoring any agent the user or their settings name. When only the lead's own
-model family is available, they run a fresh agent on that family and say so in the reply.
-`full-send` now also uses an independent reviewer for unreviewed changes and fixes.
+Independent reviewers and screen testers now use a model from another provider when the harness
+offers one (not another size or tier of the lead's own provider), honoring any agent the user or
+their settings name. When no other provider is offered or can start, they run a fresh agent on the
+lead's own model and say so in the reply. `full-send` now also uses an independent reviewer for
+unreviewed changes and fixes.
