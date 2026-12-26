@@ -68,7 +68,8 @@ local-only work, a task that already has a PR, or an unclear place to publish.
    recheck it.
 3. **[Review and repair](../../playbooks/review-and-repair.md).** Complete verification and
    independent review of the final changes. If unrelated edits affected a check, repeat it in
-   isolation. Renew any review that no longer applies.
+   isolation. After any later edit, even adding or removing a check, have that edit reviewed before
+   you publish.
 
    If the change alters what a user sees or does on a screen, also have it
    [tested as a user](../../playbooks/test-as-user.md), alongside the review. Skip this if the whole
