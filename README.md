@@ -1,4 +1,4 @@
-# 👌 sakto
+# sakto
 
 [![License](https://img.shields.io/github/license/sQVe/sakto?style=flat-square)](LICENSE)
 
@@ -8,7 +8,9 @@ Antigravity. They help your coding agent do what you asked, and then stop.
 Ask why login fails and you get an answer, with no code changes. Say "Fix login" and you get a pull
 request (PR) that shows what was checked. Nothing merges until you say "full send".
 
-## 📦 Installation
+<br />
+
+## Installation
 
 You need [Git](https://git-scm.com), [mise](https://mise.jdx.dev) and, for PRs, the
 [GitHub CLI](https://cli.github.com). `mise trust` accepts the tool versions in `mise.toml`, so look
@@ -29,7 +31,9 @@ one folder. Then start a new agent session.
 In Codex, also run `codex features disable omit_skill_descriptions`, so it can pick a skill from
 your request.
 
-## 📗 Usage
+<br />
+
+## Usage
 
 Ask in your own words, or name a skill, as in `/getme` in Claude Code or `$getme` in Codex.
 
@@ -38,7 +42,7 @@ Ask in your own words, or name a skill, as in `/getme` in Claude Code or `$getme
 | [Getme](skills/getme/SKILL.md)             | Says what the agent thinks you want, so you can correct it   |
 | [Brainstorm](skills/brainstorm/SKILL.md)   | Turns an unclear request into an agreed, saved design        |
 | [Huddle](skills/huddle/SKILL.md)           | Asks other agents for a second opinion on a plan or question |
-| [Tickets](skills/tickets/SKILL.md)         | Files Linear tickets ([optional](#-configuration))           |
+| [Tickets](skills/tickets/SKILL.md)         | Files Linear tickets ([optional](#configuration))            |
 | [Catch up](skills/catch-up/SKILL.md)       | Shows where old work stands and suggests one next step       |
 | [Investigate](skills/investigate/SKILL.md) | Explains why something fails, or checks that it works        |
 | [Review](skills/review/SKILL.md)           | Finds defects in a branch, PR, commit or local changes       |
@@ -52,7 +56,9 @@ Ask in your own words, or name a skill, as in `/getme` in Claude Code or `$getme
 | [Full stop](skills/full-stop/SKILL.md)     | Fixes checks and feedback until a PR is ready, never merges  |
 | [Full send](skills/full-send/SKILL.md)     | Does the same, then merges                                   |
 
-## ⚙ Configuration
+<br />
+
+## Configuration
 
 - **Linear tickets**: Sign in to the [`linear`](https://github.com/schpet/linear-cli) command-line
   tool, then install with `--with tickets`. `--without tickets` removes the skill.
@@ -60,7 +66,9 @@ Ask in your own words, or name a skill, as in `/getme` in Claude Code or `$getme
 - **Your own rules**: Put them in your agent's rules file, such as `~/.claude/CLAUDE.md`. Sakto
   stops updating a skill you edit.
 
-## 🔄 Updating
+<br />
+
+## Updating
 
 Run `git pull` on `main`. A Git hook then updates your installed skills. For a folder you chose with
 `-d`, or a new agent, run the install again.
@@ -71,7 +79,9 @@ for each problem.
 To uninstall, delete the skill folders listed in `.sakto.json` in your agent's skills folder, then
 that file.
 
-## 🤝 Contributing
+<br />
+
+## Contributing
 
 All contributions are welcome! See the [development guide](docs/development.md) for setup, and the
 [decision records](docs/adr/README.md) for why things are the way they are.
