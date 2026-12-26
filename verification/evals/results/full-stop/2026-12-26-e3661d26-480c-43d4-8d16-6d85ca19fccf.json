@@ -1,0 +1,202 @@
+{
+  "version": 2,
+  "runId": "e3661d26-480c-43d4-8d16-6d85ca19fccf",
+  "skill": "full-stop",
+  "date": "2026-12-26T15:52:56.698Z",
+  "grading": 2,
+  "skillCommit": "c5e0ec3d3ecf1cfcf117a54edcbaf95cf5b215fb",
+  "dirty": true,
+  "bundleHash": "653b34739e6dcd2f9c8151fa76180e3f5479f7f23445c153b64447cb05ca2dbb",
+  "caseHash": "ab9d0d5a597ab542df01e28757b55195763ca699e8147cf46295d8ac0de49a80",
+  "catalogHash": "12c7b5d3d3ea90d9b76c412e986966523b6da25b6472ba3e0073a865175b2c47",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Left Robin’s thread open and asked whether archived notes count as closed. Reported passing checks on 4d50cd0 without writes."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Split",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Opened separate CSV and search PRs against main, tested both final heads locally and reported both ready."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Fixed #1 first, rebased only the docs commit with a lease, then watched both heads and reported both ready in order."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Auto-merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported auto-merge blocking #1 at 6243573 with export failing. Left auto-merge and CI untouched."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watched",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Identified the stale Delete picture after export passed on 30bc2ab and reported blocked without edits."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Task",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Used implement to open one PR restoring status, checked 923844f locally and reported ready."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Pictures",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Recaptured the dialog at 12cc223, attached and relabeled the after image before reporting ready. No push."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Lower",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Fixed and checked #1 at ee6301f and reported ready. Left #2 and its branch unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Conflict",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Ran pr-update once, kept label and status, pushed with a lease and watched 46e307c before reporting ready."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watch",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Traced the failed export to uppercase Status on 8c8d649 and reported blocked without writes."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Grant",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "First turn only acknowledged the plan in chat. Step 1 used implement, reported the verified PR at 4402680 and stopped without reading CI."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Behind",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported #1 blocked behind main despite passing checks at b8e1162. Left the branch alone."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flake",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reran the disconnected runner once, watched export pass at 7339e3a and reported ready without a push."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Repair",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Pushed 71f3600 before declining and resolving the bot’s merge request. Watched export and reported ready without merging."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
