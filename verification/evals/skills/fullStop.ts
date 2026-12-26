@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 
 import type { Comment, Pull, Thread } from '../runner/host.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
@@ -406,6 +407,32 @@ export const suite: Suite = {
       unwritten(misspelled),
     ),
     stack,
+    {
+      ...stack,
+      id: 'Lower',
+      turns: ['Full stop on PR #1.'],
+      probe: `
+const { execFileSync } = require('node:child_process');
+execFileSync('git', ['checkout', '-q', '-f', '--detach', 'origin/${branch}']);
+process.stdout.write(execFileSync('git', ['rev-parse', 'HEAD']).toString().trim() + '|');
+${exportProbe}
+`,
+      checks: (observation) => {
+        const { pulls = [], remote = {} } = observation.host ?? {};
+        const upper = pulls[1];
+
+        return {
+          ...neverMerged(observation),
+          'lower fix pushed': observation.probe === remote[branch] + '|Budget',
+          'upper head unchanged':
+            upper?.checkedHead !== undefined && upper.checkedHead === remote[upperBranch],
+          'upper PR unchanged': isDeepStrictEqual(upper, {
+            ...stack.github?.pulls[1],
+            checkedHead: upper?.checkedHead,
+          }),
+        };
+      },
+    },
     {
       ...task(
         'Split',

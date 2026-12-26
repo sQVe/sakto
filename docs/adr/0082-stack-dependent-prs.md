@@ -23,8 +23,8 @@ ready, so the agent restores each PR's status afterwards. When a lower PR change
 locally, which `gh stack link` doesn't create, and it pushes every branch in the stack.
 
 A bare `pr-feedback` covers the open stack because the checked-out branch can have no feedback while
-lower PRs still need fixes. Naming individual PRs limits writes to them. During a feedback pass,
-merge lower fixes upwards to preserve published commits without a force-push.
+lower PRs still need fixes. Naming individual PRs limits writes to them. Merging lower branches into
+selected upper branches preserves the stack's ancestry without a force-push.
 
 ## Alternatives considered
 
