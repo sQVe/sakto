@@ -22,14 +22,14 @@ you what's missing. You decide whether it should monitor CI or merge.
 
 ### Understanding and reviewing
 
-| Skill                                      | What it does                                                                                                                  |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| [Catch up](skills/catch-up/SKILL.md)       | Checks where old work stands from live repo and PR state, and recommends one next step without editing.                       |
-| [Investigate](skills/investigate/SKILL.md) | Explains failures, checks outcomes, or answers "Why is it this way?" from commits, PRs, and tickets.                          |
-| [Review](skills/review/SKILL.md)           | Reviews a branch, PR, commit, or local changes and reports defects without fixing or posting to the PR.                       |
-| [QA](skills/qa/SKILL.md)                   | Has a separate agent try a screen change as a user would ("QA this") and reports faults, fixing them only in unfinished work. |
-| [Judo](skills/judo/SKILL.md)               | Reports the few changes that would let your code do the same with far less, without editing.                                  |
-| [Huh](skills/huh/SKILL.md)                 | Restates the last reply in simpler, shorter words (e.g., "Can you say that more simply?") and stops.                          |
+| Skill                                      | What it does                                                                                                                                               |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Catch up](skills/catch-up/SKILL.md)       | Checks where old work stands from live repo and PR state, and recommends one next step without editing.                                                    |
+| [Investigate](skills/investigate/SKILL.md) | Explains failures, checks outcomes, or answers "Why is it this way?" from commits, PRs, and tickets.                                                       |
+| [Review](skills/review/SKILL.md)           | Reviews a branch, PR, commit, or local changes and reports defects without fixing or posting to the PR.                                                    |
+| [QA](skills/qa/SKILL.md)                   | Has a separate agent try a screen change as a user would ("QA this") and reports faults, fixing them only in work the same conversation is still building. |
+| [Judo](skills/judo/SKILL.md)               | Reports the few changes that would let your code do the same with far less, without editing.                                                               |
+| [Huh](skills/huh/SKILL.md)                 | Restates the last reply in simpler, shorter words (e.g., "Can you say that more simply?") and stops.                                                       |
 
 ### Making changes
 
