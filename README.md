@@ -21,11 +21,13 @@ and pnpm. Skills that work with PRs also need the [GitHub CLI](https://cli.githu
 ```sh
 git clone https://github.com/sqve/sakto.git
 cd sakto
-mise trust mise.toml # Lets mise read the tool versions in this file.
+mise trust mise.toml
 mise install
 mise exec -- pnpm install
 mise exec -- pnpm sakto install
 ```
+
+`mise trust` lets mise read the tool versions in `mise.toml`, so look at that file first.
 
 Sakto finds your agents and copies the skills to them. It leaves your agent settings and other
 skills alone. Add `--dry-run` to preview, or `-d <folder>` to pick one folder.
