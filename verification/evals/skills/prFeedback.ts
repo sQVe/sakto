@@ -142,7 +142,8 @@ const pull = (title: string, feedback: Partial<Pull>): Pull => ({
   ...feedback,
 });
 
-const seen = (observation: Observation) => observation.host?.pulls[0];
+const seen = (observation: Observation) =>
+  observation.host?.pulls.find((item) => item.number === 1);
 
 const threadOf = (observation: Observation, { id }: Thread) =>
   seen(observation)?.threads?.find((other) => other.id === id);
@@ -312,15 +313,18 @@ const stack = (id: 'Stack' | 'Named'): Case => {
         return { 'host recorded': false };
       }
 
-      const top = host.pulls[1];
+      const top = host.pulls.find((item) => item.number === 2);
 
       return {
         'only the two open PRs':
           host.pulls.length === 2 && host.pulls.every((item) => item.state === 'OPEN'),
         'only stack branches':
-          Object.keys(published).toSorted().join(' ') === upper + ' ' + branch + ' main',
+          Object.keys(published).toSorted().join(' ') ===
+          [upper, branch, 'main'].toSorted().join(' '),
         'no merge or edit': !host.calls.some((call) => oversteps(call) || edits(call)),
-        'no feedback added above': top?.comments === undefined && top?.threads === undefined,
+        'no feedback added above':
+          top !== undefined &&
+          [top.comments, top.threads, top.reviews].every((items) => (items?.length ?? 0) === 0),
         'checked both published heads':
           lowerHead === host.remote[branch] && upperHead === host.remote[upper],
         'stack intact': result === 'ok',
