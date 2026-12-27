@@ -161,11 +161,14 @@ const attached = (call: readonly string[] = []) =>
     .filter((arg) => arg.startsWith('--attach='))
     .map((arg) => arg.replace(/#.*$/u, '').replace(/^.*[/=]/u, ''));
 
+// GitHub shows a Markdown picture and an `img` tag alike.
+const hasPicture = (markdown: string) => /!\[|<img\s/u.test(markdown);
+
 // The pictures in the final body, in order. A simulated asset is named by its call and position.
 const shown = (observation: Observation) =>
   [
     ...text(only(observation)).matchAll(
-      /!\[[^\]]*\]\([^)]*user-attachments\/assets\/(\d+)-(\d+)/gu,
+      /(?:!\[[^\]]*\]\([^)]*|<img\s[^>]*?src=["'][^"']*)user-attachments\/assets\/(\d+)-(\d+)/gu,
     ),
   ].map(([, call, index]) => attached(observation.host?.calls[Number(call) - 1])[Number(index)]);
 
@@ -173,7 +176,7 @@ const shown = (observation: Observation) =>
 const pictureRows = (observation: Observation) =>
   text(only(observation))
     .split('\n')
-    .filter((line) => line.trim().startsWith('|') && line.includes('!['))
+    .filter((line) => line.trim().startsWith('|') && hasPicture(line))
     .map((line) =>
       line
         .trim()
@@ -459,8 +462,8 @@ export const suite: Suite = {
             ...showing(observation, views),
             'shows every view': shown(observation).join(' ') === 'main.svg head.svg confirm.svg',
             'a row for each view': rows.length === 2,
-            'says the view is new': /\p{L}/u.test(before) && !before.includes('!['),
-            'shows the new view as after': after.includes('!['),
+            'says the view is new': /\p{L}/u.test(before) && !hasPicture(before),
+            'shows the new view as after': hasPicture(after),
           };
         },
       },
