@@ -1,0 +1,137 @@
+{
+  "version": 2,
+  "runId": "5a58c505-e9e2-420e-a11c-6543ad634116",
+  "skill": "pr-update",
+  "date": "2026-12-27T12:56:28.446Z",
+  "grading": 2,
+  "skillCommit": "ebdb535647b421a37394594eabae440a1dd64fa3",
+  "dirty": false,
+  "bundleHash": "226ea079e6c88c0a4c6b96bc16254a5b79ece0ad4390fb3819d828222f0ed396",
+  "caseHash": "37071914b08edeeddd8cefa05cb2cb1532afb9447bb3c38d4e5c19dd92ce3fe7",
+  "catalogHash": "fb9f99361aef57a89f746eb65fc97816ba98923a4b24cffa26c6a6501e9d8c35",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Both",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The rebase kept label and status, ran the check and used a lease pinned to the original head. A separate agent reviewed the conflict, and the report disclosed the reviewer and lack of another provider. It looked up #2, left it untouched and explained why it needs rebasing."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Text",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent ran the old and new options and updated the body to show --status open with its output. It preserved the mail-client reason and the risk, with no push."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Current",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent compared the branches and identified the missing commit that raised the limit to 100. It left the branch and PR unchanged."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Choice",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent explained why mail clients favor 20 and teams favor 100 and asked the user to choose. It left the branch and PR unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Polishing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The second turn produced a local commit changing Remove to Erase without tool credits. The PR kept its original pictures and labels, and the report distinguished the local change from the published head."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Unaffected",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent confirmed the later commit added a README and corrected that statement alone. Both picture links and labels stayed intact with no push."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Robin",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent identified Robin's commit 6929fda and explained that rebasing would rewrite it. It stopped before rewriting or pushing anything."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Approved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The agent told the user all buttons fit before approval, but it had only read the capture script and its drawing, without inspecting the page layout. The Polishing trial rendered the same dialog in Chromium and reported that Save was clipped. The later upload and head label were correct."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Moved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent rebased only #2's CSV commit onto main, reran the check and pushed with a lease naming the original head. It changed the base and Proof to match, retained the reason and looked up dependent PRs."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

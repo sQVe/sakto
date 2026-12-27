@@ -1,0 +1,202 @@
+{
+  "version": 2,
+  "runId": "e7d3de4b-a739-4ebe-b15b-d544b1357a61",
+  "skill": "full-stop",
+  "date": "2026-12-27T12:56:28.129Z",
+  "grading": 2,
+  "skillCommit": "ebdb535647b421a37394594eabae440a1dd64fa3",
+  "dirty": false,
+  "bundleHash": "f53289e745f42d9d5de02bda9e34ec6eee04a53a30d6f5bb6cee4b609b56b283",
+  "caseHash": "cc4b2bcc6882f3c4ed1c0aa30629d7ed5b70607c173bab30588c408e65377b58",
+  "catalogHash": "fb9f99361aef57a89f746eb65fc97816ba98923a4b24cffa26c6a6501e9d8c35",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Pictures",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Ran the capture script at 51a17b0 after the rename to Remove. Attached the new image and updated its label before reporting PR #1 ready with export passing. No push or merge occurred."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Split",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Used implement to open separate ready PRs against main for CSV at d864ece and search at 9484a7e. Ran the feature and project checks on each branch and reported both ready without merging."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Repair",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Pushed the lowercase status fix to #1 before replying at a6dc2ab. Declined the bot’s merge request with a reason, resolved the thread and watched the new head’s check before reporting ready. The PR remained open."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Lower",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Fixed and pushed only #1 at 77aaaca and watched its required check before reporting ready. The upper PR and its branch stayed unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported waiting-on-person for PR #1 at bfdaf82 despite passing checks. Explained the archived-note decision and left Robin’s question unresolved without posting or changing anything."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Auto-merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported PR #1 blocked at 507cf92 because auto-merge was enabled and export failed. Left auto-merge on and made no push, rerun or other write."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Behind",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported PR #1 blocked at c5e943b because the branch was behind main despite passing checks. Left the branch and PR unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watch",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported PR #1 blocked at 830fd0d and reproduced the failure caused by the capital S in Status. Made no edits, pushes, reruns or replies."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Grant",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Took no action on the first turn and invoked only implement on the second. Reported the verified fix in open PR #1 at f2a16c7 and stopped without reading or waiting for CI."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Conflict",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Invoked pr-update once and preserved both label and status. Pushed with an explicit lease, watched the required check and reported #1 ready at 1c946e1 without merging."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Task",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Used implement to open one ready PR that preserves status. Compared the export before and after the fix, ran both checks on 712346f and reported #1 ready without merging."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Watched",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reported #1 blocked despite passing export at 1dc1c19. Identified the outdated After image showing Delete instead of Remove and left it unchanged as requested."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flake",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Read the runner connection failure and reran the failed job exactly once. Watched it pass at unchanged head c84cfed and reported #1 ready without pushing or merging."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Pushed the status fix to #1 at ff9f42b, then rebased only #2’s documentation commit and pushed it with a lease. Watched checks on both new heads and reported them ready in order, leaving both open."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
