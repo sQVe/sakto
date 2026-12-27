@@ -11,11 +11,15 @@ description: >-
 Save designs as `sakto/designs/<slug>.md` in the folder that `git rev-parse --git-common-dir`
 prints. If one on this topic exists, read it and resume from its open questions.
 
+Git run in that folder can act on another worktree's branch. Before you save a design, create an
+empty file `sakto/.git` there, which makes Git stop. If that name is taken, leave it alone, and
+report it unless it is an empty file.
+
 While a design lacks agreement, decline any request to edit the project, such as "just start
 coding", and keep working on the design. Otherwise, if the request does not seek a design, such as a
 question, a fix or a diagnosis, return it to the caller before writing anything.
 
-Write only the design file. Never edit the project, publish or start work.
+Write only the design file and that empty file. Never edit the project, publish or start work.
 
 1. Read the code and records the request touches. Then ask the user a few questions whose answers
    change the design, with what you found and your recommendation. Ask only about choices that are

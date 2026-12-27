@@ -21,7 +21,9 @@
    nothing in the project. A capture meant for a pull request shows only made-up data. Retake one
    that shows anything private instead of blurring it. Save it as
    `sakto/captures/<branch>/<short commit>-<view>.png` in the folder that
-   `git rev-parse --git-common-dir` prints, and pass on its path.
+   `git rev-parse --absolute-git-dir` prints in the worktree the work belongs to, and pass on its
+   path. Find that folder before you make a temporary copy and give it to whoever tests there, or
+   the capture is lost with the copy.
 
 6. Keep each temporary resource until the last check that needs it. For example, inspect session
    state before closing the browser. Clean up even if a check fails or the run stops early. Remove

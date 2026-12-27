@@ -72,6 +72,7 @@ reason and a credible alternative. Keep procedures in skills and playbooks. Shar
 - [0083: Keep the state of a filing in Linear](./0083-keep-filing-state-in-linear.md)
 - [0084: Split work into PRs by idea, not size](./0084-split-work-by-idea.md)
 - [0085: Record a reversed behavior as a decision](./0085-record-reversed-behavior.md)
+- [0086: Keep Git in saved folders off the wrong branch](./0086-keep-git-off-the-wrong-branch.md)
 
 ### Evidence and review
 
