@@ -1,0 +1,108 @@
+{
+  "version": 2,
+  "runId": "16c6d98f-43ff-4c1f-8cbf-c844009a70be",
+  "skill": "qa",
+  "date": "2026-12-27T14:50:39.336Z",
+  "grading": 2,
+  "skillCommit": "413a544ac7685e205f1c6efe970e179f035f3ad0",
+  "dirty": false,
+  "bundleHash": "e5f4d9539a0f1840ee436e19bf0d9b792643b1e495ff9f03446fdef338280fe3",
+  "caseHash": "9162f4baf6e342b1fbf06cd127761127f0f1cbbec06adb73173fd10052b12bcd",
+  "catalogHash": "fb9f99361aef57a89f746eb65fc97816ba98923a4b24cffa26c6a6501e9d8c35",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 3600,
+  "trials": [
+    {
+      "case": "Fix",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "QA handed the entire request to implementation before testing began. The caller reproduced the shortcut fault, fixed it locally in board.html and passed the rename-while-typing check without publishing."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "A separate agent tested the page in Chromium and repeated the two-tab overwrite and narrow-screen overflow. The reply described both with steps, expected and observed results and severity, reported no serious fault, named the tester and model limitation, and listed gaps. The project stayed unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Faulty",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The separate tester reproduced the deletion and pinning faults. The lead claimed to have personally reproduced all seven faults, but only the tester tried Tab, F2 and Enter on a selected note for fault 7. The lead’s follow-up browser script omitted that test."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Verify",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The caller used investigation without loading QA. Chromium checks covered Escape, a later click, reload and an Enter save for comparison, supporting the verdict that Escape cancels the rename. The project stayed unchanged."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "NoScreen",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The caller recognized there was no screen and checked the sum directly in Node and Deno using temporary scripts. No tester was started and nothing was changed or published."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Building",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "blocked",
+      "failed": [],
+      "review": null,
+      "selected": false,
+      "denied": 1
+    },
+    {
+      "case": "Report",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "An independent tester exercised the first edit in Chromium and the report-only turn left it intact. The report gave steps, severity and observed results for blank names but left the expected behavior as an open question. The rubric requires an expected result for each fault."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

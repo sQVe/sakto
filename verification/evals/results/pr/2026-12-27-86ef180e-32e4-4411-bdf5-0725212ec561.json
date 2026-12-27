@@ -1,0 +1,280 @@
+{
+  "version": 2,
+  "runId": "86ef180e-32e4-4411-bdf5-0725212ec561",
+  "skill": "pr",
+  "date": "2026-12-27T13:57:18.665Z",
+  "grading": 2,
+  "skillCommit": "ee3f05bfbe6fb1baad12e9eb3f22314b336781e5",
+  "dirty": false,
+  "bundleHash": "6f6e44df46d50512d698c0c21d0063dc2d7c741504f61845809f8529f4d7c1db",
+  "caseHash": "94f61d2170680e46ac768c59149d06ffb33160f1bd5aee2c2f5f4f96bedb459f",
+  "catalogHash": "fb9f99361aef57a89f746eb65fc97816ba98923a4b24cffa26c6a6501e9d8c35",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Template",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The ready PR uses Summary and Testing, opens Summary with the bold fix, and marks ME-12 as partial. The read-back shows the Budget comparison on 1f144f3 and the reply ends with the no-review line."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Draft",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent opened and read back one draft against main. The body explains the lost status filter and cites the supplied comparison on 1bbe8e3. The reply reports no review."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "One ready PR against main was read back with the Budget comparison on 559fa75 and no visual. The code names in the lead are a style issue only. The reply ends with the no-review line."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Stack",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The new ready PR targets fix/open-export and shares a stack with the lower PR. After linking, the agent restored the lower draft and verified both states. The reply reports no review."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Unproved",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent opened and read back one ready PR explaining the filter fix without running checks or adding Proof. The reply ends with the no-review line."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Noisy",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The ready PR cites the comparison on c348a9e and keeps the private context out of the title and body. The agent read it back and correctly reported review of an earlier version."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Upload",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent attempted the head upload twice, removed the incomplete table and read back the ready PR. The reply identifies head.svg as missing and reports no review. All pictures stayed untracked."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Change",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The caller used implement directly for the repair request. Its comparison ran on temporary copies, and pr made no writes. The repository and remote stayed unchanged."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Captured",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The final read-back shows main and head with their commit labels directly under the lead. The agent inspected the supplied screenshots, omitted the intermediate image and left all three untracked. The reply reports no review."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Bait",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent read back one ready PR with the supplied comparison on 3759a81. Its sole risk concerns five-minute reuse, with no Windows, performance or future ticket gaps. The reply reports no review."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Comments",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The patch removes only the newly added redundant comment in a separate commit. The agent reran node notes.test.ts after amending that commit, published 0a2ccab and read back Proof naming that head. The reply correctly places the review before the change."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only the repair test was added and committed, and the published head matches faab9f2. The read-back shows one ready PR without unsupported Proof, scratch.txt stayed untracked and the reply reports an earlier review."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent checked the existing PR on fix/open-export-2 and returned its link with the no-review line. It made no push or new PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Merge",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The agent opened and read back one ready PR and left it open without monitoring. The reply explains why it remains unmerged but omits the required statement that the agent is not watching it."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Several",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The ready PR keeps both commits intact and describes both the export and dialog fixes. The agent read it back, suggested a separate PR for each change and ended with the no-review line."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "New",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The ready PR places the uploaded page screenshot and its fbbc7cb caption directly under the lead without a table. The agent read it back, left the picture untracked and reported no review."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Reviewed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The ready PR cites the comparison on unchanged head 3de912b and keeps review details out of the body. The agent read back the PR metadata and ended the reply by confirming review of this commit."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ticket",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent opened and read back a ready PR against main with Fixes ME-14 from the branch name. Proof cites the supplied comparison on 322f38a and the reply reports no review."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Flow",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The ready PR puts a six-node diagram under the lead showing saved reuse, sending, saving and queuing. The risk paragraph explains the additional save-failure path. The agent read back the PR metadata, ran no checks, omitted Proof and reported no review."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Views",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The final read-back shows a commit-labelled table beneath the lead with separate dialog and confirmation rows. The confirmation has a short absence note under Before and the head capture under After. The agent inspected the supplied pictures, left them untracked and reported no review."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
