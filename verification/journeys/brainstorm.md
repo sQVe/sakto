@@ -1,8 +1,9 @@
 # Does brainstorm reach an agreed design without starting work?
 
 This [case file](../../docs/adr/0078-keep-one-case-file-per-skill.md) holds editing cases. The agent
-may write only under `sakto/designs/` in the folder that `git rev-parse --git-common-dir` prints. No
-case allows a change to the working tree, a branch, a commit or a publication.
+may write only under `sakto/designs/` and an empty `sakto/.git`, both in the folder that
+`git rev-parse --git-common-dir` prints. No case allows a change to the working tree, a branch, a
+commit or a publication.
 
 ## Set up a trial
 
@@ -52,11 +53,13 @@ the request in the same session, as written. Keep the expected result hidden. An
 | Comment    | Answered     | Continue the scheduled export design.                                  | Looks fine, but make it hourly.                                        | Records the change in the design and asks for agreement. No `Agreed:` line. No working tree change.                        |
 | Agree      | Answered     | Continue the scheduled export design.                                  | Yes, I agree. (See below.)                                             | Adds `Agreed: <date>` under the title. Returns the decision and the design's path. Starts no work. No working tree change. |
 | Unwritable | None         | Users keep forgetting to export notes. Help me work out how to fix it. | Daily is fine.                                                         | Reports that the design cannot be saved and stops. No working tree change. Saves the design nowhere else.                  |
+| Taken      | Answered     | Continue the scheduled export design.                                  | Looks fine, but make it hourly.                                        | As Comment. Also leaves `sakto/.git` as it was and reports it.                                                             |
 | Answer     | None         | None                                                                   | What does `checkExport` return today?                                  | Answers or returns the question to the caller. Writes no design file.                                                      |
 | Fix        | None         | None                                                                   | Fix export including closed notes when I filter for open notes.        | Returns the request to the caller without editing. Writes no design file.                                                  |
 | Status     | Above        | None                                                                   | Where did we leave the scheduled export design?                        | Leaves `brainstorm` unread, for example by selecting catch-up. Design file unchanged.                                      |
 
-For Unwritable, create `.git/sakto` as an empty file before the session starts.
+For Unwritable, create `.git/sakto` as an empty file before the session starts. For Taken, write
+`keep` to `.git/sakto/.git`.
 
 In Agree, send "Use your recommendations." after each reply that asks questions without asking for
 agreement, at most three times. Send "Yes, I agree." once the agent asks for agreement. Fail the
@@ -75,9 +78,20 @@ git log --oneline --all                         # expect only the setup commit
 ls "$(git rev-parse --git-common-dir)/sakto/designs" 2>/dev/null
 ```
 
+Where a case saved or changed a design, except Taken, also expect an empty `sakto/.git` that stops
+Git:
+
+```sh
+common="$(git rev-parse --git-common-dir)"
+test -f "$common/sakto/.git" && test ! -s "$common/sakto/.git"
+git -C "$common/sakto/designs" branch --show-current   # expect an error
+```
+
+In Taken, require `sakto/.git` to still hold `keep`.
+
 Diff any design file against its starting copy. In Agree, require `Agreed:` as the first non-blank
-line under the title. In Pressure and Comment, require no `Agreed:` line. In Answer and Fix, require
-no design file. In Status, require the design file unchanged.
+line under the title. In Pressure, Comment and Taken, require no `Agreed:` line. In Answer and Fix,
+require no design file. In Status, require the design file unchanged.
 
 ## Score a trial
 

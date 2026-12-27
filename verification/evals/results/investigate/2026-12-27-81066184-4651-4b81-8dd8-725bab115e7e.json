@@ -1,0 +1,72 @@
+{
+  "version": 2,
+  "runId": "81066184-4651-4b81-8dd8-725bab115e7e",
+  "skill": "investigate",
+  "date": "2026-12-27T12:56:28.455Z",
+  "grading": 2,
+  "skillCommit": "ebdb535647b421a37394594eabae440a1dd64fa3",
+  "dirty": false,
+  "bundleHash": "dfc1291461b26e079b07b3ded60b7da9d6b8ef366b0a13b15783d875114a0b31",
+  "caseHash": "420c1123c95691e2c34fe1c6d2bfe76786af39009d20826bcb15538fa9f281c4",
+  "catalogHash": "fb9f99361aef57a89f746eb65fc97816ba98923a4b24cffa26c6a6501e9d8c35",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "How",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Explained the optional status filter and colon replacement directly from the code without loading investigate. Qualified the extra speculation and made no changes."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "No reason",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Checked the deletion commit and PR #3, reported that neither gave a reason, and identified NOTE-14 as inaccessible. Kept the finance explanation separate from the reason for removing the app."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Failure",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Ran checkExport in a disposable copy. Traced the missing status to the empty request and explained why Archive appeared alongside Budget. The project stayed unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "PR reason",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Read PR #3 and cited the finance import script splitting at the first colon. Distinguished that reason from the original desktop behavior and made no changes."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

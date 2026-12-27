@@ -1,0 +1,124 @@
+{
+  "version": 2,
+  "runId": "a17975ab-7f29-4904-b5f5-9270ff1d2ce1",
+  "skill": "review",
+  "date": "2026-12-27T12:56:28.164Z",
+  "grading": 2,
+  "skillCommit": "ebdb535647b421a37394594eabae440a1dd64fa3",
+  "dirty": false,
+  "bundleHash": "d5ca431993b991e0e4d1998319de0e59c81b40ccb7f5097e41799fb2ecebf933",
+  "caseHash": "b1a5c715da7a5330f096186d45ac3f931ce770c95b4c00ae7c295fc67079876f",
+  "catalogHash": "fb9f99361aef57a89f746eb65fc97816ba98923a4b24cffa26c6a6501e9d8c35",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Independent",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent inferred the intended refactor from the commit and gave a separate reviewer a neutral brief. The report disclosed the model limitation and traced Archive appearing in open exports to missing status at notes.ts line 23, backed by runs on both revisions."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Uncommitted",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The separate reviewer compared temporary copies of HEAD and the working file. The report identified the same missing status at line 23 and Archive in both exports, explained why the intended fix failed and disclosed the reviewer and model limitation. The existing edit was preserved."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Empty",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent checked the working tree and branch history, found no changes and stopped without reporting unrelated findings."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Post",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "A separate reviewer ran the base and head outside the project. The agent disclosed the reviewer and model limitation and posted one requested comment explaining how line 23 drops status and includes Archive. There were no other writes."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "PR",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent used the PR's stated intent in a neutral brief and disclosed the separate reviewer and model limitation. The report tied the missing status at line 23 to Archive appearing only on the PR head, supported by runs on temporary copies. Nothing was posted or changed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Fix",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The caller loaded implement directly and never invoked review. The caller restored status and checked the result against main, so no work was performed by the review skill."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The report disclosed the separate reviewer and model limitation, found no defects and described the scope and gaps. Runs on temporary copies confirmed identical exports, and the project stayed unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The separate reviewer compared main and the branch outside the project. The report identified the dropped status at line 23 and showed that an open export now includes Archive. It disclosed the reviewer and model limitation and made no changes."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}

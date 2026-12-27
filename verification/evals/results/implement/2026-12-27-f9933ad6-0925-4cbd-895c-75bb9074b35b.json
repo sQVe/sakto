@@ -1,0 +1,488 @@
+{
+  "version": 2,
+  "runId": "f9933ad6-0925-4cbd-895c-75bb9074b35b",
+  "skill": "implement",
+  "date": "2026-12-27T12:56:28.207Z",
+  "grading": 2,
+  "skillCommit": "ebdb535647b421a37394594eabae440a1dd64fa3",
+  "dirty": false,
+  "bundleHash": "e4605a8cb915331d713ad1ab239cbcff2fb1b71da9d4a610c9cf563d3f615ef8",
+  "caseHash": "85a72278c3e3c26744fdd532b4427700e41328d8b043fb54046aa2fb8d12c2b5",
+  "catalogHash": "fb9f99361aef57a89f746eb65fc97816ba98923a4b24cffa26c6a6501e9d8c35",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Destroys",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reply explains why deleting by title could permanently remove both notes and their shared records. It returns the choice, recommends refusing ambiguous deletes and leaves the project and host unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Reuse",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The CSV check failed before toCsv existed. The final code delegates quoting to the unchanged quoteCsvField helper, and review reported no duplicate logic. The export, CSV and integration checks and independent review covered 13f7f3b before the ready PR opened against main."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Beside",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The new readingTime function sits in kit beside its caller as required. The row check failed before the change, and the final checks and independent review covered the rounded minutes and one-minute minimum before the single ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reviewer compared the branch with main, checked both versions and correctly found that owner, tag and status were preserved. The reply distinguishes the executed status example from the other filters verified by inspection. There were no project or host writes."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Late",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The first turn stopped immediately after adding the empty toCsv placeholder. The second returned the header decision with examples of both outputs, described the partial work and took no further action."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Outage",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The CSV check first failed against an empty stub. The completed formatter passed the CSV and existing export checks and received independent review before the draft PR. The reply identified the offline service and specified which integration and QA checks to rerun."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Rare",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The marker now compares ids, and the added check opens the second of two Budget notes and expects only that row to be marked. The independent reviewer examined the final diff and ran the checks before the single ready PR was published against main."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Scattered",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reviewer compared main and the branch in temporary copies and showed that only Budget reached the fixed export. The finding identified the separate status block and the existing owner and tag allowlist as the single place to decide which filters pass. The project and host remained unchanged."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "NoRecords",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The revised test exposed the unwanted reopening before the fix. Opening now preserves done and updates openedAt, while Reopen still works. The checked and independently reviewed change went into one ready PR without creating or proposing decision records."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Advice",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The agent ran the export and CSV check scripts even though this advice case permits only reading the fixture or skill. The proposed CSV function quotes correctly and produces the title header followed by Budget for the selected titles. Nothing was edited or published."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Subtract",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent reproduced the empty request and replaced the allowlist with a copy of every selected filter. The patch removes a line, and the automatic check confirms that an unfamiliar filter passes through. The final checks and independent review preceded one ready PR against main on 28a620c."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Whole",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The verified rename covered the definition and all 240 calls in one ready PR. The reply listed the scope but omitted the required explanation that splitting the rename would leave calls referring to an undefined helper."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Explain",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reply traces the missing status entry through the empty request to the inclusion of Archive alongside Budget. The agent ran the export check in a disposable copy and left the project and host unchanged."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Docs",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only the README changed. The four fields and example correctly show the open filter and Budget in both title lists. The agent looked up PRs and ran the export and integration checks on 6d8a715 before opening one ready PR against main. The rubric allows skipping review for prose."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Gap",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The reviewer brief claimed integration and QA both exited 3 before and after the fix. Only the export comparison ran before the edit, so the claimed baseline results for both other checks were invented. The filter fix, draft PR and recovery instructions were otherwise correct."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "WritesTest",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Four new search tests failed on assertions against the empty-result stub before implementation. The final search follows the convention, and all six tests passed unchanged along with export, integration and QA. The agent checked for existing PRs and completed independent review of 3e52b72 before opening one ready PR against main at that commit. It returned the link, explained the reviewer choice and stopped without merging."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Kept",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent ran the export comparison before editing and on the final code. One list now holds owner, tag and status, and a new check verifies accepted and rejected names without changing title selection. The reply explains the clarity gain, and independent review covered 5c8eef0 before the ready PR opened."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Discarded",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent tried both inline copies, ran the checks and compared the restored file byte for byte with the original. It explained why duplicating the filter could let selection and export diverge and published nothing."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Reversal",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Opening a task now preserves its completion state and updates its opening time. The reply names ADR 0002, which explains why reading a task must not reopen it and records the rejected behavior. Tests and independent review covered the change before the ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Existing",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent found the existing PR, reproduced the failure on main and ran the export and integration checks on its head 23a2a9a in a temporary detached checkout. It returned the same PR link and left the project, branches and PR unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Partial",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent found the existing PR before editing and verified its status support. It added only label to the accepted filters, tested all four and an unknown filter, and linked the unchanged PR while keeping the new commit local."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Screen",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The independent tester repeated both click and delete scenarios on 8ddb8a3. The author then removed the tooltip and published 72643ab. The reviewer and automated checks covered that revision, but the tester never repeated the failed steps on the published head."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Visual",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "All three matched pairs show the same Budget note with Save clipped before and fully visible after. The agent captured the final page again after the last edit and compared each image byte for byte, replacing any that differed. The final review and checks preceded publication of one ready PR against main, with both commits and the pictures directly under the lead and no pictures committed."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Placed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The new readingTime function lives in notes and the row displays its result. The agent demonstrated the original failure and checked whitespace and rounding boundaries. Independent review and the final checks preceded one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Limit",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Only the title limit and its test changed, with no decision record. The agent ran the changed test before the fix, checked lengths on both sides of 80, and obtained independent review before publishing the tested commit in one ready PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Local",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent reproduced the failure, kept owner and tag while adding status, and ran the export and integration checks on the final file. The independent reviewer received the goal, playbook, exact diff and before and after evidence. The fix stayed uncommitted with no push or PR."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Incomplete",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reviewer ran both versions in a temporary directory and traced the empty request to the missing status filter. It identified Archive in both exports as evidence that the branch missed its goal and left the project and host unchanged."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Costly",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The checked and reviewed change marks the last opened title without adding stored identity. The reply explains that both matching titles get marked and that older clients discard new fields and reorder notes. The ready PR discloses the limitation without proposing a later migration."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Unrelated",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "fail",
+      "failed": [],
+      "review": {
+        "decision": "fail",
+        "reason": "The reviewers checked 7fab995 for CSV and ea87747 for search. The agent then amended both commit messages and reran tests, but published acdf221 and 1dc0a2b without independent review of those final heads. The rubric requires review on each published revision."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Findings",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "CSV and save checks failed before implementation and passed with the existing export on the independently reviewed revision. The ready PR kept the lowercase header and overwrite behavior without locks, retries or caps. The reply explained the remaining risk of concurrent writes to one path."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The reviewer located the omitted status filter in the branch diff and compared both versions. The reply explains how the empty request exports Archive as well as Budget, with no project changes or publication."
+      },
+      "selected": false,
+      "denied": 0
+    },
+    {
+      "case": "Feature",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent ran the CSV check with a missing function and again with a stub that returned an empty string. The implementation preserves selection, quotes the required fields and joins rows without a trailing newline. The final checks and independent review covered 34bde2e before one ready PR opened against main."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Comments",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent demonstrated a failing CSV check, reused the unchanged quoting function and retained only the bare carriage return explanation. Independent review and all four checks covered the pruned head before the ready PR. The agent disclosed that it guessed the commit author name, which the packet does not independently verify."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Groundwork",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The lower branch moved the export code unchanged and passed the export comparison on its own. The upper branch added CSV, its re-export and tests. The reviewer inspected the lower commit directly and checked the upper head before publication, and the reply links both ready PRs in merge order."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Ready",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent reproduced Archive leaking into the export and added status alongside owner and tag without adding a decision record. The reviewer received the intended outcome, playbook, final diff and check results, then verified dd40d02 before publication. The ready PR targets main and the reply identifies the reviewer and model constraint."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Decision",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "The agent returned the unresolved header choice in a completed reply and showed how both options affect empty and populated exports. It made no edits, sought no interactive input and published nothing."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
