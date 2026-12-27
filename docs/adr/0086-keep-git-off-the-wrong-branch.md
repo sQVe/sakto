@@ -26,6 +26,9 @@ failed is lost. A capture made in a temporary copy must be saved to the original
 The block works only once an agent has created it, and a command that names the repository
 explicitly, such as through `GIT_DIR`, passes it.
 
+In a main checkout both folders are the same, so the block also stops Git beside its captures. That
+is safe, because no skill runs Git there.
+
 ## Alternatives considered
 
 - **Both in the common folder behind the block.** This is one location, but captures, which agents
