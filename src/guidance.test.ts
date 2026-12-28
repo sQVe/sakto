@@ -6,6 +6,11 @@ import { expect } from 'vitest';
 
 import { bundleSkill, resolveDocument, readSource } from './guidance.ts';
 
+// Lets Vitest's `--changed` see files this test reads or starts without importing them.
+import.meta.glob(['../skills/**/*.md', '../playbooks/*.md', '../verification/journeys/*.md'], {
+  query: '?raw',
+});
+
 const installedEntry = (source: string) => Result.getOrThrow(resolveDocument(source, 'SKILL.md'));
 
 it('stages both links without changing example text', () => {

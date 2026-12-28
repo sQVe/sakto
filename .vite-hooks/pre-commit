@@ -14,37 +14,4 @@ export GIT_WORK_TREE="$PWD"
 # The prepare script would reinstall hooks in the original repository.
 mise exec -- pnpm install --frozen-lockfile --ignore-scripts
 mise exec -- pnpm run check:static
-
-changes=$(git diff --cached --name-only --no-renames)
-all=false
-set --
-
-# Vitest finds tests through imports. Name the tests that read or start a changed file instead.
-# The first match wins, and a file no pattern knows runs every test.
-while IFS= read -r file; do
-  case $file in
-    '' | docs/* | .changeset/* | .github/* | AGENTS.md | README.md | verification/README.md) ;;
-    skills/* | playbooks/* | verification/journeys/*)
-      set -- "$@" src/guidance.test.ts verification/evals/runner/gate.test.ts
-      ;;
-    *.test.ts) set -- "$@" "$file" ;;
-    src/*.ts) set -- "$@" "$file" tests/*.integration.test.ts ;;
-    verification/evals/skills/*.ts | verification/evals/fixtures/* | verification/evals/results/*)
-      set -- "$@" "$file" verification/evals/runner/gate.test.ts
-      ;;
-    verification/evals/runner/github.ts)
-      set -- "$@" "$file" verification/evals/runner/github.test.ts \
-        verification/evals/runner/sandbox.test.ts verification/evals/runner/trial.test.ts
-      ;;
-    verification/evals/*.ts | tests/*.ts) set -- "$@" "$file" ;;
-    *) all=true ;;
-  esac
-done <<EOF
-$changes
-EOF
-
-if [ "$all" = true ]; then
-  mise exec -- pnpm run test
-elif [ "$#" -gt 0 ]; then
-  mise exec -- pnpm exec vp test related --run --passWithNoTests "$@"
-fi
+mise exec -- pnpm exec vp test --changed --run --passWithNoTests

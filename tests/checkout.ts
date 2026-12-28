@@ -1,6 +1,10 @@
 import { Effect, FileSystem, Path, Stream } from 'effect';
 import { ChildProcess, ChildProcessSpawner } from 'effect/process';
 
+// Lets Vitest's `--changed` see files this module reads or starts without importing them.
+import.meta.glob('../src/installer/cli.ts');
+import.meta.glob('../src/installer/skillFolders.txt', { query: '?raw' });
+
 export const fixture = Effect.fn('fixture')(function* () {
   const files = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

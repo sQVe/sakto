@@ -11,6 +11,10 @@ import { runTrial } from './trial.ts';
 
 type Agent = (args: readonly string[]) => ChildProcess.Command;
 
+// Lets Vitest's `--changed` see files this test reads or starts without importing them.
+import.meta.glob('./github.ts');
+import.meta.glob('./linear.sh', { query: '?raw' });
+
 const secret = 'sk-ant-secret-token-0123456789';
 
 const settings = { model: 'model-under-test', effort: 'high', seconds: 60 };

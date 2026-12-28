@@ -9,6 +9,14 @@ import { gradingRevision, scorecardFormat } from './scorecard.ts';
 import type { Scorecard } from './scorecard.ts';
 import type { Case, Suite } from './suite.ts';
 
+// Lets Vitest's `--changed` see files this test reads or starts without importing them.
+import.meta.glob('../skills/*.ts');
+
+import.meta.glob(
+  ['../fixtures/**/*', '../results/**/*.json', '../../journeys/*.md', '../../../skills/*/SKILL.md'],
+  { query: '?raw' },
+);
+
 const entry = (
   verdict: Scorecard['trials'][number]['verdict'],
   config: Scorecard['trials'][number]['config'] = 'skill',

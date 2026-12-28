@@ -45,8 +45,9 @@ Fix style and format problems with `pnpm run style:fix`.
 Each commit runs `pnpm run check:static` and only the tests its staged changes affect
 ([ADR 0087](adr/0087-run-affected-tests-before-each-commit.md)). CI runs the full check on each PR.
 
-When a test reads a file from the checkout or starts a program from it, check that the `case` list
-in `.vite-hooks/pre-commit` names that test for the file.
+When a test reads a file from the checkout or starts a program from it, declare the file with
+`import.meta.glob` in that test, as `src/guidance.test.ts` does. Otherwise a commit that changes the
+file does not run the test.
 
 ## Write and assess a skill
 

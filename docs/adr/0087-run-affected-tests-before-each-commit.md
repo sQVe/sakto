@@ -14,12 +14,11 @@ and tests fail on their time limit instead of on a fault. CI runs the full check
 ## Decision
 
 Git pre-commit and pre-merge-commit hooks check a temporary copy of the staged files. They run every
-check except the tests, then only the tests the staged changes affect. Vitest finds those through
-imports.
+check except the tests, then only the tests the staged changes affect. Vitest's `--changed` finds
+those through imports.
 
-Some tests read files or start programs instead of importing them. The hook maps those files to
-their tests. A file that no pattern in the hook covers runs every test, so forgetting one costs time
-instead of hiding a failure.
+Some tests read files or start programs instead of importing them. Each declares those files with
+`import.meta.glob`, beside the code that uses them, so Vitest treats them as imports.
 
 The merge hook matches because a merge can break code that passed on both sides. It compares the
 result with the current branch, so it tests what the merge brings in.
@@ -29,12 +28,14 @@ Agents still run the full check before they finish a change.
 ## Consequences
 
 A documents-only commit runs no tests. Unstaged edits and ignored files still cannot hide a broken
-commit. A test that starts to read a file another pattern covers needs a change to the hook. Until
-then, only the full check catches that failure. Tests get a longer time limit, so a busy machine
+commit. A commit can miss a failure when a test reads a file it does not declare, or when a declared
+file is deleted. The full check still catches both. Tests get a longer time limit, so a busy machine
 does not fail them, and a hung test takes longer to report.
 
 ## Alternatives considered
 
 The full check before each commit catches more before a push, but repeats work that CI requires
-anyway. Vitest's `--changed` finds the files itself, but follows imports only and accepts no extra
-files. Checking only staged files skips the type check. A harness hook covers one harness only.
+anyway. A list in the hook that maps files to tests also catches deletions, but sits far from the
+tests it describes. lint-staged, which `vp staged` runs, needs the same list and does not run in the
+temporary copy. Checking only staged files skips the type check. A harness hook covers one harness
+only.
