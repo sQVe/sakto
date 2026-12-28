@@ -17,8 +17,6 @@ auto-merge on or the PR in a merge queue, return `blocked` before any further wr
    - For a task, run `implement`. Continue with each ready PR that has no draft below it, and report
      the rest as `implement` did. If none remains, return its report.
    - A request only to watch a PR the user names, such as "Watch CI on #42", permits no write.
-2. **[Monitor the PR](../../playbooks/monitor-pr.md)** until 2 hours after the request. Take several
-   PRs one at a time, lowest first. After you push to a PR, run `pr-update` on each selected PR
-   stacked above it before you monitor that PR.
+2. **[Monitor the selected PRs](../../playbooks/monitor-pr.md)**.
 3. **Report** `ready`, `waiting-on-person` or `blocked`, for each PR, with its head, checks, fixes,
    replies and any decision the user must make.

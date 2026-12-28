@@ -26,9 +26,8 @@ read shows auto-merge on, or a queue entry you did not make, return `blocked` be
 1. **Get the named PRs.** For a task, run `implement`. Unless it opens a ready PR, return its
    report. Look up each PR's stack with `gh api 'repos/{owner}/{repo}/stacks?pull_request=<PR>'`.
    Take the named PRs of one stack through these steps together, and any other PR on its own.
-2. **[Monitor each PR](../../playbooks/monitor-pr.md)**, lowest first, until 2 hours after the
-   request. After a push to one, run `pr-update` on each named PR above it. Continue only when all
-   are `ready` with no push since.
+2. **[Monitor the named PRs](../../playbooks/monitor-pr.md)**. Continue only when all are `ready`
+   with no push since.
 3. **Have one independent reviewer [find defects](../../playbooks/find-defects.md)** in every change
    no independent reviewer has checked, fixes included, as
    [Review and repair](../../playbooks/review-and-repair.md) describes. Take defects to step 2 as

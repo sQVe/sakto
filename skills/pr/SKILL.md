@@ -14,9 +14,8 @@ have not reviewed or merged it and are not watching it, so those stay with the u
 state of CI. Answer a question about PRs, or a request to only show or describe one, without
 changing anything.
 
-1. List every open PR, not only this branch's, and check whether one already carries this work, such
-   as a PR whose head holds the same commits. If one does, return its link and stop. If there is
-   nothing to publish, say so and stop.
+1. [Look for an existing PR](../../playbooks/find-pull-request.md). If you find one, return its link
+   and stop. If there is nothing to publish, say so and stop.
 2. Commit uncommitted changes that belong with the branch's work, such as a test for its change, and
    leave unrelated files alone.
 3. [Prune the comments](../../playbooks/prune-comments.md) this PR adds. Make no other code edit. If
