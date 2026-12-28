@@ -21,7 +21,7 @@
     "node": ">=24.21.0"
   },
   "name": "sakto",
-  "packageManager": "pnpm@12.3.4",
+  "packageManager": "pnpm@12.30.1",
   "private": true,
   "scripts": {
     "sakto": "node src/installer/cli.ts",
