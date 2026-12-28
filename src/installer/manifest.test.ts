@@ -6,6 +6,9 @@ import { expect } from 'vitest';
 
 import { decodeManifest, isNewerManifest } from './manifest.ts';
 
+// Lets Vitest's `--changed` see files this test reads or starts without importing them.
+import.meta.glob('./fixtures/*.json', { query: '?raw' });
+
 const fixture = (name: string) =>
   readFileSync(new URL('fixtures/' + name + '.json', import.meta.url), 'utf8');
 

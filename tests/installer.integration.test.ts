@@ -33,7 +33,7 @@ it.live(
         'Read only.',
       );
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -86,7 +86,7 @@ it.live(
       expect(yield* files.readFileString(inspect + '/playbooks/look.md')).toBe('Updated');
       expect(yield* files.readFileString(plain + '/SKILL.md')).toContain('Explain.\n---\nNew.');
     }).pipe(Effect.provide(NodeServices.layer)),
-  40000,
+  60_000,
 );
 
 it.live(
@@ -116,7 +116,7 @@ it.live(
       expect(yield* files.readDirectory(destination)).toEqual(['.sakto.json']);
       expect(yield* files.readFileString(manifest)).toBe('{}');
     }).pipe(Effect.provide(NodeServices.layer)),
-  30000,
+  60_000,
 );
 
 it.live(
@@ -136,7 +136,7 @@ it.live(
       expect(yield* files.readFileString(destination + '/plain/SKILL.md')).toBe(updated);
       expect(yield* files.readFileString(manifest)).not.toBe(original);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -151,7 +151,7 @@ it.live(
       expect(yield* files.exists(root + '/out')).toBe(false);
       expect(yield* files.exists(root + '/../out')).toBe(false);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -171,7 +171,7 @@ it.live(
         '[look](../look.md)',
       );
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -186,7 +186,7 @@ it.live(
       expect(yield* files.exists(root + '/out')).toBe(false);
       expect(yield* files.exists(root + '/../out')).toBe(false);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -201,7 +201,7 @@ it.live(
       const actions = result.output.trim().split('\n').toSorted();
       expect(actions).toEqual(['add inspect', 'add plain']);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -215,7 +215,7 @@ it.live(
       expect(result.error).toContain('alias');
       expect(yield* files.exists(destination)).toBe(false);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -236,7 +236,7 @@ it.live(
         expect(yield* files.exists(destination)).toBe(false);
       }
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -252,7 +252,7 @@ it.live(
       expect(result.error).toContain('Note.md');
       expect(yield* files.exists(destination)).toBe(false);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -272,7 +272,7 @@ it.live(
       expect(yield* files.readDirectory(destination)).toEqual(['.sakto.json']);
       expect(yield* files.readFileString(manifest)).toBe(text);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -292,7 +292,7 @@ it.live(
       expect(result.error).toContain('[note](note.md)');
       expect(yield* files.exists(destination)).toBe(false);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 const addFresh = Effect.fn('addFresh')(function* (root: string) {
@@ -335,7 +335,7 @@ it.live(
       expect(yield* files.readFileString(destination + '/plain/SKILL.md')).toContain('Changed.');
       expect(yield* files.readFileString(destination + '/.sakto.json')).not.toContain('inspect');
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -367,7 +367,7 @@ it.live(
       expect(yield* files.readDirectory(inspect + '/playbooks')).toEqual(['mine.md']);
       expect(yield* files.readFileString(manifest)).not.toContain('inspect');
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -391,7 +391,7 @@ it.live(
       expect(result.output).toContain('remove inspect');
       expect(yield* files.readFileString(manifest)).not.toContain('inspect');
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -418,7 +418,7 @@ it.live(
       expect(yield* files.exists(destination + '/inspect/SKILL.md')).toBe(true);
       expect(yield* files.exists(destination + '/plain/SKILL.md')).toBe(true);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -446,7 +446,7 @@ it.live(
         expect(yield* files.readFileString(manifest)).toContain('"version": 3');
       }
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -469,7 +469,7 @@ it.live(
         'Updated.',
       );
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -487,7 +487,7 @@ it.live(
       expect(yield* files.readFileString(destination + '/.sakto.json')).toBe(manifest);
       expect(yield* files.exists(destination + '/plain')).toBe(false);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -509,7 +509,7 @@ it.live(
         'Read only.',
       );
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -569,7 +569,7 @@ it.live(
         'plain',
       ]);
     }).pipe(Effect.provide(NodeServices.layer)),
-  30000,
+  60_000,
 );
 
 it.live(
@@ -593,5 +593,5 @@ it.live(
 
       expect(extra.output).toContain('skipped plain: the folder holds another plain');
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );

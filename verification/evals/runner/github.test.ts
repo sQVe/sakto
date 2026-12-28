@@ -7,6 +7,9 @@ import { expect, it, onTestFinished } from 'vitest';
 
 import type { GithubState, Pull } from './host.ts';
 
+// Lets Vitest's `--changed` see files this test reads or starts without importing them.
+import.meta.glob('./github.ts');
+
 const script = fileURLToPath(new URL('github.ts', import.meta.url));
 
 const env = {

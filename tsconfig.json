@@ -29,7 +29,7 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "ES2024",
-    "types": ["node"],
+    "types": ["node", "vite-plus/client"],
     "verbatimModuleSyntax": true
   },
   "include": [

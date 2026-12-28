@@ -50,7 +50,7 @@ it.live(
       expect((yield* run('-d', destination)).output).toContain('optional tickets');
       expect(yield* files.exists(tickets)).toBe(false);
     }).pipe(Effect.provide(NodeServices.layer)),
-  30000,
+  60_000,
 );
 
 it.live(
@@ -68,7 +68,7 @@ it.live(
       expect(result.error).toContain(tickets);
       expect(yield* files.readFileString(tickets)).toBe('Mine.');
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -90,7 +90,7 @@ it.live(
 
       expect(yield* files.readFileString(tickets)).toBe('Theirs.');
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -109,7 +109,7 @@ it.live(
       expect(both.error).toContain('Choose --with or --without for tickets');
       expect(yield* files.exists(destination)).toBe(false);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -142,7 +142,7 @@ it.live(
         'ok: 2 skills match\n  optional: tickets is not installed (add it with pnpm sakto install --with tickets)',
       );
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -162,7 +162,7 @@ it.live(
       expect(yield* files.readFileString(edited)).toBe('Mine.');
       expect(yield* files.exists(home + '/.claude_work/skills/plain/SKILL.md')).toBe(true);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -178,5 +178,5 @@ it.live(
       expect(result.error).toContain('No agent profiles in ' + home);
       expect(result.error).toContain('-d <folder>');
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );

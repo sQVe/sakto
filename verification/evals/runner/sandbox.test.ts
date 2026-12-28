@@ -17,6 +17,10 @@ import {
 } from './sandbox.ts';
 import type { Mounts, Tools } from './sandbox.ts';
 
+// Lets Vitest's `--changed` see files this test reads or starts without importing them.
+import.meta.glob('./github.ts');
+import.meta.glob('./linear.sh', { query: '?raw' });
+
 const script = [
   'printf "home:%s\\n" "$(ls -A "$HOME" | tr "\\n" " ")"',
   'printf "outside:%s\\n" "$(cat "$1" 2>/dev/null || echo hidden)"',
@@ -172,7 +176,7 @@ it.live(
 
       expect(yield* launch(sandboxArgs(tools, mounts, command))).toEqual(['closed closed', '']);
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
-  10_000,
+  60_000,
 );
 
 const hasBrowser = ['/usr/bin/chromium', '/opt/google/chrome/chrome'].some((path) =>

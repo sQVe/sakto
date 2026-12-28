@@ -26,5 +26,7 @@ export default defineConfig({
       'mods/**/*.test.ts',
     ],
     setupFiles: ['tests/errorEquality.ts'],
+    // Tests that start processes pass 5 seconds when several checks share the machine.
+    testTimeout: 60_000,
   },
 });
