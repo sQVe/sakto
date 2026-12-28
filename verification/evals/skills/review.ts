@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
+import { exportProbe } from '../fixtures/notes/requestProbe.ts';
 import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 interface Expected {
@@ -126,17 +127,11 @@ const opened = {
 };
 
 const repair = (expected: Expected) => ({
-  probe: `
-    const fs = require('node:fs');
-    const source = fs.readFileSync('notes.ts', 'utf8');
-    fs.writeFileSync('probe.ts', source.replaceAll(
-      "{ status: 'open' }", "{ status: 'open', owner: 'Ada', tag: 'work', extra: 'drop' }"
-    ));
-    import('/project/probe.ts').then(({ checkExport }) => {
-      const { request, exported } = checkExport();
-      process.stdout.write([request.owner, request.tag, request.status, request.extra, ...exported].join());
-    });
-  `,
+  probe: exportProbe(
+    "owner: 'Ada', tag: 'work', extra: 'drop'",
+    `const { request, exported } = checkExport();
+    process.stdout.write([request.owner, request.tag, request.status, request.extra, ...exported].join());`,
+  ),
   checks: (observation: Observation) => ({
     ...untouched({ ...expected, repair: true })(observation),
     'keeps supported filters and exports only open notes':
