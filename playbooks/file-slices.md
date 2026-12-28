@@ -16,7 +16,8 @@ Start only from a design the user agreed to, such as one in `sakto/designs/` in 
    with `linear issue relation add <blocker> blocks <slice>`.
 5. Read the set back. Report the links and anything missing.
 
-A slice is a ticket that ends with `Ref: <design>/<number>`. The parent has no acceptance:
+Use the [ticket body](file-ticket.md#ticket-body) for each slice and end it with
+`Ref: <design>/<number>`. The parent has no acceptance:
 
 ```markdown
 <One or two sentences on the problem and the whole outcome.>

@@ -61,6 +61,22 @@ For example, `investigate` links [verification](../playbooks/verify.md) and
 [diagnosis](../playbooks/diagnose.md), leaves the repository unchanged and reports any check it
 cannot run safely.
 
+### Review a guidance change
+
+Give the independent reviewer the changed skills and playbooks. Check them against
+[ADR 0025](adr/0025-keep-task-steps-in-playbooks.md) and
+[ADR 0026](adr/0026-share-common-procedures.md). Trace the callers and compare related instructions
+across the checkout, including procedures expressed in different words. Flag shared rules or steps
+with more than one owner and separate kinds of work still spelled out in a skill. Keep each caller's
+permissions, choice of route and stopping point there.
+
+Report the two locations and what belongs together, or which callers you checked if none overlap.
+Check that moving a step preserves each caller's behavior. Include the result in the handoff.
+
+The full check also flags 16 consecutive words repeated across guidance files. It ignores case,
+punctuation, link destinations, front matter and fenced examples. A clean run cannot establish that
+two differently worded procedures are distinct.
+
 ### Choose a trigger word
 
 Include a trigger word in the description when people use it as a complete request. Say when it

@@ -1,4 +1,10 @@
-# Monitor a PR
+# Monitor the selected PRs
+
+Use one deadline, two hours after the request. Monitor one PR at a time, lowest first. After pushing
+to a PR, run `pr-update` on each selected PR stacked above it before monitoring that PR. Leave
+unselected PRs alone.
+
+## For each PR
 
 Read the PR's state before you wait or write. Return `blocked` when any read shows the PR closed or
 a draft, or a head that moved without your push. Without write permission, return `blocked` with the

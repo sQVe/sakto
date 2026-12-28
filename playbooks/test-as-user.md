@@ -1,14 +1,8 @@
 # Test a screen change as a user
 
-Start one separate agent without this conversation to test the change: the agent the user names,
-else what their settings name, else a model made by another company where the harness offers one
-(not another size or tier of your own, or another account for the same models). If none is named and
-no other company's model is offered or can start, use a fresh agent on your own model and say in
-your reply that no model from another company was available (with the error if one failed to start);
-never name agents or models in a PR body. Use two only for a large change with clearly different
-uses, such as reading and writing comments, and give each its own use. If you cannot start a
-separate agent, follow [Test](#test) yourself and say that the test was not independent. In your
-reply, say who tested it. If the user asks for a number of rounds, follow it. Otherwise test once.
+[Choose and brief one tester](independent-agent.md). Use two only for a large change with clearly
+different uses, such as reading and writing comments, and give each its own use. If the user asks
+for a number of rounds, follow it. Otherwise test once.
 
 ## Brief the tester
 
@@ -19,8 +13,7 @@ Have it follow only [Test](#test) below, and give it:
 - the revision with any uncommitted changes, how to start the app and the form of it the user opens,
   such as the desktop app
 
-Leave out your test results, your worries and your view of the change. Tell it to test the app
-itself, start no other agent, and never write to the project or run Git commands that change it.
+Leave out your test results and worries.
 
 ## Test
 

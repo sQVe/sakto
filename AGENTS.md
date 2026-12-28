@@ -3,6 +3,9 @@
 Read [the development guide](docs/development.md) for local setup and verification.
 
 - Read [the ADR index](docs/adr/README.md) before you change a decision.
+- When changing a skill or playbook, have an independent reviewer follow
+  [the guidance review](docs/development.md#review-a-guidance-change) before publication.
+
 <!-- stomme:start -->
 ## Shared rules
 

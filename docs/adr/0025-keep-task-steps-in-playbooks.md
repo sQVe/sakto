@@ -19,6 +19,10 @@ give a playbook a skill's name.
 The text that links a playbook says when to read it, and the playbook owns the steps or rules. A
 skill whose steps span several playbooks lists them in order, so the skill itself is the map.
 
+Check for copied passages automatically. Require independent review for shared procedures expressed
+in different words and for the choice of what belongs in a skill. A length limit would miss short
+copies and penalize distinct steps that belong together.
+
 ## Consequences
 
 Adding performance investigation takes one playbook and one selection line. Removing it reverses

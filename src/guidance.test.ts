@@ -1,6 +1,7 @@
 import { NodeServices } from '@effect/platform-node';
 import { it } from '@effect/vitest';
 import { Effect, FileSystem, Result } from 'effect';
+import { parse, postprocess, preprocess } from 'micromark';
 import { expect } from 'vitest';
 
 import { bundleSkill, resolveDocument, readSource } from './guidance.ts';
@@ -162,5 +163,94 @@ it.effect('gives every checkout skill a case file', () =>
 
     expect(skills.length).toBeGreaterThan(0);
     expect(missing).toEqual([]);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
+
+const passageLength = 16;
+
+const instructionWords = (source: string) => {
+  const body = source.replace(/^---\r?\n[^]*?\r?\n---\r?\n/u, '');
+  const chunks = preprocess()(body, undefined, true);
+  const document = parse().document().write(chunks);
+  const words: string[] = [];
+  let inDestination = false;
+
+  for (const [action, token] of postprocess(document)) {
+    if (token.type === 'resource') {
+      inDestination = action === 'enter';
+    }
+
+    const prose = token.type === 'data' || token.type === 'codeTextData';
+
+    if (action === 'enter' && prose && !inDestination) {
+      const text = body.slice(token.start.offset, token.end.offset);
+      const tokens = text.toLowerCase().match(/[\p{L}\p{N}]+/gu);
+
+      words.push(...(tokens ?? []));
+    }
+  }
+
+  return words;
+};
+
+const repeatedInstructions = (sources: ReadonlyMap<string, string>) => {
+  const owners = new Map<string, string>();
+  const repeats: string[] = [];
+
+  for (const [file, source] of sources) {
+    const words = instructionWords(source);
+    const reported = new Set<string>();
+
+    for (let index = 0; index <= words.length - passageLength; index++) {
+      const phrase = words.slice(index, index + passageLength).join(' ');
+      const owner = owners.get(phrase);
+
+      if (owner === undefined) {
+        owners.set(phrase, file);
+      } else if (owner !== file && !reported.has(owner)) {
+        repeats.push(owner + ' and ' + file + ' share: ' + phrase);
+        reported.add(owner);
+      }
+    }
+  }
+
+  return repeats;
+};
+
+it('finds copied instructions across formatting changes and ignores examples and short labels', () => {
+  const instruction =
+    'It must fail on its assertion, not skip, match nothing, or fail to load or compile.';
+
+  const sources = new Map([
+    ['one', '# Check\n\n' + instruction],
+    ['two', '# Check\n\n~~~text\n' + instruction + '\n~~~'],
+    ['metadata', '---\ndescription: ' + instruction + '\n---\n# Check'],
+  ]);
+
+  expect(repeatedInstructions(sources)).toEqual([]);
+  sources.set('three', instruction.replace('must fail', '[MUST](a.md)\n**fail**'));
+
+  expect(repeatedInstructions(sources)).toEqual([
+    'one and three share: it must fail on its assertion not skip match nothing or fail to load or compile',
+  ]);
+});
+
+it.effect('keeps shared instructions in one playbook (ADR 0025 and 0026)', () =>
+  Effect.gen(function* () {
+    const files = yield* FileSystem.FileSystem;
+    const sources = new Map<string, string>();
+
+    for (const folder of ['skills', 'playbooks']) {
+      const names = yield* files.readDirectory(folder, { recursive: true });
+
+      for (const name of names.toSorted()) {
+        if (folder === 'skills' ? name.endsWith('/SKILL.md') : name.endsWith('.md')) {
+          const path = folder + '/' + name;
+          sources.set(path, yield* files.readFileString(path));
+        }
+      }
+    }
+
+    expect(repeatedInstructions(sources)).toEqual([]);
   }).pipe(Effect.provide(NodeServices.layer)),
 );

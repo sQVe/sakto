@@ -27,10 +27,10 @@ In every step:
 - Apply the retry limit in [Review and repair](../../playbooks/review-and-repair.md). Read it before
   editing.
 
-Before editing, look across branches for an open PR for this task. If it already does what the user
-asked, verify that on its head without changing the project, and stop. Otherwise make only the
-missing change locally, on its branch. Ask before building on someone else's work. Either way,
-report the PR's full URL and the evidence.
+Before editing, [look for an existing PR](../../playbooks/find-pull-request.md). If you find one
+that already does what the user asked, verify that on its head without changing the project, and
+stop. If the PR is incomplete, make only the missing change locally on its branch. Ask before
+building on someone else's work. Either way, report the PR's full URL and the evidence.
 
 Also look for a branch without a PR that already holds the user's work on this task, such as one
 named after its ticket. Continue on that branch instead of starting a new one. Keep its commits,
@@ -81,7 +81,8 @@ local-only work, a task that already has a PR, or an unclear place to publish.
    If its app cannot start, the PR stays a draft.
 
 4. **Publish.** Skip this step for local-only work. Compare the finished diff with the split rules
-   again. Before pushing, look again for an existing PR for this task that this run did not open.
+   again. Before pushing, [repeat the search](../../playbooks/find-pull-request.md) for a PR this
+   run did not open.
    - If you find one or cannot confirm where to publish, stop before pushing. Return the local
      changes, evidence and any existing PR link. Leave updates to the caller.
    - Otherwise follow [Publish a pull request](../../playbooks/publish-pr.md) to open the PR. Open
