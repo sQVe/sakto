@@ -173,11 +173,16 @@ const instructionWords = (source: string) => {
   const chunks = preprocess()(body, undefined, true);
   const document = parse().document().write(chunks);
   const words: string[] = [];
+  let inDestination = false;
 
   for (const [action, token] of postprocess(document)) {
+    if (token.type === 'resource') {
+      inDestination = action === 'enter';
+    }
+
     const prose = token.type === 'data' || token.type === 'codeTextData';
 
-    if (action === 'enter' && prose) {
+    if (action === 'enter' && prose && !inDestination) {
       const text = body.slice(token.start.offset, token.end.offset);
       const tokens = text.toLowerCase().match(/[\p{L}\p{N}]+/gu);
 
@@ -223,7 +228,7 @@ it('finds copied instructions across formatting changes and ignores examples and
   ]);
 
   expect(repeatedInstructions(sources)).toEqual([]);
-  sources.set('three', instruction.replace('must fail', '**must**\nfail'));
+  sources.set('three', instruction.replace('must fail', '[MUST](a.md)\n**fail**'));
 
   expect(repeatedInstructions(sources)).toEqual([
     'one and three share: it must fail on its assertion not skip match nothing or fail to load or compile',
