@@ -22,8 +22,9 @@ agent on your own model and say in your reply that no model from another company
 the error if one failed to start). Give it the playbook, target, base and intended behavior, and
 leave out your own view of the change. Tell it to do the review itself, start no other agent, and
 never write to the project or run Git commands that change it, such as `git stash` or
-`git checkout`. If you cannot start one that way, follow the playbook yourself and say that the
-review is not independent.
+`git checkout`. Tell it to remove only the exact temporary paths it created, never a wildcard match.
+If you cannot start one that way, follow the playbook yourself and say that the review is not
+independent.
 
 Check each finding against the code, then judge whether it is worth fixing under step 3 of
 [Review and repair](../../playbooks/review-and-repair.md). If the user explicitly asks for a report
