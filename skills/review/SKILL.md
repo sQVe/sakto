@@ -25,5 +25,6 @@ actions, such as posting a comment, even when skipping repairs. With PR feedback
 repairs in the same pass before pushing. A request for simplification suggestions alone leaves those
 suggestions advisory.
 
-Report what you reviewed, who reviewed it, gaps, fixes and verification. Explain each rejected
-finding and the remaining risk of each valid finding left in place.
+Include the review in the final reply even when another skill runs last. Give the scope, who
+reviewed it and any fallback, gaps, fixes and verification. Explain each rejected finding and the
+remaining risk of each valid finding left in place.
