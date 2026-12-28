@@ -13,7 +13,7 @@ import type { Case, Suite } from './suite.ts';
 import.meta.glob('../skills/*.ts');
 
 import.meta.glob(
-  ['../fixtures/**/*', '../results/**/*.json', '../../journeys/*.md', '../../../skills/*/SKILL.md'],
+  ['../fixtures/**/*', '../results/*/*', '../../journeys/*.md', '../../../skills/*/SKILL.md'],
   { query: '?raw' },
 );
 
