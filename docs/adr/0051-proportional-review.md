@@ -15,8 +15,11 @@ more of the system.
 
 ## Consequences
 
-For a rounding fix, check the intended rule, its callers and the boundary tests. The author checks
-any findings and verifies repairs directly.
+For a rounding fix, check the intended rule, its callers and the boundary tests. The independent
+reviewer reports findings without editing. The lead first checks that each finding is valid, then
+weighs its likely harm against the fix and the complexity it leaves. A review includes worthwhile
+local repairs unless the user asks for a report only. This avoids a second request for a fix the
+lead can already justify.
 
 ## Alternatives considered
 

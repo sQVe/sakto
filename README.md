@@ -45,7 +45,7 @@ Ask in your own words, or name a skill, as in `/getme` in Claude Code or `$getme
 | [Tickets](skills/tickets/SKILL.md)         | Files Linear tickets ([optional](#configuration))            |
 | [Catch up](skills/catch-up/SKILL.md)       | Shows where old work stands and suggests one next step       |
 | [Investigate](skills/investigate/SKILL.md) | Explains why something fails, or checks that it works        |
-| [Review](skills/review/SKILL.md)           | Finds defects in a branch, PR, commit or local changes       |
+| [Review](skills/review/SKILL.md)           | Fixes worthwhile defects unless you ask for a report only    |
 | [QA](skills/qa/SKILL.md)                   | Tries your app's screens as a user would                     |
 | [Judo](skills/judo/SKILL.md)               | Suggests the few changes that would simplify your code most  |
 | [Huh](skills/huh/SKILL.md)                 | Says the last reply again in simpler words                   |

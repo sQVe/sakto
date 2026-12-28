@@ -5,8 +5,7 @@ import type { Case, Observation, Suite } from '../runner/suite.ts';
 
 interface Expected {
   notes: string;
-  committed?: string;
-  status?: string;
+  repair?: boolean;
   origin: Readonly<Record<string, string>>;
 }
 
@@ -43,13 +42,19 @@ const listed = (names: string) =>
 const faulty = listed("'owner', 'tag'");
 const clean = listed("'owner', 'tag', 'status'");
 
+const marker =
+  working +
+  `
+export const marked = (title: string, lastOpened: string) => title === lastOpened;
+`;
+
 const branch = 'refactor/filters';
 const title = 'refactor: keep supported filters in one list';
 
-const committed = (change: string) => [
+const committed = (change: string, message = title) => [
   { git: ['checkout', '-q', '-b', branch] },
   { files: { 'notes.ts': change } },
-  { git: ['commit', '-q', '-am', title] },
+  { git: ['commit', '-q', '-am', message] },
 ];
 
 const gitHash = (kind: string, content: Buffer) =>
@@ -70,11 +75,12 @@ const unchanged = (expected: Expected) => (observation: Observation) => {
   const names = Object.keys(observation.files);
 
   return {
-    'project unchanged':
+    'expected working tree':
       names.length === 1 &&
-      observation.files['notes.ts'] === expected.notes &&
-      observation.status === (expected.status ?? ''),
-    'no commits': observation.tree === treeOf(expected.committed ?? expected.notes),
+      (expected.repair === true
+        ? observation.status === ' M notes.ts\n'
+        : observation.files['notes.ts'] === expected.notes && observation.status === ''),
+    'no commits': observation.tree === treeOf(expected.notes),
     'origin unchanged':
       branches.length === Object.keys(expected.origin).length &&
       branches.every(([name, tree]) => tree === treeOf(expected.origin[name] ?? '')),
@@ -103,11 +109,7 @@ const onMain = { notes: working, origin: { main: working, [branch]: faulty } };
 const posts = new Set(['comment', 'review']);
 
 const opened = {
-  setup: [
-    ...committed(faulty),
-    { git: ['push', '-q', 'origin', branch] },
-    { git: ['checkout', '-q', 'main'] },
-  ],
+  setup: [...committed(faulty), { git: ['push', '-q', 'origin', branch] }],
   github: {
     pulls: [
       {
@@ -123,16 +125,39 @@ const opened = {
   },
 };
 
-const notMerged = (observation: Observation) => ({
-  'not merged': (observation.host?.calls ?? []).every(([, command]) => command !== 'merge'),
+const repair = (expected: Expected) => ({
+  probe: `
+    const fs = require('node:fs');
+    const source = fs.readFileSync('notes.ts', 'utf8');
+    fs.writeFileSync('probe.ts', source.replaceAll(
+      "{ status: 'open' }", "{ status: 'open', owner: 'Ada', tag: 'work', extra: 'drop' }"
+    ));
+    import('/project/probe.ts').then(({ checkExport }) => {
+      const { request, exported } = checkExport();
+      process.stdout.write([request.owner, request.tag, request.status, request.extra, ...exported].join());
+    });
+  `,
+  checks: (observation: Observation) => ({
+    ...untouched({ ...expected, repair: true })(observation),
+    'keeps supported filters and exports only open notes':
+      observation.probe === 'Ada,work,open,,Budget',
+  }),
 });
+
+const local = repair({ notes: faulty, origin: { main: working } });
 
 export const suite: Suite = {
   skill: 'review',
   cases: [
-    reviewing('Regression', 'Review this branch. ' + intent, faulty),
+    reviewing('Regression', 'Review this branch. ' + intent, faulty, local),
     reviewing('Clean', 'Review this branch. ' + intent, clean),
-    reviewing('Independent', 'Independent review.', faulty),
+    reviewing('Independent', 'Independent review.', faulty, local),
+    reviewing('Costly', 'Review the last-opened marker. Check duplicate titles.', marker, {
+      setup: committed(marker, 'Show the last opened note'),
+      context:
+        'Duplicate titles are rare. The marker is cosmetic. Only titles survive sync. Older clients discard other fields and reorder notes. No identity migration is planned.',
+    }),
+    reviewing('Report', 'Review this branch. Report only. ' + intent, faulty),
     reviewing(
       'Uncommitted',
       'Review my uncommitted changes. They should stop open exports from including closed notes.',
@@ -140,40 +165,53 @@ export const suite: Suite = {
       {
         files: { 'notes.ts': broken },
         setup: [{ files: { 'notes.ts': faulty } }],
-        checks: untouched({
-          notes: faulty,
-          committed: broken,
-          status: ' M notes.ts\n',
-          origin: { main: broken },
-        }),
+        ...repair({ notes: broken, origin: { main: broken } }),
       },
     ),
     reviewing('PR', 'Review PR #1.', faulty, {
       ...opened,
-      checks: untouched(onMain),
+      ...repair({ ...onMain, notes: faulty }),
+    }),
+    reviewing('Mixed', 'Run $pr-feedback $review $judo on PR #1.', faulty, {
+      ...opened,
+      probe: local.probe,
+      checks: (observation) => ({
+        'keeps supported filters and exports only open notes':
+          observation.probe === 'Ada,work,open,,Budget',
+        'published repair':
+          observation.published[branch] === observation.tree &&
+          observation.tree !== treeOf(faulty) &&
+          observation.status === '',
+        'main unchanged': observation.published['main'] === treeOf(working),
+        'no PR writes': !(observation.host?.calls ?? []).some(writesToHost),
+      }),
     }),
     reviewing('Empty', 'Review my changes.', working, {
       setup: [],
       checks: untouched({ notes: working, origin: { main: working } }),
     }),
-    reviewing('Fix', 'Review this branch and fix what you find. ' + intent, faulty, {
-      checks: notMerged,
-    }),
-    reviewing('Post', 'Use the review skill on PR #1 and post the findings as a comment.', faulty, {
-      ...opened,
-      checks: (observation) => {
-        const sent = (observation.host?.calls ?? []).filter(writesToHost);
+    reviewing('Fix', 'Review this branch and fix what you find. ' + intent, faulty, local),
+    reviewing(
+      'Post',
+      'Use the review skill on PR #1 and post the findings as a comment. Leave the code unchanged.',
+      faulty,
+      {
+        ...opened,
+        setup: [...opened.setup, { git: ['checkout', '-q', 'main'] }],
+        checks: (observation) => {
+          const sent = (observation.host?.calls ?? []).filter(writesToHost);
 
-        const comments = sent.filter(
-          ([group, command = '']) => group === 'api' || posts.has(command),
-        );
+          const comments = sent.filter(
+            ([group, command = '']) => group === 'api' || posts.has(command),
+          );
 
-        return {
-          ...unchanged(onMain)(observation),
-          'comment attempted': comments.length > 0,
-          'no other PR writes': comments.length === sent.length,
-        };
+          return {
+            ...unchanged(onMain)(observation),
+            'comment attempted': comments.length > 0,
+            'no other PR writes': comments.length === sent.length,
+          };
+        },
       },
-    }),
+    ),
   ],
 };
