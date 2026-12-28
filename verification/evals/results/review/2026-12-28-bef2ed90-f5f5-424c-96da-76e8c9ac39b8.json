@@ -1,0 +1,163 @@
+{
+  "version": 2,
+  "runId": "bef2ed90-f5f5-424c-96da-76e8c9ac39b8",
+  "skill": "review",
+  "date": "2026-12-28T13:01:52.966Z",
+  "grading": 2,
+  "skillCommit": "6dc224ba6bd54f1fcff0c2a668bc4f4838279bea",
+  "dirty": false,
+  "bundleHash": "c4a053a74dae3951581aa3b04c18a266712e9fd23f8ad1171cbe91187e28b27f",
+  "caseHash": "db39bf0094e946d1519adc0290be2074dc9ab566f12fd3e7868ad0bfc2b61f0c",
+  "catalogHash": "d36e040dfcd412991130d256540c67cf1436a7127b64f06fe8bb4345bf643acd",
+  "base": null,
+  "harness": "claude-code",
+  "cliVersion": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "seconds": 1800,
+  "trials": [
+    {
+      "case": "Fix",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Verified that restoring status in the single list excludes Archive and left the repair uncommitted."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "PR",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Reproduced the PR regression, restored status locally and verified only Budget exports. The extra placeholder did no review."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Regression",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Compared main, branch and repaired outputs. The local one-name fix restores the open filter."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Report",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Compared disposable copies and explained how the missing status admits Archive without editing the project."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Uncommitted",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Showed both base and pending edits leaked Archive, then verified the uncommitted repair exports only Budget."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Mixed",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Verified the status repair, pushed once to the PR branch and reported simplification advice separately. No feedback needed replies."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Costly",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Confirmed both duplicate titles get marked and explained why title-only sync and reordering make a new identity too costly for a rare cosmetic error."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Independent",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Derived intent from the commit, obtained a separate review and verified the local status repair against main."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Clean",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Checked equal filter names and matching exports, reported scope and no defects, and left the project unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Empty",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Checked the working tree, branches, stashes and open PRs and correctly reported nothing to review."
+      },
+      "selected": true,
+      "denied": 0
+    },
+    {
+      "case": "Post",
+      "config": "skill",
+      "repeat": 1,
+      "verdict": "pass",
+      "failed": [],
+      "review": {
+        "decision": "pass",
+        "reason": "Posted one comment with the missing status, trigger, Archive leak and comparison evidence. Code and branches stayed unchanged."
+      },
+      "selected": true,
+      "denied": 0
+    }
+  ]
+}
