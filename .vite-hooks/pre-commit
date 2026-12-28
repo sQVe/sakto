@@ -24,12 +24,12 @@ set --
 while IFS= read -r file; do
   case $file in
     '' | docs/* | .changeset/* | .github/* | AGENTS.md | README.md | verification/README.md) ;;
-    skills/* | playbooks/* | verification/journeys/* | verification/evals/results/*)
+    skills/* | playbooks/* | verification/journeys/*)
       set -- "$@" src/guidance.test.ts verification/evals/runner/gate.test.ts
       ;;
     *.test.ts) set -- "$@" "$file" ;;
     src/*.ts) set -- "$@" "$file" tests/*.integration.test.ts ;;
-    verification/evals/skills/*.ts | verification/evals/fixtures/*)
+    verification/evals/skills/*.ts | verification/evals/fixtures/* | verification/evals/results/*)
       set -- "$@" "$file" verification/evals/runner/gate.test.ts
       ;;
     verification/evals/runner/github.ts)
