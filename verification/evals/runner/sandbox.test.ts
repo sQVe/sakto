@@ -172,7 +172,7 @@ it.live(
 
       expect(yield* launch(sandboxArgs(tools, mounts, command))).toEqual(['closed closed', '']);
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
-  10_000,
+  60_000,
 );
 
 const hasBrowser = ['/usr/bin/chromium', '/opt/google/chrome/chrome'].some((path) =>

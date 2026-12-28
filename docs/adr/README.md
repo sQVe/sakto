@@ -47,7 +47,7 @@ reason and a credible alternative. Keep procedures in skills and playbooks. Shar
 
 ### Repository
 
-- [0060: Run the full check before each commit](./0060-full-check-before-each-commit.md)
+- [0087: Run only affected tests before each commit](./0087-run-affected-tests-before-each-commit.md)
 
 ### Workflows
 
@@ -155,3 +155,4 @@ Copy the [ADR template](./TEMPLATE.md) and follow
 | 0041 | Show that important checks detect violations            | [Shared 0056](../stomme/shared/adr/0056-show-checks-can-fail.md)                            | f581eee     |
 | 0042 | Reserve formal verification for hard-to-test guarantees | [Shared 0057](../stomme/shared/adr/0057-targeted-formal-verification.md)                    | f581eee     |
 | 0057 | Install self-contained skills                           | [0061](./0061-link-directly-to-shared-guidance.md)                                          | 8375a57     |
+| 0060 | Run the full check before each commit                   | [0087](./0087-run-affected-tests-before-each-commit.md)                                     | a18f6b3     |

@@ -8,7 +8,7 @@
 3. Run `mise install`. It installs the Node and pnpm that `mise.toml` pins. Activate mise in your
    shell, or start each later command with `mise exec --`, so that shell finds them.
 4. Run `pnpm install`. It installs the `stomme` CLI with the other packages that `package.json`
-   pins, and the pre-commit hook that runs the full check.
+   pins, and the [commit hooks](#what-a-commit-checks).
 5. Commit `pnpm-lock.yaml` with each dependency change. CI runs `pnpm install --frozen-lockfile`.
 
 ## Update a branch
@@ -31,12 +31,22 @@ The check runs these steps in order and stops at the first step that fails:
 2. `stomme-style`
 3. `vp fmt --check`
 4. `knip`: unused files, exports and dependencies
-5. `vp test`
-6. `pnpm run --if-present "/^check:layer:/"`: the checks that layers add as `check:layer:<layer>`
+5. `pnpm run --if-present "/^check:layer:/"`: the checks that layers add as `check:layer:<layer>`
    scripts
-7. `stomme check`
+6. `stomme check`
+7. `vp test`
+
+`pnpm run check:static` runs every step except the tests.
 
 Fix style and format problems with `pnpm run style:fix`.
+
+### What a commit checks
+
+Each commit runs `pnpm run check:static` and only the tests its staged changes affect
+([ADR 0087](adr/0087-run-affected-tests-before-each-commit.md)). CI runs the full check on each PR.
+
+When a test reads a file from the checkout or starts a program from it, check that the `case` list
+in `.vite-hooks/pre-commit` names that test for the file.
 
 ## Write and assess a skill
 

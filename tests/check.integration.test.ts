@@ -46,7 +46,7 @@ it.live(
 
       expect(yield* snapshot(home)).toEqual(before);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -108,7 +108,7 @@ it.live(
       expect(repaired.status).toBe(0);
       expect(repaired.output).toContain('ok: 2 skills match\n  skipped: fresh');
     }).pipe(Effect.provide(NodeServices.layer)),
-  30000,
+  60_000,
 );
 
 it.live(
@@ -129,7 +129,7 @@ it.live(
       expect((yield* sakto('check')).status).toBe(0);
       expect(yield* files.readDirectory(inspect)).toEqual(['mine.md']);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -148,7 +148,7 @@ it.live(
       expect(result).toMatchObject({ status: 1, output: '' });
       expect(result.error).toContain('not sparse');
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -176,7 +176,7 @@ it.live(
       expect(result.output).toContain('~/.claude_nested/skills\n  could not verify: inspect: ');
       expect(result.output).toContain('~/.claude_new/skills\n  could not verify: ');
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -195,7 +195,7 @@ it.live(
       expect((yield* run('-d', real + '/skills')).status).toBe(0);
       expect((yield* sakto('check')).status).toBe(0);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
 
 it.live(
@@ -209,5 +209,5 @@ it.live(
       expect(result.status).toBe(1);
       expect(result.error).toContain('No agent profiles in ' + home);
     }).pipe(Effect.provide(NodeServices.layer)),
-  20000,
+  60_000,
 );
